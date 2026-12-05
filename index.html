@@ -641,6 +641,143 @@
       box-shadow: 0 0 12px rgba(110, 231, 183, 0.6);
       transition: width 0.25s ease;
     }
+  
+    .pace-box {
+      margin-top: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .pace-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pace-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .badge-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: opacity 0.2s ease;
+    }
+
+    .badge-card.locked {
+      opacity: 0.48;
+      filter: grayscale(0.75);
+    }
+
+    .badge-card.unlocked {
+      border-color: rgba(34, 160, 91, 0.35);
+      background: linear-gradient(135deg, #e5f6eb 0%, #f2fbf5 100%);
+    }
+
+    .badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(22, 48, 34, 0.06);
+    }
+
+    .badge-info {
+      min-width: 0;
+    }
+
+    .badge-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .badge-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .share-preview-card {
+      background: linear-gradient(135deg, #0f2942 0%, #143d33 100%);
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(110, 231, 183, 0.32);
+      margin-bottom: 12px;
+    }
+
+    .share-preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #a7f3d0;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .share-preview-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .share-preview-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .share-stat-pill {
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .share-stat-pill strong {
+      display: block;
+      font-size: 15px;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .share-preview-foot {
+      font-size: 11px;
+      color: #cbd5e1;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -733,6 +870,16 @@
       <select id="profileSelect" onchange="renderProfile()"></select>
 
       <div class="kpi-grid" id="profileKpis"></div>
+      <div class="pace-box" id="profilePaceBox"></div>
+      <button class="primary-btn" style="margin-top:10px;" onclick="openShareModal()">📤 Поделиться результатом</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🏅 Достижения и бейджи</span>
+        <span id="profileBadgesCount" style="font-size:12px;color:var(--accent);">0/6</span>
+      </div>
+      <div class="badges-grid" id="profileBadgesGrid"></div>
     </div>
 
     <div class="card">
@@ -746,6 +893,7 @@
     <div class="card">
       <div class="card-title">📈 Сводка команды</div>
       <div class="kpi-grid" id="teamStatsKpis"></div>
+      <div class="pace-box" id="teamPaceBox"></div>
     </div>
 
     <div class="card">
@@ -797,6 +945,33 @@
         💾 Сохранить щиты и стрик
       </button>
     </div>
+
+    <div class="card">
+      <div class="card-title">🎁 Начислить бонусные баллы</div>
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+        <div>
+          <label for="adminBonusPointsInput">Баллы (+)</label>
+          <input type="text" id="adminBonusPointsInput" placeholder="например, 10" />
+        </div>
+        <div>
+          <label for="adminBonusReasonInput">За что бонус</label>
+          <input type="text" id="adminBonusReasonInput" placeholder="Спецзадание / активность" />
+        </div>
+      </div>
+      <button class="primary-btn" id="adminBonusBtn" onclick="adminAddBonusPoints()">
+        ⭐ Начислить бонус участнику
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌙 Управление днём и стриками</div>
+      <div class="admin-note">
+        Ручной запуск ночного пересчёта: проверяет пропуски, списывает щиты / сбрасывает стрики, фиксирует вчерашние баллы и обновляет список имён на новый день.
+      </div>
+      <button class="primary-btn" style="margin-top:0;" id="adminNightlyBtn" onclick="adminRunNightlyRecalc()">
+        🔄 Запустить ночной пересчёт и сброс дня
+      </button>
+    </div>
   </div>
 
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
@@ -822,6 +997,21 @@
       <span>Админ</span>
     </button>
   </nav>
+
+  <!-- МОДАЛЬНОЕ ОКНО КАРТОЧКИ РЕЗУЛЬТАТА -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <div class="card-title">
+        <span>📤 Карточка результата</span>
+        <button class="icon-btn" style="width:30px;height:30px;" onclick="closeShareModal()">✕</button>
+      </div>
+      <div class="share-preview-card" id="sharePreviewBox"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="secondary-btn" style="flex:1;" onclick="copyShareSummary()">📋 Скопировать</button>
+        <button class="primary-btn" style="flex:1; margin-top:0;" onclick="shareToTelegramChat()">🚀 Отправить в чат</button>
+      </div>
+    </div>
+  </div>
 
   <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
   <div class="modal-backdrop" id="settingsModal">
@@ -1176,6 +1366,29 @@
         </div>
       `;
 
+      // Pace to goal calculation
+      const goal = Number(state.data.goalPoints) || 1000;
+      const remaining = Math.max(0, goal - (Number(p.totalPoints) || 0));
+      const daysLeft = getDaysLeftInSprint_();
+      const dailyNeeded = daysLeft > 0 ? (remaining / daysLeft).toFixed(1) : remaining.toFixed(1);
+      const paceBox = document.getElementById('profilePaceBox');
+      if (paceBox) {
+        if (remaining <= 0) {
+          paceBox.innerHTML = `
+            <div class="pace-top"><span>🎯 Цель тура закрыта!</span><span style="color:var(--green);">100%+</span></div>
+            <div class="pace-sub">Отличный темп! Продолжай наращивать отрыв в рейтинге.</div>
+          `;
+        } else {
+          paceBox.innerHTML = `
+            <div class="pace-top"><span>⏱️ Темп до цели (${goal} б.)</span><span style="color:var(--accent);">${dailyNeeded} б./день</span></div>
+            <div class="pace-sub">Осталось набрать <strong>${Number(remaining.toFixed(1))} б.</strong> за ${daysLeft} дн. до конца тура.</div>
+          `;
+        }
+      }
+
+      // Badges & achievements
+      renderProfileBadges_(p);
+
       const actions = p.actions || {};
       const keys = Object.keys(actions).filter(k => !/^резерв(\s*\d*)?(\b|\s*\()/i.test(String(k).trim()));
       document.getElementById('profileBreakdown').innerHTML = keys.length
@@ -1186,6 +1399,160 @@
             </div>
           `).join('')
         : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
+    }
+
+    function getDaysLeftInSprint_() {
+      if (state.data && Number(state.data.daysLeft) > 0) {
+        return Number(state.data.daysLeft);
+      }
+      const now = new Date();
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      const diff = Math.floor((endOfMonth - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000) + 1;
+      return Math.max(1, diff);
+    }
+
+    function computeBadgesForPartner_(p) {
+      const actions = p.actions || {};
+      const pts = Number(p.totalPoints) || 0;
+      const streak = Number(p.streak) || 0;
+      const best = Math.max(streak, Number(p.bestStreak) || 0);
+      const meetings = getActionValue(actions, 'Встреча / Зум');
+      const triples = getActionValue(actions, 'Трёшка');
+      const regs = getActionValue(actions, 'Регистрация');
+      const touches = getActionValue(actions, 'Касание') + getActionValue(actions, 'Предложения');
+
+      return [
+        {
+          icon: '🚀',
+          name: 'Первый старт',
+          desc: 'Сдан первый отчёт',
+          unlocked: pts > 0 || Boolean(p.lastDate)
+        },
+        {
+          icon: '🔥',
+          name: 'Железный ритм',
+          desc: 'Стрик 7+ дней подряд',
+          unlocked: best >= 7
+        },
+        {
+          icon: '💬',
+          name: 'Мастер касаний',
+          desc: '30+ касаний и предложений',
+          unlocked: touches >= 30
+        },
+        {
+          icon: '🤝',
+          name: 'Эксперт встреч',
+          desc: '5+ встреч / зумов или трёшек',
+          unlocked: (meetings + triples) >= 5
+        },
+        {
+          icon: '💎',
+          name: 'Ракетный взлёт',
+          desc: 'Первая регистрация (+100 б.)',
+          unlocked: regs >= 1
+        },
+        {
+          icon: '🏆',
+          name: 'Топ-3 команды',
+          desc: 'Входит в тройку лидеров',
+          unlocked: Number(p.rank) > 0 && Number(p.rank) <= 3 && pts > 0
+        }
+      ];
+    }
+
+    function renderProfileBadges_(p) {
+      const grid = document.getElementById('profileBadgesGrid');
+      const countEl = document.getElementById('profileBadgesCount');
+      if (!grid) return;
+      const badges = computeBadgesForPartner_(p);
+      const unlockedCount = badges.filter(b => b.unlocked).length;
+      if (countEl) countEl.textContent = `${unlockedCount}/${badges.length}`;
+      grid.innerHTML = badges.map(b => `
+        <div class="badge-card ${b.unlocked ? 'unlocked' : 'locked'}">
+          <div class="badge-icon">${b.icon}</div>
+          <div class="badge-info">
+            <div class="badge-name">${escapeHtml(b.name)}</div>
+            <div class="badge-desc">${escapeHtml(b.desc)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function buildShareSummaryText_(p) {
+      const badges = computeBadgesForPartner_(p).filter(b => b.unlocked).map(b => b.icon).join(' ');
+      return [
+        `🚀 Мой прогресс в команде «РАКЕТЫ»!`,
+        `👤 ${p.name}`,
+        `🏆 Место в рейтинге: #${p.rank}`,
+        `⭐ Всего баллов: ${p.totalPoints} б. (${p.progressPct}% от цели)`,
+        `🔥 Стрик: ${p.streak} дн. | 🛡️ Щиты: ${p.shields}`,
+        badges ? `🏅 Достижения: ${badges}` : '',
+        `Двигаемся к вершинам вместе! 💪`
+      ].filter(Boolean).join('
+');
+    }
+
+    function openShareModal() {
+      if (!state.data) return;
+      const name = document.getElementById('profileSelect').value;
+      const p = state.data.participants.find(x => x.name === name);
+      if (!p) return;
+      const badges = computeBadgesForPartner_(p).filter(b => b.unlocked).map(b => `${b.icon} ${b.name}`).join(' · ');
+      const box = document.getElementById('sharePreviewBox');
+      box.innerHTML = `
+        <div class="share-preview-head">
+          <span>🚀 КОМАНДА РАКЕТЫ</span>
+          <span>${escapeHtml(getTodayDdMmYyyy())}</span>
+        </div>
+        <div class="share-preview-name">${escapeHtml(p.name)}</div>
+        <div class="share-preview-stats">
+          <div class="share-stat-pill">Место в рейтинге<strong>#${p.rank}</strong></div>
+          <div class="share-stat-pill">Набрано баллов<strong>${p.totalPoints} б. (${p.progressPct}%)</strong></div>
+          <div class="share-stat-pill">Текущий стрик<strong>🔥 ${p.streak} дн.</strong></div>
+          <div class="share-stat-pill">Защитные щиты<strong>🛡️ ${p.shields}</strong></div>
+        </div>
+        <div class="share-preview-foot">${badges ? escapeHtml(badges) : 'Продолжаем движение к цели тура!'}</div>
+      `;
+      document.getElementById('shareModal').classList.add('open');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.remove('open');
+    }
+
+    async function copyShareSummary() {
+      if (!state.data) return;
+      const name = document.getElementById('profileSelect').value;
+      const p = state.data.participants.find(x => x.name === name);
+      if (!p) return;
+      const text = buildShareSummaryText_(p);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('📋 Карточка результата скопирована!');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('📋 Карточка результата скопирована!');
+      }
+    }
+
+    function shareToTelegramChat() {
+      if (!state.data) return;
+      const name = document.getElementById('profileSelect').value;
+      const p = state.data.participants.find(x => x.name === name);
+      if (!p) return;
+      const text = buildShareSummaryText_(p);
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(text)}`;
+      if (tg && typeof tg.openTelegramLink === 'function') {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank');
+      }
     }
 
 
@@ -1252,6 +1619,18 @@
       }).join('');
 
       document.getElementById('statsComparisonList').innerHTML = rowsHtml;
+
+      const teamPaceBox = document.getElementById('teamPaceBox');
+      if (teamPaceBox) {
+        const teamPts = Number(state.data.teamTotalPoints) || 0;
+        const goalPts = Number(state.data.goalPoints) || 1000;
+        const remTeam = Math.max(0, goalPts - teamPts);
+        const daysLeft = getDaysLeftInSprint_();
+        const teamDaily = daysLeft > 0 ? (remTeam / daysLeft).toFixed(1) : remTeam.toFixed(1);
+        teamPaceBox.innerHTML = remTeam <= 0
+          ? `<div class="pace-top"><span>🏆 Командная цель достигнута!</span><span style="color:var(--green);">100%+</span></div><div class="pace-sub">Команда набрала ${teamPts} б. из ${goalPts} б.</div>`
+          : `<div class="pace-top"><span>🚀 Командный ориентир до цели</span><span style="color:var(--accent);">${teamDaily} б./день</span></div><div class="pace-sub">Команде осталось <strong>${Number(remTeam.toFixed(1))} б.</strong> за ${daysLeft} дн. (по ~${activeCount > 0 ? (Number(teamDaily) / activeCount).toFixed(1) : teamDaily} б. в день на активного).</div>`;
+      }
     }
 
     let splashPct = 20;
@@ -1898,6 +2277,50 @@
         showToast('⚠️ ' + err.message);
       } finally {
         btn.disabled = false;
+      }
+    }
+
+    async function adminAddBonusPoints() {
+      const name = document.getElementById('adminPartnerSelect').value;
+      if (!name) return;
+      const pts = Number(String(document.getElementById('adminBonusPointsInput').value || '0').replace(',', '.'));
+      const reason = String(document.getElementById('adminBonusReasonInput').value || '').trim() || 'Бонус от лидера';
+      if (isNaN(pts) || pts <= 0) {
+        showToast('⚠️ Введи корректное количество бонусных баллов (> 0)');
+        return;
+      }
+      const btn = document.getElementById('adminBonusBtn');
+      btn.disabled = true;
+      try {
+        const json = await callAdminAction('admin_add_bonus', {
+          name,
+          bonusPoints: pts,
+          reason
+        });
+        document.getElementById('adminBonusPointsInput').value = '';
+        document.getElementById('adminBonusReasonInput').value = '';
+        showToast('⭐ ' + (json.message || 'Бонус начислен'));
+        await loadData(false);
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function adminRunNightlyRecalc() {
+      const btn = document.getElementById('adminNightlyBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Выполняется пересчёт...';
+      try {
+        const json = await callAdminAction('admin_run_nightly', {});
+        showToast('🌙 ' + (json.message || 'Ночной пересчёт выполнен'));
+        await loadData(false);
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 Запустить ночной пересчёт и сброс дня';
       }
     }
 
