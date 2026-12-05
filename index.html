@@ -575,11 +575,11 @@
       align-items: center;
       justify-content: flex-end;
       padding: 24px 20px 36px;
-      background: radial-gradient(circle at 55% 32%, #183668 0%, #09152b 58%, #040914 100%);
+      background: radial-gradient(circle at 50% 44%, #15325b 0%, #071224 62%, #030710 100%);
       color: #f8fafc;
       overflow: hidden;
       opacity: 1;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
 
     .splash-screen.hidden {
@@ -598,23 +598,20 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 320px;
-      padding: 14px 16px;
+      max-width: 300px;
+      padding: 13px 16px;
       border-radius: 18px;
-      background: rgba(6, 15, 30, 0.62);
-      border: 1px solid rgba(110, 231, 183, 0.28);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(6, 14, 28, 0.65);
+      border: 1px solid rgba(110, 231, 183, 0.26);
+      backdrop-filter: blur(8px);
       text-align: center;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
     }
 
     .splash-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       color: #a7f3d0;
-      text-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
       margin-bottom: 4px;
     }
 
@@ -634,149 +631,11 @@
 
     .splash-progress-bar {
       height: 100%;
-      width: 20%;
+      width: 25%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #34d399, #6ee7b7, #38bdf8);
-      box-shadow: 0 0 12px rgba(110, 231, 183, 0.6);
-      transition: width 0.25s ease;
+      background: linear-gradient(90deg, #34d399, #6ee7b7);
+      transition: width 0.2s ease;
     }
-  
-    .pace-box {
-      margin-top: 10px;
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-    }
-
-    .pace-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .pace-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .badges-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .badge-card {
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      transition: opacity 0.2s ease;
-    }
-
-    .badge-card.locked {
-      opacity: 0.48;
-      filter: grayscale(0.75);
-    }
-
-    .badge-card.unlocked {
-      border-color: rgba(34, 160, 91, 0.35);
-      background: linear-gradient(135deg, #e5f6eb 0%, #f2fbf5 100%);
-    }
-
-    .badge-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(22, 48, 34, 0.06);
-    }
-
-    .badge-info {
-      min-width: 0;
-    }
-
-    .badge-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
-    }
-
-    .badge-desc {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      line-height: 1.25;
-    }
-
-    .share-preview-card {
-      background: linear-gradient(135deg, #0f2942 0%, #143d33 100%);
-      color: #f8fafc;
-      border-radius: 16px;
-      padding: 16px;
-      border: 1px solid rgba(110, 231, 183, 0.32);
-      margin-bottom: 12px;
-    }
-
-    .share-preview-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: #a7f3d0;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-
-    .share-preview-name {
-      font-size: 18px;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .share-preview-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .share-stat-pill {
-      background: rgba(255, 255, 255, 0.09);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-    }
-
-    .share-stat-pill strong {
-      display: block;
-      font-size: 15px;
-      color: #ffffff;
-      margin-top: 2px;
-    }
-
-    .share-preview-foot {
-      font-size: 11px;
-      color: #cbd5e1;
-      text-align: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      padding-top: 8px;
-    }
-
   </style>
 </head>
 <body>
@@ -1632,10 +1491,10 @@
       }
     }
 
-    let splashPct = 20;
+    let splashPct = 25;
     let splashInterval = null;
     let splashRaf = null;
-    let splashCleanup = null;
+    let splashHideTimer = null;
 
     function updateSplashBar(pct) {
       splashPct = Math.max(0, Math.min(100, pct));
@@ -1643,7 +1502,24 @@
       if (bar) bar.style.width = splashPct + '%';
     }
 
-    let splashHideTimer = null;
+    function hideSplashImmediately() {
+      if (splashInterval) {
+        clearInterval(splashInterval);
+        splashInterval = null;
+      }
+      if (splashHideTimer) {
+        clearTimeout(splashHideTimer);
+        splashHideTimer = null;
+      }
+      if (splashRaf) {
+        cancelAnimationFrame(splashRaf);
+        splashRaf = null;
+      }
+      const splash = document.getElementById('splashScreen');
+      if (splash) {
+        splash.classList.add('hidden');
+      }
+    }
 
     function setSplashVisible(visible, text) {
       const splash = document.getElementById('splashScreen');
@@ -1652,53 +1528,35 @@
       if (!splash) return;
 
       if (visible) {
-        if (splashHideTimer) {
-          clearTimeout(splashHideTimer);
-          splashHideTimer = null;
-        }
+        hideSplashImmediately();
         splash.style.opacity = '1';
         splash.classList.remove('hidden');
-        updateSplashBar(22);
+        updateSplashBar(25);
         startSplashCanvas();
-        clearInterval(splashInterval);
         splashInterval = setInterval(() => {
-          if (splashPct < 86) {
-            updateSplashBar(splashPct + 8);
+          if (splashPct < 88) {
+            updateSplashBar(splashPct + 9);
           }
-        }, 250);
+        }, 220);
       } else {
-        clearInterval(splashInterval);
-        splashInterval = null;
         updateSplashBar(100);
-        if (splashRaf) {
-          cancelAnimationFrame(splashRaf);
-          splashRaf = null;
-        }
-        if (typeof splashCleanup === 'function') {
-          splashCleanup();
-          splashCleanup = null;
-        }
         splash.style.opacity = '0';
-        if (splashHideTimer) clearTimeout(splashHideTimer);
         splashHideTimer = setTimeout(() => {
-          splash.classList.add('hidden');
-          splashHideTimer = null;
-        }, 180);
+          hideSplashImmediately();
+        }, 160);
       }
     }
 
-    function drawStarShape(ctx, cx, cy, spikes, outerR, innerR, rot) {
+    function drawFourStar(ctx, x, y, r, alpha) {
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
+      ctx.translate(x, y);
+      ctx.fillStyle = `rgba(167, 243, 208, ${alpha.toFixed(2)})`;
       ctx.beginPath();
-      for (let i = 0; i < spikes * 2; i++) {
-        const r = (i % 2 === 0) ? outerR : innerR;
-        const ang = (i * Math.PI) / spikes - Math.PI / 2;
-        const x = Math.cos(ang) * r;
-        const y = Math.sin(ang) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.32;
+        const ang = (i * Math.PI) / 4;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
       }
       ctx.closePath();
       ctx.fill();
@@ -1711,300 +1569,131 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      if (splashRaf) cancelAnimationFrame(splashRaf);
-      if (typeof splashCleanup === 'function') splashCleanup();
-
-      let w = 0;
-      let h = 0;
+      let w = 360;
+      let h = 640;
 
       function resize() {
+        w = window.innerWidth || document.documentElement.clientWidth || 360;
+        h = window.innerHeight || document.documentElement.clientHeight || 640;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = canvas.clientWidth || window.innerWidth;
-        h = canvas.clientHeight || window.innerHeight;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
+        canvas.width = Math.max(1, Math.round(w * dpr));
+        canvas.height = Math.max(1, Math.round(h * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       resize();
-      window.addEventListener('resize', resize, { passive: true });
+      const onResize = () => resize();
+      window.addEventListener('resize', onResize, { passive: true });
 
-      // Twinkling stars + shooting sparks matching the illustration palette
-      const stars = Array.from({ length: 75 }, (_, idx) => ({
+      const stars = Array.from({ length: 65 }, (_, i) => ({
         x: Math.random(),
-        y: Math.random() * 0.85,
-        r: idx % 6 === 0 ? 4.5 + Math.random() * 3 : 0.9 + Math.random() * 1.8,
-        isFourPoint: idx % 6 === 0,
+        y: Math.random(),
+        r: i % 5 === 0 ? 5 + Math.random() * 4 : 1 + Math.random() * 2,
+        big: i % 5 === 0,
         phase: Math.random() * Math.PI * 2,
-        speed: 1.2 + Math.random() * 2.4,
-        hue: idx % 3 === 0 ? '110, 231, 183' : (idx % 3 === 1 ? '125, 211, 252' : '240, 249, 255')
+        speed: 1.4 + Math.random() * 2.2
       }));
 
-      const sparks = [];
-      const rocketTrail = [];
       const t0 = performance.now();
 
       function draw(now) {
         const t = (now - t0) * 0.001;
         ctx.clearRect(0, 0, w, h);
 
-        // Deep cosmic space background matching the artwork
-        const bgGrad = ctx.createRadialGradient(w * 0.62, h * 0.28, 24, w * 0.5, h * 0.45, Math.max(w, h) * 0.82);
-        bgGrad.addColorStop(0, '#1e3c72');
-        bgGrad.addColorStop(0.45, '#0c1c3a');
-        bgGrad.addColorStop(1, '#040814');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Soft emerald & indigo nebula glow on the right/top
-        const neb1 = ctx.createRadialGradient(w * 0.76, h * 0.26, 10, w * 0.76, h * 0.26, Math.min(w, h) * 0.42);
-        neb1.addColorStop(0, 'rgba(52, 211, 153, 0.24)');
-        neb1.addColorStop(0.55, 'rgba(56, 189, 248, 0.12)');
-        neb1.addColorStop(1, 'rgba(15, 23, 42, 0)');
-        ctx.fillStyle = neb1;
-        ctx.fillRect(0, 0, w, h);
-
-        // Stars with twinkling & subtle drift
+        // Soft glowing stars around the rocket
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
-          const sx = ((s.x + t * 0.012) % 1) * w;
+          const glow = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          const sx = s.x * w;
           const sy = s.y * h;
-          const pulse = 0.45 + 0.55 * Math.sin(t * s.speed + s.phase);
-          ctx.fillStyle = `rgba(${s.hue}, ${pulse.toFixed(2)})`;
-          if (s.isFourPoint) {
-            drawStarShape(ctx, sx, sy, 4, s.r, s.r * 0.36, t * 0.4 + s.phase);
+          if (s.big) {
+            drawFourStar(ctx, sx, sy, s.r * (0.85 + 0.25 * glow), glow);
           } else {
+            ctx.fillStyle = `rgba(224, 247, 250, ${glow.toFixed(2)})`;
             ctx.beginPath();
             ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // Rotating Earth sphere in lower-left / center-bottom
-        const earthR = Math.min(w, h) * 0.32;
-        const earthX = w * 0.26;
-        const earthY = h * 0.84;
-        const earthRot = t * 0.35;
+        const cx = w * 0.5;
+        const cy = h * 0.44;
+        const scale = Math.max(1.6, Math.min(2.8, Math.min(w, h) / 185));
 
-        // Atmospheric outer glow around Earth
-        const atmo = ctx.createRadialGradient(earthX, earthY, earthR * 0.92, earthX, earthY, earthR * 1.24);
-        atmo.addColorStop(0, 'rgba(110, 231, 183, 0.35)');
-        atmo.addColorStop(0.55, 'rgba(56, 189, 248, 0.16)');
-        atmo.addColorStop(1, 'rgba(16, 185, 129, 0)');
-        ctx.fillStyle = atmo;
-        ctx.beginPath();
-        ctx.arc(earthX, earthY, earthR * 1.24, 0, Math.PI * 2);
-        ctx.fill();
+        // 3D-like axial spin illusion (horizontal foreshortening around vertical axis)
+        const spinPhase = t * 2.2;
+        const cosSpin = Math.cos(spinPhase);
+        const absCos = Math.max(0.28, Math.abs(cosSpin));
+        const rightSideVisible = cosSpin >= 0;
 
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(earthX, earthY, earthR, 0, Math.PI * 2);
-        ctx.clip();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.42);
+        ctx.scale(scale, scale);
 
-        // Ocean gradient
-        const oceanGrad = ctx.createRadialGradient(
-          earthX + earthR * 0.25,
-          earthY - earthR * 0.35,
-          earthR * 0.1,
-          earthX,
-          earthY,
-          earthR * 1.15
-        );
-        oceanGrad.addColorStop(0, '#38bdf8');
-        oceanGrad.addColorStop(0.55, '#0e5a8a');
-        oceanGrad.addColorStop(1, '#072642');
-        ctx.fillStyle = oceanGrad;
-        ctx.fillRect(earthX - earthR, earthY - earthR, earthR * 2, earthR * 2);
-
-        // Rotating green landmasses
-        const continents = [
-          { baseAng: 0.35, yFactor: -0.35, rx: 0.44, ry: 0.24, tilt: -0.25, col: '#6ee7b7' },
-          { baseAng: 1.65, yFactor: 0.12, rx: 0.36, ry: 0.28, tilt: 0.18, col: '#4ade80' },
-          { baseAng: 3.1, yFactor: -0.1, rx: 0.42, ry: 0.22, tilt: -0.15, col: '#86efac' },
-          { baseAng: 4.65, yFactor: 0.25, rx: 0.32, ry: 0.2, tilt: 0.25, col: '#34d399' }
-        ];
-
-        for (let i = 0; i < continents.length; i++) {
-          const c = continents[i];
-          const ang = c.baseAng + earthRot;
-          const x = earthX + Math.sin(ang) * earthR * 0.58;
-          const y = earthY + c.yFactor * earthR;
-          const cosA = Math.cos(ang);
-          if (cosA > -0.35) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(c.tilt);
-            ctx.globalAlpha = Math.max(0.25, Math.min(0.95, (cosA + 0.35) / 1.1));
-            ctx.fillStyle = c.col;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, earthR * c.rx * Math.max(0.2, cosA), earthR * c.ry, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        }
-
-        // Light cloud highlight
-        ctx.fillStyle = 'rgba(240, 249, 255, 0.55)';
-        ctx.beginPath();
-        ctx.ellipse(
-          earthX + Math.sin(earthRot * 1.3 + 0.9) * earthR * 0.45,
-          earthY - earthR * 0.52,
-          earthR * 0.24,
-          earthR * 0.065,
-          -0.2,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-
-        // Rim light highlight along upper-right edge
-        ctx.strokeStyle = 'rgba(167, 243, 208, 0.72)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(earthX, earthY, earthR - 1.5, -Math.PI * 0.65, Math.PI * 0.05);
-        ctx.stroke();
-
-        ctx.restore();
-
-        // Centered logo-style rocket with dynamic motion, tilt, glow ring & trail
-        const rocketX = w * 0.5 + Math.cos(t * 1.45) * Math.min(w, h) * 0.035;
-        const rocketY = h * 0.42 + Math.sin(t * 2.1) * Math.min(w, h) * 0.025;
-        const rocketTilt = -0.58 + Math.sin(t * 1.85) * 0.16;
-
-        // Glowing orbital halo ring centered around the rocket logo
-        ctx.save();
-        ctx.translate(rocketX, rocketY);
-        ctx.rotate(t * 0.55);
-        const logoRingR = Math.min(w, h) * 0.23;
-        const ringGrad = ctx.createLinearGradient(-logoRingR, -logoRingR, logoRingR, logoRingR);
-        ringGrad.addColorStop(0, 'rgba(167, 243, 208, 0.92)');
-        ringGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)');
-        ringGrad.addColorStop(1, 'rgba(110, 231, 183, 0.85)');
-        ctx.strokeStyle = ringGrad;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, logoRingR, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Subtle outer accent arc
-        ctx.strokeStyle = 'rgba(110, 231, 183, 0.24)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, logoRingR * 1.12, -0.4, 2.2);
-        ctx.stroke();
-        ctx.restore();
-
-        // Trail behind rocket nozzle
-        const radAngle = rocketTilt;
-        const tailX = rocketX - Math.cos(radAngle) * 44;
-        const tailY = rocketY - Math.sin(radAngle) * 44;
-        rocketTrail.push({ x: tailX, y: tailY });
-        if (rocketTrail.length > 28) rocketTrail.shift();
-
-        for (let i = 1; i < rocketTrail.length; i++) {
-          const ratio = i / rocketTrail.length;
-          ctx.strokeStyle = `rgba(110, 231, 183, ${(ratio * 0.58).toFixed(2)})`;
-          ctx.lineWidth = Math.max(1.5, ratio * 7.5);
-          ctx.beginPath();
-          ctx.moveTo(rocketTrail[i - 1].x, rocketTrail[i - 1].y);
-          ctx.lineTo(rocketTrail[i].x, rocketTrail[i].y);
-          ctx.stroke();
-        }
-
-        // Spawn glowing stardust sparks
-        if (Math.random() < 0.75) {
-          sparks.push({
-            x: tailX + (Math.random() - 0.5) * 20,
-            y: tailY + (Math.random() - 0.5) * 20,
-            vx: -Math.cos(radAngle) * (1.4 + Math.random() * 2.0) + (Math.random() - 0.5) * 0.9,
-            vy: -Math.sin(radAngle) * (1.4 + Math.random() * 2.0) + (Math.random() - 0.5) * 0.9,
-            life: 1,
-            size: 1.8 + Math.random() * 2.8
-          });
-        }
-
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const sp = sparks[i];
-          sp.x += sp.vx;
-          sp.y += sp.vy;
-          sp.life -= 0.032;
-          if (sp.life <= 0) {
-            sparks.splice(i, 1);
-            continue;
-          }
-          ctx.fillStyle = `rgba(167, 243, 208, ${(sp.life * 0.88).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Enlarged logo-style rocket in the center of the screen
-        ctx.save();
-        ctx.translate(rocketX, rocketY);
-        ctx.rotate(rocketTilt + Math.PI / 2);
-        const rScale = Math.max(1.45, Math.min(2.15, Math.min(w, h) / 235));
-        ctx.scale(rScale, rScale);
-
-        // Mint-emerald plasma flame
-        const flameFlicker = 1 + Math.sin(now * 0.035) * 0.22;
-        const flameGrad = ctx.createLinearGradient(0, 18, 0, 50 * flameFlicker);
+        // Mint-emerald exhaust flame
+        const flicker = 1 + Math.sin(now * 0.035) * 0.2;
+        const flameGrad = ctx.createLinearGradient(0, 20, 0, 54 * flicker);
         flameGrad.addColorStop(0, '#ecfdf5');
-        flameGrad.addColorStop(0.4, '#6ee7b7');
+        flameGrad.addColorStop(0.45, '#6ee7b7');
         flameGrad.addColorStop(0.85, '#10b981');
         flameGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
         ctx.fillStyle = flameGrad;
         ctx.beginPath();
-        ctx.moveTo(-11, 18);
-        ctx.quadraticCurveTo(-15, 33 * flameFlicker, -5, 45 * flameFlicker);
-        ctx.quadraticCurveTo(0, 37 * flameFlicker, 5, 45 * flameFlicker);
-        ctx.quadraticCurveTo(15, 33 * flameFlicker, 11, 18);
+        ctx.moveTo(-10 * absCos, 20);
+        ctx.quadraticCurveTo(0, 54 * flicker, 10 * absCos, 20);
         ctx.closePath();
         ctx.fill();
 
-        // Dark outline & mint-white fuselage
+        // Apply axial rotation foreshortening to the rocket body
+        ctx.save();
+        ctx.scale(absCos, 1);
+
         ctx.lineWidth = 2.6;
         ctx.strokeStyle = '#0f2942';
 
-        // Side fins
-        ctx.fillStyle = '#34d399';
+        // Left & right fins
+        ctx.fillStyle = rightSideVisible ? '#34d399' : '#10b981';
         ctx.beginPath();
-        ctx.moveTo(-11, 6);
-        ctx.quadraticCurveTo(-24, 13, -20, 23);
-        ctx.lineTo(-10, 18);
+        ctx.moveTo(-12, 6);
+        ctx.lineTo(-24, 15);
+        ctx.lineTo(-21, 23);
+        ctx.lineTo(-11, 18);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
+        ctx.fillStyle = rightSideVisible ? '#10b981' : '#34d399';
         ctx.beginPath();
-        ctx.moveTo(11, 6);
-        ctx.quadraticCurveTo(24, 13, 20, 23);
-        ctx.lineTo(10, 18);
+        ctx.moveTo(12, 6);
+        ctx.lineTo(24, 15);
+        ctx.lineTo(21, 23);
+        ctx.lineTo(11, 18);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Main body
-        const bodyGrad = ctx.createLinearGradient(-13, -28, 13, 19);
-        bodyGrad.addColorStop(0, '#ecfdf5');
-        bodyGrad.addColorStop(0.55, '#a7f3d0');
-        bodyGrad.addColorStop(1, '#34d399');
+        // Main rocket body
+        const bodyGrad = ctx.createLinearGradient(-14, 0, 14, 0);
+        bodyGrad.addColorStop(0, rightSideVisible ? '#a7f3d0' : '#34d399');
+        bodyGrad.addColorStop(0.5, '#ecfdf5');
+        bodyGrad.addColorStop(1, rightSideVisible ? '#34d399' : '#a7f3d0');
         ctx.fillStyle = bodyGrad;
         ctx.beginPath();
-        ctx.moveTo(0, -32);
-        ctx.quadraticCurveTo(15, -14, 12, 19);
-        ctx.lineTo(-12, 19);
-        ctx.quadraticCurveTo(-15, -14, 0, -32);
+        ctx.moveTo(0, -34);
+        ctx.quadraticCurveTo(16, -14, 12, 20);
+        ctx.lineTo(-12, 20);
+        ctx.quadraticCurveTo(-16, -14, 0, -34);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Nose cap stripe
-        ctx.fillStyle = '#6ee7b7';
+        // Nose cap
+        ctx.fillStyle = '#34d399';
         ctx.beginPath();
-        ctx.moveTo(0, -32);
-        ctx.quadraticCurveTo(9, -21, 10.5, -16);
+        ctx.moveTo(0, -34);
+        ctx.lineTo(10.5, -16);
         ctx.lineTo(-10.5, -16);
-        ctx.quadraticCurveTo(-9, -21, 0, -32);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -2018,35 +1707,35 @@
 
         ctx.fillStyle = '#e0f2fe';
         ctx.beginPath();
-        ctx.arc(-2, -6, 2.1, 0, Math.PI * 2);
+        ctx.arc(-2, -6, 2, 0, Math.PI * 2);
         ctx.fill();
 
+        ctx.restore();
         ctx.restore();
 
         splashRaf = requestAnimationFrame(draw);
       }
 
       splashRaf = requestAnimationFrame(draw);
-      splashCleanup = () => {
-        window.removeEventListener('resize', resize);
-      };
     }
 
     async function loadData(notify) {
       const statusEl = document.getElementById('syncStatus');
       statusEl.textContent = 'Синхронизация...';
-      if (!state.data) {
-        setSplashVisible(true, 'Выходим на орбиту и загружаем таблицу...');
+      const shouldShowSplash = !state.data;
+      if (shouldShowSplash) {
+        setSplashVisible(true, 'Загружаем рейтинг и статистику...');
       }
-      const safetyTimer = setTimeout(() => {
-        setSplashVisible(false);
-      }, 4500);
+
+      const hardFailSafe = setTimeout(() => {
+        hideSplashImmediately();
+      }, 3500);
 
       try {
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const fetchTimeout = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+        const reqTimer = ctrl ? setTimeout(() => ctrl.abort(), 3200) : null;
         const res = await fetch(state.apiUrl, ctrl ? { signal: ctrl.signal } : undefined);
-        if (fetchTimeout) clearTimeout(fetchTimeout);
+        if (reqTimer) clearTimeout(reqTimer);
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
@@ -2066,8 +1755,10 @@
         statusEl.textContent = 'Ошибка подключения';
         showToast('⚠️ Не удалось загрузить данные: ' + err.message);
       } finally {
-        clearTimeout(safetyTimer);
-        setSplashVisible(false);
+        clearTimeout(hardFailSafe);
+        if (shouldShowSplash) {
+          setSplashVisible(false);
+        }
       }
     }
 
