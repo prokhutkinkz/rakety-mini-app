@@ -2618,32 +2618,56 @@
       const isMyProf = p.name === getMyParticipantName();
       const myWheelBonus = isMyProf ? getMyWheelBonusPoints() : 0;
 
-      let wheelRowAdded = false;
+      function getActionEmoji_(label) {
+        const s = String(label || '').toLowerCase().replace(/ё/g, 'е');
+        if (s.includes('колесо')) return '🎡';
+        if (s.includes('обуч')) return '📚';
+        if (s.includes('контент')) return '🎬';
+        if (s.includes('касан')) return '👋';
+        if (s.includes('предлож')) return '📨';
+        if (s.includes('встреч') || s.includes('зум')) return '🤝';
+        if (s.includes('трёш') || s.includes('треш')) return '🔥';
+        if (s.includes('регистр')) return '🚀';
+        return '✨';
+      }
+
+      function formatRowLabelWithEmoji_(cleanTitle) {
+        const t = String(cleanTitle || '').replace(/^[🎡📚🎬👋📨🤝🔥🚀✨]+\s*/u, '').trim();
+        const em = getActionEmoji_(t);
+        return `${em} ${t}`;
+      }
+
+      let wheelRowIndex = -1;
+      let wheelSheetMaxVal = 0;
       const displayRows = [];
+
       Object.keys(rawActions).forEach(k => {
         const trimmedKey = String(k || '').trim();
-        const isWheelCol = /^🎡?\s*колесо\s*фортуны$/i.test(trimmedKey);
+        const isWheelCol = /^[🎡]?\s*колесо\s*фортуны$/i.test(trimmedKey);
         const isReserve = /^резерв(\s*\d*)?(\b|\s*\()/i.test(trimmedKey);
 
-        if (isWheelCol) {
-          wheelRowAdded = true;
-          const sheetWheelVal = Number(rawActions[k]) || 0;
-          const finalWheelVal = isMyProf ? Math.max(sheetWheelVal, myWheelBonus) : sheetWheelVal;
-          displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal} б.` });
-        } else if (isReserve) {
-          if (!wheelRowAdded) {
-            wheelRowAdded = true;
-            const resVal = Number(rawActions[k]) || 0;
-            const finalWheelVal = isMyProf ? Math.max(resVal, myWheelBonus) : resVal;
-            displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal} б.` });
+        if (isWheelCol || isReserve) {
+          const valNum = Number(rawActions[k]) || 0;
+          wheelSheetMaxVal = Math.max(wheelSheetMaxVal, valNum);
+          if (wheelRowIndex === -1) {
+            wheelRowIndex = displayRows.length;
+            displayRows.push({ label: '🎡 Колесо фортуны', value: '0 б.', isWheel: true });
           }
         } else {
-          displayRows.push({ label: trimmedKey, value: String(Number(rawActions[k]) || 0) });
+          const cleanTitle = trimmedKey.replace(/\s*\([^)]*\)\s*$/g, '').trim() || trimmedKey;
+          displayRows.push({
+            label: formatRowLabelWithEmoji_(cleanTitle),
+            value: String(Number(rawActions[k]) || 0),
+            isWheel: false
+          });
         }
       });
 
-      if (!wheelRowAdded && isMyProf) {
-        displayRows.push({ label: '🎡 Колесо фортуны', value: `${myWheelBonus} б.` });
+      const finalWheelVal = isMyProf ? Math.max(wheelSheetMaxVal, myWheelBonus) : wheelSheetMaxVal;
+      if (wheelRowIndex !== -1) {
+        displayRows[wheelRowIndex].value = `${finalWheelVal} б.`;
+      } else if (isMyProf) {
+        displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal} б.`, isWheel: true });
       }
 
       document.getElementById('profileBreakdown').innerHTML = displayRows.length
