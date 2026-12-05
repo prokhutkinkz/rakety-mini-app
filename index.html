@@ -578,13 +578,12 @@
       background: radial-gradient(circle at 55% 32%, #183668 0%, #09152b 58%, #040914 100%);
       color: #f8fafc;
       overflow: hidden;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      opacity: 1;
+      transition: opacity 0.25s ease;
     }
 
     .splash-screen.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+      display: none !important;
     }
 
     #splashCanvas {
@@ -1644,6 +1643,8 @@
       if (bar) bar.style.width = splashPct + '%';
     }
 
+    let splashHideTimer = null;
+
     function setSplashVisible(visible, text) {
       const splash = document.getElementById('splashScreen');
       const sub = document.getElementById('splashStatusText');
@@ -1651,6 +1652,11 @@
       if (!splash) return;
 
       if (visible) {
+        if (splashHideTimer) {
+          clearTimeout(splashHideTimer);
+          splashHideTimer = null;
+        }
+        splash.style.opacity = '1';
         splash.classList.remove('hidden');
         updateSplashBar(22);
         startSplashCanvas();
@@ -1664,17 +1670,20 @@
         clearInterval(splashInterval);
         splashInterval = null;
         updateSplashBar(100);
-        setTimeout(() => {
+        if (splashRaf) {
+          cancelAnimationFrame(splashRaf);
+          splashRaf = null;
+        }
+        if (typeof splashCleanup === 'function') {
+          splashCleanup();
+          splashCleanup = null;
+        }
+        splash.style.opacity = '0';
+        if (splashHideTimer) clearTimeout(splashHideTimer);
+        splashHideTimer = setTimeout(() => {
           splash.classList.add('hidden');
-          if (splashRaf) {
-            cancelAnimationFrame(splashRaf);
-            splashRaf = null;
-          }
-          if (typeof splashCleanup === 'function') {
-            splashCleanup();
-            splashCleanup = null;
-          }
-        }, 220);
+          splashHideTimer = null;
+        }, 180);
       }
     }
 
@@ -2031,10 +2040,13 @@
       }
       const safetyTimer = setTimeout(() => {
         setSplashVisible(false);
-      }, 6000);
+      }, 4500);
 
       try {
-        const res = await fetch(state.apiUrl);
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const fetchTimeout = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+        const res = await fetch(state.apiUrl, ctrl ? { signal: ctrl.signal } : undefined);
+        if (fetchTimeout) clearTimeout(fetchTimeout);
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
