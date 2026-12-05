@@ -1050,12 +1050,12 @@
       <div class="divider-v"></div>
       <div class="team-stat">
         <div class="team-stat-val" id="teamGoal">—</div>
-        <div class="team-stat-lbl">Цель тура</div>
+        <div class="team-stat-lbl" id="teamGoalLabel">Цель команды</div>
       </div>
     </div>
     <div class="team-progress-wrap">
       <div class="team-progress-meta">
-        <span>Прогресс команды к цели</span>
+        <span id="teamGoalProgressTitle">Прогресс команды к общей цели</span>
         <span id="teamGoalPct">0%</span>
       </div>
       <div class="team-progress-track">
@@ -1248,6 +1248,22 @@
       <div style="display:flex; gap:8px;">
         <button class="secondary-btn" style="flex:1;" onclick="closeConfirmReport()">Вернуться</button>
         <button class="primary-btn" style="flex:1; margin-top:0;" id="confirmSendBtn" onclick="confirmAndSendReport()">🚀 Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ДЕЙСТВИЯ АДМИНА -->
+  <div class="modal-backdrop" id="adminConfirmModal">
+    <div class="modal">
+      <div class="card-title">
+        <span id="adminConfirmTitle">⚠️ Подтверди действие</span>
+        <button class="icon-btn" style="width:32px;height:32px;" onclick="closeAdminConfirm()">✕</button>
+      </div>
+      <div class="admin-note" id="adminConfirmText" style="margin-bottom:12px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="secondary-btn" style="flex:1;" onclick="closeAdminConfirm()">Отмена</button>
+        <button class="primary-btn" style="flex:1; margin-top:0;" id="adminConfirmOkBtn" onclick="executeAdminConfirm()">Подтвердить</button>
       </div>
     </div>
   </div>
@@ -1724,8 +1740,10 @@
         ? (activeList.reduce((s, p) => s + (Number(p.totalPoints) || 0), 0) / activeCount).toFixed(1)
         : '0.0';
 
-      const goalPct = state.data.goalPoints > 0
-        ? Math.min(100, Math.round((Number(state.data.teamTotalPoints || 0) / Number(state.data.goalPoints)) * 100))
+      const perPersonGoalStats = Number(state.data.goalPoints) || 0;
+      const teamGoalTotalStats = perPersonGoalStats * participants.length;
+      const goalPct = teamGoalTotalStats > 0
+        ? Math.min(100, Math.round((Number(state.data.teamTotalPoints || 0) / teamGoalTotalStats) * 100))
         : 0;
 
       document.getElementById('teamStatsKpis').innerHTML = `
@@ -2164,12 +2182,21 @@
 
         state.data = json;
         syncAdminVisibility();
-        document.getElementById('teamPoints').textContent = json.teamTotalPoints;
-        document.getElementById('teamActive').textContent = `${json.activeCount}/${json.totalCount}`;
-        document.getElementById('teamGoal').textContent = json.goalPoints;
+        const perPersonGoal = Number(json.goalPoints) || 0;
+        const memberCount = Number(json.totalCount) || (json.participants ? json.participants.length : 0);
+        const teamGoalTotal = perPersonGoal * memberCount;
+        const teamPtsNum = Number(json.teamTotalPoints || 0);
 
-        const teamPct = json.goalPoints > 0
-          ? Math.min(100, Math.round((Number(json.teamTotalPoints || 0) / Number(json.goalPoints)) * 100))
+        document.getElementById('teamPoints').textContent = teamPtsNum;
+        document.getElementById('teamActive').textContent = `${json.activeCount}/${json.totalCount}`;
+        document.getElementById('teamGoal').textContent = teamGoalTotal;
+        const goalLblEl = document.getElementById('teamGoalLabel');
+        if (goalLblEl) {
+          goalLblEl.textContent = perPersonGoal > 0 ? `Цель тура (${perPersonGoal}/чел.)` : 'Цель тура';
+        }
+
+        const teamPct = teamGoalTotal > 0
+          ? Math.min(100, Math.round((teamPtsNum / teamGoalTotal) * 100))
           : 0;
         const pctEl = document.getElementById('teamGoalPct');
         const fillEl = document.getElementById('teamGoalFill');
@@ -2443,36 +2470,88 @@
       }
     }
 
+    let pendingAdminAction = null;
+
+    function openAdminConfirm(options) {
+      pendingAdminAction = options && typeof options.onConfirm === 'function' ? options.onConfirm : null;
+      const titleEl = document.getElementById('adminConfirmTitle');
+      const textEl = document.getElementById('adminConfirmText');
+      const okBtn = document.getElementById('adminConfirmOkBtn');
+      if (titleEl) titleEl.textContent = (options && options.title) || '⚠️ Подтверди действие';
+      if (textEl) textEl.innerHTML = (options && options.text) || '';
+      if (okBtn) {
+        okBtn.textContent = (options && options.confirmLabel) || 'Подтвердить';
+        okBtn.style.background = (options && options.danger)
+          ? 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)'
+          : 'linear-gradient(135deg, #34d399 0%, #16a34a 100%)';
+        okBtn.style.boxShadow = (options && options.danger)
+          ? '0 10px 22px rgba(185, 28, 28, 0.25)'
+          : '0 10px 22px rgba(22, 163, 74, 0.28)';
+      }
+      const modal = document.getElementById('adminConfirmModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeAdminConfirm() {
+      pendingAdminAction = null;
+      const modal = document.getElementById('adminConfirmModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function executeAdminConfirm() {
+      const fn = pendingAdminAction;
+      closeAdminConfirm();
+      if (typeof fn === 'function') {
+        await fn();
+      }
+    }
+
     async function adminUndoLastReport() {
       const name = document.getElementById('adminPartnerSelect').value;
       if (!name) return;
-      const btn = document.getElementById('adminUndoBtn');
-      btn.disabled = true;
-      try {
-        const json = await callAdminAction('admin_undo_report', { name });
-        showToast('✅ ' + (json.message || 'Отчёт отменён'));
-        await loadData(false);
-      } catch (err) {
-        showToast('⚠️ ' + err.message);
-      } finally {
-        btn.disabled = false;
-      }
+      openAdminConfirm({
+        title: '↩️ Отменить последний отчёт?',
+        text: `Откатить последний отчёт из приложения для участника <strong>${escapeHtml(name)}</strong>? Баллы за этот отчёт будут списаны.`,
+        confirmLabel: 'Да, отменить',
+        danger: true,
+        onConfirm: async () => {
+          const btn = document.getElementById('adminUndoBtn');
+          btn.disabled = true;
+          try {
+            const json = await callAdminAction('admin_undo_report', { name });
+            showToast('✅ ' + (json.message || 'Отчёт отменён'));
+            await loadData(false);
+          } catch (err) {
+            showToast('⚠️ ' + err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
     }
 
     async function adminUnbindTg() {
       const name = document.getElementById('adminPartnerSelect').value;
       if (!name) return;
-      const btn = document.getElementById('adminUnbindBtn');
-      btn.disabled = true;
-      try {
-        const json = await callAdminAction('admin_unbind_tg', { name });
-        showToast('🔓 ' + (json.message || 'Привязка сброшена'));
-        await loadData(false);
-      } catch (err) {
-        showToast('⚠️ ' + err.message);
-      } finally {
-        btn.disabled = false;
-      }
+      openAdminConfirm({
+        title: '🔓 Сбросить привязку Telegram?',
+        text: `Удалить привязку Telegram (столбец T) для участника <strong>${escapeHtml(name)}</strong>? При следующей сдаче отчёта аккаунт привяжется заново.`,
+        confirmLabel: 'Да, сбросить',
+        danger: true,
+        onConfirm: async () => {
+          const btn = document.getElementById('adminUnbindBtn');
+          btn.disabled = true;
+          try {
+            const json = await callAdminAction('admin_unbind_tg', { name });
+            showToast('🔓 ' + (json.message || 'Привязка сброшена'));
+            await loadData(false);
+          } catch (err) {
+            showToast('⚠️ ' + err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
     }
 
     async function adminSaveShieldsStreak() {
@@ -2484,21 +2563,29 @@
         showToast('⚠️ Введи корректные числа (0 или больше)');
         return;
       }
-      const btn = document.getElementById('adminSaveStatsBtn');
-      btn.disabled = true;
-      try {
-        const json = await callAdminAction('admin_set_streak_shields', {
-          name,
-          shields: shieldsVal,
-          streak: streakVal
-        });
-        showToast('💾 ' + (json.message || 'Сохранено'));
-        await loadData(false);
-      } catch (err) {
-        showToast('⚠️ ' + err.message);
-      } finally {
-        btn.disabled = false;
-      }
+      openAdminConfirm({
+        title: '💾 Сохранить щиты и стрик?',
+        text: `Обновить показатели для <strong>${escapeHtml(name)}</strong>: щиты — <strong>${shieldsVal}</strong>, стрик — <strong>${streakVal} дн.</strong>?`,
+        confirmLabel: 'Сохранить',
+        danger: false,
+        onConfirm: async () => {
+          const btn = document.getElementById('adminSaveStatsBtn');
+          btn.disabled = true;
+          try {
+            const json = await callAdminAction('admin_set_streak_shields', {
+              name,
+              shields: shieldsVal,
+              streak: streakVal
+            });
+            showToast('💾 ' + (json.message || 'Сохранено'));
+            await loadData(false);
+          } catch (err) {
+            showToast('⚠️ ' + err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
     }
 
     
