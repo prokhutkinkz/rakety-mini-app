@@ -119,6 +119,116 @@
       transform: scale(0.94);
     }
 
+
+    .maint-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.16);
+    }
+
+    .maint-banner.active {
+      display: flex;
+    }
+
+    .maint-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid rgba(120, 53, 15, 0.25);
+      background: rgba(255, 255, 255, 0.72);
+      color: #78350f;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .maint-close-btn:active {
+      background: #ffffff;
+      transform: scale(0.94);
+    }
+
+    .maint-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.18);
+      border-radius: 15px;
+      padding: 12px 13px;
+    }
+
+    .maint-switch-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f291e;
+    }
+
+    .maint-switch-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .switch-toggle {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.22s;
+      border-radius: 999px;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      transition: 0.22s;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .switch-toggle input:checked + .switch-slider {
+      background: linear-gradient(135deg, #34d399 0%, #16a34a 100%);
+    }
+
+    .switch-toggle input:checked + .switch-slider:before {
+      transform: translateX(22px);
+    }
+
     .team-banner {
       position: relative;
       overflow: hidden;
@@ -1618,6 +1728,11 @@
 
   <div id="toast" class="toast"></div>
 
+  <div id="maintenanceBanner" class="maint-banner" role="status" aria-live="polite">
+    <span>В приложении ведутся тех.работы, возможно временные перебои в работе!</span>
+    <button type="button" class="maint-close-btn" onclick="dismissMaintenanceBanner()" title="Закрыть">✕</button>
+  </div>
+
   <div class="header">
     <div class="brand">
       <div class="brand-logo">🚀</div>
@@ -1793,6 +1908,22 @@
 
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
   <div id="screen-admin" class="screen">
+    <div class="card" id="adminMaintenanceCard">
+      <div class="card-title">
+        <span>🛠️ Технические работы</span>
+      </div>
+      <div class="maint-switch-row">
+        <div>
+          <div class="maint-switch-title">Включить тех.работы</div>
+          <div class="maint-switch-sub">Показывает всем оповещение сверху с возможностью закрыть</div>
+        </div>
+        <label class="switch-toggle" for="adminMaintenanceSwitch">
+          <input type="checkbox" id="adminMaintenanceSwitch" onchange="onAdminMaintenanceToggle(this.checked)" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-title">
         <span>🛡️ Админ-панель</span>
@@ -3534,7 +3665,82 @@
 
         state.data = json;
         syncMonthlySeasonLifecycle(json);
-        syncAdminVisibility();
+    
+    // ==================== ОПОВЕЩЕНИЕ О ТЕХ.РАБОТАХ ====================
+    const MAINT_ENABLED_KEY = 'rakety_maintenance_enabled_v1';
+    const MAINT_DISMISSED_KEY = 'rakety_maintenance_dismissed_v1';
+
+    function getMaintenanceEnabled() {
+      if (state.data && typeof state.data.maintenanceMode === 'boolean') {
+        return state.data.maintenanceMode;
+      }
+      return localStorage.getItem(MAINT_ENABLED_KEY) === '1';
+    }
+
+    function renderMaintenanceBanner() {
+      const banner = document.getElementById('maintenanceBanner');
+      const sw = document.getElementById('adminMaintenanceSwitch');
+      const enabled = getMaintenanceEnabled();
+
+      if (sw) {
+        sw.checked = enabled;
+      }
+
+      if (!banner) return;
+      if (!enabled) {
+        banner.classList.remove('active');
+        return;
+      }
+
+      const dismissed = localStorage.getItem(MAINT_DISMISSED_KEY) === '1';
+      banner.classList.toggle('active', !dismissed);
+    }
+
+    function dismissMaintenanceBanner() {
+      try {
+        localStorage.setItem(MAINT_DISMISSED_KEY, '1');
+      } catch (e) {}
+      const banner = document.getElementById('maintenanceBanner');
+      if (banner) banner.classList.remove('active');
+    }
+
+    async function onAdminMaintenanceToggle(checked) {
+      const isOn = Boolean(checked);
+      try {
+        localStorage.setItem(MAINT_ENABLED_KEY, isOn ? '1' : '0');
+        // Reset per-user dismissal when turning maintenance ON so everyone sees it
+        if (isOn) {
+          localStorage.removeItem(MAINT_DISMISSED_KEY);
+        }
+      } catch (e) {}
+
+      if (state.data) {
+        state.data.maintenanceMode = isOn;
+      }
+      renderMaintenanceBanner();
+
+      // Try syncing to Apps Script backend if supported; ignore network/unknown-action errors gracefully
+      try {
+        if (state.apiUrl && isAdminUser()) {
+          const actor = getCurrentTgActor();
+          await fetch(state.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'admin_set_maintenance',
+              enabled: isOn,
+              adminTgId: actor.id,
+              adminTgUsername: actor.username
+            })
+          });
+        }
+      } catch (e) {}
+
+      showToast(isOn ? '🛠️ Тех.работы включены для всех' : '✅ Тех.работы выключены');
+    }
+
+    syncAdminVisibility();
+    renderMaintenanceBanner();
 
         const sheetHp = Number(json.bossHp || json.goalPoints) || 1000;
         const sheetBossName = String(json.bossName || '').trim() || 'Босс месяца';
@@ -3593,6 +3799,7 @@
         renderStats();
         renderProfile();
         updateWheelUiState();
+        renderMaintenanceBanner();
         checkAndQueueBossVictories();
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
