@@ -941,6 +941,15 @@
     </div>
 
     <div class="card">
+      <div class="card-title">➕ Добавить нового участника</div>
+      <label for="adminNewParticipantInput">Имя и фамилия</label>
+      <input type="text" id="adminNewParticipantInput" placeholder="Например: Алексей Смирнов" />
+      <button class="primary-btn" id="adminAddParticipantBtn" onclick="adminAddParticipant()">
+        ➕ Добавить в команду
+      </button>
+    </div>
+
+    <div class="card">
       <div class="card-title">🧪 Отмена отчёта и привязка Telegram</div>
       <button class="primary-btn" style="margin-top:0;" id="adminUndoBtn" onclick="adminUndoLastReport()">
         ↩️ Отменить последний отчёт участника
@@ -1993,6 +2002,34 @@
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Ошибка выполнения');
       return json;
+    }
+
+    async function adminAddParticipant() {
+      const input = document.getElementById('adminNewParticipantInput');
+      const newName = String(input ? input.value : '').trim();
+      if (!newName) {
+        showToast('⚠️ Введи имя и фамилию участника');
+        return;
+      }
+      const btn = document.getElementById('adminAddParticipantBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Добавляем...';
+      try {
+        const json = await callAdminAction('admin_add_participant', { name: newName });
+        if (input) input.value = '';
+        showToast('✅ ' + (json.message || 'Участник добавлен'));
+        await loadData(false);
+        const adminSel = document.getElementById('adminPartnerSelect');
+        if (adminSel) {
+          adminSel.value = newName;
+          onAdminPartnerChange();
+        }
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '➕ Добавить в команду';
+      }
     }
 
     async function adminUndoLastReport() {
