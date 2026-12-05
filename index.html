@@ -804,32 +804,38 @@
       background: #d97706;
     }
 
-      border-bottom: none;
-    }
-
     .bottom-nav {
       position: fixed;
       bottom: 10px;
       left: 10px;
       right: 10px;
-      max-width: 520px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(22, 163, 74, 0.18);
       border-radius: 22px;
       box-shadow: 0 10px 30px rgba(20, 83, 45, 0.14);
       display: flex;
-      align-items: stretch;
+      flex-direction: row;
+      align-items: center;
       justify-content: space-between;
       padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
       z-index: 50;
       gap: 2px;
     }
 
+    @media (min-width: 560px) {
+      .bottom-nav {
+        left: 50%;
+        right: auto;
+        width: 520px;
+        transform: translateX(-50%);
+      }
+    }
+
     .nav-btn {
-      flex: 1 1 0;
+      flex: 1 1 0%;
+      width: 0;
       min-width: 0;
       border: none;
       background: transparent;
@@ -1542,13 +1548,13 @@
     </div>
 
 
-    <div class="card">
+    <div class="card" id="adminBossCard">
       <div class="card-title">
-        <span>👹 Управление Боссами (Месяц / Неделя)</span>
+        <span>👹 Боссы месяца и недели</span>
         <span class="points-pill" id="adminBossCurrentPill">1000 б.</span>
       </div>
       <div class="admin-note">
-        Создавай несколько активных боссов сразу, меняй их баллы (по умолчанию <strong>1000</strong>) или убирай побеждённых и лишних боссов.
+        Добавляй боссов (по умолчанию <strong>1000</strong> баллов), обновляй их показатели и убирай побеждённых или лишних боссов.
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
         <div>
@@ -1569,14 +1575,14 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
         <button class="secondary-btn" style="width:100%;" id="adminSaveBossBtn" onclick="adminSaveBossSettings()">
-          💾 Обновить выбранного
+          💾 Обновить босса
         </button>
         <button class="primary-btn" style="margin-top:0;" id="adminAddBossBtn" onclick="adminAddNewBoss()">
           ➕ Добавить босса
         </button>
       </div>
       <div class="boss-section-label">
-        <span>Список боссов (можно убрать любого)</span>
+        <span>Список боссов</span>
       </div>
       <div id="adminBossesList"></div>
     </div>
@@ -3575,6 +3581,7 @@
     }
 
     syncAdminVisibility();
+    renderAdminBossManager();
     renderTasks();
     loadData(false);
   </script>
