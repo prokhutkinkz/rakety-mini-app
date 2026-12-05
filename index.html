@@ -542,6 +542,29 @@
     .dot-yellow { background: var(--yellow); }
     .dot-red { background: var(--red); }
     .dot-gray { background: #64748b; }
+      .danger-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      border-radius: 12px;
+      background: rgba(220, 38, 38, 0.08);
+      color: #b91c1c;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .admin-note {
+      background: var(--bg-card-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
   </style>
 </head>
 <body>
@@ -646,6 +669,49 @@
     </div>
   </div>
 
+  <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
+  <div id="screen-admin" class="screen">
+    <div class="card">
+      <div class="card-title">
+        <span>🛡️ Админ-панель</span>
+        <span id="adminTgBadge" style="font-size:12px;color:var(--accent);">ID: —</span>
+      </div>
+      <div class="admin-note">
+        Управление доступно только твоему Telegram-аккаунту. Все действия записываются в «Журнал действий».
+      </div>
+      <label for="adminPartnerSelect">Выбери участника</label>
+      <select id="adminPartnerSelect" onchange="onAdminPartnerChange()"></select>
+      <div id="adminPartnerInfo" class="admin-note" style="margin-top:10px;margin-bottom:0;">—</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧪 Отмена отчёта и привязка Telegram</div>
+      <button class="primary-btn" style="margin-top:0;" id="adminUndoBtn" onclick="adminUndoLastReport()">
+        ↩️ Отменить последний отчёт участника
+      </button>
+      <button class="danger-btn" id="adminUnbindBtn" onclick="adminUnbindTg()">
+        🔓 Сбросить привязку Telegram (столбец T)
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🛡️ Щиты и стрик участника</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label for="adminShieldsInput">Щиты</label>
+          <input type="text" id="adminShieldsInput" placeholder="например, 1" />
+        </div>
+        <div>
+          <label for="adminStreakInput">Стрик (дн.)</label>
+          <input type="text" id="adminStreakInput" placeholder="например, 3" />
+        </div>
+      </div>
+      <button class="primary-btn" id="adminSaveStatsBtn" onclick="adminSaveShieldsStreak()">
+        💾 Сохранить щиты и стрик
+      </button>
+    </div>
+  </div>
+
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-report" onclick="switchTab('report')">
@@ -663,6 +729,10 @@
     <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
       <span class="nav-icon">👤</span>
       <span>Кабинет</span>
+    </button>
+    <button class="nav-btn" id="nav-admin" style="display:none;" onclick="switchTab('admin')">
+      <span class="nav-icon">🛡️</span>
+      <span>Админ</span>
     </button>
   </nav>
 
@@ -814,9 +884,14 @@
     }
 
     function switchTab(tab) {
-      ['report', 'rating', 'stats', 'profile'].forEach(t => {
-        document.getElementById('screen-' + t).classList.toggle('active', t === tab);
-        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      if (tab === 'admin' && !isAdminUser()) {
+        tab = 'report';
+      }
+      ['report', 'rating', 'stats', 'profile', 'admin'].forEach(t => {
+        const scr = document.getElementById('screen-' + t);
+        const nav = document.getElementById('nav-' + t);
+        if (scr) scr.classList.toggle('active', t === tab);
+        if (nav) nav.classList.toggle('active', t === tab);
       });
     }
 
@@ -894,8 +969,11 @@
       const repSel = document.getElementById('partnerSelect');
       const profSel = document.getElementById('profileSelect');
       const statsSel = document.getElementById('statsPartnerSelect');
+      const adminSel = document.getElementById('adminPartnerSelect');
       const prevStatsVal = statsSel ? statsSel.value : '';
+      const prevAdminVal = adminSel ? adminSel.value : '';
       if (statsSel) statsSel.innerHTML = allOptionsHtml;
+      if (adminSel) adminSel.innerHTML = allOptionsHtml;
 
       if (available.length > 0) {
         repSel.innerHTML = `<option value="">— Выбери себя из списка —</option>` + availableOptionsHtml;
@@ -918,6 +996,10 @@
         profSel.value = preferred;
         if (statsSel) {
           statsSel.value = (prevStatsVal && participants.some(p => p.name === prevStatsVal)) ? prevStatsVal : preferred;
+        }
+        if (adminSel) {
+          adminSel.value = (prevAdminVal && participants.some(p => p.name === prevAdminVal)) ? prevAdminVal : preferred;
+          onAdminPartnerChange();
         }
       }
 
@@ -1094,6 +1176,7 @@
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
         state.data = json;
+        syncAdminVisibility();
         document.getElementById('teamPoints').textContent = json.teamTotalPoints;
         document.getElementById('teamActive').textContent = `${json.activeCount}/${json.totalCount}`;
         document.getElementById('teamGoal').textContent = json.goalPoints;
@@ -1200,10 +1283,133 @@
         .replace(/"/g, '&quot;');
     }
 
+    const ADMIN_TG_USERNAME = 'ivan_travel'; // Твой username в Telegram
+
+    function isAdminUser() {
+      const actor = getCurrentTgActor();
+      const allowedUsername = String(ADMIN_TG_USERNAME || '').trim().replace(/^@+/, '').toLowerCase();
+      if (!allowedUsername || !actor.username) return false;
+      return actor.username === allowedUsername;
+    }
+
+    function syncAdminVisibility() {
+      const actor = getCurrentTgActor();
+      const navAdmin = document.getElementById('nav-admin');
+      const badge = document.getElementById('adminTgBadge');
+      if (badge) {
+        badge.textContent = actor.username ? `@${actor.username}` : (actor.id ? `ID: ${actor.id}` : 'не из TG');
+      }
+      const allowed = isAdminUser();
+      if (navAdmin) {
+        navAdmin.style.display = allowed ? 'flex' : 'none';
+      }
+      if (!allowed && document.getElementById('screen-admin').classList.contains('active')) {
+        switchTab('report');
+      }
+    }
+
+    function onAdminPartnerChange() {
+      if (!state.data) return;
+      const sel = document.getElementById('adminPartnerSelect');
+      const info = document.getElementById('adminPartnerInfo');
+      if (!sel || !info) return;
+      const p = state.data.participants.find(x => x.name === sel.value);
+      if (!p) return;
+      const bound = getBoundTg(p);
+      info.innerHTML = `
+        Баллы: <strong>${p.totalPoints}</strong> ·
+        Сегодня: <strong>${isSubmittedToday(p) ? 'сдан' : 'не сдан'}</strong> ·
+        TG: <strong>${bound ? escapeHtml(bound) : 'не привязан'}</strong>
+      `;
+      const shInput = document.getElementById('adminShieldsInput');
+      const stInput = document.getElementById('adminStreakInput');
+      if (shInput) shInput.value = p.shields;
+      if (stInput) stInput.value = p.streak;
+    }
+
+    async function callAdminAction(action, extraPayload) {
+      if (!isAdminUser()) {
+        showToast('⛔ Доступ запрещён');
+        return null;
+      }
+      const actor = getCurrentTgActor();
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({
+          action,
+          adminTgId: actor.id,
+          adminTgUsername: actor.username
+        }, extraPayload || {}))
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Ошибка выполнения');
+      return json;
+    }
+
+    async function adminUndoLastReport() {
+      const name = document.getElementById('adminPartnerSelect').value;
+      if (!name) return;
+      const btn = document.getElementById('adminUndoBtn');
+      btn.disabled = true;
+      try {
+        const json = await callAdminAction('admin_undo_report', { name });
+        showToast('✅ ' + (json.message || 'Отчёт отменён'));
+        await loadData(false);
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function adminUnbindTg() {
+      const name = document.getElementById('adminPartnerSelect').value;
+      if (!name) return;
+      const btn = document.getElementById('adminUnbindBtn');
+      btn.disabled = true;
+      try {
+        const json = await callAdminAction('admin_unbind_tg', { name });
+        showToast('🔓 ' + (json.message || 'Привязка сброшена'));
+        await loadData(false);
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function adminSaveShieldsStreak() {
+      const name = document.getElementById('adminPartnerSelect').value;
+      if (!name) return;
+      const shieldsVal = Number(String(document.getElementById('adminShieldsInput').value || '0').replace(',', '.'));
+      const streakVal = Number(String(document.getElementById('adminStreakInput').value || '0').replace(',', '.'));
+      if (isNaN(shieldsVal) || shieldsVal < 0 || isNaN(streakVal) || streakVal < 0) {
+        showToast('⚠️ Введи корректные числа (0 или больше)');
+        return;
+      }
+      const btn = document.getElementById('adminSaveStatsBtn');
+      btn.disabled = true;
+      try {
+        const json = await callAdminAction('admin_set_streak_shields', {
+          name,
+          shields: shieldsVal,
+          streak: streakVal
+        });
+        showToast('💾 ' + (json.message || 'Сохранено'));
+        await loadData(false);
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function escapeJs(s) {
       return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
+    syncAdminVisibility();
     renderTasks();
     loadData(false);
   </script>
