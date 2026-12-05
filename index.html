@@ -725,6 +725,36 @@
       return `${dd}.${mm}.${yyyy}`;
     }
 
+
+    function getCurrentTgActor() {
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      if (!u) return { username: '', id: '', display: '' };
+      const username = String(u.username || '').trim().replace(/^@+/, '').toLowerCase();
+      const id = u.id ? String(u.id).trim() : '';
+      const display = username ? `@${username}` : (id ? `id:${id}` : (u.first_name || ''));
+      return { username, id, display };
+    }
+
+    function normalizeTgHandle(val) {
+      return String(val || '').trim().replace(/^@+/, '').toLowerCase();
+    }
+
+    function getBoundTg(participant) {
+      if (!participant) return '';
+      return normalizeTgHandle(participant.tgUsername || participant.telegram || participant.tg || '');
+    }
+
+    function canSubmitForParticipant(participant) {
+      if (!participant) return false;
+      const bound = getBoundTg(participant);
+      if (!bound) return true; // если ник не привязан — разрешаем выбор
+      const actor = getCurrentTgActor();
+      if (!actor.username && !actor.id) return false; // открыто не из Telegram — блокируем привязанных
+      if (actor.username && actor.username === bound) return true;
+      if (actor.id && actor.id === bound) return true;
+      return false;
+    }
+
     function isSubmittedToday(participant) {
       if (!participant) return false;
       if (typeof participant.submittedToday === 'boolean') return participant.submittedToday;
@@ -841,7 +871,8 @@
         .join('');
 
       // В форму сдачи отчёта попадают ТОЛЬКО те, кто ещё не отчитался сегодня
-      const available = participants.filter(p => !isSubmittedToday(p));
+      // и привязан к текущему Telegram-аккаунту (или ещё не привязан ни к какому)
+      const available = participants.filter(p => !isSubmittedToday(p) && canSubmitForParticipant(p));
       const availableOptionsHtml = available
         .map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
         .join('');
@@ -918,6 +949,25 @@
       switchTab('profile');
     }
 
+
+    function getActionValue(actions, taskKey) {
+      if (!actions) return 0;
+      if (actions[taskKey] !== undefined) return Number(actions[taskKey]) || 0;
+      const norm = s => String(s || '')
+        .replace(/\(.*?\)/g, '')
+        .split(/\s+[-–—]\s+/)[0]
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/[\s/\\.,:;!?()\-–—]+/g, '');
+      const targetNorm = norm(taskKey);
+      for (const k of Object.keys(actions)) {
+        if (norm(k) === targetNorm || norm(k).startsWith(targetNorm)) {
+          return Number(actions[k]) || 0;
+        }
+      }
+      return 0;
+    }
+
     function renderProfile() {
       if (!state.data) return;
       const name = document.getElementById('profileSelect').value;
@@ -944,12 +994,12 @@
       `;
 
       const actions = p.actions || {};
-      const keys = Object.keys(actions).filter(k => !/^резерв\s*\d*$/i.test(String(k).trim()));
+      const keys = Object.keys(actions).filter(k => !/^резерв(\s*\d*)?(\b|\s*\()/i.test(String(k).trim()));
       document.getElementById('profileBreakdown').innerHTML = keys.length
         ? keys.map(k => `
             <div class="breakdown-row">
               <span>${escapeHtml(k)}</span>
-              <strong>${actions[k]}</strong>
+              <strong>${Number(actions[k]) || 0}</strong>
             </div>
           `).join('')
         : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
@@ -959,15 +1009,16 @@
     function renderStats() {
       if (!state.data) return;
       const participants = state.data.participants || [];
-      const activeList = participants.filter(p => p.lastDate && String(p.lastDate).trim() !== '');
+      const activeList = participants.filter(p => (Number(p.totalPoints) || 0) > 0 || (p.lastDate && String(p.lastDate).trim() !== ''));
       const activeCount = activeList.length;
 
       const avgPoints = activeCount > 0
         ? (activeList.reduce((s, p) => s + (Number(p.totalPoints) || 0), 0) / activeCount).toFixed(1)
         : '0.0';
-      const avgStreak = activeCount > 0
-        ? (activeList.reduce((s, p) => s + (Number(p.streak) || 0), 0) / activeCount).toFixed(1)
-        : '0.0';
+
+      const goalPct = state.data.goalPoints > 0
+        ? Math.min(100, Math.round((Number(state.data.teamTotalPoints || 0) / Number(state.data.goalPoints)) * 100))
+        : 0;
 
       document.getElementById('teamStatsKpis').innerHTML = `
         <div class="kpi-box">
@@ -980,11 +1031,11 @@
         </div>
         <div class="kpi-box">
           <div class="kpi-val">${avgPoints} б.</div>
-          <div class="kpi-lbl">Средний балл (активные)</div>
+          <div class="kpi-lbl">Средний балл на активного</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-val">${avgStreak} дн.</div>
-          <div class="kpi-lbl">Средний стрик (активные)</div>
+          <div class="kpi-val">${goalPct}%</div>
+          <div class="kpi-lbl">Прогресс к цели тура</div>
         </div>
       `;
 
@@ -993,10 +1044,10 @@
       const partner = participants.find(p => p.name === selectedName) || participants[0];
       if (!partner) return;
 
-      const visibleTasks = TASKS.filter(t => !/^резерв\s*\d*$/i.test(t.label));
+      const visibleTasks = TASKS.filter(t => !/^резерв(\s*\d*)?$/i.test(t.label));
       const rowsHtml = visibleTasks.map(t => {
-        const pVal = Number((partner.actions && partner.actions[t.key]) || 0);
-        const activeSum = activeList.reduce((acc, item) => acc + Number((item.actions && item.actions[t.key]) || 0), 0);
+        const pVal = getActionValue(partner.actions, t.key);
+        const activeSum = activeList.reduce((acc, item) => acc + getActionValue(item.actions, t.key), 0);
         const avgVal = activeCount > 0 ? activeSum / activeCount : 0;
 
         let badge = '<span class="badge-mid">В норме 🟡</span>';
@@ -1011,7 +1062,7 @@
             </div>
             <div class="stat-vals">
               <div>Вы: ${pVal}</div>
-              <div style="color:var(--text-muted);font-size:11px;">Среднее: ${avgVal.toFixed(1)}</div>
+              <div style="color:var(--text-muted);font-size:11px;">Среднее на активного: ${avgVal.toFixed(1)} (всего: ${activeSum})</div>
             </div>
           </div>
         `;
@@ -1058,6 +1109,11 @@
         populateSelects(state.data.participants);
         return;
       }
+      if (!canSubmitForParticipant(pObj)) {
+        showToast('⛔ Этот профиль привязан к другому Telegram-аккаунту');
+        populateSelects(state.data.participants);
+        return;
+      }
 
       const hasAny = Object.values(state.counts).some(v => v > 0);
       if (!hasAny) {
@@ -1069,9 +1125,8 @@
       btn.disabled = true;
       btn.textContent = '⏳ Отправка...';
 
-      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
-        ? tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name
-        : '';
+      const actor = getCurrentTgActor();
+      const tgUser = actor.username || actor.display || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.first_name : '');
 
       try {
         const res = await fetch(state.apiUrl, {
@@ -1081,7 +1136,9 @@
             action: 'submit_report',
             name,
             items: state.counts,
-            tgUser
+            tgUser,
+            tgUsername: actor.username,
+            tgId: actor.id
           })
         });
         const json = await res.json();
