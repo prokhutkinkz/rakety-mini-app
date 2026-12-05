@@ -2643,8 +2643,6 @@
         : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
     }
 
-    function getActiveBossObj()
-
     function getActiveBossObj() {
       const store = ensureBossStore();
       const currentList = store.viewType === 'week' ? store.weekBosses : store.monthBosses;
