@@ -1478,43 +1478,45 @@
 
         ctx.restore();
 
-        // Orbiting stylized rocket + glowing ring & trail
-        const orbitCenterX = w * 0.52;
-        const orbitCenterY = h * 0.41;
-        const orbitRx = Math.min(w, h) * 0.27;
-        const orbitRy = Math.min(w, h) * 0.17;
-        const flightAngle = -0.78 + Math.sin(t * 1.15) * 0.26 + t * 0.55;
+        // Centered logo-style rocket with dynamic motion, tilt, glow ring & trail
+        const rocketX = w * 0.5 + Math.cos(t * 1.45) * Math.min(w, h) * 0.035;
+        const rocketY = h * 0.42 + Math.sin(t * 2.1) * Math.min(w, h) * 0.025;
+        const rocketTilt = -0.58 + Math.sin(t * 1.85) * 0.16;
 
-        const rocketX = orbitCenterX + Math.cos(flightAngle) * orbitRx * 0.35;
-        const rocketY = orbitCenterY + Math.sin(flightAngle) * orbitRy * 0.45 - Math.sin(t * 1.8) * 10;
-        const rocketTilt = -0.58 + Math.sin(t * 2.1) * 0.14;
-
-        // Glowing orbital halo ring behind rocket
+        // Glowing orbital halo ring centered around the rocket logo
         ctx.save();
         ctx.translate(rocketX, rocketY);
-        ctx.rotate(rocketTilt + 0.58);
-        const ringGrad = ctx.createLinearGradient(-44, -44, 44, 44);
-        ringGrad.addColorStop(0, 'rgba(167, 243, 208, 0.85)');
-        ringGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.35)');
-        ringGrad.addColorStop(1, 'rgba(110, 231, 183, 0.75)');
+        ctx.rotate(t * 0.55);
+        const logoRingR = Math.min(w, h) * 0.23;
+        const ringGrad = ctx.createLinearGradient(-logoRingR, -logoRingR, logoRingR, logoRingR);
+        ringGrad.addColorStop(0, 'rgba(167, 243, 208, 0.92)');
+        ringGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)');
+        ringGrad.addColorStop(1, 'rgba(110, 231, 183, 0.85)');
         ctx.strokeStyle = ringGrad;
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.arc(0, 0, Math.min(w, h) * 0.125, 0, Math.PI * 2);
+        ctx.arc(0, 0, logoRingR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Subtle outer accent arc
+        ctx.strokeStyle = 'rgba(110, 231, 183, 0.24)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, logoRingR * 1.12, -0.4, 2.2);
         ctx.stroke();
         ctx.restore();
 
         // Trail behind rocket nozzle
         const radAngle = rocketTilt;
-        const tailX = rocketX - Math.cos(radAngle) * 26;
-        const tailY = rocketY - Math.sin(radAngle) * 26;
+        const tailX = rocketX - Math.cos(radAngle) * 44;
+        const tailY = rocketY - Math.sin(radAngle) * 44;
         rocketTrail.push({ x: tailX, y: tailY });
-        if (rocketTrail.length > 26) rocketTrail.shift();
+        if (rocketTrail.length > 28) rocketTrail.shift();
 
         for (let i = 1; i < rocketTrail.length; i++) {
           const ratio = i / rocketTrail.length;
-          ctx.strokeStyle = `rgba(110, 231, 183, ${(ratio * 0.55).toFixed(2)})`;
-          ctx.lineWidth = Math.max(1.2, ratio * 5.5);
+          ctx.strokeStyle = `rgba(110, 231, 183, ${(ratio * 0.58).toFixed(2)})`;
+          ctx.lineWidth = Math.max(1.5, ratio * 7.5);
           ctx.beginPath();
           ctx.moveTo(rocketTrail[i - 1].x, rocketTrail[i - 1].y);
           ctx.lineTo(rocketTrail[i].x, rocketTrail[i].y);
@@ -1522,14 +1524,14 @@
         }
 
         // Spawn glowing stardust sparks
-        if (Math.random() < 0.7) {
+        if (Math.random() < 0.75) {
           sparks.push({
-            x: tailX + (Math.random() - 0.5) * 14,
-            y: tailY + (Math.random() - 0.5) * 14,
-            vx: -Math.cos(radAngle) * (1.2 + Math.random() * 1.8) + (Math.random() - 0.5) * 0.8,
-            vy: -Math.sin(radAngle) * (1.2 + Math.random() * 1.8) + (Math.random() - 0.5) * 0.8,
+            x: tailX + (Math.random() - 0.5) * 20,
+            y: tailY + (Math.random() - 0.5) * 20,
+            vx: -Math.cos(radAngle) * (1.4 + Math.random() * 2.0) + (Math.random() - 0.5) * 0.9,
+            vy: -Math.sin(radAngle) * (1.4 + Math.random() * 2.0) + (Math.random() - 0.5) * 0.9,
             life: 1,
-            size: 1.5 + Math.random() * 2.5
+            size: 1.8 + Math.random() * 2.8
           });
         }
 
@@ -1542,22 +1544,22 @@
             sparks.splice(i, 1);
             continue;
           }
-          ctx.fillStyle = `rgba(167, 243, 208, ${(sp.life * 0.85).toFixed(2)})`;
+          ctx.fillStyle = `rgba(167, 243, 208, ${(sp.life * 0.88).toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Stylized rocket in the artwork's mint-emerald & white palette
+        // Enlarged logo-style rocket in the center of the screen
         ctx.save();
         ctx.translate(rocketX, rocketY);
         ctx.rotate(rocketTilt + Math.PI / 2);
-        const rScale = Math.max(0.85, Math.min(1.25, Math.min(w, h) / 390));
+        const rScale = Math.max(1.45, Math.min(2.15, Math.min(w, h) / 235));
         ctx.scale(rScale, rScale);
 
         // Mint-emerald plasma flame
         const flameFlicker = 1 + Math.sin(now * 0.035) * 0.22;
-        const flameGrad = ctx.createLinearGradient(0, 18, 0, 48 * flameFlicker);
+        const flameGrad = ctx.createLinearGradient(0, 18, 0, 50 * flameFlicker);
         flameGrad.addColorStop(0, '#ecfdf5');
         flameGrad.addColorStop(0.4, '#6ee7b7');
         flameGrad.addColorStop(0.85, '#10b981');
@@ -1565,9 +1567,9 @@
         ctx.fillStyle = flameGrad;
         ctx.beginPath();
         ctx.moveTo(-11, 18);
-        ctx.quadraticCurveTo(-15, 32 * flameFlicker, -5, 44 * flameFlicker);
-        ctx.quadraticCurveTo(0, 36 * flameFlicker, 5, 44 * flameFlicker);
-        ctx.quadraticCurveTo(15, 32 * flameFlicker, 11, 18);
+        ctx.quadraticCurveTo(-15, 33 * flameFlicker, -5, 45 * flameFlicker);
+        ctx.quadraticCurveTo(0, 37 * flameFlicker, 5, 45 * flameFlicker);
+        ctx.quadraticCurveTo(15, 33 * flameFlicker, 11, 18);
         ctx.closePath();
         ctx.fill();
 
