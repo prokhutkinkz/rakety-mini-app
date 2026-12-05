@@ -565,9 +565,156 @@
       line-height: 1.45;
     }
 
+  
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, #1d4ed8 0%, #0f172a 48%, #060b16 100%);
+      color: #f8fafc;
+      overflow: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 22%, rgba(255,255,255,0.9), transparent),
+        radial-gradient(1.5px 1.5px at 28% 72%, rgba(167,243,208,0.85), transparent),
+        radial-gradient(2px 2px at 42% 16%, rgba(255,255,255,0.8), transparent),
+        radial-gradient(1.5px 1.5px at 63% 34%, rgba(255,255,255,0.9), transparent),
+        radial-gradient(2px 2px at 78% 18%, rgba(110,231,183,0.9), transparent),
+        radial-gradient(1.5px 1.5px at 85% 66%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(2px 2px at 54% 82%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1.5px 1.5px at 21% 48%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(2px 2px at 91% 41%, rgba(167,243,208,0.85), transparent);
+      animation: starDrift 9s linear infinite;
+      opacity: 0.9;
+    }
+
+    @keyframes starDrift {
+      0% { transform: translateY(-24px); }
+      100% { transform: translateY(24px); }
+    }
+
+    .splash-orbit {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(82, 190, 128, 0.24) 0%, rgba(34, 160, 91, 0.06) 68%, transparent 100%);
+      border: 1px solid rgba(110, 231, 183, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 0 40px rgba(34, 197, 94, 0.25);
+    }
+
+    .splash-rocket-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: rocketFloat 1.6s ease-in-out infinite alternate;
+    }
+
+    .splash-rocket {
+      font-size: 52px;
+      transform: rotate(-45deg);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+    }
+
+    .splash-flame {
+      width: 12px;
+      height: 22px;
+      margin-top: -4px;
+      border-radius: 50% 50% 70% 70%;
+      background: linear-gradient(180deg, #fef08a 0%, #f97316 55%, rgba(239, 68, 68, 0) 100%);
+      animation: flamePulse 0.22s ease-in-out infinite alternate;
+    }
+
+    @keyframes rocketFloat {
+      0% { transform: translateY(4px) translateX(-2px); }
+      100% { transform: translateY(-7px) translateX(2px); }
+    }
+
+    @keyframes flamePulse {
+      0% { transform: scaleY(0.85) scaleX(0.95); opacity: 0.85; }
+      100% { transform: scaleY(1.2) scaleX(1.08); opacity: 1; }
+    }
+
+    .splash-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      text-align: center;
+      position: relative;
+    }
+
+    .splash-subtitle {
+      font-size: 13px;
+      color: #bbf7d0;
+      text-align: center;
+      max-width: 280px;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .splash-progress-track {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .splash-progress-bar {
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4ade80, #22c55e, #a7f3d0);
+      animation: splashBarMove 1.3s ease-in-out infinite;
+    }
+
+    @keyframes splashBarMove {
+      0% { transform: translateX(-110%); width: 55%; }
+      50% { width: 75%; }
+      100% { transform: translateX(220%); width: 55%; }
+    }
+
   </style>
 </head>
 <body>
+  <div id="splashScreen" class="splash-screen" aria-hidden="true">
+    <div class="splash-stars"></div>
+    <div class="splash-orbit">
+      <div class="splash-rocket-wrap">
+        <div class="splash-rocket">🚀</div>
+        <div class="splash-flame"></div>
+      </div>
+    </div>
+    <div class="splash-title">РАКЕТЫ</div>
+    <div class="splash-subtitle" id="splashStatusText">Выходим на орбиту и подтягиваем данные команды...</div>
+    <div class="splash-progress-track">
+      <div class="splash-progress-bar"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <div class="header">
@@ -580,7 +727,7 @@
     </div>
     <div class="header-actions">
       <button class="icon-btn" onclick="loadData(true)" title="Обновить">🔄</button>
-      <button class="icon-btn" onclick="openSettings()" title="Настройки">⚙️</button>
+      <button class="icon-btn" id="settingsBtn" style="display:none;" onclick="openSettings()" title="Настройки">⚙️</button>
     </div>
   </div>
 
@@ -1167,9 +1314,26 @@
       document.getElementById('statsComparisonList').innerHTML = rowsHtml;
     }
 
+    function setSplashVisible(visible, text) {
+      const splash = document.getElementById('splashScreen');
+      const splashText = document.getElementById('splashStatusText');
+      if (text && splashText) {
+        splashText.textContent = text;
+      }
+      if (!splash) return;
+      if (visible) {
+        splash.classList.remove('hidden');
+      } else {
+        splash.classList.add('hidden');
+      }
+    }
+
     async function loadData(notify) {
       const statusEl = document.getElementById('syncStatus');
       statusEl.textContent = 'Синхронизация...';
+      if (!state.data) {
+        setSplashVisible(true, 'Ракета стартует... Загружаем рейтинг и стрики');
+      }
       try {
         const res = await fetch(state.apiUrl);
         const json = await res.json();
@@ -1190,6 +1354,8 @@
       } catch (err) {
         statusEl.textContent = 'Ошибка подключения';
         showToast('⚠️ Не удалось загрузить данные: ' + err.message);
+      } finally {
+        setSplashVisible(false);
       }
     }
 
@@ -1255,6 +1421,10 @@
     }
 
     function openSettings() {
+      if (!isAdminUser()) {
+        showToast('⛔ Доступно только администратору');
+        return;
+      }
       document.getElementById('apiUrlInput').value = state.apiUrl;
       document.getElementById('settingsModal').classList.add('open');
     }
@@ -1268,6 +1438,7 @@
     }
 
     function saveSettings() {
+      if (!isAdminUser()) return;
       const url = document.getElementById('apiUrlInput').value.trim() || DEFAULT_API_URL;
       state.apiUrl = url;
       localStorage.setItem('rakety_api_url', url);
@@ -1302,6 +1473,10 @@
       const allowed = isAdminUser();
       if (navAdmin) {
         navAdmin.style.display = allowed ? 'flex' : 'none';
+      }
+      const settingsBtn = document.getElementById('settingsBtn');
+      if (settingsBtn) {
+        settingsBtn.style.display = allowed ? 'flex' : 'none';
       }
       if (!allowed && document.getElementById('screen-admin').classList.contains('active')) {
         switchTab('report');
