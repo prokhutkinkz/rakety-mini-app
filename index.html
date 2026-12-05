@@ -1187,10 +1187,6 @@
       align-items: center;
     }
 
-      background: #16a34a;
-      color: #ffffff;
-    }
-
     .admin-note {
       background: #f2faf5;
       border: 1px solid rgba(22, 163, 74, 0.12);
@@ -2749,8 +2745,10 @@
         }
         saveLocalBosses(state.bossStore);
 
-        const activeBoss = getActiveBossObj();
-        const bossHpMax = Number(activeBoss ? activeBoss.hp : sheetHp) || 1000;
+        const store = ensureBossStore();
+        const currentList = store.viewType === 'week' ? store.weekBosses : store.monthBosses;
+        const primaryBoss = currentList.find(b => !isBossDefeated(b, Number(json.teamTotalPoints || 0))) || currentList[0];
+        const bossHpMax = Number(primaryBoss ? primaryBoss.hp : sheetHp) || 1000;
         const teamPtsNum = Number(json.teamTotalPoints || 0);
 
         document.getElementById('teamPoints').textContent = teamPtsNum;
@@ -2774,7 +2772,7 @@
         const adminBossNameInput = document.getElementById('adminBossNameInput');
         if (adminBossPill) adminBossPill.textContent = `${bossHpMax} б.`;
         if (adminBossHpInput) adminBossHpInput.value = bossHpMax;
-        if (adminBossNameInput) adminBossNameInput.value = activeBoss ? activeBoss.name : sheetBossName;
+        if (adminBossNameInput) adminBossNameInput.value = primaryBoss ? primaryBoss.name : sheetBossName;
 
         statusEl.textContent = `Обновлено: ${json.updatedAt}`;
 
