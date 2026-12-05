@@ -747,9 +747,23 @@
     function canSubmitForParticipant(participant) {
       if (!participant) return false;
       const bound = getBoundTg(participant);
-      if (!bound) return true; // если ник не привязан — разрешаем выбор
       const actor = getCurrentTgActor();
-      if (!actor.username && !actor.id) return false; // открыто не из Telegram — блокируем привязанных
+      const allParticipants = (state.data && state.data.participants) || [];
+
+      // Если у текущего Telegram-аккаунта уже есть привязанный профиль, показываем/разрешаем только его
+      if (actor.username || actor.id) {
+        const myBoundProfiles = allParticipants.filter(p => {
+          const b = getBoundTg(p);
+          if (!b) return false;
+          return (actor.username && b === actor.username) || (actor.id && b === actor.id);
+        });
+        if (myBoundProfiles.length > 0) {
+          return myBoundProfiles.some(p => p.name === participant.name);
+        }
+      }
+
+      if (!bound) return true; // если профиль ещё не привязан — разрешаем первичную привязку
+      if (!actor.username && !actor.id) return false;
       if (actor.username && actor.username === bound) return true;
       if (actor.id && actor.id === bound) return true;
       return false;
