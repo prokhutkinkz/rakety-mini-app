@@ -239,6 +239,42 @@
       gap: 8px;
     }
 
+
+    .report-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clear-draft-btn {
+      border: 1px solid rgba(22, 163, 74, 0.22);
+      background: #f3faf6;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .clear-draft-btn:active {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .draft-notice {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 1px solid rgba(22, 163, 74, 0.2);
+      color: #15803d;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     .points-pill {
       background: #dcfce7;
       color: #15803d;
@@ -405,6 +441,83 @@
       transform: scale(0.98);
     }
 
+
+
+    .share-result-btn {
+      background: #ffffff;
+      color: var(--green);
+      border: 1.5px solid rgba(22, 163, 74, 0.35);
+      margin-top: 12px;
+    }
+    .share-result-btn:active {
+      background: #dcfce7;
+      transform: scale(0.98);
+    }
+
+    .screenshot-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 300;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .screenshot-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .screenshot-canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 5/8;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      overflow: hidden;
+      background: #ffffff;
+      transform: scale(0.92);
+      transition: transform 0.35s ease;
+    }
+
+    .screenshot-overlay.open .screenshot-canvas-wrap {
+      transform: scale(1);
+    }
+
+    #screenshotCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .screenshot-actions {
+      margin-top: 24px;
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .screenshot-actions .primary-btn {
+      margin-top: 0;
+      flex: 2;
+    }
+
+    .screenshot-actions .secondary-btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
     .primary-btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
@@ -419,6 +532,56 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+
+    .rating-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .rating-toolbar .search-box {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .jump-me-btn {
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(22, 163, 74, 0.28);
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+
+    .jump-me-btn:active {
+      transform: scale(0.96);
+    }
+
+    .rank-item.is-my-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      border: 1.5px solid rgba(22, 163, 74, 0.48);
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.14);
+    }
+
+    .my-card-tag {
+      display: inline-flex;
+      align-items: center;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
 
     .search-box {
@@ -713,6 +876,50 @@
       margin-top: 10px;
     }
 
+
+    .confirm-list {
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.14);
+      border-radius: 15px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(22, 163, 74, 0.1);
+      font-size: 13px;
+    }
+
+    .confirm-row:last-child {
+      border-bottom: none;
+    }
+
+    .confirm-pts {
+      color: var(--accent);
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .confirm-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #dcfce7;
+      border: 1px solid rgba(22, 163, 74, 0.24);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f291e;
+    }
+
     .admin-note {
       background: #f2faf5;
       border: 1px solid rgba(22, 163, 74, 0.12);
@@ -862,12 +1069,16 @@
     <div class="card">
       <div class="card-title">
         <span>📝 Ежедневный отчёт</span>
-        <span id="previewPoints" class="points-pill">+0 б.</span>
+        <div class="report-header-actions">
+          <button type="button" class="clear-draft-btn" id="clearDraftBtn" onclick="clearReportDraft(true)" style="display:none;">Очистить</button>
+          <span id="previewPoints" class="points-pill">+0 б.</span>
+        </div>
       </div>
       <label for="partnerSelect">Кто сдаёт отчёт (показаны только те, кто ещё не отчитался сегодня)</label>
       <select id="partnerSelect" onchange="onPartnerChange()">
         <option value="">Загрузка списка...</option>
       </select>
+      <div class="draft-notice" id="draftNotice">💾 Черновик сохранён автоматически — значения не пропадут при закрытии.</div>
     </div>
 
     <div class="card" id="tasksCard">
@@ -889,8 +1100,11 @@
 
   <!-- ЭКРАН 2: РЕЙТИНГ -->
   <div id="screen-rating" class="screen">
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="🔍 Поиск участника..." oninput="renderRating()" />
+    <div class="rating-toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 Поиск участника..." oninput="renderRating()" />
+      </div>
+      <button type="button" class="jump-me-btn" id="jumpToMeBtn" onclick="scrollToMyRatingCard()" style="display:none;">📍 Моё место</button>
     </div>
     <div id="ratingList"></div>
   </div>
@@ -1017,6 +1231,27 @@
     </div>
   </div>
 
+
+  <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ОТЧЁТА -->
+  <div class="modal-backdrop" id="confirmReportModal">
+    <div class="modal">
+      <div class="card-title">
+        <span>📋 Проверь отчёт перед отправкой</span>
+        <button class="icon-btn" style="width:32px;height:32px;" onclick="closeConfirmReport()">✕</button>
+      </div>
+      <div class="admin-note" id="confirmPartnerLine" style="margin-bottom:10px;"></div>
+      <div class="confirm-list" id="confirmItemsList"></div>
+      <div class="confirm-total">
+        <span>Итого за сегодня:</span>
+        <span id="confirmTotalPoints" style="color:var(--accent);">+0 б.</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="secondary-btn" style="flex:1;" onclick="closeConfirmReport()">Вернуться</button>
+        <button class="primary-btn" style="flex:1; margin-top:0;" id="confirmSendBtn" onclick="confirmAndSendReport()">🚀 Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwiu4pC-3g19SQeBlngVwteCXcQ5M5D7K-L_xrzFPaKiHDpNCdYcrAtS3iX4I-5JO1f7A/exec';
 
@@ -1030,10 +1265,58 @@
       { key: 'Регистрация', label: 'Регистрация', points: 100 }
     ];
 
+    const DRAFT_STORAGE_KEY = 'rakety_report_draft_v1';
+
+    function loadSavedDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !parsed.counts) return {};
+        const validKeys = new Set(TASKS.map(t => t.key));
+        const cleanCounts = {};
+        Object.keys(parsed.counts).forEach(k => {
+          const val = Number(parsed.counts[k]);
+          if (validKeys.has(k) && !isNaN(val) && val > 0) {
+            cleanCounts[k] = Math.floor(val);
+          }
+        });
+        return cleanCounts;
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveReportDraft() {
+      try {
+        const hasAny = Object.values(state.counts || {}).some(v => Number(v) > 0);
+        if (!hasAny) {
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
+          return;
+        }
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+          counts: state.counts,
+          partner: state.selectedPartner || '',
+          savedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function clearReportDraft(notify) {
+      state.counts = {};
+      try {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch (e) {}
+      renderTasks();
+      if (notify) {
+        showToast('🧹 Черновик отчёта очищен');
+      }
+    }
+
     let state = {
       apiUrl: localStorage.getItem('rakety_api_url') || DEFAULT_API_URL,
       selectedPartner: localStorage.getItem('rakety_selected_partner') || '',
-      counts: {},
+      counts: loadSavedDraft(),
       data: null
     };
 
@@ -1132,20 +1415,32 @@
     function changeCount(key, delta) {
       const cur = state.counts[key] || 0;
       const next = Math.max(0, cur + delta);
-      state.counts[key] = next;
+      if (next > 0) {
+        state.counts[key] = next;
+      } else {
+        delete state.counts[key];
+      }
       const el = document.getElementById('cnt-' + key);
       if (el) el.textContent = next;
       const row = document.getElementById('row-' + key);
       if (row) row.classList.toggle('has-val', next > 0);
+      saveReportDraft();
       updatePreviewPoints();
     }
 
     function updatePreviewPoints() {
       let sum = 0;
+      let hasAny = false;
       TASKS.forEach(t => {
-        sum += (state.counts[t.key] || 0) * t.points;
+        const cnt = state.counts[t.key] || 0;
+        if (cnt > 0) hasAny = true;
+        sum += cnt * t.points;
       });
       document.getElementById('previewPoints').textContent = `+${Number(sum.toFixed(1))} б.`;
+      const clearBtn = document.getElementById('clearDraftBtn');
+      const draftNotice = document.getElementById('draftNotice');
+      if (clearBtn) clearBtn.style.display = hasAny ? 'inline-block' : 'none';
+      if (draftNotice) draftNotice.style.display = hasAny ? 'block' : 'none';
     }
 
     function switchTab(tab) {
@@ -1197,6 +1492,7 @@
       if (val) {
         state.selectedPartner = val;
         localStorage.setItem('rakety_selected_partner', val);
+        saveReportDraft();
         const profSel = document.getElementById('profileSelect');
         if (profSel) {
           profSel.value = val;
@@ -1269,20 +1565,67 @@
       updateReportAvailability();
     }
 
+    function getMyParticipantName() {
+      const participants = (state.data && state.data.participants) || [];
+      const actor = getCurrentTgActor();
+      if (actor.username || actor.id) {
+        const matched = participants.find(p => {
+          const b = getBoundTg(p);
+          if (!b) return false;
+          return (actor.username && b === actor.username) || (actor.id && b === actor.id);
+        });
+        if (matched) return matched.name;
+      }
+      if (state.selectedPartner && participants.some(p => p.name === state.selectedPartner)) {
+        return state.selectedPartner;
+      }
+      return '';
+    }
+
+    function scrollToMyRatingCard() {
+      const myName = getMyParticipantName();
+      if (!myName) {
+        showToast('ℹ️ Сначала выбери или привяжи свой профиль');
+        return;
+      }
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl && searchEl.value.trim() !== '') {
+        searchEl.value = '';
+        renderRating();
+      }
+      const cards = document.querySelectorAll('#ratingList .rank-item.is-my-card');
+      const targetCard = cards[0];
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast(`📍 Твоя карточка: ${myName}`);
+      } else {
+        showToast('ℹ️ Карточка не найдена в текущем списке');
+      }
+    }
+
     function renderRating() {
       if (!state.data) return;
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const myName = getMyParticipantName();
       const list = state.data.participants.filter(p => p.name.toLowerCase().includes(q));
+
+      const jumpBtn = document.getElementById('jumpToMeBtn');
+      if (jumpBtn) {
+        const hasMyInList = Boolean(myName) && list.some(p => p.name === myName);
+        jumpBtn.style.display = hasMyInList ? 'inline-flex' : 'none';
+      }
 
       document.getElementById('ratingList').innerHTML = list.map(p => {
         const rankClass = p.rank === 1 ? 'rank-1' : p.rank === 2 ? 'rank-2' : p.rank === 3 ? 'rank-3' : '';
         const dotClass = getStatusDotClass(p.lastDate);
         const todayBadge = isSubmittedToday(p) ? '<span>✅ Сегодня сдан</span>' : '';
+        const isMine = Boolean(myName) && p.name === myName;
+        const myTag = isMine ? '<span class="my-card-tag">ВЫ</span>' : '';
         return `
-          <div class="rank-item" onclick="openPartnerProfile('${escapeJs(p.name)}')">
+          <div class="rank-item ${isMine ? 'is-my-card' : ''}" onclick="openPartnerProfile('${escapeJs(p.name)}')">
             <div class="rank-pos ${rankClass}">#${p.rank}</div>
             <div class="rank-main">
-              <div class="rank-name"><span class="status-dot ${dotClass}"></span>${escapeHtml(p.name)}</div>
+              <div class="rank-name"><span class="status-dot ${dotClass}"></span>${escapeHtml(p.name)}${myTag}</div>
               <div class="rank-meta">
                 <span>🔥 ${p.streak} дн.</span>
                 <span>🛡️ ${p.shields}</span>
@@ -1350,6 +1693,14 @@
           <div class="kpi-lbl">Защитные щиты</div>
         </div>
       `;
+      const isMyProfile = p.name === getMyParticipantName();
+      if (isMyProfile) {
+        document.getElementById('profileKpis').insertAdjacentHTML('beforeend', `
+          <button class="primary-btn secondary-btn share-result-btn" onclick="prepareAndShareResult()">
+            🖼️ Поделиться красивой картинкой
+          </button>
+        `);
+      }
 
       const actions = p.actions || {};
       const keys = Object.keys(actions).filter(k => !/^резерв(\s*\d*)?(\b|\s*\()/i.test(String(k).trim()));
@@ -1841,34 +2192,88 @@
       }
     }
 
-    async function submitReport() {
+    function validateReportBeforeConfirm() {
       const name = document.getElementById('partnerSelect').value;
       if (!name) {
         showToast('⚠️ Выбери своё имя из списка');
-        return;
+        return null;
       }
 
       const pObj = state.data && state.data.participants.find(p => p.name === name);
       if (isSubmittedToday(pObj)) {
         showToast('⚠️ Отчёт за сегодня уже отправлен!');
         populateSelects(state.data.participants);
-        return;
+        return null;
       }
       if (!canSubmitForParticipant(pObj)) {
         showToast('⛔ Этот профиль привязан к другому Telegram-аккаунту');
         populateSelects(state.data.participants);
-        return;
+        return null;
       }
 
-      const hasAny = Object.values(state.counts).some(v => v > 0);
-      if (!hasAny) {
+      const selectedTasks = TASKS.filter(t => (state.counts[t.key] || 0) > 0);
+      if (selectedTasks.length === 0) {
         showToast('⚠️ Отметь хотя бы одно действие');
+        return null;
+      }
+
+      return { name, selectedTasks };
+    }
+
+    function submitReport() {
+      const checked = validateReportBeforeConfirm();
+      if (!checked) return;
+
+      let totalPts = 0;
+      const rowsHtml = checked.selectedTasks.map(t => {
+        const cnt = state.counts[t.key] || 0;
+        const pts = Number((cnt * t.points).toFixed(1));
+        totalPts += pts;
+        return `
+          <div class="confirm-row">
+            <span>${escapeHtml(t.label)} × <strong>${cnt}</strong></span>
+            <span class="confirm-pts">+${pts} б.</span>
+          </div>
+        `;
+      }).join('');
+
+      const partnerEl = document.getElementById('confirmPartnerLine');
+      const listEl = document.getElementById('confirmItemsList');
+      const totalEl = document.getElementById('confirmTotalPoints');
+
+      if (partnerEl) {
+        partnerEl.innerHTML = `Участник: <strong>${escapeHtml(checked.name)}</strong> · Дата: <strong>${escapeHtml(getTodayDdMmYyyy())}</strong>`;
+      }
+      if (listEl) listEl.innerHTML = rowsHtml;
+      if (totalEl) totalEl.textContent = `+${Number(totalPts.toFixed(1))} б.`;
+
+      const modal = document.getElementById('confirmReportModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeConfirmReport() {
+      const modal = document.getElementById('confirmReportModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function confirmAndSendReport() {
+      const checked = validateReportBeforeConfirm();
+      if (!checked) {
+        closeConfirmReport();
         return;
       }
 
+      const name = checked.name;
       const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.textContent = '⏳ Отправка...';
+      const confirmBtn = document.getElementById('confirmSendBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Отправка...';
+      }
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = '⏳ Отправка...';
+      }
 
       const actor = getCurrentTgActor();
       const tgUser = actor.username || actor.display || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.first_name : '');
@@ -1889,16 +2294,22 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Ошибка сохранения');
 
-        state.counts = {};
-        renderTasks();
+        closeConfirmReport();
+        clearReportDraft(false);
         showToast('🚀 ' + (json.message || 'Отчёт принят!'));
         await loadData(false);
         switchTab('rating');
       } catch (err) {
         showToast('⚠️ Ошибка: ' + err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = '🚀 Отправить отчёт';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🚀 Отправить отчёт';
+        }
+        if (confirmBtn) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = '🚀 Подтвердить';
+        }
       }
     }
 
@@ -2090,6 +2501,116 @@
       }
     }
 
+    
+
+    async function prepareAndShareResult() {
+      const name = document.getElementById('profileSelect').value;
+      const p = state.data.participants.find(x => x.name === name);
+      if (!p) return;
+
+      const overlay = document.getElementById('screenshotOverlay');
+      overlay.classList.add('open');
+      await drawResultImage(p);
+
+      if (tg && tg.isVersionAtLeast('6.4') && tg.shareStory) {
+         // If we could convert canvas to Blob and then File, we'd use it.
+         // For now, we'll show download option.
+      }
+    }
+
+    function closeScreenshotOverlay() {
+      const overlay = document.getElementById('screenshotOverlay');
+      overlay.classList.remove('open');
+    }
+
+    function downloadScreenshot() {
+        const canvas = document.getElementById('screenshotCanvas');
+        const link = document.createElement('a');
+        link.download = `Rakety_Result_${state.data.todayDate}.png`;
+        link.href = canvas.toDataURL('image/png').replace('image/png', 'image/octet-stream');
+        link.click();
+    }
+
+    function drawResultImage(p) {
+      return new Promise((resolve) => {
+        const canvas = document.getElementById('screenshotCanvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = 380;
+        const h = 608;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#16a34a');
+        bg.addColorStop(1, '#15803d');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.beginPath();
+        ctx.arc(w * 0.85, h * 0.12, w * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(w * 0.15, h * 0.88, w * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+
+        ctx.font = '800 44px SF Pro Display, Inter, sans-serif';
+        ctx.fillText('РАКЕТЫ', w / 2, h * 0.15);
+
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fillText('РЕЗУЛЬТАТ ТУРА', w / 2, h * 0.20);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 10;
+        ctx.beginPath();
+        ctx.arc(w / 2, h * 0.42, 70, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        ctx.font = '800 60px Inter, sans-serif';
+        ctx.fillStyle = '#15803d';
+        ctx.fillText('#' + p.rank, w / 2, h * 0.445);
+
+        ctx.font = '700 24px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(p.name, w / 2, h * 0.55);
+
+        ctx.font = '800 40px Inter, sans-serif';
+        ctx.fillText(p.totalPoints + ' баллов', w / 2, h * 0.62);
+
+        const statY = h * 0.73;
+        const drawStat = (val, lbl, x) => {
+            ctx.font = '800 32px Inter, sans-serif';
+            ctx.fillText(val, x, statY);
+            ctx.font = '600 14px Inter, sans-serif';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+            ctx.fillText(lbl, x, statY + 20);
+            ctx.fillStyle = '#ffffff';
+        }
+        drawStat('🔥 ' + p.streak, 'Дней', w * 0.25);
+        drawStat('🎯 ' + p.progressPct + '%', 'Цель', w * 0.5);
+        drawStat('🛡️ ' + p.shields, 'Щиты', w * 0.75);
+
+        ctx.font = '600 16px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fillText('Тур: ' + state.data.tourDates, w / 2, h * 0.85);
+
+        ctx.font = '500 12px Inter, sans-serif';
+        ctx.fillText('Присоединяйся к команде Ракеты!', w / 2, h * 0.93);
+
+        resolve();
+      });
+    }
+
     function escapeJs(s) {
       return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
@@ -2098,5 +2619,17 @@
     renderTasks();
     loadData(false);
   </script>
+
+
+  <!-- ЭКРАН ШЕРИНГА КАРТИНКИ -->
+  <div class="screenshot-overlay" id="screenshotOverlay">
+    <div class="screenshot-canvas-wrap">
+      <canvas id="screenshotCanvas"></canvas>
+    </div>
+    <div class="screenshot-actions">
+      <button class="primary-btn" onclick="downloadScreenshot()">📥 Скачать</button>
+      <button class="secondary-btn" onclick="closeScreenshotOverlay()">Закрыть</button>
+    </div>
+  </div>
 </body>
 </html>
