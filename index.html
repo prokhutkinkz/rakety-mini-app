@@ -1076,6 +1076,121 @@
       margin-top: 2px;
     }
 
+
+    .boss-mode-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #f2faf5;
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(22, 163, 74, 0.14);
+    }
+
+    .boss-mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .boss-mode-btn.active {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .boss-list-item {
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.14);
+      border-radius: 15px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .boss-list-item.is-active {
+      background: #ecfdf5;
+      border-color: rgba(22, 163, 74, 0.42);
+    }
+
+    .boss-list-item.is-defeated {
+      opacity: 0.78;
+    }
+
+    .boss-list-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f291e;
+    }
+
+    .boss-list-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .boss-select-btn {
+      border: 1px solid rgba(22, 163, 74, 0.28);
+      background: #dcfce7;
+      color: #15803d;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .boss-select-btn.active {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .boss-action-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .boss-del-btn {
+      border: 1px solid rgba(220, 38, 38, 0.28);
+      background: rgba(220, 38, 38, 0.08);
+      color: #b91c1c;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .boss-del-btn:active {
+      background: rgba(220, 38, 38, 0.18);
+    }
+
+    .boss-section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 10px 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+      background: #16a34a;
+      color: #ffffff;
+    }
+
     .admin-note {
       background: #f2faf5;
       border: 1px solid rgba(22, 163, 74, 0.12);
@@ -1266,47 +1381,21 @@
   </div>
 
 
-  <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОСС МЕСЯЦА -->
+  <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОССЫ -->
   <div id="screen-quests" class="screen">
-    <div class="boss-card">
-      <div class="boss-header">
-        <div class="boss-avatar" id="bossAvatar">👹</div>
-        <div>
-          <div class="boss-badge" id="bossStatusBadge">⚔️ Босс месяца</div>
-          <div class="boss-name" id="bossTitleName">Босс месяца</div>
-        </div>
-      </div>
-
-      <div class="boss-hp-wrap">
-        <div class="boss-hp-meta">
-          <span id="bossHpLabel">Осталось здоровья (HP)</span>
-          <span class="boss-hp-nums" id="bossHpNums">1000 / 1000 б.</span>
-        </div>
-        <div class="boss-hp-track">
-          <div class="boss-hp-fill" id="bossHpFill"></div>
-        </div>
-      </div>
-
-      <div class="boss-stats-grid">
-        <div class="boss-stat-box">
-          <div class="boss-stat-val" id="bossDamageDone">0 б.</div>
-          <div class="boss-stat-lbl">Нанесено урона командой</div>
-        </div>
-        <div class="boss-stat-box">
-          <div class="boss-stat-val" id="bossMyContribution">0 б.</div>
-          <div class="boss-stat-lbl">Твой вклад в победу</div>
-        </div>
-      </div>
+    <div class="boss-mode-tabs">
+      <button type="button" class="boss-mode-btn active" id="bossTab-month" onclick="setBossViewType('month')">🗓️ Боссы месяца</button>
+      <button type="button" class="boss-mode-btn" id="bossTab-week" onclick="setBossViewType('week')">⚡ Недельные боссы</button>
     </div>
+
+    <div id="activeBossesContainer"></div>
 
     <div class="card">
       <div class="card-title">
-        <span>⚔️ Как победить Босса месяца</span>
-        <span class="points-pill" id="bossQuestGoalPill">Цель: 1000 б.</span>
+        <span>🏆 Побеждённые боссы</span>
+        <span class="points-pill" id="defeatedBossCount">0</span>
       </div>
-      <div class="admin-note" style="margin-bottom:0;" id="bossDescriptionText">
-        Каждый балл, который участники команды зарабатывают за ежедневные действия, наносит урон Боссу месяца и приближает общую победу!
-      </div>
+      <div id="defeatedBossesList"></div>
     </div>
   </div>
 
@@ -1367,25 +1456,41 @@
 
     <div class="card">
       <div class="card-title">
-        <span>👹 Босс месяца (Цель тура)</span>
+        <span>👹 Управление Боссами (Месяц / Неделя)</span>
         <span class="points-pill" id="adminBossCurrentPill">1000 б.</span>
       </div>
       <div class="admin-note">
-        Задаёт здоровье Босса месяца и общую цель тура. Значение сохраняется в таблицу (лист «Настройки», ячейка G16).
+        Создавай несколько активных боссов сразу, меняй их баллы (по умолчанию <strong>1000</strong>) или убирай побеждённых и лишних боссов.
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
         <div>
-          <label for="adminBossHpInput">Баллы Босса (HP)</label>
-          <input type="text" id="adminBossHpInput" placeholder="например, 1000" />
+          <label for="adminBossTypeSelect">Тип босса</label>
+          <select id="adminBossTypeSelect" onchange="renderAdminBossManager()">
+            <option value="month">🗓️ Босс месяца</option>
+            <option value="week">⚡ Недельный босс</option>
+          </select>
         </div>
         <div>
-          <label for="adminBossNameInput">Имя Босса</label>
-          <input type="text" id="adminBossNameInput" placeholder="Босс месяца" />
+          <label for="adminBossHpInput">Баллы Босса (HP)</label>
+          <input type="text" id="adminBossHpInput" placeholder="1000" value="1000" />
         </div>
       </div>
-      <button class="primary-btn" id="adminSaveBossBtn" onclick="adminSaveBossSettings()">
-        💾 Сохранить Босса месяца
-      </button>
+      <div style="margin-bottom:8px;">
+        <label for="adminBossNameInput">Название босса</label>
+        <input type="text" id="adminBossNameInput" placeholder="Например: Босс месяца / Недельный рейд" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <button class="secondary-btn" style="width:100%;" id="adminSaveBossBtn" onclick="adminSaveBossSettings()">
+          💾 Обновить выбранного
+        </button>
+        <button class="primary-btn" style="margin-top:0;" id="adminAddBossBtn" onclick="adminAddNewBoss()">
+          ➕ Добавить босса
+        </button>
+      </div>
+      <div class="boss-section-label">
+        <span>Список боссов (можно убрать любого)</span>
+      </div>
+      <div id="adminBossesList"></div>
     </div>
 
     <div class="card">
@@ -1558,11 +1663,48 @@
       }
     }
 
+    const BOSS_STORE_KEY = 'rakety_bosses_v1';
+
+    function loadLocalBosses() {
+      try {
+        const raw = localStorage.getItem(BOSS_STORE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalBosses(store) {
+      try {
+        localStorage.setItem(BOSS_STORE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function getDefaultBossStore(sheetHp, sheetName) {
+      const hp = Number(sheetHp) || 1000;
+      const bName = String(sheetName || '').trim() || 'Босс месяца';
+      return {
+        viewType: 'month',
+        activeMonthId: 'month-1',
+        activeWeekId: 'week-1',
+        monthBosses: [
+          { id: 'month-1', name: bName, hp: hp, createdAt: getTodayDdMmYyyy() }
+        ],
+        weekBosses: [
+          { id: 'week-1', name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy() }
+        ]
+      };
+    }
+
     let state = {
       apiUrl: localStorage.getItem('rakety_api_url') || DEFAULT_API_URL,
       selectedPartner: localStorage.getItem('rakety_selected_partner') || '',
       counts: loadSavedDraft(),
-      data: null
+      data: null,
+      bossStore: loadLocalBosses()
     };
 
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -1959,57 +2101,181 @@
         : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
     }
 
+    function ensureBossStore() {
+      const hp = Number((state.data && (state.data.bossHp || state.data.goalPoints)) || 1000) || 1000;
+      const nm = String((state.data && state.data.bossName) || 'Босс месяца').trim() || 'Босс месяца';
+      if (!state.bossStore) {
+        state.bossStore = getDefaultBossStore(hp, nm);
+      }
+      if (!Array.isArray(state.bossStore.monthBosses)) {
+        state.bossStore.monthBosses = [{ id: 'month-1', name: nm, hp: hp, createdAt: getTodayDdMmYyyy() }];
+      }
+      if (!Array.isArray(state.bossStore.weekBosses)) {
+        state.bossStore.weekBosses = [{ id: 'week-1', name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy() }];
+      }
+      return state.bossStore;
+    }
+
+    function setBossViewType(type) {
+      const store = ensureBossStore();
+      store.viewType = type === 'week' ? 'week' : 'month';
+      saveLocalBosses(store);
+      const mBtn = document.getElementById('bossTab-month');
+      const wBtn = document.getElementById('bossTab-week');
+      if (mBtn) mBtn.classList.toggle('active', store.viewType === 'month');
+      if (wBtn) wBtn.classList.toggle('active', store.viewType === 'week');
+      renderQuests();
+    }
+
+    function isBossDefeated(boss, teamPoints) {
+      const hp = Number(boss && boss.hp) || 1000;
+      return hp > 0 && Number(teamPoints || 0) >= hp;
+    }
+
     function renderQuests() {
       if (!state.data) return;
-      const bossMax = Number(state.data.bossHp || state.data.goalPoints) || 1000;
-      const bossTitle = String(state.data.bossName || 'Босс месяца').trim() || 'Босс месяца';
+      const store = ensureBossStore();
+      const mode = store.viewType === 'week' ? 'week' : 'month';
+      const list = mode === 'week' ? store.weekBosses : store.monthBosses;
       const damage = Number(state.data.teamTotalPoints || 0);
-      const remainingHp = Math.max(0, Number((bossMax - damage).toFixed(1)));
-      const hpPctLeft = bossMax > 0 ? Math.max(0, Math.min(100, Math.round((remainingHp / bossMax) * 100))) : 0;
-      const isDefeated = damage >= bossMax && bossMax > 0;
-
-      const avatarEl = document.getElementById('bossAvatar');
-      const badgeEl = document.getElementById('bossStatusBadge');
-      const titleEl = document.getElementById('bossTitleName');
-      const hpLabelEl = document.getElementById('bossHpLabel');
-      const hpNumsEl = document.getElementById('bossHpNums');
-      const hpFillEl = document.getElementById('bossHpFill');
-      const dmgEl = document.getElementById('bossDamageDone');
-      const myContribEl = document.getElementById('bossMyContribution');
-      const pillEl = document.getElementById('bossQuestGoalPill');
-      const descEl = document.getElementById('bossDescriptionText');
-
-      if (avatarEl) {
-        avatarEl.textContent = isDefeated ? '🏆' : '👹';
-        avatarEl.classList.toggle('defeated', isDefeated);
-      }
-      if (badgeEl) {
-        badgeEl.textContent = isDefeated ? '🎉 Босс побеждён!' : '⚔️ Босс месяца';
-        badgeEl.classList.toggle('defeated', isDefeated);
-      }
-      if (titleEl) titleEl.textContent = bossTitle;
-      if (hpLabelEl) hpLabelEl.textContent = isDefeated ? 'Босс повержен командой!' : 'Осталось здоровья (HP)';
-      if (hpNumsEl) {
-        hpNumsEl.textContent = `${remainingHp} / ${bossMax} б.`;
-        hpNumsEl.classList.toggle('defeated', isDefeated);
-      }
-      if (hpFillEl) {
-        hpFillEl.style.width = `${isDefeated ? 100 : hpPctLeft}%`;
-        hpFillEl.classList.toggle('defeated', isDefeated);
-      }
-      if (dmgEl) dmgEl.textContent = `${damage} б.`;
-      if (pillEl) pillEl.textContent = `Цель: ${bossMax} б.`;
-
       const myName = getMyParticipantName();
       const myObj = myName ? (state.data.participants || []).find(p => p.name === myName) : null;
-      if (myContribEl) {
-        myContribEl.textContent = myObj ? `${myObj.totalPoints} б.` : '0 б.';
+      const myPts = myObj ? myObj.totalPoints : 0;
+
+      const activeBosses = list.filter(b => !isBossDefeated(b, damage));
+      const defeatedBosses = list.filter(b => isBossDefeated(b, damage));
+
+      const activeContainer = document.getElementById('activeBossesContainer');
+      if (activeContainer) {
+        if (activeBosses.length === 0) {
+          activeContainer.innerHTML = `
+            <div class="card">
+              <div class="card-title">🎉 Все боссы этого раздела побеждены!</div>
+              <div class="admin-note" style="margin-bottom:0;">
+                Добавь нового босса в админ-панели, чтобы продолжить командный рейд.
+              </div>
+            </div>
+          `;
+        } else {
+          activeContainer.innerHTML = activeBosses.map(b => {
+            const bossMax = Number(b.hp) || 1000;
+            const remainingHp = Math.max(0, Number((bossMax - damage).toFixed(1)));
+            const hpPctLeft = bossMax > 0 ? Math.max(0, Math.min(100, Math.round((remainingHp / bossMax) * 100))) : 0;
+            const badgeText = mode === 'week' ? '⚡ Недельный босс' : '⚔️ Босс месяца';
+            const avatarEmoji = mode === 'week' ? '⚡' : '👹';
+            return `
+              <div class="boss-card">
+                <div class="boss-header">
+                  <div class="boss-avatar">${avatarEmoji}</div>
+                  <div>
+                    <div class="boss-badge">${badgeText}</div>
+                    <div class="boss-name">${escapeHtml(b.name)}</div>
+                  </div>
+                </div>
+
+                <div class="boss-hp-wrap">
+                  <div class="boss-hp-meta">
+                    <span>Осталось здоровья (HP)</span>
+                    <span class="boss-hp-nums">${remainingHp} / ${bossMax} б.</span>
+                  </div>
+                  <div class="boss-hp-track">
+                    <div class="boss-hp-fill" style="width:${hpPctLeft}%"></div>
+                  </div>
+                </div>
+
+                <div class="boss-stats-grid">
+                  <div class="boss-stat-box">
+                    <div class="boss-stat-val">${damage} б.</div>
+                    <div class="boss-stat-lbl">Урон команды</div>
+                  </div>
+                  <div class="boss-stat-box">
+                    <div class="boss-stat-val">${myPts} б.</div>
+                    <div class="boss-stat-lbl">Твой вклад</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       }
-      if (descEl) {
-        descEl.textContent = isDefeated
-          ? `Команда набрала ${damage} б. и одолела «${bossTitle}» (${bossMax} б.)! Лидер может задать нового Босса в админ-панели или таблице.`
-          : `Каждый балл, который участники команды зарабатывают за ежедневные действия, наносит урон «${bossTitle}». Осталось снять ${remainingHp} б. до общей победы!`;
+
+      const defeatedCountEl = document.getElementById('defeatedBossCount');
+      const defeatedListEl = document.getElementById('defeatedBossesList');
+      if (defeatedCountEl) defeatedCountEl.textContent = String(defeatedBosses.length);
+      if (defeatedListEl) {
+        if (defeatedBosses.length === 0) {
+          defeatedListEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Пока нет побеждённых боссов</div>`;
+        } else {
+          defeatedListEl.innerHTML = defeatedBosses.map(b => `
+            <div class="boss-list-item is-defeated">
+              <div>
+                <div class="boss-list-title">🏆 ${escapeHtml(b.name)}</div>
+                <div class="boss-list-sub">Побеждён · Цель была: ${Number(b.hp) || 1000} б.</div>
+              </div>
+              <span class="points-pill">Победа</span>
+            </div>
+          `).join('');
+        }
       }
+
+      renderAdminBossManager();
+    }
+
+    function renderAdminBossManager() {
+      const container = document.getElementById('adminBossesList');
+      if (!container) return;
+      const store = ensureBossStore();
+      const typeSel = document.getElementById('adminBossTypeSelect');
+      const bossType = (typeSel && typeSel.value === 'week') ? 'week' : 'month';
+      const list = bossType === 'week' ? store.weekBosses : store.monthBosses;
+      const damage = Number((state.data && state.data.teamTotalPoints) || 0);
+
+      if (!list || list.length === 0) {
+        container.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Боссов этого типа пока нет</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(b => {
+        const defeated = isBossDefeated(b, damage);
+        return `
+          <div class="boss-list-item ${defeated ? 'is-defeated' : 'is-active'}">
+            <div>
+              <div class="boss-list-title">${escapeHtml(b.name)} ${defeated ? '🏆' : '⚔️'}</div>
+              <div class="boss-list-sub">${Number(b.hp) || 1000} б. · ${defeated ? 'Побеждён' : 'Активен'}</div>
+            </div>
+            <div class="boss-action-row">
+              <button type="button" class="boss-del-btn" onclick="adminRemoveBoss('${bossType}', '${escapeJs(b.id)}')">
+                🗑️ Убрать
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adminRemoveBoss(bossType, bossId) {
+      const store = ensureBossStore();
+      const list = bossType === 'week' ? store.weekBosses : store.monthBosses;
+      const target = list.find(b => b.id === bossId);
+      if (!target) return;
+
+      openAdminConfirm({
+        title: '🗑️ Убрать босса?',
+        text: `Удалить босса <strong>${escapeHtml(target.name)}</strong> (${Number(target.hp) || 1000} б.) из списка?`,
+        confirmLabel: 'Да, убрать',
+        danger: true,
+        onConfirm: async () => {
+          const updated = list.filter(b => b.id !== bossId);
+          if (bossType === 'week') {
+            store.weekBosses = updated;
+          } else {
+            store.monthBosses = updated;
+          }
+          saveLocalBosses(store);
+          showToast('🗑️ Босс убран: ' + target.name);
+          renderQuests();
+        }
+      });
     }
 
     function renderStats() {
@@ -2463,7 +2729,28 @@
 
         state.data = json;
         syncAdminVisibility();
-        const bossHpMax = Number(json.bossHp || json.goalPoints) || 1000;
+        const sheetHp = Number(json.bossHp || json.goalPoints) || 1000;
+        const sheetBossName = String(json.bossName || '').trim() || 'Босс месяца';
+        if (!state.bossStore) {
+          state.bossStore = getDefaultBossStore(sheetHp, sheetBossName);
+        } else {
+          if (!Array.isArray(state.bossStore.monthBosses) || state.bossStore.monthBosses.length === 0) {
+            state.bossStore.monthBosses = [{ id: 'month-1', name: sheetBossName, hp: sheetHp, createdAt: json.todayDate || getTodayDdMmYyyy() }];
+          } else {
+            const activeM = state.bossStore.monthBosses.find(b => b.id === state.bossStore.activeMonthId) || state.bossStore.monthBosses[0];
+            if (activeM && json.bossHp !== undefined) {
+              activeM.hp = sheetHp;
+              if (json.bossName) activeM.name = sheetBossName;
+            }
+          }
+          if (!Array.isArray(state.bossStore.weekBosses) || state.bossStore.weekBosses.length === 0) {
+            state.bossStore.weekBosses = [{ id: 'week-1', name: 'Недельный босс', hp: 1000, createdAt: json.todayDate || getTodayDdMmYyyy() }];
+          }
+        }
+        saveLocalBosses(state.bossStore);
+
+        const activeBoss = getActiveBossObj();
+        const bossHpMax = Number(activeBoss ? activeBoss.hp : sheetHp) || 1000;
         const teamPtsNum = Number(json.teamTotalPoints || 0);
 
         document.getElementById('teamPoints').textContent = teamPtsNum;
@@ -2487,7 +2774,7 @@
         const adminBossNameInput = document.getElementById('adminBossNameInput');
         if (adminBossPill) adminBossPill.textContent = `${bossHpMax} б.`;
         if (adminBossHpInput) adminBossHpInput.value = bossHpMax;
-        if (adminBossNameInput) adminBossNameInput.value = json.bossName || 'Босс месяца';
+        if (adminBossNameInput) adminBossNameInput.value = activeBoss ? activeBoss.name : sheetBossName;
 
         statusEl.textContent = `Обновлено: ${json.updatedAt}`;
 
@@ -2732,25 +3019,92 @@
     async function adminSaveBossSettings() {
       const hpRaw = String(document.getElementById('adminBossHpInput').value || '').replace(',', '.').trim();
       const hpVal = Number(hpRaw);
-      const bossName = String(document.getElementById('adminBossNameInput').value || '').trim() || 'Босс месяца';
+      const bossType = (document.getElementById('adminBossTypeSelect') && document.getElementById('adminBossTypeSelect').value) || 'month';
+      const defaultTitle = bossType === 'week' ? 'Недельный босс' : 'Босс месяца';
+      const bossName = String(document.getElementById('adminBossNameInput').value || '').trim() || defaultTitle;
       if (isNaN(hpVal) || hpVal <= 0) {
         showToast('⚠️ Введи корректное количество баллов Босса (больше 0)');
         return;
       }
       openAdminConfirm({
-        title: '👹 Обновить Босса месяца?',
-        text: `Установить для <strong>${escapeHtml(bossName)}</strong> здоровье (цель тура) в <strong>${hpVal} баллов</strong>? Значение обновится в таблице и во всём приложении.`,
+        title: '💾 Обновить босса?',
+        text: `Обновить босса <strong>${escapeHtml(bossName)}</strong> (${bossType === 'week' ? 'недельный' : 'месяца'}) на <strong>${hpVal} баллов</strong>?`,
         confirmLabel: 'Сохранить',
         danger: false,
         onConfirm: async () => {
           const btn = document.getElementById('adminSaveBossBtn');
           btn.disabled = true;
           try {
-            const json = await callAdminAction('admin_set_boss', {
-              bossHp: hpVal,
-              bossName: bossName
-            });
-            showToast('👹 ' + (json.message || 'Босс месяца обновлён'));
+            const store = ensureBossStore();
+            const list = bossType === 'week' ? store.weekBosses : store.monthBosses;
+            if (list.length > 0) {
+              list[0].name = bossName;
+              list[0].hp = hpVal;
+            } else {
+              list.push({ id: `${bossType}-${Date.now()}`, name: bossName, hp: hpVal, createdAt: getTodayDdMmYyyy() });
+            }
+            store.viewType = bossType;
+            saveLocalBosses(store);
+
+            if (bossType === 'month') {
+              await callAdminAction('admin_set_boss', {
+                bossHp: hpVal,
+                bossName: bossName
+              });
+            }
+            showToast('💾 Босс обновлён: ' + bossName + ' (' + hpVal + ' б.)');
+            await loadData(false);
+          } catch (err) {
+            showToast('⚠️ ' + err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
+    }
+
+    async function adminAddNewBoss() {
+      const hpRaw = String(document.getElementById('adminBossHpInput').value || '').replace(',', '.').trim();
+      const hpVal = Number(hpRaw) || 1000;
+      const bossType = (document.getElementById('adminBossTypeSelect') && document.getElementById('adminBossTypeSelect').value) || 'month';
+      const baseTitle = bossType === 'week' ? 'Недельный босс' : 'Босс месяца';
+      const bossName = String(document.getElementById('adminBossNameInput').value || '').trim() || baseTitle;
+      if (isNaN(hpVal) || hpVal <= 0) {
+        showToast('⚠️ Введи корректное количество баллов (больше 0)');
+        return;
+      }
+      openAdminConfirm({
+        title: '➕ Добавить нового босса?',
+        text: `Добавить босса <strong>${escapeHtml(bossName)}</strong> (${bossType === 'week' ? 'недельный' : 'месяца'}) на <strong>${hpVal} баллов</strong>? Он появится в списке активных боссов.`,
+        confirmLabel: 'Добавить',
+        danger: false,
+        onConfirm: async () => {
+          const btn = document.getElementById('adminAddBossBtn');
+          btn.disabled = true;
+          try {
+            const store = ensureBossStore();
+            const newId = `${bossType}-${Date.now()}`;
+            const newBoss = {
+              id: newId,
+              name: bossName,
+              hp: hpVal,
+              createdAt: getTodayDdMmYyyy()
+            };
+            if (bossType === 'week') {
+              store.weekBosses.unshift(newBoss);
+            } else {
+              store.monthBosses.unshift(newBoss);
+            }
+            store.viewType = bossType;
+            saveLocalBosses(store);
+
+            if (bossType === 'month') {
+              await callAdminAction('admin_set_boss', {
+                bossHp: hpVal,
+                bossName: bossName
+              });
+            }
+            showToast('➕ Добавлен босс: ' + bossName);
             await loadData(false);
           } catch (err) {
             showToast('⚠️ ' + err.message);
