@@ -1347,8 +1347,7 @@
         `🔥 Стрик: ${p.streak} дн. | 🛡️ Щиты: ${p.shields}`,
         badges ? `🏅 Достижения: ${badges}` : '',
         `Двигаемся к вершинам вместе! 💪`
-      ].filter(Boolean).join('
-');
+      ].filter(Boolean).join('\n');
     }
 
     function openShareModal() {
@@ -1740,7 +1739,14 @@
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
         state.data = json;
-        syncAdminVisibility();
+        window.addEventListener('error', () => {
+      if (typeof hideSplashImmediately === 'function') hideSplashImmediately();
+    });
+    window.addEventListener('unhandledrejection', () => {
+      if (typeof hideSplashImmediately === 'function') hideSplashImmediately();
+    });
+
+    syncAdminVisibility();
         document.getElementById('teamPoints').textContent = json.teamTotalPoints;
         document.getElementById('teamActive').textContent = `${json.activeCount}/${json.totalCount}`;
         document.getElementById('teamGoal').textContent = json.goalPoints;
