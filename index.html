@@ -4654,6 +4654,81 @@
       updateWheelUiState();
     }
 
+    function parseWheelRequirement(sector) {
+      if (!sector) return null;
+      const taskText = String(sector.task || '').trim();
+      const rewardText = String(sector.reward || '').trim();
+
+      let targetCount = Number(sector.targetCount) || 0;
+      if (!targetCount) {
+        const numMatch = taskText.match(/(\d+(?:[.,]\d+)?)/);
+        if (numMatch) {
+          targetCount = Number(numMatch[1].replace(',', '.')) || 0;
+        }
+      }
+
+      let targetTaskKey = String(sector.targetTaskKey || '').trim();
+      if (!targetTaskKey) {
+        const low = taskText.toLowerCase().replace(/ё/g, 'е');
+        if (low.includes('трёш') || low.includes('треш')) targetTaskKey = 'Трёшка';
+        else if (low.includes('касан')) targetTaskKey = 'Касание';
+        else if (low.includes('предлож')) targetTaskKey = 'Предложения';
+        else if (low.includes('встреч') || low.includes('зум')) targetTaskKey = 'Встреча / Зум';
+        else if (low.includes('контент') || low.includes('рилс') || low.includes('пост')) targetTaskKey = 'Контент';
+        else if (low.includes('обуч')) targetTaskKey = 'Обучение';
+        else if (low.includes('регистр')) targetTaskKey = 'Регистрация';
+      }
+
+      let bonusPoints = Number(sector.bonusPoints) || 0;
+      if (!bonusPoints) {
+        const bonusMatch = rewardText.match(/\+?\s*(\d+(?:[.,]\d+)?)\s*(?:балл|б\.|баллов)/i) || rewardText.match(/(\d+(?:[.,]\d+)?)/);
+        if (bonusMatch) {
+          bonusPoints = Number(bonusMatch[1].replace(',', '.')) || 0;
+        }
+      }
+
+      if (!targetTaskKey || !targetCount || !bonusPoints) return null;
+      return { targetTaskKey, targetCount, bonusPoints };
+    }
+
+    function evaluateWheelSpinProgress(record) {
+      if (!record) return { completed: false, currentCount: 0, targetCount: 0, earnedBonus: 0, statusText: '' };
+      const req = parseWheelRequirement(record);
+      if (!req) {
+        return {
+          completed: false,
+          currentCount: 0,
+          targetCount: 0,
+          earnedBonus: 0,
+          statusText: 'Задание на неделю зафиксировано'
+        };
+      }
+
+      const participants = (state.data && state.data.participants) || [];
+      const myName = getMyParticipantName();
+      const myObj = myName ? participants.find(p => p.name === myName) : null;
+      const currentCount = myObj ? getActionValue(myObj.actions, req.targetTaskKey) : 0;
+      const completed = currentCount >= req.targetCount;
+      const earnedBonus = completed ? req.bonusPoints : 0;
+
+      return {
+        completed,
+        currentCount,
+        targetCount: req.targetCount,
+        bonusPoints: req.bonusPoints,
+        earnedBonus,
+        statusText: completed
+          ? `✅ Выполнено до воскресенья: ${currentCount}/${req.targetCount} (${req.targetTaskKey}) — начислено +${earnedBonus} б. в «Колесо фортуны»`
+          : `⏳ Прогресс до воскресенья: ${currentCount}/${req.targetCount} (${req.targetTaskKey}) — нужно ещё ${Math.max(0, Number((req.targetCount - currentCount).toFixed(1)))} для +${req.bonusPoints} б.`
+      };
+    }
+
+    function getMyWheelBonusPoints() {
+      const record = getCurrentWeekSpinRecord();
+      const evalRes = evaluateWheelSpinProgress(record);
+      return Number(evalRes.earnedBonus) || 0;
+    }
+
     function finishWheelSpin() {
       const sectors = wheelState.sectors.length > 0 ? wheelState.sectors : DEFAULT_WHEEL_SECTORS;
       const winIdx = getWinningSectorIndex();
@@ -4699,10 +4774,17 @@
         btn.textContent = `🔒 Доступно с понедельника (${nextMon})`;
         if (pill) pill.textContent = 'Задание получено';
         if (resCard) {
+          const prog = evaluateWheelSpinProgress(record);
           resCard.style.display = 'block';
           if (resTask) resTask.textContent = record.task;
-          if (resReward) resReward.textContent = `Награда: ${record.reward}`;
-          if (resMeta) resMeta.textContent = `Получено: ${record.spunAt} · Новое вращение откроется в понедельник ${nextMon}`;
+          if (resReward) {
+            resReward.textContent = prog.completed
+              ? `🏆 Засчитано: +${prog.earnedBonus} б. в «Колесо фортуны» (${record.reward})`
+              : `🎯 Награда при выполнении до воскресенья: ${record.reward}`;
+          }
+          if (resMeta) {
+            resMeta.textContent = `${prog.statusText} · Сброс в понедельник ${nextMon}`;
+          }
         }
       } else {
         btn.disabled = false;
