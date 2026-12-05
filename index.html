@@ -920,6 +920,162 @@
       color: #0f291e;
     }
 
+
+    .boss-card {
+      background: linear-gradient(145deg, #0f291e 0%, #163e2c 55%, #1b4d37 100%);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(15, 41, 30, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boss-card::after {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -15%;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.25) 0%, rgba(52, 211, 153, 0) 70%);
+      pointer-events: none;
+    }
+
+    .boss-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .boss-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+      flex-shrink: 0;
+    }
+
+    .boss-avatar.defeated {
+      background: linear-gradient(135deg, #34d399 0%, #16a34a 100%);
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+    }
+
+    .boss-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      margin-bottom: 4px;
+    }
+
+    .boss-badge.defeated {
+      background: rgba(52, 211, 153, 0.22);
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .boss-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .boss-hp-wrap {
+      position: relative;
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .boss-hp-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 7px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 600;
+    }
+
+    .boss-hp-nums {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .boss-hp-nums.defeated {
+      color: #6ee7b7;
+    }
+
+    .boss-hp-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+      transition: width 0.4s ease;
+    }
+
+    .boss-hp-fill.defeated {
+      background: linear-gradient(90deg, #34d399 0%, #10b981 100%);
+    }
+
+    .boss-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .boss-stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      padding: 10px;
+    }
+
+    .boss-stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .boss-stat-lbl {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+      margin-top: 2px;
+    }
+
     .admin-note {
       background: #f2faf5;
       border: 1px solid rgba(22, 163, 74, 0.12);
@@ -1050,7 +1206,7 @@
       <div class="divider-v"></div>
       <div class="team-stat">
         <div class="team-stat-val" id="teamGoal">—</div>
-        <div class="team-stat-lbl" id="teamGoalLabel">Цель команды</div>
+        <div class="team-stat-lbl" id="teamGoalLabel">Цель тура</div>
       </div>
     </div>
     <div class="team-progress-wrap">
@@ -1109,6 +1265,51 @@
     <div id="ratingList"></div>
   </div>
 
+
+  <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОСС МЕСЯЦА -->
+  <div id="screen-quests" class="screen">
+    <div class="boss-card">
+      <div class="boss-header">
+        <div class="boss-avatar" id="bossAvatar">👹</div>
+        <div>
+          <div class="boss-badge" id="bossStatusBadge">⚔️ Босс месяца</div>
+          <div class="boss-name" id="bossTitleName">Босс месяца</div>
+        </div>
+      </div>
+
+      <div class="boss-hp-wrap">
+        <div class="boss-hp-meta">
+          <span id="bossHpLabel">Осталось здоровья (HP)</span>
+          <span class="boss-hp-nums" id="bossHpNums">1000 / 1000 б.</span>
+        </div>
+        <div class="boss-hp-track">
+          <div class="boss-hp-fill" id="bossHpFill"></div>
+        </div>
+      </div>
+
+      <div class="boss-stats-grid">
+        <div class="boss-stat-box">
+          <div class="boss-stat-val" id="bossDamageDone">0 б.</div>
+          <div class="boss-stat-lbl">Нанесено урона командой</div>
+        </div>
+        <div class="boss-stat-box">
+          <div class="boss-stat-val" id="bossMyContribution">0 б.</div>
+          <div class="boss-stat-lbl">Твой вклад в победу</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>⚔️ Как победить Босса месяца</span>
+        <span class="points-pill" id="bossQuestGoalPill">Цель: 1000 б.</span>
+      </div>
+      <div class="admin-note" style="margin-bottom:0;" id="bossDescriptionText">
+        Каждый балл, который участники команды зарабатывают за ежедневные действия, наносит урон Боссу месяца и приближает общую победу!
+      </div>
+    </div>
+  </div>
+
   <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
   <div id="screen-profile" class="screen">
     <div class="card">
@@ -1163,6 +1364,30 @@
       </button>
     </div>
 
+
+    <div class="card">
+      <div class="card-title">
+        <span>👹 Босс месяца (Цель тура)</span>
+        <span class="points-pill" id="adminBossCurrentPill">1000 б.</span>
+      </div>
+      <div class="admin-note">
+        Задаёт здоровье Босса месяца и общую цель тура. Значение сохраняется в таблицу (лист «Настройки», ячейка G16).
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label for="adminBossHpInput">Баллы Босса (HP)</label>
+          <input type="text" id="adminBossHpInput" placeholder="например, 1000" />
+        </div>
+        <div>
+          <label for="adminBossNameInput">Имя Босса</label>
+          <input type="text" id="adminBossNameInput" placeholder="Босс месяца" />
+        </div>
+      </div>
+      <button class="primary-btn" id="adminSaveBossBtn" onclick="adminSaveBossSettings()">
+        💾 Сохранить Босса месяца
+      </button>
+    </div>
+
     <div class="card">
       <div class="card-title">🧪 Отмена отчёта и привязка Telegram</div>
       <button class="primary-btn" style="margin-top:0;" id="adminUndoBtn" onclick="adminUndoLastReport()">
@@ -1200,6 +1425,10 @@
     <button class="nav-btn" id="nav-rating" onclick="switchTab('rating')">
       <span class="nav-icon">🏆</span>
       <span>Рейтинг</span>
+    </button>
+    <button class="nav-btn" id="nav-quests" onclick="switchTab('quests')">
+      <span class="nav-icon">⚔️</span>
+      <span>Задания</span>
     </button>
     <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
       <span class="nav-icon">📈</span>
@@ -1463,7 +1692,7 @@
       if (tab === 'admin' && !isAdminUser()) {
         tab = 'report';
       }
-      ['report', 'rating', 'stats', 'profile', 'admin'].forEach(t => {
+      ['report', 'rating', 'quests', 'stats', 'profile', 'admin'].forEach(t => {
         const scr = document.getElementById('screen-' + t);
         const nav = document.getElementById('nav-' + t);
         if (scr) scr.classList.toggle('active', t === tab);
@@ -1730,6 +1959,59 @@
         : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
     }
 
+    function renderQuests() {
+      if (!state.data) return;
+      const bossMax = Number(state.data.bossHp || state.data.goalPoints) || 1000;
+      const bossTitle = String(state.data.bossName || 'Босс месяца').trim() || 'Босс месяца';
+      const damage = Number(state.data.teamTotalPoints || 0);
+      const remainingHp = Math.max(0, Number((bossMax - damage).toFixed(1)));
+      const hpPctLeft = bossMax > 0 ? Math.max(0, Math.min(100, Math.round((remainingHp / bossMax) * 100))) : 0;
+      const isDefeated = damage >= bossMax && bossMax > 0;
+
+      const avatarEl = document.getElementById('bossAvatar');
+      const badgeEl = document.getElementById('bossStatusBadge');
+      const titleEl = document.getElementById('bossTitleName');
+      const hpLabelEl = document.getElementById('bossHpLabel');
+      const hpNumsEl = document.getElementById('bossHpNums');
+      const hpFillEl = document.getElementById('bossHpFill');
+      const dmgEl = document.getElementById('bossDamageDone');
+      const myContribEl = document.getElementById('bossMyContribution');
+      const pillEl = document.getElementById('bossQuestGoalPill');
+      const descEl = document.getElementById('bossDescriptionText');
+
+      if (avatarEl) {
+        avatarEl.textContent = isDefeated ? '🏆' : '👹';
+        avatarEl.classList.toggle('defeated', isDefeated);
+      }
+      if (badgeEl) {
+        badgeEl.textContent = isDefeated ? '🎉 Босс побеждён!' : '⚔️ Босс месяца';
+        badgeEl.classList.toggle('defeated', isDefeated);
+      }
+      if (titleEl) titleEl.textContent = bossTitle;
+      if (hpLabelEl) hpLabelEl.textContent = isDefeated ? 'Босс повержен командой!' : 'Осталось здоровья (HP)';
+      if (hpNumsEl) {
+        hpNumsEl.textContent = `${remainingHp} / ${bossMax} б.`;
+        hpNumsEl.classList.toggle('defeated', isDefeated);
+      }
+      if (hpFillEl) {
+        hpFillEl.style.width = `${isDefeated ? 100 : hpPctLeft}%`;
+        hpFillEl.classList.toggle('defeated', isDefeated);
+      }
+      if (dmgEl) dmgEl.textContent = `${damage} б.`;
+      if (pillEl) pillEl.textContent = `Цель: ${bossMax} б.`;
+
+      const myName = getMyParticipantName();
+      const myObj = myName ? (state.data.participants || []).find(p => p.name === myName) : null;
+      if (myContribEl) {
+        myContribEl.textContent = myObj ? `${myObj.totalPoints} б.` : '0 б.';
+      }
+      if (descEl) {
+        descEl.textContent = isDefeated
+          ? `Команда набрала ${damage} б. и одолела «${bossTitle}» (${bossMax} б.)! Лидер может задать нового Босса в админ-панели или таблице.`
+          : `Каждый балл, который участники команды зарабатывают за ежедневные действия, наносит урон «${bossTitle}». Осталось снять ${remainingHp} б. до общей победы!`;
+      }
+    }
+
     function renderStats() {
       if (!state.data) return;
       const participants = state.data.participants || [];
@@ -1740,10 +2022,9 @@
         ? (activeList.reduce((s, p) => s + (Number(p.totalPoints) || 0), 0) / activeCount).toFixed(1)
         : '0.0';
 
-      const perPersonGoalStats = Number(state.data.goalPoints) || 0;
-      const teamGoalTotalStats = perPersonGoalStats * participants.length;
-      const goalPct = teamGoalTotalStats > 0
-        ? Math.min(100, Math.round((Number(state.data.teamTotalPoints || 0) / teamGoalTotalStats) * 100))
+      const bossGoalStats = Number(state.data.bossHp || state.data.goalPoints) || 1000;
+      const goalPct = bossGoalStats > 0
+        ? Math.min(100, Math.round((Number(state.data.teamTotalPoints || 0) / bossGoalStats) * 100))
         : 0;
 
       document.getElementById('teamStatsKpis').innerHTML = `
@@ -2182,31 +2463,37 @@
 
         state.data = json;
         syncAdminVisibility();
-        const perPersonGoal = Number(json.goalPoints) || 0;
-        const memberCount = Number(json.totalCount) || (json.participants ? json.participants.length : 0);
-        const teamGoalTotal = perPersonGoal * memberCount;
+        const bossHpMax = Number(json.bossHp || json.goalPoints) || 1000;
         const teamPtsNum = Number(json.teamTotalPoints || 0);
 
         document.getElementById('teamPoints').textContent = teamPtsNum;
         document.getElementById('teamActive').textContent = `${json.activeCount}/${json.totalCount}`;
-        document.getElementById('teamGoal').textContent = teamGoalTotal;
+        document.getElementById('teamGoal').textContent = bossHpMax;
         const goalLblEl = document.getElementById('teamGoalLabel');
         if (goalLblEl) {
-          goalLblEl.textContent = perPersonGoal > 0 ? `Цель тура (${perPersonGoal}/чел.)` : 'Цель тура';
+          goalLblEl.textContent = 'Цель тура';
         }
 
-        const teamPct = teamGoalTotal > 0
-          ? Math.min(100, Math.round((teamPtsNum / teamGoalTotal) * 100))
+        const teamPct = bossHpMax > 0
+          ? Math.min(100, Math.round((teamPtsNum / bossHpMax) * 100))
           : 0;
         const pctEl = document.getElementById('teamGoalPct');
         const fillEl = document.getElementById('teamGoalFill');
         if (pctEl) pctEl.textContent = `${teamPct}%`;
         if (fillEl) fillEl.style.width = `${teamPct}%`;
 
+        const adminBossPill = document.getElementById('adminBossCurrentPill');
+        const adminBossHpInput = document.getElementById('adminBossHpInput');
+        const adminBossNameInput = document.getElementById('adminBossNameInput');
+        if (adminBossPill) adminBossPill.textContent = `${bossHpMax} б.`;
+        if (adminBossHpInput) adminBossHpInput.value = bossHpMax;
+        if (adminBossNameInput) adminBossNameInput.value = json.bossName || 'Босс месяца';
+
         statusEl.textContent = `Обновлено: ${json.updatedAt}`;
 
         populateSelects(json.participants);
         renderRating();
+        renderQuests();
         renderStats();
         renderProfile();
         if (notify) showToast('✅ Данные обновлены из таблицы');
@@ -2440,6 +2727,38 @@
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Ошибка выполнения');
       return json;
+    }
+
+    async function adminSaveBossSettings() {
+      const hpRaw = String(document.getElementById('adminBossHpInput').value || '').replace(',', '.').trim();
+      const hpVal = Number(hpRaw);
+      const bossName = String(document.getElementById('adminBossNameInput').value || '').trim() || 'Босс месяца';
+      if (isNaN(hpVal) || hpVal <= 0) {
+        showToast('⚠️ Введи корректное количество баллов Босса (больше 0)');
+        return;
+      }
+      openAdminConfirm({
+        title: '👹 Обновить Босса месяца?',
+        text: `Установить для <strong>${escapeHtml(bossName)}</strong> здоровье (цель тура) в <strong>${hpVal} баллов</strong>? Значение обновится в таблице и во всём приложении.`,
+        confirmLabel: 'Сохранить',
+        danger: false,
+        onConfirm: async () => {
+          const btn = document.getElementById('adminSaveBossBtn');
+          btn.disabled = true;
+          try {
+            const json = await callAdminAction('admin_set_boss', {
+              bossHp: hpVal,
+              bossName: bossName
+            });
+            showToast('👹 ' + (json.message || 'Босс месяца обновлён'));
+            await loadData(false);
+          } catch (err) {
+            showToast('⚠️ ' + err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
     }
 
     async function adminAddParticipant() {
