@@ -2056,10 +2056,11 @@
 
       if (!state.data) return;
 
-      const available = state.data.participants.filter(p => !isSubmittedToday(p));
+      const notSubmittedAll = state.data.participants.filter(p => !isSubmittedToday(p));
+      const availableForMe = notSubmittedAll.filter(p => canSubmitForParticipant(p));
       const savedObj = state.data.participants.find(p => p.name === state.selectedPartner);
 
-      if (available.length === 0) {
+      if (notSubmittedAll.length === 0) {
         tasksCard.style.display = 'none';
         doneCard.style.display = 'block';
         doneTitle.textContent = '🎉 Вся команда уже сдала отчёты за сегодня!';
@@ -2072,6 +2073,14 @@
         doneCard.style.display = 'block';
         doneTitle.textContent = `✅ ${savedObj.name}, ваш отчёт за сегодня уже принят!`;
         doneText.textContent = 'Повторная отправка за сегодняшний день закрыта. Ваше имя вернётся в список завтра (на новый день).';
+        return;
+      }
+
+      if (availableForMe.length === 0) {
+        tasksCard.style.display = 'none';
+        doneCard.style.display = 'block';
+        doneTitle.textContent = '✅ Ваш отчёт за сегодня уже принят!';
+        doneText.textContent = 'Остальные участники в списке привязаны к другим Telegram-аккаунтам. Ваш профиль вернётся в список завтра после 00:00.';
         return;
       }
 
@@ -2126,10 +2135,13 @@
       if (statsSel) statsSel.innerHTML = allOptionsHtml;
       if (adminSel) adminSel.innerHTML = allOptionsHtml;
 
+      const notSubmittedCount = participants.filter(p => !isSubmittedToday(p)).length;
       if (available.length > 0) {
         repSel.innerHTML = `<option value="">— Выбери себя из списка —</option>` + availableOptionsHtml;
-      } else {
+      } else if (notSubmittedCount === 0) {
         repSel.innerHTML = `<option value="">✅ Все участники уже отчитались сегодня</option>`;
+      } else {
+        repSel.innerHTML = `<option value="">✅ Ваш отчёт за сегодня уже сдан</option>`;
       }
 
       profSel.innerHTML = allOptionsHtml;
