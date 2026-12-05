@@ -2395,7 +2395,7 @@
       renderProfileMedals(p);
 
       const actions = p.actions || {};
-      const keys = Object.keys(actions).filter(k => !/^резерв(\s*\d*)?(|\s*\()/i.test(String(k).trim()));
+      const keys = Object.keys(actions).filter(k => !/^резерв(\s*\d*)?(\b|\s*\()/i.test(String(k).trim()));
       document.getElementById('profileBreakdown').innerHTML = keys.length
         ? keys.map(k => `
             <div class="breakdown-row">
@@ -3886,7 +3886,7 @@
     }
 
     function escapeJs(s) {
-      return String(s || '').replace(/\/g, '\\').replace(/'/g, "\'");
+      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
     syncAdminVisibility();
