@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ракеты — Личный кабинет</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #131c31;
+      --bg-card-2: #192540;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 88px;
+      min-height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .team-banner {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .team-stat {
+      text-align: center;
+      flex: 1;
+    }
+
+    .team-stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .team-stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 28px;
+      background: var(--border);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-info {
+      flex: 1;
+    }
+
+    .task-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .task-pts {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:active {
+      background: var(--accent);
+      color: #0b1120;
+    }
+
+    .step-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-box {
+      margin-bottom: 10px;
+    }
+
+    .rank-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .rank-pos {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .rank-1 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .rank-2 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #fff; }
+    .rank-3 { background: linear-gradient(135deg, #b45309, #92400e); color: #fff; }
+
+    .rank-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-card-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      border-radius: 99px;
+    }
+
+    .rank-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .rank-pts {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .rank-gain {
+      font-size: 11px;
+      color: var(--green);
+      margin-top: 2px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card-2);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .breakdown-row:last-child {
+      border-bottom: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(19, 28, 49, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 19px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .dot-green { background: var(--green); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-red { background: var(--red); }
+    .dot-gray { background: #64748b; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="header">
+    <div class="brand">
+      <div class="brand-logo">🚀</div>
+      <div>
+        <div class="brand-title">РАКЕТЫ</div>
+        <div class="brand-sub" id="syncStatus">Загрузка данных...</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="loadData(true)" title="Обновить">🔄</button>
+      <button class="icon-btn" onclick="openSettings()" title="Настройки">⚙️</button>
+    </div>
+  </div>
+
+  <div class="team-banner">
+    <div class="team-stat">
+      <div class="team-stat-val" id="teamPoints">—</div>
+      <div class="team-stat-lbl">Баллы команды</div>
+    </div>
+    <div class="divider-v"></div>
+    <div class="team-stat">
+      <div class="team-stat-val" id="teamActive">—</div>
+      <div class="team-stat-lbl">Активных</div>
+    </div>
+    <div class="divider-v"></div>
+    <div class="team-stat">
+      <div class="team-stat-val" id="teamGoal">—</div>
+      <div class="team-stat-lbl">Цель тура</div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 1: СДАТЬ ОТЧЁТ -->
+  <div id="screen-report" class="screen active">
+    <div class="card">
+      <div class="card-title">
+        <span>📝 Ежедневный отчёт</span>
+        <span id="previewPoints" style="color: var(--accent);">+0 б.</span>
+      </div>
+      <label for="partnerSelect">Кто сдаёт отчёт</label>
+      <select id="partnerSelect" onchange="onPartnerChange()">
+        <option value="">Загрузка списка...</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Выполненные действия за сегодня</div>
+      <div class="task-list" id="taskList"></div>
+      <button class="primary-btn" id="submitBtn" onclick="submitReport()">🚀 Отправить отчёт</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: РЕЙТИНГ -->
+  <div id="screen-rating" class="screen">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 Поиск участника..." oninput="renderRating()" />
+    </div>
+    <div id="ratingList"></div>
+  </div>
+
+  <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
+  <div id="screen-profile" class="screen">
+    <div class="card">
+      <label for="profileSelect">Партнёр</label>
+      <select id="profileSelect" onchange="renderProfile()"></select>
+
+      <div class="kpi-grid" id="profileKpis"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Детализация по действиям</div>
+      <div id="profileBreakdown"></div>
+    </div>
+  </div>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-report" onclick="switchTab('report')">
+      <span class="nav-icon">📝</span>
+      <span>Сдать отчёт</span>
+    </button>
+    <button class="nav-btn" id="nav-rating" onclick="switchTab('rating')">
+      <span class="nav-icon">🏆</span>
+      <span>Рейтинг</span>
+    </button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Кабинет</span>
+    </button>
+  </nav>
+
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="card-title">
+        <span>⚙️ Подключение к таблице</span>
+        <button class="icon-btn" style="width:30px;height:30px;" onclick="closeSettings()">✕</button>
+      </div>
+      <label for="apiUrlInput">URL веб-приложения Google Apps Script</label>
+      <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="secondary-btn" style="flex:1;" onclick="resetDefaultUrl()">По умолчанию</button>
+        <button class="primary-btn" style="flex:1; margin-top:0;" onclick="saveSettings()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwiu4pC-3g19SQeBlngVwteCXcQ5M5D7K-L_xrzFPaKiHDpNCdYcrAtS3iX4I-5JO1f7A/exec';
+
+    const TASKS = [
+      { key: 'Обучение', label: 'Обучение', points: 2 },
+      { key: 'Контент', label: 'Контент', points: 1 },
+      { key: 'Касание', label: 'Касание', points: 0.5 },
+      { key: 'Предложения', label: 'Предложения', points: 1 },
+      { key: 'Встреча / Зум', label: 'Встреча / Зум', points: 8 },
+      { key: 'Трёшка', label: 'Трёшка', points: 10 },
+      { key: 'Регистрация', label: 'Регистрация', points: 100 }
+    ];
+
+    let state = {
+      apiUrl: localStorage.getItem('rakety_api_url') || DEFAULT_API_URL,
+      selectedPartner: localStorage.getItem('rakety_selected_partner') || '',
+      counts: {},
+      data: null
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('taskList');
+      container.innerHTML = TASKS.map(t => {
+        const val = state.counts[t.key] || 0;
+        return `
+          <div class="task-item">
+            <div class="task-info">
+              <div class="task-name">${t.label}</div>
+              <div class="task-pts">+${t.points} б. за действие</div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" onclick="changeCount('${t.key}', -1)">−</button>
+              <div class="step-val" id="cnt-${t.key}">${val}</div>
+              <button class="step-btn" onclick="changeCount('${t.key}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updatePreviewPoints();
+    }
+
+    function changeCount(key, delta) {
+      const cur = state.counts[key] || 0;
+      const next = Math.max(0, cur + delta);
+      state.counts[key] = next;
+      const el = document.getElementById('cnt-' + key);
+      if (el) el.textContent = next;
+      updatePreviewPoints();
+    }
+
+    function updatePreviewPoints() {
+      let sum = 0;
+      TASKS.forEach(t => {
+        sum += (state.counts[t.key] || 0) * t.points;
+      });
+      document.getElementById('previewPoints').textContent = `+${Number(sum.toFixed(1))} б.`;
+    }
+
+    function switchTab(tab) {
+      ['report', 'rating', 'profile'].forEach(t => {
+        document.getElementById('screen-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function onPartnerChange() {
+      const val = document.getElementById('partnerSelect').value;
+      state.selectedPartner = val;
+      localStorage.setItem('rakety_selected_partner', val);
+      const profSel = document.getElementById('profileSelect');
+      if (profSel && val) {
+        profSel.value = val;
+        renderProfile();
+      }
+    }
+
+    function getStatusDotClass(lastDateStr) {
+      if (!lastDateStr) return 'dot-gray';
+      const parts = lastDateStr.split('.');
+      if (parts.length !== 3) return 'dot-gray';
+      const d = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((today - d) / 86400000);
+      if (diffDays <= 1) return 'dot-green';
+      if (diffDays <= 3) return 'dot-yellow';
+      return 'dot-red';
+    }
+
+    function populateSelects(participants) {
+      const optionsHtml = participants
+        .map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
+        .join('');
+
+      const repSel = document.getElementById('partnerSelect');
+      const profSel = document.getElementById('profileSelect');
+
+      repSel.innerHTML = `<option value="">— Выбери себя из списка —</option>` + optionsHtml;
+      profSel.innerHTML = optionsHtml;
+
+      if (state.selectedPartner && participants.some(p => p.name === state.selectedPartner)) {
+        repSel.value = state.selectedPartner;
+        profSel.value = state.selectedPartner;
+      } else if (participants.length > 0) {
+        profSel.value = participants[0].name;
+      }
+    }
+
+    function renderRating() {
+      if (!state.data) return;
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const list = state.data.participants.filter(p => p.name.toLowerCase().includes(q));
+
+      document.getElementById('ratingList').innerHTML = list.map(p => {
+        const rankClass = p.rank === 1 ? 'rank-1' : p.rank === 2 ? 'rank-2' : p.rank === 3 ? 'rank-3' : '';
+        const dotClass = getStatusDotClass(p.lastDate);
+        return `
+          <div class="rank-item" onclick="openPartnerProfile('${escapeJs(p.name)}')">
+            <div class="rank-pos ${rankClass}">${p.rank}</div>
+            <div class="rank-main">
+              <div class="rank-name"><span class="status-dot ${dotClass}"></span>${escapeHtml(p.name)}</div>
+              <div class="rank-meta">
+                <span>🔥 ${p.streak} дн.</span>
+                <span>🛡️ ${p.shields}</span>
+                <span>🎯 ${p.progressPct}%</span>
+                ${p.lastDate ? `<span>📅 ${p.lastDate}</span>` : '<span>Нет отчётов</span>'}
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${p.progressPct}%"></div>
+              </div>
+            </div>
+            <div class="rank-right">
+              <div class="rank-pts">${p.totalPoints} б.</div>
+              <div class="rank-gain">${escapeHtml(p.gainLabel)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPartnerProfile(name) {
+      document.getElementById('profileSelect').value = name;
+      renderProfile();
+      switchTab('profile');
+    }
+
+    function renderProfile() {
+      if (!state.data) return;
+      const name = document.getElementById('profileSelect').value;
+      const p = state.data.participants.find(x => x.name === name);
+      if (!p) return;
+
+      document.getElementById('profileKpis').innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-val">#${p.rank}</div>
+          <div class="kpi-lbl">Место в рейтинге</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val">${p.totalPoints} б.</div>
+          <div class="kpi-lbl">Всего баллов (${p.progressPct}%)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val">🔥 ${p.streak} дн.</div>
+          <div class="kpi-lbl">Текущий стрик (рекорд: ${p.bestStreak})</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val">🛡️ ${p.shields}</div>
+          <div class="kpi-lbl">Защитные щиты</div>
+        </div>
+      `;
+
+      const actions = p.actions || {};
+      const keys = Object.keys(actions);
+      document.getElementById('profileBreakdown').innerHTML = keys.length
+        ? keys.map(k => `
+            <div class="breakdown-row">
+              <span>${escapeHtml(k)}</span>
+              <strong>${actions[k]}</strong>
+            </div>
+          `).join('')
+        : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
+    }
+
+    async function loadData(notify) {
+      const statusEl = document.getElementById('syncStatus');
+      statusEl.textContent = 'Синхронизация...';
+      try {
+        const res = await fetch(state.apiUrl);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
+
+        state.data = json;
+        document.getElementById('teamPoints').textContent = json.teamTotalPoints;
+        document.getElementById('teamActive').textContent = `${json.activeCount}/${json.totalCount}`;
+        document.getElementById('teamGoal').textContent = json.goalPoints;
+        statusEl.textContent = `Обновлено: ${json.updatedAt}`;
+
+        populateSelects(json.participants);
+        renderRating();
+        renderProfile();
+        if (notify) showToast('✅ Данные обновлены из таблицы');
+      } catch (err) {
+        statusEl.textContent = 'Ошибка подключения';
+        showToast('⚠️ Не удалось загрузить данные: ' + err.message);
+      }
+    }
+
+    async function submitReport() {
+      const name = document.getElementById('partnerSelect').value;
+      if (!name) {
+        showToast('⚠️ Выбери своё имя из списка');
+        return;
+      }
+
+      const hasAny = Object.values(state.counts).some(v => v > 0);
+      if (!hasAny) {
+        showToast('⚠️ Отметь хотя бы одно действие');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Отправка...';
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+        ? tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name
+        : '';
+
+      try {
+        const res = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submit_report',
+            name,
+            items: state.counts,
+            tgUser
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Ошибка сохранения');
+
+        state.counts = {};
+        renderTasks();
+        showToast('🚀 ' + (json.message || 'Отчёт принят!'));
+        await loadData(false);
+        switchTab('rating');
+      } catch (err) {
+        showToast('⚠️ Ошибка: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Отправить отчёт';
+      }
+    }
+
+    function openSettings() {
+      document.getElementById('apiUrlInput').value = state.apiUrl;
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function resetDefaultUrl() {
+      document.getElementById('apiUrlInput').value = DEFAULT_API_URL;
+    }
+
+    function saveSettings() {
+      const url = document.getElementById('apiUrlInput').value.trim() || DEFAULT_API_URL;
+      state.apiUrl = url;
+      localStorage.setItem('rakety_api_url', url);
+      closeSettings();
+      loadData(true);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    renderTasks();
+    loadData(false);
+  </script>
+</body>
+</html>
