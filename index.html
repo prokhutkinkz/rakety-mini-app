@@ -7,17 +7,17 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --bg-card: #131c31;
-      --bg-card-2: #192540;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --green: #22c55e;
-      --yellow: #f59e0b;
-      --red: #ef4444;
+      --bg: #eef7f0;
+      --bg-card: #ffffff;
+      --bg-card-2: #e3f2e7;
+      --border: rgba(34, 120, 68, 0.14);
+      --text: #163022;
+      --text-muted: #4e6f5c;
+      --accent: #22a05b;
+      --accent-2: #52be80;
+      --green: #16a34a;
+      --yellow: #d97706;
+      --red: #dc2626;
       --radius: 16px;
     }
 
@@ -30,7 +30,7 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #dff2e4 0%, var(--bg) 58%, #e6f4ea 100%);
       color: var(--text);
       padding: 14px 14px 88px;
       min-height: 100vh;
@@ -53,18 +53,19 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      background: linear-gradient(135deg, #68c98e, #2fa363);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+      box-shadow: 0 6px 16px rgba(47, 163, 99, 0.28);
     }
 
     .brand-title {
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.2;
+      color: #142d1f;
     }
 
     .brand-sub {
@@ -89,6 +90,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      box-shadow: 0 2px 8px rgba(22, 48, 34, 0.05);
     }
 
     .icon-btn:active {
@@ -96,8 +98,8 @@
     }
 
     .team-banner {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.16));
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: linear-gradient(135deg, #a6dfb9 0%, #c8eed4 100%);
+      border: 1px solid rgba(47, 163, 99, 0.28);
       border-radius: var(--radius);
       padding: 12px 14px;
       margin-bottom: 14px;
@@ -105,6 +107,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      box-shadow: 0 6px 18px rgba(47, 163, 99, 0.12);
     }
 
     .team-stat {
@@ -115,7 +118,7 @@
     .team-stat-val {
       font-size: 17px;
       font-weight: 800;
-      color: #fff;
+      color: #122b1d;
     }
 
     .team-stat-lbl {
@@ -177,6 +180,32 @@
       border-color: var(--accent);
     }
 
+    .already-submitted-box {
+      background: rgba(82, 190, 128, 0.16);
+      border: 1px solid rgba(37, 148, 87, 0.32);
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+
+    .already-submitted-icon {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .already-submitted-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #15803d;
+      margin-bottom: 4px;
+    }
+
+    .already-submitted-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
     .task-list {
       display: flex;
       flex-direction: column;
@@ -221,7 +250,7 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg-card);
-      color: #fff;
+      color: var(--text);
       font-size: 18px;
       font-weight: 700;
       cursor: pointer;
@@ -232,7 +261,7 @@
 
     .step-btn:active {
       background: var(--accent);
-      color: #0b1120;
+      color: #ffffff;
     }
 
     .step-val {
@@ -247,13 +276,13 @@
       padding: 14px;
       border: none;
       border-radius: 14px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      color: #fff;
+      background: linear-gradient(135deg, #47b875, #259457);
+      color: #ffffff;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       margin-top: 12px;
-      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3);
+      box-shadow: 0 8px 18px rgba(37, 148, 87, 0.25);
     }
 
     .primary-btn:disabled {
@@ -338,7 +367,7 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      background: linear-gradient(90deg, #56c884, #229954);
       border-radius: 99px;
     }
 
@@ -350,7 +379,7 @@
     .rank-pts {
       font-size: 15px;
       font-weight: 800;
-      color: #fff;
+      color: var(--text);
     }
 
     .rank-gain {
@@ -400,7 +429,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(19, 28, 49, 0.96);
+      background: rgba(244, 250, 246, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: flex;
@@ -435,9 +464,9 @@
       top: 14px;
       left: 14px;
       right: 14px;
-      background: #1e293b;
-      border: 1px solid var(--accent);
-      color: #fff;
+      background: #183626;
+      border: 1px solid #68c98e;
+      color: #f0fdf4;
       padding: 12px 14px;
       border-radius: 14px;
       font-size: 13px;
@@ -470,6 +499,37 @@
       border-radius: 18px;
       padding: 16px;
     }
+
+
+    .stat-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .stat-vals {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { color: var(--green); font-size: 11px; }
+    .badge-mid { color: var(--yellow); font-size: 11px; }
+    .badge-low { color: var(--red); font-size: 11px; }
 
     .status-dot {
       display: inline-block;
@@ -525,16 +585,26 @@
         <span>📝 Ежедневный отчёт</span>
         <span id="previewPoints" style="color: var(--accent);">+0 б.</span>
       </div>
-      <label for="partnerSelect">Кто сдаёт отчёт</label>
+      <label for="partnerSelect">Кто сдаёт отчёт (показаны только те, кто ещё не отчитался сегодня)</label>
       <select id="partnerSelect" onchange="onPartnerChange()">
         <option value="">Загрузка списка...</option>
       </select>
     </div>
 
-    <div class="card">
+    <div class="card" id="tasksCard">
       <div class="card-title">Выполненные действия за сегодня</div>
       <div class="task-list" id="taskList"></div>
       <button class="primary-btn" id="submitBtn" onclick="submitReport()">🚀 Отправить отчёт</button>
+    </div>
+
+    <div class="card" id="doneCard" style="display:none;">
+      <div class="already-submitted-box">
+        <div class="already-submitted-icon">✅</div>
+        <div class="already-submitted-title" id="doneTitle">Отчёт за сегодня уже сдан!</div>
+        <div class="already-submitted-text" id="doneText">
+          Повторная отправка сегодня закрыта. Имя вернётся в список автоматически после полуночи на новый день.
+        </div>
+      </div>
     </div>
   </div>
 
@@ -561,6 +631,21 @@
     </div>
   </div>
 
+  <!-- ЭКРАН 4: СТАТИСТИКА -->
+  <div id="screen-stats" class="screen">
+    <div class="card">
+      <div class="card-title">📈 Сводка команды</div>
+      <div class="kpi-grid" id="teamStatsKpis"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ Сравнение со средним по активным</div>
+      <label for="statsPartnerSelect">Выбери партнёра для сравнения</label>
+      <select id="statsPartnerSelect" onchange="renderStats()" style="margin-bottom:10px;"></select>
+      <div id="statsComparisonList"></div>
+    </div>
+  </div>
+
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-report" onclick="switchTab('report')">
@@ -570,6 +655,10 @@
     <button class="nav-btn" id="nav-rating" onclick="switchTab('rating')">
       <span class="nav-icon">🏆</span>
       <span>Рейтинг</span>
+    </button>
+    <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
+      <span class="nav-icon">📈</span>
+      <span>Статистика</span>
     </button>
     <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
       <span class="nav-icon">👤</span>
@@ -624,7 +713,22 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function getTodayDdMmYyyy() {
+      if (state.data && state.data.todayDate) return state.data.todayDate;
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function isSubmittedToday(participant) {
+      if (!participant) return false;
+      if (typeof participant.submittedToday === 'boolean') return participant.submittedToday;
+      return String(participant.lastDate || '').trim() === getTodayDdMmYyyy();
     }
 
     function renderTasks() {
@@ -666,21 +770,56 @@
     }
 
     function switchTab(tab) {
-      ['report', 'rating', 'profile'].forEach(t => {
+      ['report', 'rating', 'stats', 'profile'].forEach(t => {
         document.getElementById('screen-' + t).classList.toggle('active', t === tab);
         document.getElementById('nav-' + t).classList.toggle('active', t === tab);
       });
     }
 
+    function updateReportAvailability() {
+      const tasksCard = document.getElementById('tasksCard');
+      const doneCard = document.getElementById('doneCard');
+      const doneTitle = document.getElementById('doneTitle');
+      const doneText = document.getElementById('doneText');
+      const repSel = document.getElementById('partnerSelect');
+
+      if (!state.data) return;
+
+      const available = state.data.participants.filter(p => !isSubmittedToday(p));
+      const savedObj = state.data.participants.find(p => p.name === state.selectedPartner);
+
+      if (available.length === 0) {
+        tasksCard.style.display = 'none';
+        doneCard.style.display = 'block';
+        doneTitle.textContent = '🎉 Вся команда уже сдала отчёты за сегодня!';
+        doneText.textContent = 'Все участники появятся в списке снова на новый день после 00:00.';
+        return;
+      }
+
+      if (!repSel.value && savedObj && isSubmittedToday(savedObj)) {
+        tasksCard.style.display = 'none';
+        doneCard.style.display = 'block';
+        doneTitle.textContent = `✅ ${savedObj.name}, ваш отчёт за сегодня уже принят!`;
+        doneText.textContent = 'Повторная отправка за сегодняшний день закрыта. Ваше имя вернётся в список завтра (на новый день).';
+        return;
+      }
+
+      tasksCard.style.display = 'block';
+      doneCard.style.display = 'none';
+    }
+
     function onPartnerChange() {
       const val = document.getElementById('partnerSelect').value;
-      state.selectedPartner = val;
-      localStorage.setItem('rakety_selected_partner', val);
-      const profSel = document.getElementById('profileSelect');
-      if (profSel && val) {
-        profSel.value = val;
-        renderProfile();
+      if (val) {
+        state.selectedPartner = val;
+        localStorage.setItem('rakety_selected_partner', val);
+        const profSel = document.getElementById('profileSelect');
+        if (profSel) {
+          profSel.value = val;
+          renderProfile();
+        }
       }
+      updateReportAvailability();
     }
 
     function getStatusDotClass(lastDateStr) {
@@ -697,22 +836,47 @@
     }
 
     function populateSelects(participants) {
-      const optionsHtml = participants
+      const allOptionsHtml = participants
+        .map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
+        .join('');
+
+      // В форму сдачи отчёта попадают ТОЛЬКО те, кто ещё не отчитался сегодня
+      const available = participants.filter(p => !isSubmittedToday(p));
+      const availableOptionsHtml = available
         .map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
         .join('');
 
       const repSel = document.getElementById('partnerSelect');
       const profSel = document.getElementById('profileSelect');
+      const statsSel = document.getElementById('statsPartnerSelect');
+      const prevStatsVal = statsSel ? statsSel.value : '';
+      if (statsSel) statsSel.innerHTML = allOptionsHtml;
 
-      repSel.innerHTML = `<option value="">— Выбери себя из списка —</option>` + optionsHtml;
-      profSel.innerHTML = optionsHtml;
-
-      if (state.selectedPartner && participants.some(p => p.name === state.selectedPartner)) {
-        repSel.value = state.selectedPartner;
-        profSel.value = state.selectedPartner;
-      } else if (participants.length > 0) {
-        profSel.value = participants[0].name;
+      if (available.length > 0) {
+        repSel.innerHTML = `<option value="">— Выбери себя из списка —</option>` + availableOptionsHtml;
+      } else {
+        repSel.innerHTML = `<option value="">✅ Все участники уже отчитались сегодня</option>`;
       }
+
+      profSel.innerHTML = allOptionsHtml;
+
+      if (state.selectedPartner && available.some(p => p.name === state.selectedPartner)) {
+        repSel.value = state.selectedPartner;
+      } else {
+        repSel.value = '';
+      }
+
+      const preferred = (state.selectedPartner && participants.some(p => p.name === state.selectedPartner))
+        ? state.selectedPartner
+        : (participants.length > 0 ? participants[0].name : '');
+      if (preferred) {
+        profSel.value = preferred;
+        if (statsSel) {
+          statsSel.value = (prevStatsVal && participants.some(p => p.name === prevStatsVal)) ? prevStatsVal : preferred;
+        }
+      }
+
+      updateReportAvailability();
     }
 
     function renderRating() {
@@ -723,6 +887,7 @@
       document.getElementById('ratingList').innerHTML = list.map(p => {
         const rankClass = p.rank === 1 ? 'rank-1' : p.rank === 2 ? 'rank-2' : p.rank === 3 ? 'rank-3' : '';
         const dotClass = getStatusDotClass(p.lastDate);
+        const todayBadge = isSubmittedToday(p) ? '<span>✅ Сегодня сдан</span>' : '';
         return `
           <div class="rank-item" onclick="openPartnerProfile('${escapeJs(p.name)}')">
             <div class="rank-pos ${rankClass}">${p.rank}</div>
@@ -732,7 +897,7 @@
                 <span>🔥 ${p.streak} дн.</span>
                 <span>🛡️ ${p.shields}</span>
                 <span>🎯 ${p.progressPct}%</span>
-                ${p.lastDate ? `<span>📅 ${p.lastDate}</span>` : '<span>Нет отчётов</span>'}
+                ${todayBadge || (p.lastDate ? `<span>📅 ${p.lastDate}</span>` : '<span>Нет отчётов</span>')}
               </div>
               <div class="progress-bar">
                 <div class="progress-fill" style="width:${p.progressPct}%"></div>
@@ -779,7 +944,7 @@
       `;
 
       const actions = p.actions || {};
-      const keys = Object.keys(actions);
+      const keys = Object.keys(actions).filter(k => !/^резерв\s*\d*$/i.test(String(k).trim()));
       document.getElementById('profileBreakdown').innerHTML = keys.length
         ? keys.map(k => `
             <div class="breakdown-row">
@@ -788,6 +953,71 @@
             </div>
           `).join('')
         : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
+    }
+
+
+    function renderStats() {
+      if (!state.data) return;
+      const participants = state.data.participants || [];
+      const activeList = participants.filter(p => p.lastDate && String(p.lastDate).trim() !== '');
+      const activeCount = activeList.length;
+
+      const avgPoints = activeCount > 0
+        ? (activeList.reduce((s, p) => s + (Number(p.totalPoints) || 0), 0) / activeCount).toFixed(1)
+        : '0.0';
+      const avgStreak = activeCount > 0
+        ? (activeList.reduce((s, p) => s + (Number(p.streak) || 0), 0) / activeCount).toFixed(1)
+        : '0.0';
+
+      document.getElementById('teamStatsKpis').innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-val">${state.data.teamTotalPoints} б.</div>
+          <div class="kpi-lbl">Всего баллов у команды</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val">${activeCount} из ${participants.length}</div>
+          <div class="kpi-lbl">Активных участников</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val">${avgPoints} б.</div>
+          <div class="kpi-lbl">Средний балл (активные)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val">${avgStreak} дн.</div>
+          <div class="kpi-lbl">Средний стрик (активные)</div>
+        </div>
+      `;
+
+      const statsSel = document.getElementById('statsPartnerSelect');
+      const selectedName = statsSel ? statsSel.value : '';
+      const partner = participants.find(p => p.name === selectedName) || participants[0];
+      if (!partner) return;
+
+      const visibleTasks = TASKS.filter(t => !/^резерв\s*\d*$/i.test(t.label));
+      const rowsHtml = visibleTasks.map(t => {
+        const pVal = Number((partner.actions && partner.actions[t.key]) || 0);
+        const activeSum = activeList.reduce((acc, item) => acc + Number((item.actions && item.actions[t.key]) || 0), 0);
+        const avgVal = activeCount > 0 ? activeSum / activeCount : 0;
+
+        let badge = '<span class="badge-mid">В норме 🟡</span>';
+        if (pVal > avgVal) badge = '<span class="badge-ok">Опережает 🚀</span>';
+        else if (pVal < avgVal) badge = '<span class="badge-low">Нужно поднажать 🔴</span>';
+
+        return `
+          <div class="stat-card">
+            <div>
+              <div class="stat-name">${escapeHtml(t.label)}</div>
+              <div class="stat-sub">${badge}</div>
+            </div>
+            <div class="stat-vals">
+              <div>Вы: ${pVal}</div>
+              <div style="color:var(--text-muted);font-size:11px;">Среднее: ${avgVal.toFixed(1)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('statsComparisonList').innerHTML = rowsHtml;
     }
 
     async function loadData(notify) {
@@ -806,6 +1036,7 @@
 
         populateSelects(json.participants);
         renderRating();
+        renderStats();
         renderProfile();
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
@@ -818,6 +1049,13 @@
       const name = document.getElementById('partnerSelect').value;
       if (!name) {
         showToast('⚠️ Выбери своё имя из списка');
+        return;
+      }
+
+      const pObj = state.data && state.data.participants.find(p => p.name === name);
+      if (isSubmittedToday(pObj)) {
+        showToast('⚠️ Отчёт за сегодня уже отправлен!');
+        populateSelects(state.data.participants);
         return;
       }
 
