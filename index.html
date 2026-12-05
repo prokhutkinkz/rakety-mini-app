@@ -575,7 +575,7 @@
       align-items: center;
       justify-content: flex-end;
       padding: 24px 20px 36px;
-      background: radial-gradient(circle at 50% 38%, #0f2942 0%, #050d1a 65%, #02050b 100%);
+      background: radial-gradient(circle at 55% 32%, #183668 0%, #09152b 58%, #040914 100%);
       color: #f8fafc;
       overflow: hidden;
       transition: opacity 0.45s ease, visibility 0.45s ease;
@@ -602,19 +602,20 @@
       max-width: 320px;
       padding: 14px 16px;
       border-radius: 18px;
-      background: rgba(5, 13, 26, 0.62);
-      border: 1px solid rgba(110, 231, 183, 0.24);
+      background: rgba(6, 15, 30, 0.62);
+      border: 1px solid rgba(110, 231, 183, 0.28);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       text-align: center;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
     }
 
     .splash-title {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: 0.1em;
-      color: #ffffff;
+      letter-spacing: 0.08em;
+      color: #a7f3d0;
+      text-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
       margin-bottom: 4px;
     }
 
@@ -636,7 +637,8 @@
       height: 100%;
       width: 20%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #22c55e, #6ee7b7, #38bdf8);
+      background: linear-gradient(90deg, #34d399, #6ee7b7, #38bdf8);
+      box-shadow: 0 0 12px rgba(110, 231, 183, 0.6);
       transition: width 0.25s ease;
     }
   </style>
@@ -645,7 +647,7 @@
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
     <canvas id="splashCanvas"></canvas>
     <div class="splash-hud">
-      <div class="splash-title">РАКЕТЫ</div>
+      <div class="splash-title">Ракеты</div>
       <div class="splash-subtitle" id="splashStatusText">Выходим на орбиту и загружаем таблицу...</div>
       <div class="splash-progress-track">
         <div class="splash-progress-bar" id="splashProgressBar"></div>
@@ -1297,6 +1299,24 @@
       }
     }
 
+    function drawStarShape(ctx, cx, cy, spikes, outerR, innerR, rot) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = (i % 2 === 0) ? outerR : innerR;
+        const ang = (i * Math.PI) / spikes - Math.PI / 2;
+        const x = Math.cos(ang) * r;
+        const y = Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
     function startSplashCanvas() {
       const canvas = document.getElementById('splashCanvas');
       if (!canvas) return;
@@ -1321,175 +1341,294 @@
       resize();
       window.addEventListener('resize', resize, { passive: true });
 
-      const stars = Array.from({ length: 85 }, () => ({
+      // Twinkling stars + shooting sparks matching the illustration palette
+      const stars = Array.from({ length: 75 }, (_, idx) => ({
         x: Math.random(),
-        y: Math.random(),
-        r: 0.7 + Math.random() * 1.4,
+        y: Math.random() * 0.85,
+        r: idx % 6 === 0 ? 4.5 + Math.random() * 3 : 0.9 + Math.random() * 1.8,
+        isFourPoint: idx % 6 === 0,
         phase: Math.random() * Math.PI * 2,
-        speed: 1 + Math.random() * 2
+        speed: 1.2 + Math.random() * 2.4,
+        hue: idx % 3 === 0 ? '110, 231, 183' : (idx % 3 === 1 ? '125, 211, 252' : '240, 249, 255')
       }));
 
-      const trail = [];
+      const sparks = [];
+      const rocketTrail = [];
       const t0 = performance.now();
 
       function draw(now) {
         const t = (now - t0) * 0.001;
         ctx.clearRect(0, 0, w, h);
 
-        // Deep space backdrop
-        const spaceGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, 16, w * 0.5, h * 0.45, Math.max(w, h) * 0.75);
-        spaceGrad.addColorStop(0, '#122c49');
-        spaceGrad.addColorStop(0.6, '#06101e');
-        spaceGrad.addColorStop(1, '#02050c');
-        ctx.fillStyle = spaceGrad;
+        // Deep cosmic space background matching the artwork
+        const bgGrad = ctx.createRadialGradient(w * 0.62, h * 0.28, 24, w * 0.5, h * 0.45, Math.max(w, h) * 0.82);
+        bgGrad.addColorStop(0, '#1e3c72');
+        bgGrad.addColorStop(0.45, '#0c1c3a');
+        bgGrad.addColorStop(1, '#040814');
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Stars
+        // Soft emerald & indigo nebula glow on the right/top
+        const neb1 = ctx.createRadialGradient(w * 0.76, h * 0.26, 10, w * 0.76, h * 0.26, Math.min(w, h) * 0.42);
+        neb1.addColorStop(0, 'rgba(52, 211, 153, 0.24)');
+        neb1.addColorStop(0.55, 'rgba(56, 189, 248, 0.12)');
+        neb1.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = neb1;
+        ctx.fillRect(0, 0, w, h);
+
+        // Stars with twinkling & subtle drift
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
-          const alpha = 0.35 + 0.55 * Math.sin(t * s.speed + s.phase);
-          ctx.fillStyle = `rgba(226, 248, 240, ${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-          ctx.fill();
+          const sx = ((s.x + t * 0.012) % 1) * w;
+          const sy = s.y * h;
+          const pulse = 0.45 + 0.55 * Math.sin(t * s.speed + s.phase);
+          ctx.fillStyle = `rgba(${s.hue}, ${pulse.toFixed(2)})`;
+          if (s.isFourPoint) {
+            drawStarShape(ctx, sx, sy, 4, s.r, s.r * 0.36, t * 0.4 + s.phase);
+          } else {
+            ctx.beginPath();
+            ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
-        const cx = w * 0.5;
-        const cy = h * 0.44;
-        const earthR = Math.min(w, h) * 0.24;
-        const rot = t * 0.22;
+        // Rotating Earth sphere in lower-left / center-bottom
+        const earthR = Math.min(w, h) * 0.32;
+        const earthX = w * 0.26;
+        const earthY = h * 0.84;
+        const earthRot = t * 0.35;
 
-        // Atmospheric glow
-        const halo = ctx.createRadialGradient(cx, cy, earthR * 0.92, cx, cy, earthR * 1.28);
-        halo.addColorStop(0, 'rgba(52, 211, 153, 0.32)');
-        halo.addColorStop(0.6, 'rgba(56, 189, 248, 0.14)');
-        halo.addColorStop(1, 'rgba(16, 185, 129, 0)');
-        ctx.fillStyle = halo;
+        // Atmospheric outer glow around Earth
+        const atmo = ctx.createRadialGradient(earthX, earthY, earthR * 0.92, earthX, earthY, earthR * 1.24);
+        atmo.addColorStop(0, 'rgba(110, 231, 183, 0.35)');
+        atmo.addColorStop(0.55, 'rgba(56, 189, 248, 0.16)');
+        atmo.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = atmo;
         ctx.beginPath();
-        ctx.arc(cx, cy, earthR * 1.28, 0, Math.PI * 2);
+        ctx.arc(earthX, earthY, earthR * 1.24, 0, Math.PI * 2);
         ctx.fill();
 
-        // Earth sphere
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+        ctx.arc(earthX, earthY, earthR, 0, Math.PI * 2);
         ctx.clip();
 
-        const ocean = ctx.createRadialGradient(cx - earthR * 0.35, cy - earthR * 0.35, earthR * 0.1, cx, cy, earthR * 1.1);
-        ocean.addColorStop(0, '#1d6fa5');
-        ocean.addColorStop(0.65, '#0c3b66');
-        ocean.addColorStop(1, '#06192c');
-        ctx.fillStyle = ocean;
-        ctx.fillRect(cx - earthR, cy - earthR, earthR * 2, earthR * 2);
+        // Ocean gradient
+        const oceanGrad = ctx.createRadialGradient(
+          earthX + earthR * 0.25,
+          earthY - earthR * 0.35,
+          earthR * 0.1,
+          earthX,
+          earthY,
+          earthR * 1.15
+        );
+        oceanGrad.addColorStop(0, '#38bdf8');
+        oceanGrad.addColorStop(0.55, '#0e5a8a');
+        oceanGrad.addColorStop(1, '#072642');
+        ctx.fillStyle = oceanGrad;
+        ctx.fillRect(earthX - earthR, earthY - earthR, earthR * 2, earthR * 2);
 
-        // Stylized rotating continents
-        const landBlobs = [
-          { a: 0.2, yOff: -0.25, rx: 0.34, ry: 0.2, col: '#349960' },
-          { a: 1.5, yOff: 0.12, rx: 0.28, ry: 0.28, col: '#2d8653' },
-          { a: 2.9, yOff: -0.15, rx: 0.38, ry: 0.18, col: '#3ba668' },
-          { a: 4.5, yOff: 0.22, rx: 0.24, ry: 0.22, col: '#297a4c' }
+        // Rotating green landmasses
+        const continents = [
+          { baseAng: 0.35, yFactor: -0.35, rx: 0.44, ry: 0.24, tilt: -0.25, col: '#6ee7b7' },
+          { baseAng: 1.65, yFactor: 0.12, rx: 0.36, ry: 0.28, tilt: 0.18, col: '#4ade80' },
+          { baseAng: 3.1, yFactor: -0.1, rx: 0.42, ry: 0.22, tilt: -0.15, col: '#86efac' },
+          { baseAng: 4.65, yFactor: 0.25, rx: 0.32, ry: 0.2, tilt: 0.25, col: '#34d399' }
         ];
 
-        for (let i = 0; i < landBlobs.length; i++) {
-          const b = landBlobs[i];
-          const ang = b.a + rot;
-          const x = cx + Math.sin(ang) * earthR * 0.65;
-          const y = cy + b.yOff * earthR;
-          const scaleX = Math.max(0.15, Math.cos(ang));
-          ctx.fillStyle = b.col;
-          ctx.beginPath();
-          ctx.ellipse(x, y, earthR * b.rx * scaleX, earthR * b.ry, -0.2, 0, Math.PI * 2);
-          ctx.fill();
+        for (let i = 0; i < continents.length; i++) {
+          const c = continents[i];
+          const ang = c.baseAng + earthRot;
+          const x = earthX + Math.sin(ang) * earthR * 0.58;
+          const y = earthY + c.yFactor * earthR;
+          const cosA = Math.cos(ang);
+          if (cosA > -0.35) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(c.tilt);
+            ctx.globalAlpha = Math.max(0.25, Math.min(0.95, (cosA + 0.35) / 1.1));
+            ctx.fillStyle = c.col;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, earthR * c.rx * Math.max(0.2, cosA), earthR * c.ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
 
-        // Day/night shadow
-        const nightShade = ctx.createLinearGradient(cx - earthR, cy, cx + earthR, cy);
-        nightShade.addColorStop(0, 'rgba(255,255,255,0.06)');
-        nightShade.addColorStop(0.55, 'rgba(2,6,23,0.08)');
-        nightShade.addColorStop(1, 'rgba(2,6,23,0.56)');
-        ctx.fillStyle = nightShade;
-        ctx.fillRect(cx - earthR, cy - earthR, earthR * 2, earthR * 2);
-        ctx.restore();
-
-        // Rim ring
-        ctx.strokeStyle = 'rgba(110, 231, 183, 0.45)';
-        ctx.lineWidth = 1.5;
+        // Light cloud highlight
+        ctx.fillStyle = 'rgba(240, 249, 255, 0.55)';
         ctx.beginPath();
-        ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+        ctx.ellipse(
+          earthX + Math.sin(earthRot * 1.3 + 0.9) * earthR * 0.45,
+          earthY - earthR * 0.52,
+          earthR * 0.24,
+          earthR * 0.065,
+          -0.2,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        // Rim light highlight along upper-right edge
+        ctx.strokeStyle = 'rgba(167, 243, 208, 0.72)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(earthX, earthY, earthR - 1.5, -Math.PI * 0.65, Math.PI * 0.05);
         ctx.stroke();
 
-        // Fast rocket orbiting Earth
-        const orbitAngle = t * 1.9 - 0.8;
-        const rxOrbit = earthR * 1.46;
-        const ryOrbit = earthR * 1.12;
-        const rocketX = cx + Math.cos(orbitAngle) * rxOrbit;
-        const rocketY = cy + Math.sin(orbitAngle) * ryOrbit;
+        ctx.restore();
 
-        const dx = -Math.sin(orbitAngle) * rxOrbit;
-        const dy = Math.cos(orbitAngle) * ryOrbit;
-        const heading = Math.atan2(dy, dx) + Math.PI / 2;
+        // Orbiting stylized rocket + glowing ring & trail
+        const orbitCenterX = w * 0.52;
+        const orbitCenterY = h * 0.41;
+        const orbitRx = Math.min(w, h) * 0.27;
+        const orbitRy = Math.min(w, h) * 0.17;
+        const flightAngle = -0.78 + Math.sin(t * 1.15) * 0.26 + t * 0.55;
 
-        trail.push({ x: rocketX, y: rocketY });
-        if (trail.length > 28) trail.shift();
+        const rocketX = orbitCenterX + Math.cos(flightAngle) * orbitRx * 0.35;
+        const rocketY = orbitCenterY + Math.sin(flightAngle) * orbitRy * 0.45 - Math.sin(t * 1.8) * 10;
+        const rocketTilt = -0.58 + Math.sin(t * 2.1) * 0.14;
 
-        for (let i = 1; i < trail.length; i++) {
-          const ratio = i / trail.length;
-          ctx.strokeStyle = `rgba(110, 231, 183, ${(ratio * 0.6).toFixed(2)})`;
-          ctx.lineWidth = Math.max(1, ratio * 3.5);
+        // Glowing orbital halo ring behind rocket
+        ctx.save();
+        ctx.translate(rocketX, rocketY);
+        ctx.rotate(rocketTilt + 0.58);
+        const ringGrad = ctx.createLinearGradient(-44, -44, 44, 44);
+        ringGrad.addColorStop(0, 'rgba(167, 243, 208, 0.85)');
+        ringGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.35)');
+        ringGrad.addColorStop(1, 'rgba(110, 231, 183, 0.75)');
+        ctx.strokeStyle = ringGrad;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.min(w, h) * 0.125, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Trail behind rocket nozzle
+        const radAngle = rocketTilt;
+        const tailX = rocketX - Math.cos(radAngle) * 26;
+        const tailY = rocketY - Math.sin(radAngle) * 26;
+        rocketTrail.push({ x: tailX, y: tailY });
+        if (rocketTrail.length > 26) rocketTrail.shift();
+
+        for (let i = 1; i < rocketTrail.length; i++) {
+          const ratio = i / rocketTrail.length;
+          ctx.strokeStyle = `rgba(110, 231, 183, ${(ratio * 0.55).toFixed(2)})`;
+          ctx.lineWidth = Math.max(1.2, ratio * 5.5);
           ctx.beginPath();
-          ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
-          ctx.lineTo(trail[i].x, trail[i].y);
+          ctx.moveTo(rocketTrail[i - 1].x, rocketTrail[i - 1].y);
+          ctx.lineTo(rocketTrail[i].x, rocketTrail[i].y);
           ctx.stroke();
         }
 
+        // Spawn glowing stardust sparks
+        if (Math.random() < 0.7) {
+          sparks.push({
+            x: tailX + (Math.random() - 0.5) * 14,
+            y: tailY + (Math.random() - 0.5) * 14,
+            vx: -Math.cos(radAngle) * (1.2 + Math.random() * 1.8) + (Math.random() - 0.5) * 0.8,
+            vy: -Math.sin(radAngle) * (1.2 + Math.random() * 1.8) + (Math.random() - 0.5) * 0.8,
+            life: 1,
+            size: 1.5 + Math.random() * 2.5
+          });
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.life -= 0.032;
+          if (sp.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = `rgba(167, 243, 208, ${(sp.life * 0.85).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Stylized rocket in the artwork's mint-emerald & white palette
         ctx.save();
         ctx.translate(rocketX, rocketY);
-        ctx.rotate(heading);
+        ctx.rotate(rocketTilt + Math.PI / 2);
+        const rScale = Math.max(0.85, Math.min(1.25, Math.min(w, h) / 390));
+        ctx.scale(rScale, rScale);
 
-        // Flame
-        const flameLen = 13 + Math.sin(now * 0.03) * 4;
-        const fg = ctx.createLinearGradient(0, 9, 0, 9 + flameLen);
-        fg.addColorStop(0, '#fef08a');
-        fg.addColorStop(0.5, '#f97316');
-        fg.addColorStop(1, 'rgba(239, 68, 68, 0)');
-        ctx.fillStyle = fg;
+        // Mint-emerald plasma flame
+        const flameFlicker = 1 + Math.sin(now * 0.035) * 0.22;
+        const flameGrad = ctx.createLinearGradient(0, 18, 0, 48 * flameFlicker);
+        flameGrad.addColorStop(0, '#ecfdf5');
+        flameGrad.addColorStop(0.4, '#6ee7b7');
+        flameGrad.addColorStop(0.85, '#10b981');
+        flameGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = flameGrad;
         ctx.beginPath();
-        ctx.moveTo(-4, 9);
-        ctx.quadraticCurveTo(0, 9 + flameLen * 1.2, 4, 9);
+        ctx.moveTo(-11, 18);
+        ctx.quadraticCurveTo(-15, 32 * flameFlicker, -5, 44 * flameFlicker);
+        ctx.quadraticCurveTo(0, 36 * flameFlicker, 5, 44 * flameFlicker);
+        ctx.quadraticCurveTo(15, 32 * flameFlicker, 11, 18);
         ctx.closePath();
         ctx.fill();
 
-        // Rocket body
-        ctx.fillStyle = '#ffffff';
+        // Dark outline & mint-white fuselage
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#0f2942';
+
+        // Side fins
+        ctx.fillStyle = '#34d399';
         ctx.beginPath();
-        ctx.moveTo(0, -14);
-        ctx.quadraticCurveTo(5.5, -5, 4.8, 9);
-        ctx.lineTo(-4.8, 9);
-        ctx.quadraticCurveTo(-5.5, -5, 0, -14);
+        ctx.moveTo(-11, 6);
+        ctx.quadraticCurveTo(-24, 13, -20, 23);
+        ctx.lineTo(-10, 18);
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
 
-        // Green nose & fins
-        ctx.fillStyle = '#22c55e';
         ctx.beginPath();
-        ctx.moveTo(0, -14);
-        ctx.lineTo(3.2, -8.5);
-        ctx.lineTo(-3.2, -8.5);
+        ctx.moveTo(11, 6);
+        ctx.quadraticCurveTo(24, 13, 20, 23);
+        ctx.lineTo(10, 18);
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
 
+        // Main body
+        const bodyGrad = ctx.createLinearGradient(-13, -28, 13, 19);
+        bodyGrad.addColorStop(0, '#ecfdf5');
+        bodyGrad.addColorStop(0.55, '#a7f3d0');
+        bodyGrad.addColorStop(1, '#34d399');
+        ctx.fillStyle = bodyGrad;
         ctx.beginPath();
-        ctx.moveTo(-4.8, 3);
-        ctx.lineTo(-9, 9.5);
-        ctx.lineTo(-4.8, 9);
+        ctx.moveTo(0, -32);
+        ctx.quadraticCurveTo(15, -14, 12, 19);
+        ctx.lineTo(-12, 19);
+        ctx.quadraticCurveTo(-15, -14, 0, -32);
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
 
+        // Nose cap stripe
+        ctx.fillStyle = '#6ee7b7';
         ctx.beginPath();
-        ctx.moveTo(4.8, 3);
-        ctx.lineTo(9, 9.5);
-        ctx.lineTo(4.8, 9);
+        ctx.moveTo(0, -32);
+        ctx.quadraticCurveTo(9, -21, 10.5, -16);
+        ctx.lineTo(-10.5, -16);
+        ctx.quadraticCurveTo(-9, -21, 0, -32);
         ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Porthole window
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(0, -4, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(-2, -6, 2.1, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
