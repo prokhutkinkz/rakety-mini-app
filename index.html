@@ -2583,7 +2583,7 @@
           <div class="kpi-lbl">Место в рейтинге</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-val">${p.totalPoints} б.</div>
+          <div class="kpi-val">${Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1))} б.</div>
           <div class="kpi-lbl">Всего баллов (${p.progressPct}%)</div>
         </div>
         <div class="kpi-box">
@@ -2608,17 +2608,42 @@
 
       renderProfileMedals(p);
 
-      const actions = p.actions || {};
-      const keys = Object.keys(actions).filter(k => !/^резерв(\s*\d*)?(\b|\s*\()/i.test(String(k).trim()));
-      document.getElementById('profileBreakdown').innerHTML = keys.length
-        ? keys.map(k => `
+      const rawActions = Object.assign({}, p.actions || {});
+      const isMyProf = p.name === getMyParticipantName();
+      const myWheelBonus = isMyProf ? getMyWheelBonusPoints() : 0;
+
+      let wheelColUsed = false;
+      const displayRows = [];
+      Object.keys(rawActions).forEach(k => {
+        const trimmedKey = String(k || '').trim();
+        const isReserve = /^резерв(\s*\d*)?(\b|\s*\()/i.test(trimmedKey);
+        if (isReserve) {
+          if (!wheelColUsed) {
+            wheelColUsed = true;
+            const existingVal = Number(rawActions[k]) || 0;
+            const finalWheelVal = isMyProf ? Math.max(existingVal, myWheelBonus) : existingVal;
+            displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal} б.` });
+          }
+        } else {
+          displayRows.push({ label: trimmedKey, value: String(Number(rawActions[k]) || 0) });
+        }
+      });
+
+      if (!wheelColUsed && isMyProf) {
+        displayRows.push({ label: '🎡 Колесо фортуны', value: `${myWheelBonus} б.` });
+      }
+
+      document.getElementById('profileBreakdown').innerHTML = displayRows.length
+        ? displayRows.map(r => `
             <div class="breakdown-row">
-              <span>${escapeHtml(k)}</span>
-              <strong>${Number(actions[k]) || 0}</strong>
+              <span>${escapeHtml(r.label)}</span>
+              <strong>${escapeHtml(r.value)}</strong>
             </div>
           `).join('')
         : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
     }
+
+    function getActiveBossObj()
 
     function getActiveBossObj() {
       const store = ensureBossStore();
@@ -4010,62 +4035,77 @@
 
     function closeScreenshotOverlay() {
       const overlay = document.getElementById('screenshotOverlay');
-      overlay.classList.remove('open');
+      if (overlay) overlay.classList.remove('open');
     }
 
-    function downloadScreenshot() {
+    function backToMenuFromScreenshot() {
+      closeScreenshotOverlay();
+      switchTab('report');
+    }
+
+    function onScreenshotBackdropClick(event) {
+      if (event && event.target && event.target.id === 'screenshotOverlay') {
+        closeScreenshotOverlay();
+      }
+    }
+
+    async function downloadScreenshot() {
       const canvas = document.getElementById('screenshotCanvas');
       if (!canvas) return;
       const datePart = (state.data && state.data.todayDate) ? state.data.todayDate : getTodayDdMmYyyy();
       const fileName = `Rakety_Result_${datePart}.png`;
+      const hintEl = document.getElementById('screenshotSaveHint');
 
-      try {
-        if (canvas.toBlob) {
-          canvas.toBlob((blob) => {
-            if (!blob) {
-              fallbackDataUrlDownload(canvas, fileName);
-              return;
-            }
-            const url = URL.createObjectURL(blob);
-            if (tg && typeof tg.openLink === 'function' && /Telegram/i.test(navigator.userAgent || '')) {
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = fileName;
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              showToast('📥 Картинка подготовлена. Если скачивание не началось — зажми картинку, чтобы сохранить.');
-            } else {
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = fileName;
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              showToast('📥 Картинка скачана: ' + fileName);
-            }
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-          }, 'image/png');
-        } else {
-          fallbackDataUrlDownload(canvas, fileName);
-        }
-      } catch (e) {
-        fallbackDataUrlDownload(canvas, fileName);
-      }
-    }
-
-    function fallbackDataUrlDownload(canvas, fileName) {
       try {
         const dataUrl = canvas.toDataURL('image/png');
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+
+        if (navigator.canShare && navigator.share) {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'Результат — Ракеты',
+                text: 'Мой результат в команде Ракеты 🚀'
+              });
+              showToast('📤 Картинка готова к отправке / сохранению');
+              return;
+            } catch (shareErr) {
+              if (shareErr && shareErr.name === 'AbortError') return;
+            }
+          }
+        }
+
+        const blobUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = dataUrl;
+        a.href = blobUrl;
         a.download = fileName;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast('📥 Картинка сохранена: ' + fileName);
+
+        if (hintEl) {
+          hintEl.textContent = '✅ Файл сформирован (' + fileName + '). Если в Telegram скачивание не открылось автоматически — нажми «В меню».';
+        }
+        showToast('📥 Запущено скачивание: ' + fileName);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
       } catch (err) {
-        showToast('⚠️ Не удалось скачать картинку в этом окне');
+        try {
+          const dataUrl = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('📥 Картинка сохранена: ' + fileName);
+        } catch (e2) {
+          showToast('⚠️ Не удалось скачать файл в этом окне');
+        }
       }
     }
 
