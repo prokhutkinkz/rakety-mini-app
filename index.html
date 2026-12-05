@@ -239,7 +239,6 @@
       gap: 8px;
     }
 
-
     .report-header-actions {
       display: flex;
       align-items: center;
@@ -441,14 +440,13 @@
       transform: scale(0.98);
     }
 
-
-
     .share-result-btn {
       background: #ffffff;
       color: var(--green);
       border: 1.5px solid rgba(22, 163, 74, 0.35);
       margin-top: 12px;
     }
+
     .share-result-btn:active {
       background: #dcfce7;
       transform: scale(0.98);
@@ -533,7 +531,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-
 
     .rating-toolbar {
       display: flex;
@@ -806,36 +803,36 @@
 
     .bottom-nav {
       position: fixed;
-      bottom: 10px;
-      left: 10px;
-      right: 10px;
-      background: rgba(255, 255, 255, 0.95);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .bottom-nav-inner {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(22, 163, 74, 0.18);
       border-radius: 22px;
-      box-shadow: 0 10px 30px rgba(20, 83, 45, 0.14);
+      box-shadow: 0 10px 30px rgba(20, 83, 45, 0.16);
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
-      z-index: 50;
+      padding: 5px 6px;
       gap: 2px;
-    }
-
-    @media (min-width: 560px) {
-      .bottom-nav {
-        left: 50%;
-        right: auto;
-        width: 520px;
-        transform: translateX(-50%);
-      }
     }
 
     .nav-btn {
       flex: 1 1 0%;
-      width: 0;
       min-width: 0;
       border: none;
       background: transparent;
@@ -848,7 +845,7 @@
       padding: 6px 2px;
       border-radius: 15px;
       font-size: 10px;
-      line-height: 1.1;
+      line-height: 1.15;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -898,6 +895,107 @@
 
     .modal-backdrop.open {
       display: flex;
+    }
+
+    .boss-victory-modal-box {
+      background: linear-gradient(155deg, #0f291e 0%, #16422e 55%, #1d583d 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .boss-victory-modal-box .card-title {
+      color: #ffffff;
+    }
+
+    .boss-victory-modal-box .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .victory-trophy-hero {
+      font-size: 52px;
+      line-height: 1;
+      margin: 4px 0 10px;
+      filter: drop-shadow(0 8px 18px rgba(251, 191, 36, 0.45));
+    }
+
+    .victory-boss-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+
+    .victory-phrase {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .victory-battle-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .victory-stat-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 13px;
+      padding: 9px 11px;
+    }
+
+    .victory-stat-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 700;
+    }
+
+    .victory-stat-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .victory-medal-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .victory-medal-header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fde68a;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .victory-medal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .victory-medal-desc {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 3px;
     }
 
     .modal {
@@ -966,7 +1064,6 @@
       margin-top: 10px;
     }
 
-
     .confirm-list {
       background: #f4fbf7;
       border: 1px solid rgba(22, 163, 74, 0.14);
@@ -1009,7 +1106,6 @@
       font-weight: 800;
       color: #0f291e;
     }
-
 
     .boss-card {
       background: linear-gradient(145deg, #0f291e 0%, #163e2c 55%, #1b4d37 100%);
@@ -1165,7 +1261,6 @@
       color: rgba(255, 255, 255, 0.75);
       margin-top: 2px;
     }
-
 
     .boss-mode-tabs {
       display: flex;
@@ -1466,7 +1561,6 @@
     <div id="ratingList"></div>
   </div>
 
-
   <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОССЫ -->
   <div id="screen-quests" class="screen">
     <div class="boss-mode-tabs">
@@ -1547,7 +1641,6 @@
       </button>
     </div>
 
-
     <div class="card" id="adminBossCard">
       <div class="card-title">
         <span>👹 Боссы месяца и недели</span>
@@ -1616,31 +1709,33 @@
   </div>
 
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-report" onclick="switchTab('report')">
-      <span class="nav-icon">📝</span>
-      <span>Отчёт</span>
-    </button>
-    <button class="nav-btn" id="nav-rating" onclick="switchTab('rating')">
-      <span class="nav-icon">🏆</span>
-      <span>Рейтинг</span>
-    </button>
-    <button class="nav-btn" id="nav-quests" onclick="switchTab('quests')">
-      <span class="nav-icon">⚔️</span>
-      <span>Задания</span>
-    </button>
-    <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
-      <span class="nav-icon">📈</span>
-      <span>Статистика</span>
-    </button>
-    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
-      <span class="nav-icon">👤</span>
-      <span>Кабинет</span>
-    </button>
-    <button class="nav-btn" id="nav-admin" style="display:none;" onclick="switchTab('admin')">
-      <span class="nav-icon">🛡️</span>
-      <span>Админ</span>
-    </button>
+  <nav class="bottom-nav" aria-label="Навигация">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" id="nav-report" onclick="switchTab('report')">
+        <span class="nav-icon">📝</span>
+        <span>Отчёт</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-rating" onclick="switchTab('rating')">
+        <span class="nav-icon">🏆</span>
+        <span>Рейтинг</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-quests" onclick="switchTab('quests')">
+        <span class="nav-icon">⚔️</span>
+        <span>Задания</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
+        <span class="nav-icon">📈</span>
+        <span>Статистика</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+        <span class="nav-icon">👤</span>
+        <span>Кабинет</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-admin" style="display:none;" onclick="switchTab('admin')">
+        <span class="nav-icon">🛡️</span>
+        <span>Админ</span>
+      </button>
+    </div>
   </nav>
 
   <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
@@ -1658,7 +1753,6 @@
       </div>
     </div>
   </div>
-
 
   <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ОТЧЁТА -->
   <div class="modal-backdrop" id="confirmReportModal">
@@ -1680,7 +1774,6 @@
     </div>
   </div>
 
-  
   <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ДЕЙСТВИЯ АДМИНА -->
   <div class="modal-backdrop" id="adminConfirmModal">
     <div class="modal">
@@ -1693,6 +1786,24 @@
         <button class="secondary-btn" style="flex:1;" onclick="closeAdminConfirm()">Отмена</button>
         <button class="primary-btn" style="flex:1; margin-top:0;" id="adminConfirmOkBtn" onclick="executeAdminConfirm()">Подтвердить</button>
       </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПОБЕДЫ НАД БОССОМ -->
+  <div class="modal-backdrop" id="bossVictoryModal">
+    <div class="modal boss-victory-modal-box">
+      <div class="card-title">
+        <span>🏆 Победа команды!</span>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="dismissBossVictoryModal()">✕</button>
+      </div>
+      <div class="victory-trophy-hero">🏆</div>
+      <div class="victory-boss-name" id="victoryBossTitle">Босс повержен!</div>
+      <div class="victory-phrase" id="victoryBossPhrase"></div>
+      <div class="victory-battle-stats" id="victoryBattleStats"></div>
+      <div class="victory-medal-box" id="victoryMedalBox"></div>
+      <button type="button" class="primary-btn" style="margin-top:0;" onclick="dismissBossVictoryModal()">
+        🎉 Забрать трофей
+      </button>
     </div>
   </div>
 
@@ -2140,7 +2251,7 @@
         .split(/\s+[-–—]\s+/)[0]
         .toLowerCase()
         .replace(/ё/g, 'е')
-        .replace(/[\s/\\.,:;!?()\-–—]+/g, '');
+        .replace(/[\s/\.,:;!?()\-–—]+/g, '');
       const targetNorm = norm(taskKey);
       for (const k of Object.keys(actions)) {
         if (norm(k) === targetNorm || norm(k).startsWith(targetNorm)) {
@@ -2171,7 +2282,6 @@
         }
       }
 
-      // 1) Боссы месяца: побеждённые (hp > 0 и урон команды >= hp)
       (store.monthBosses || []).forEach(b => {
         const hp = Number(b.hp) || 0;
         if (hp <= 0 || !isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0)) return;
@@ -2195,7 +2305,6 @@
         }
       });
 
-      // 2) Недельные боссы: побеждённые (hp > 0 и урон команды >= hp)
       (store.weekBosses || []).forEach(b => {
         const hp = Number(b.hp) || 0;
         if (hp <= 0 || !isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0)) return;
@@ -2286,7 +2395,7 @@
       renderProfileMedals(p);
 
       const actions = p.actions || {};
-      const keys = Object.keys(actions).filter(k => !/^резерв(\s*\d*)?(\b|\s*\()/i.test(String(k).trim()));
+      const keys = Object.keys(actions).filter(k => !/^резерв(\s*\d*)?(|\s*\()/i.test(String(k).trim()));
       document.getElementById('profileBreakdown').innerHTML = keys.length
         ? keys.map(k => `
             <div class="breakdown-row">
@@ -2330,9 +2439,214 @@
       renderQuests();
     }
 
+    const BOSS_VICTORY_SEEN_KEY = 'rakety_boss_victory_seen_v1';
+
+    function parseDdMmYyyyToDate(dateStr) {
+      const m = String(dateStr || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      if (!m) return null;
+      return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    }
+
+    function getDaysSinceDate(dateStr) {
+      const d = parseDdMmYyyyToDate(dateStr);
+      if (!d || isNaN(d.getTime())) return 999;
+      const refStr = getTodayDdMmYyyy();
+      const refD = parseDdMmYyyyToDate(refStr) || new Date();
+      const t1 = new Date(refD.getFullYear(), refD.getMonth(), refD.getDate()).getTime();
+      const t2 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      return Math.floor((t1 - t2) / 86400000);
+    }
+
     function isBossDefeated(boss, teamPoints) {
       const hp = Number(boss && boss.hp) || 1000;
-      return hp > 0 && Number(teamPoints || 0) >= hp;
+      const defeated = hp > 0 && Number(teamPoints || 0) >= hp;
+      if (defeated && boss && !boss.defeatedAt) {
+        boss.defeatedAt = getTodayDdMmYyyy();
+        if (state.bossStore) saveLocalBosses(state.bossStore);
+      }
+      return defeated;
+    }
+
+    function getSeenBossVictories() {
+      try {
+        const raw = localStorage.getItem(BOSS_VICTORY_SEEN_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markBossVictorySeen(bossId) {
+      if (!bossId) return;
+      const seen = getSeenBossVictories();
+      seen[bossId] = getTodayDdMmYyyy();
+      try {
+        localStorage.setItem(BOSS_VICTORY_SEEN_KEY, JSON.stringify(seen));
+      } catch (e) {}
+    }
+
+    function getBossMedalForPartner(boss, bossType, partner) {
+      const hp = Number(boss && boss.hp) || 0;
+      const pts = Number(partner && partner.totalPoints) || 0;
+      if (hp <= 0) return null;
+      const pct = (pts / hp) * 100;
+      if (bossType === 'week') {
+        if (pct > 50) {
+          return {
+            icon: '⚡',
+            title: 'Разрушитель босса недели',
+            detail: `Твой урон составил ${pct.toFixed(1)}% (более 50% от ${hp} б.)`
+          };
+        }
+        if (pct >= 20) {
+          return {
+            icon: '🥈',
+            title: 'За участие в победе над недельным боссом',
+            detail: `Твой урон составил ${pct.toFixed(1)}% (от 20% до 50% от ${hp} б.)`
+          };
+        }
+        return null;
+      } else {
+        if (pct > 50) {
+          return {
+            icon: '👑',
+            title: 'Разрушитель босса месяца',
+            detail: `Твой урон составил ${pct.toFixed(1)}% (более 50% от ${hp} б.)`
+          };
+        }
+        if (pct >= 20) {
+          return {
+            icon: '🏅',
+            title: 'За участие в победе над боссом месяца',
+            detail: `Твой урон составил ${pct.toFixed(1)}% (от 20% до 50% от ${hp} б.)`
+          };
+        }
+        return null;
+      }
+    }
+
+    let victoryQueue = [];
+    let currentVictoryBossId = '';
+
+    function checkAndQueueBossVictories() {
+      if (!state.data) return;
+      const store = ensureBossStore();
+      const damage = Number(state.data.teamTotalPoints || 0);
+      const seen = getSeenBossVictories();
+      const myName = getMyParticipantName();
+      const myObj = myName ? (state.data.participants || []).find(p => p.name === myName) : null;
+
+      const allEntries = [
+        ...(store.monthBosses || []).map(b => ({ boss: b, type: 'month' })),
+        ...(store.weekBosses || []).map(b => ({ boss: b, type: 'week' }))
+      ];
+
+      const newlyQualified = [];
+
+      allEntries.forEach(({ boss, type }) => {
+        if (!boss || !boss.id) return;
+        if (!isBossDefeated(boss, damage)) return;
+
+        const defeatedDate = boss.defeatedAt || getTodayDdMmYyyy();
+        const daysPassed = getDaysSinceDate(defeatedDate);
+        if (daysPassed < 0 || daysPassed > 2) return;
+        if (seen[boss.id]) return;
+
+        const hpVal = Number(boss.hp) || 1000;
+        const cappedDamage = Math.min(hpVal, Math.max(0, damage));
+        const totalDamagePct = hpVal > 0 ? ((cappedDamage / hpVal) * 100).toFixed(1) : '100.0';
+        const sortedByDamage = [...((state.data && state.data.participants) || [])]
+          .sort((a, b) => (Number(b.totalPoints) || 0) - (Number(a.totalPoints) || 0));
+        const topHeroObj = sortedByDamage.length > 0 ? sortedByDamage[0] : null;
+        const topHeroName = topHeroObj && (Number(topHeroObj.totalPoints) || 0) > 0
+          ? `${topHeroObj.name} (${topHeroObj.totalPoints} б.)`
+          : 'Команда Ракеты';
+
+        const medal = myObj ? getBossMedalForPartner(boss, type, myObj) : null;
+        newlyQualified.push({
+          id: boss.id,
+          name: boss.name || (type === 'week' ? 'Недельный босс' : 'Босс месяца'),
+          type,
+          hp: hpVal,
+          damage,
+          totalDamagePct,
+          topHeroName,
+          medal
+        });
+      });
+
+      if (newlyQualified.length > 0) {
+        victoryQueue = newlyQualified;
+        showNextBossVictoryModal();
+      }
+    }
+
+    function showNextBossVictoryModal() {
+      const modal = document.getElementById('bossVictoryModal');
+      if (!modal) return;
+      if (!victoryQueue || victoryQueue.length === 0) {
+        currentVictoryBossId = '';
+        modal.classList.remove('open');
+        return;
+      }
+
+      const item = victoryQueue[0];
+      currentVictoryBossId = item.id;
+
+      const titleEl = document.getElementById('victoryBossTitle');
+      const phraseEl = document.getElementById('victoryBossPhrase');
+      const statsEl = document.getElementById('victoryBattleStats');
+      const medalBoxEl = document.getElementById('victoryMedalBox');
+
+      if (titleEl) titleEl.textContent = item.name;
+      if (phraseEl) {
+        const labelType = item.type === 'week' ? 'недельный босс' : 'босс месяца';
+        phraseEl.textContent = `🏆 Победа! Команда одолела босса «${item.name}» (${labelType} на ${item.hp} б., набранный урон команды: ${item.damage} б.)!`;
+      }
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="victory-stat-pill">
+            <div class="victory-stat-lbl">Общий урон</div>
+            <div class="victory-stat-val">${escapeHtml(String(item.totalDamagePct))}% (${item.damage} б.)</div>
+          </div>
+          <div class="victory-stat-pill">
+            <div class="victory-stat-lbl">Главный герой</div>
+            <div class="victory-stat-val">🦸 ${escapeHtml(item.topHeroName)}</div>
+          </div>
+        `;
+      }
+
+      if (medalBoxEl) {
+        if (item.medal) {
+          medalBoxEl.style.display = 'block';
+          medalBoxEl.innerHTML = `
+            <div class="victory-medal-header">Полученная медаль за битву</div>
+            <div class="victory-medal-title">${item.medal.icon} ${escapeHtml(item.medal.title)} ×1</div>
+            <div class="victory-medal-desc">${escapeHtml(item.medal.detail)}</div>
+          `;
+        } else {
+          medalBoxEl.style.display = 'block';
+          medalBoxEl.innerHTML = `
+            <div class="victory-medal-header">Награда за битву</div>
+            <div class="victory-medal-title">🏆 Командный кубок победы</div>
+            <div class="victory-medal-desc">Для именной медали нужен личный урон от 20% здоровья босса. В следующей битве точно получится!</div>
+          `;
+        }
+      }
+
+      modal.classList.add('open');
+    }
+
+    function dismissBossVictoryModal() {
+      if (currentVictoryBossId) {
+        markBossVictorySeen(currentVictoryBossId);
+      }
+      if (victoryQueue && victoryQueue.length > 0) {
+        victoryQueue.shift();
+      }
+      showNextBossVictoryModal();
     }
 
     function renderQuests() {
@@ -2361,8 +2675,9 @@
           `;
         } else {
           activeContainer.innerHTML = activeBosses.map(b => {
-            const bossMax = Number(b.hp) || 1000;
-            const remainingHp = Math.max(0, Number((bossMax - damage).toFixed(1)));
+            const bossMax = Math.max(0, Number(b.hp) || 1000);
+            const effectiveDamage = Math.min(bossMax, Math.max(0, Number(damage) || 0));
+            const remainingHp = Math.max(0, Number((bossMax - effectiveDamage).toFixed(1)));
             const hpPctLeft = bossMax > 0 ? Math.max(0, Math.min(100, Math.round((remainingHp / bossMax) * 100))) : 0;
             const badgeText = mode === 'week' ? '⚡ Недельный босс' : '⚔️ Босс месяца';
             const avatarEmoji = mode === 'week' ? '⚡' : '👹';
@@ -2388,7 +2703,7 @@
 
                 <div class="boss-stats-grid">
                   <div class="boss-stat-box">
-                    <div class="boss-stat-val">${damage} б.</div>
+                    <div class="boss-stat-val">${effectiveDamage} б.</div>
                     <div class="boss-stat-lbl">Урон команды</div>
                   </div>
                   <div class="boss-stat-box">
@@ -2988,6 +3303,7 @@
         renderQuests();
         renderStats();
         renderProfile();
+        checkAndQueueBossVictories();
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
         statusEl.textContent = 'Ошибка подключения';
@@ -3466,8 +3782,6 @@
       });
     }
 
-    
-
     async function prepareAndShareResult() {
       const name = document.getElementById('profileSelect').value;
       const p = state.data.participants.find(x => x.name === name);
@@ -3476,11 +3790,6 @@
       const overlay = document.getElementById('screenshotOverlay');
       overlay.classList.add('open');
       await drawResultImage(p);
-
-      if (tg && tg.isVersionAtLeast('6.4') && tg.shareStory) {
-         // If we could convert canvas to Blob and then File, we'd use it.
-         // For now, we'll show download option.
-      }
     }
 
     function closeScreenshotOverlay() {
@@ -3489,11 +3798,11 @@
     }
 
     function downloadScreenshot() {
-        const canvas = document.getElementById('screenshotCanvas');
-        const link = document.createElement('a');
-        link.download = `Rakety_Result_${state.data.todayDate}.png`;
-        link.href = canvas.toDataURL('image/png').replace('image/png', 'image/octet-stream');
-        link.click();
+      const canvas = document.getElementById('screenshotCanvas');
+      const link = document.createElement('a');
+      link.download = `Rakety_Result_${state.data.todayDate}.png`;
+      link.href = canvas.toDataURL('image/png').replace('image/png', 'image/octet-stream');
+      link.click();
     }
 
     function drawResultImage(p) {
@@ -3554,13 +3863,13 @@
 
         const statY = h * 0.73;
         const drawStat = (val, lbl, x) => {
-            ctx.font = '800 32px Inter, sans-serif';
-            ctx.fillText(val, x, statY);
-            ctx.font = '600 14px Inter, sans-serif';
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
-            ctx.fillText(lbl, x, statY + 20);
-            ctx.fillStyle = '#ffffff';
-        }
+          ctx.font = '800 32px Inter, sans-serif';
+          ctx.fillText(val, x, statY);
+          ctx.font = '600 14px Inter, sans-serif';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+          ctx.fillText(lbl, x, statY + 20);
+          ctx.fillStyle = '#ffffff';
+        };
         drawStat('🔥 ' + p.streak, 'Дней', w * 0.25);
         drawStat('🎯 ' + p.progressPct + '%', 'Цель', w * 0.5);
         drawStat('🛡️ ' + p.shields, 'Щиты', w * 0.75);
@@ -3577,7 +3886,7 @@
     }
 
     function escapeJs(s) {
-      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return String(s || '').replace(/\/g, '\\').replace(/'/g, "\'");
     }
 
     syncAdminVisibility();
@@ -3585,7 +3894,6 @@
     renderTasks();
     loadData(false);
   </script>
-
 
   <!-- ЭКРАН ШЕРИНГА КАРТИНКИ -->
   <div class="screenshot-overlay" id="screenshotOverlay">
