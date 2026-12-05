@@ -1646,7 +1646,7 @@
       <div class="divider-v"></div>
       <div class="team-stat">
         <div class="team-stat-val" id="teamGoal">—</div>
-        <div class="team-stat-lbl" id="teamGoalLabel">Цель тура</div>
+        <div class="team-stat-lbl" id="teamGoalLabel">Цель команды на месяц</div>
       </div>
     </div>
     <div class="team-progress-wrap">
@@ -1768,6 +1768,11 @@
     <div class="card">
       <div class="card-title">📊 Детализация по действиям</div>
       <div id="profileBreakdown"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 История по месяцам</div>
+      <div id="profileSeasonHistory"></div>
     </div>
   </div>
 
@@ -2463,10 +2468,11 @@
         .split(/\s+[-–—]\s+/)[0]
         .toLowerCase()
         .replace(/ё/g, 'е')
-        .replace(/[\s/\.,:;!?()\-–—]+/g, '');
+        .replace(/[^a-zа-я0-9]+/gi, '');
       const targetNorm = norm(taskKey);
       for (const k of Object.keys(actions)) {
-        if (norm(k) === targetNorm || norm(k).startsWith(targetNorm)) {
+        const kn = norm(k);
+        if (kn === targetNorm || (targetNorm && kn.startsWith(targetNorm))) {
           return Number(actions[k]) || 0;
         }
       }
@@ -2612,16 +2618,23 @@
       const isMyProf = p.name === getMyParticipantName();
       const myWheelBonus = isMyProf ? getMyWheelBonusPoints() : 0;
 
-      let wheelColUsed = false;
+      let wheelRowAdded = false;
       const displayRows = [];
       Object.keys(rawActions).forEach(k => {
         const trimmedKey = String(k || '').trim();
+        const isWheelCol = /^🎡?\s*колесо\s*фортуны$/i.test(trimmedKey);
         const isReserve = /^резерв(\s*\d*)?(\b|\s*\()/i.test(trimmedKey);
-        if (isReserve) {
-          if (!wheelColUsed) {
-            wheelColUsed = true;
-            const existingVal = Number(rawActions[k]) || 0;
-            const finalWheelVal = isMyProf ? Math.max(existingVal, myWheelBonus) : existingVal;
+
+        if (isWheelCol) {
+          wheelRowAdded = true;
+          const sheetWheelVal = Number(rawActions[k]) || 0;
+          const finalWheelVal = isMyProf ? Math.max(sheetWheelVal, myWheelBonus) : sheetWheelVal;
+          displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal} б.` });
+        } else if (isReserve) {
+          if (!wheelRowAdded) {
+            wheelRowAdded = true;
+            const resVal = Number(rawActions[k]) || 0;
+            const finalWheelVal = isMyProf ? Math.max(resVal, myWheelBonus) : resVal;
             displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal} б.` });
           }
         } else {
@@ -2629,7 +2642,7 @@
         }
       });
 
-      if (!wheelColUsed && isMyProf) {
+      if (!wheelRowAdded && isMyProf) {
         displayRows.push({ label: '🎡 Колесо фортуны', value: `${myWheelBonus} б.` });
       }
 
@@ -2641,6 +2654,19 @@
             </div>
           `).join('')
         : '<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>';
+
+      const histEl = document.getElementById('profileSeasonHistory');
+      if (histEl) {
+        const history = getPartnerSeasonHistory(p.name);
+        histEl.innerHTML = history.length
+          ? history.slice().reverse().map(h => `
+              <div class="breakdown-row">
+                <span>${escapeHtml(h.label)}</span>
+                <strong>#${h.rank} · ${h.points} б.</strong>
+              </div>
+            `).join('')
+          : '<div style="color:var(--text-muted);font-size:13px;">Пока нет сохранённых сезонов</div>';
+      }
     }
 
     function getActiveBossObj() {
@@ -3483,6 +3509,7 @@
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
         state.data = json;
+        syncMonthlySeasonLifecycle(json);
         syncAdminVisibility();
 
         const sheetHp = Number(json.bossHp || json.goalPoints) || 1000;
@@ -3516,7 +3543,7 @@
         document.getElementById('teamGoal').textContent = bossHpMax;
         const goalLblEl = document.getElementById('teamGoalLabel');
         if (goalLblEl) {
-          goalLblEl.textContent = 'Цель тура';
+          goalLblEl.textContent = 'Цель команды на месяц';
         }
 
         const teamPct = bossHpMax > 0
@@ -4169,7 +4196,7 @@
         ctx.font = '700 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
         ctx.fillStyle = '#a7f3d0';
         const dateLabel = getTodayDdMmYyyy();
-        ctx.fillText(`РЕЗУЛЬТАТ В РЕЙТИНГЕ · ${dateLabel}`, w - 44, 60);
+        ctx.fillText(`ИТОГИ ЗА МЕСЯЦ · ${dateLabel}`, w - 44, 60);
 
         // Horizontal divider
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -4179,10 +4206,9 @@
         ctx.lineTo(w - 44, 78);
         ctx.stroke();
 
-        // LEFT COLUMN: Rank badge + Partner Name + Total Points
+        // LEFT COLUMN: Rank number + Full Name + Points pill
         const leftCenterX = 175;
 
-        // Rank Circle
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
         ctx.shadowBlur = 18;
@@ -4198,12 +4224,11 @@
         ctx.fillStyle = '#15803d';
         ctx.fillText('#' + p.rank, leftCenterX, 167);
 
-        // Rank caption
         ctx.font = '700 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-        ctx.fillText('МЕСТО В КОМАНДЕ', leftCenterX, 222);
+        ctx.fillText('НОМЕР В РЕЙТИНГЕ', leftCenterX, 222);
 
-        // Partner name (auto-fit font size so long names never clip or overlap)
+        // Full Name (auto-fit font size so long names never clip or overlap)
         const displayName = String(p.name || 'Партнёр').trim();
         let nameFontSize = 22;
         ctx.font = `800 ${nameFontSize}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
@@ -4214,12 +4239,13 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillText(displayName, leftCenterX, 256);
 
-        // Points pill
-        const ptsText = `${p.totalPoints} баллов`;
-        ctx.font = '800 18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        const pillW = Math.max(150, ctx.measureText(ptsText).width + 36);
-        const pillH = 38;
-        roundRectPath(ctx, leftCenterX - pillW / 2, 274, pillW, pillH, 19);
+        // Points summary pill
+        const ptsValue = Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1));
+        const ptsText = `${ptsValue} баллов`;
+        ctx.font = '800 17px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        const pillW = Math.max(150, ctx.measureText(ptsText).width + 34);
+        const pillH = 36;
+        roundRectPath(ctx, leftCenterX - pillW / 2, 274, pillW, pillH, 18);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(167, 243, 208, 0.45)';
@@ -4227,7 +4253,7 @@
         ctx.stroke();
 
         ctx.fillStyle = '#ecfdf5';
-        ctx.fillText(ptsText, leftCenterX, 299);
+        ctx.fillText(ptsText, leftCenterX, 298);
 
         // Vertical separator between Left & Right columns
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -4236,38 +4262,94 @@
         ctx.lineTo(318, 332);
         ctx.stroke();
 
-        // RIGHT COLUMN: 3 clean horizontal metric cards
+        // Calculate total monthly actions across non-reserve action columns
+        const rawActions = p.actions || {};
+        let totalMonthActions = 0;
+        Object.keys(rawActions).forEach(k => {
+          const trimmed = String(k || '').trim();
+          const isReserve = /^резерв(\s*\d*)?(\b|\s*\()/i.test(trimmed);
+          const isWheelCol = /^🎡?\s*колесо\s*фортуны$/i.test(trimmed);
+          if (!isReserve && !isWheelCol) {
+            totalMonthActions += Number(rawActions[k]) || 0;
+          }
+        });
+        totalMonthActions = Number(totalMonthActions.toFixed(1));
+
+        // Calculate all earned awards (boss medals + wheel bonus badge if earned)
+        const bossAwards = typeof computePartnerBossAwards === 'function' ? computePartnerBossAwards(p) : [];
+        const totalBossMedals = bossAwards.reduce((acc, item) => acc + (Number(item.count) || 0), 0);
+        const myWheelBonus = p.name === getMyParticipantName() && typeof getMyWheelBonusPoints === 'function'
+          ? getMyWheelBonusPoints()
+          : 0;
+        const totalAwardsCount = totalBossMedals + (myWheelBonus > 0 ? 1 : 0);
+
+        let awardsSummaryText = 'Пока нет наград';
+        if (totalAwardsCount > 0) {
+          const parts = [];
+          if (totalBossMedals > 0) parts.push(`медалей за боссов: ×${totalBossMedals}`);
+          if (myWheelBonus > 0) parts.push(`колесо: +${myWheelBonus} б.`);
+          awardsSummaryText = `${totalAwardsCount} (${parts.join(', ')})`;
+        }
+
+        // RIGHT COLUMN: 2 crisp cards — Total Month Actions & All Earned Awards
         const rightX = 338;
         const cardW = w - rightX - 44;
-        const cardH = 68;
-        const metrics = [
-          { icon: '🔥', value: `${p.streak} дн.`, label: 'Текущий стрик' },
-          { icon: '🎯', value: `${p.progressPct}%`, label: 'Прогресс к цели' },
-          { icon: '🛡️', value: `${p.shields}`, label: 'Защитные щиты' }
-        ];
+        const cardH = 108;
 
-        metrics.forEach((m, idx) => {
-          const cy = 100 + idx * (cardH + 12);
-          roundRectPath(ctx, rightX, cy, cardW, cardH, 16);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
+        // Card 1: Total actions for the month
+        roundRectPath(ctx, rightX, 102, cardW, cardH, 16);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
-          ctx.textAlign = 'left';
-          ctx.font = '24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(m.icon, rightX + 16, cy + 42);
+        ctx.textAlign = 'left';
+        ctx.font = '26px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('⚡', rightX + 16, 144);
 
-          ctx.font = '800 20px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(m.value, rightX + 54, cy + 32);
+        ctx.font = '800 26px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`${totalMonthActions}`, rightX + 56, 142);
 
-          ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-          ctx.fillText(m.label, rightX + 54, cy + 52);
-        });
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#a7f3d0';
+        ctx.fillText('ВСЕХ ДЕЙСТВИЙ ЗА МЕСЯЦ', rightX + 56, 164);
+
+        ctx.font = '500 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
+        ctx.fillText('Суммарно по всем активностям', rightX + 18, 192);
+
+        // Card 2: All earned awards
+        roundRectPath(ctx, rightX, 222, cardW, cardH, 16);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.font = '26px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('🏅', rightX + 16, 264);
+
+        ctx.font = '800 24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText(`${totalAwardsCount}`, rightX + 56, 262);
+
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText('ПОЛУЧЕННЫХ НАГРАД', rightX + 56, 284);
+
+        let subAwardFont = 11;
+        ctx.font = `600 ${subAwardFont}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+        while (ctx.measureText(awardsSummaryText).width > cardW - 34 && subAwardFont > 9) {
+          subAwardFont -= 1;
+          ctx.font = `600 ${subAwardFont}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
+        ctx.fillText(awardsSummaryText, rightX + 18, 312);
 
         // Bottom footer line
         ctx.textAlign = 'center';
@@ -4281,6 +4363,121 @@
 
     function escapeJs(s) {
       return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+
+    // ==================== СЕЗОНЫ ПО МЕСЯЦАМ И АРХИВ РЕЗУЛЬТАТОВ ====================
+    const SEASON_ARCHIVE_KEY = 'rakety_season_archive_v1';
+    const SEASON_LAST_MONTH_KEY = 'rakety_season_last_month_v1';
+
+    function getCurrentSeasonMonthKey() {
+      let baseDate = new Date();
+      if (state.data && state.data.todayDate) {
+        const parsed = parseDdMmYyyyToDate(state.data.todayDate);
+        if (parsed && !isNaN(parsed.getTime())) baseDate = parsed;
+      }
+      const yyyy = baseDate.getFullYear();
+      const mm = String(baseDate.getMonth() + 1).padStart(2, '0');
+      return `${yyyy}-${mm}`;
+    }
+
+    function formatSeasonMonthLabel(monthKey) {
+      const m = String(monthKey || '').match(/^(\d{4})-(\d{2})$/);
+      if (!m) return String(monthKey || 'Сезон');
+      const monthsRu = {
+        '01': 'Январь', '02': 'Февраль', '03': 'Март', '04': 'Апрель',
+        '05': 'Май', '06': 'Июнь', '07': 'Июль', '08': 'Август',
+        '09': 'Сентябрь', '10': 'Октябрь', '11': 'Ноябрь', '12': 'Декабрь'
+      };
+      return `${monthsRu[m[2]] || m[2]} ${m[1]}`;
+    }
+
+    function loadSeasonArchive() {
+      try {
+        const raw = localStorage.getItem(SEASON_ARCHIVE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveSeasonArchive(archiveObj) {
+      try {
+        localStorage.setItem(SEASON_ARCHIVE_KEY, JSON.stringify(archiveObj));
+      } catch (e) {}
+    }
+
+    function archiveCurrentSeasonSnapshot(monthKey, participantsList) {
+      if (!monthKey || !Array.isArray(participantsList) || participantsList.length === 0) return;
+      const archive = loadSeasonArchive();
+      if (archive[monthKey] && Array.isArray(archive[monthKey].entries) && archive[monthKey].entries.length > 0) {
+        return; // Already archived for this month
+      }
+      const entries = participantsList.map((p, idx) => ({
+        name: String(p.name || '').trim(),
+        rank: Number(p.rank) || (idx + 1),
+        points: Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1))
+      }));
+      archive[monthKey] = {
+        monthKey,
+        label: formatSeasonMonthLabel(monthKey),
+        savedAt: getTodayDdMmYyyy(),
+        entries
+      };
+      saveSeasonArchive(archive);
+    }
+
+    function syncMonthlySeasonLifecycle(json) {
+      if (!json || !Array.isArray(json.participants)) return;
+      const currentMonthKey = getCurrentSeasonMonthKey();
+      const prevMonthKey = localStorage.getItem(SEASON_LAST_MONTH_KEY);
+
+      if (prevMonthKey && prevMonthKey !== currentMonthKey) {
+        archiveCurrentSeasonSnapshot(prevMonthKey, json.participants);
+        // Reset current-month local wheel spin & draft on new season (e.g. January 1)
+        try {
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch (e) {}
+      }
+
+      // Also keep a live record of the current month snapshot so if inspected/closed, history is available
+      const archive = loadSeasonArchive();
+      archive[currentMonthKey] = {
+        monthKey: currentMonthKey,
+        label: formatSeasonMonthLabel(currentMonthKey),
+        savedAt: json.todayDate || getTodayDdMmYyyy(),
+        entries: json.participants.map((p, idx) => ({
+          name: String(p.name || '').trim(),
+          rank: Number(p.rank) || (idx + 1),
+          points: Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1))
+        }))
+      };
+      saveSeasonArchive(archive);
+      localStorage.setItem(SEASON_LAST_MONTH_KEY, currentMonthKey);
+    }
+
+    function getPartnerSeasonHistory(partnerName) {
+      const archive = loadSeasonArchive();
+      const cleanName = String(partnerName || '').trim().toLowerCase();
+      const keys = Object.keys(archive).sort();
+      const result = [];
+      keys.forEach(k => {
+        const snap = archive[k];
+        if (!snap || !Array.isArray(snap.entries)) return;
+        const found = snap.entries.find(e => String(e.name || '').trim().toLowerCase() === cleanName);
+        if (found) {
+          result.push({
+            monthKey: snap.monthKey,
+            label: snap.label || formatSeasonMonthLabel(snap.monthKey),
+            rank: found.rank,
+            points: found.points,
+            savedAt: snap.savedAt
+          });
+        }
+      });
+      return result;
     }
 
     // ==================== КОСМИЧЕСКОЕ КОЛЕСО ЗАДАНИЙ ====================
@@ -4711,6 +4908,13 @@
       const completed = currentCount >= req.targetCount;
       const earnedBonus = completed ? req.bonusPoints : 0;
 
+      if (completed && earnedBonus > 0 && record && record.weekKey) {
+        const sKey = `rakety_wheel_synced_${getMyParticipantName() || 'guest'}__${record.weekKey}__${earnedBonus}`;
+        if (localStorage.getItem(sKey) !== '1') {
+          setTimeout(() => syncWheelBonusToSheetIfCompleted(record), 0);
+        }
+      }
+
       return {
         completed,
         currentCount,
@@ -4740,8 +4944,38 @@
         reward: wonSector.reward
       };
       saveWheelSpinRecord(record);
+      syncWheelBonusToSheetIfCompleted(record);
       updateWheelUiState();
       showToast(`🎉 Выпало задание: ${wonSector.task} (${wonSector.reward})`);
+    }
+
+    async function syncWheelBonusToSheetIfCompleted(record) {
+      if (!record || !state.data || !state.apiUrl) return;
+      const myName = getMyParticipantName();
+      if (!myName) return;
+      const prog = evaluateWheelSpinProgress(record);
+      if (!prog || !prog.completed || !(prog.earnedBonus > 0)) return;
+
+      const syncKey = `rakety_wheel_synced_${myName}__${record.weekKey}__${prog.earnedBonus}`;
+      if (localStorage.getItem(syncKey) === '1') return;
+
+      const actor = getCurrentTgActor();
+      try {
+        await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync_wheel_bonus',
+            name: myName,
+            weekKey: record.weekKey,
+            task: record.task,
+            bonusPoints: prog.earnedBonus,
+            tgUsername: actor.username,
+            tgId: actor.id
+          })
+        });
+        localStorage.setItem(syncKey, '1');
+      } catch (e) {}
     }
 
     function updateWheelUiState() {
