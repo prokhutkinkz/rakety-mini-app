@@ -476,12 +476,13 @@
     .screenshot-canvas-wrap {
       position: relative;
       width: 100%;
-      max-width: 380px;
-      aspect-ratio: 5/8;
-      border-radius: 24px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      max-width: 480px;
+      aspect-ratio: 16/10;
+      border-radius: 22px;
+      box-shadow: 0 22px 54px rgba(0,0,0,0.55);
       overflow: hidden;
-      background: #ffffff;
+      background: #0f291e;
+      border: 1px solid rgba(110, 231, 183, 0.35);
       transform: scale(0.92);
       transition: transform 0.35s ease;
     }
@@ -497,9 +498,9 @@
     }
 
     .screenshot-actions {
-      margin-top: 24px;
+      margin-top: 18px;
       width: 100%;
-      max-width: 380px;
+      max-width: 480px;
       display: flex;
       gap: 12px;
     }
@@ -1107,6 +1108,149 @@
       color: #0f291e;
     }
 
+
+    .wheel-cosmic-card {
+      background: radial-gradient(circle at 75% 18%, #1e3c72 0%, #0b1832 52%, #050b18 100%);
+      border: 1.5px solid rgba(110, 231, 183, 0.35);
+      border-radius: var(--radius);
+      padding: 16px 14px 18px;
+      margin-bottom: 14px;
+      color: #f8fafc;
+      box-shadow: 0 16px 36px rgba(6, 15, 30, 0.32);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wheel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .wheel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #a7f3d0;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
+    }
+
+    .wheel-week-pill {
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      color: #6ee7b7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .wheel-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1/1;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #questWheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wheel-spin-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+      color: #042f1e;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .wheel-spin-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .wheel-spin-btn.boost-mode {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+      color: #1f1300;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.45);
+    }
+
+    .wheel-spin-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .wheel-result-card {
+      background: rgba(15, 41, 30, 0.72);
+      border: 1.5px solid rgba(251, 191, 36, 0.48);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .wheel-result-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      margin-bottom: 5px;
+    }
+
+    .wheel-result-task {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .wheel-result-reward {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin-top: 4px;
+    }
+
+    .wheel-result-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
     .boss-card {
       background: linear-gradient(145deg, #0f291e 0%, #163e2c 55%, #1b4d37 100%);
       border: 1px solid rgba(52, 211, 153, 0.35);
@@ -1563,6 +1707,31 @@
 
   <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОССЫ -->
   <div id="screen-quests" class="screen">
+    <div class="wheel-cosmic-card">
+      <div class="wheel-header">
+        <div class="wheel-title">🎡 Колесо заданий недели</div>
+        <span class="wheel-week-pill" id="wheelStatusPill">Понедельник</span>
+      </div>
+      <div class="wheel-sub" id="wheelSubText">
+        Крути раз в неделю с понедельника — выпадет персональное задание с повышенной наградой баллов!
+      </div>
+
+      <div class="wheel-stage">
+        <canvas id="questWheelCanvas"></canvas>
+      </div>
+
+      <button type="button" class="wheel-spin-btn" id="wheelSpinBtn" onclick="onWheelSpinButtonClick()">
+        🚀 Крутить колесо
+      </button>
+
+      <div class="wheel-result-card" id="wheelResultCard" style="display:none;">
+        <div class="wheel-result-badge">✨ Твоё задание на эту неделю</div>
+        <div class="wheel-result-task" id="wheelResultTask">—</div>
+        <div class="wheel-result-reward" id="wheelResultReward">—</div>
+        <div class="wheel-result-meta" id="wheelResultMeta">—</div>
+      </div>
+    </div>
+
     <div class="boss-mode-tabs">
       <button type="button" class="boss-mode-btn active" id="bossTab-month" onclick="setBossViewType('month')">🗓️ Боссы месяца</button>
       <button type="button" class="boss-mode-btn" id="bossTab-week" onclick="setBossViewType('week')">⚡ Недельные боссы</button>
@@ -1678,6 +1847,37 @@
         <span>Список боссов</span>
       </div>
       <div id="adminBossesList"></div>
+    </div>
+
+
+    <div class="card" id="adminWheelCard">
+      <div class="card-title">
+        <span>🎡 Колесо заданий (настройка)</span>
+        <span class="points-pill" id="adminWheelCountPill">6 сект.</span>
+      </div>
+      <div class="admin-note">
+        Управляй секторами Колеса заданий: вписывай задание и повышенную оценку баллов (например, <strong>+15 б.</strong> или <strong>×2 за встречи</strong>).
+      </div>
+      <div style="margin-bottom:8px;">
+        <label for="adminWheelTaskInput">Текст задания</label>
+        <input type="text" id="adminWheelTaskInput" placeholder="Например: Сделать 30 касаний" />
+      </div>
+      <div style="margin-bottom:8px;">
+        <label for="adminWheelRewardInput">Повышенная оценка баллов / награда</label>
+        <input type="text" id="adminWheelRewardInput" placeholder="Например: +15 баллов или ×2 баллов за встречи" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <button type="button" class="primary-btn" style="margin-top:0;" onclick="adminAddWheelSector()">
+          ➕ Добавить в колесо
+        </button>
+        <button type="button" class="secondary-btn" style="width:100%;" onclick="adminResetMyWheelSpin()">
+          🔄 Сбросить мой спин
+        </button>
+      </div>
+      <div class="boss-section-label">
+        <span>Сектора колеса</span>
+      </div>
+      <div id="adminWheelSectorsList"></div>
     </div>
 
     <div class="card">
@@ -2395,11 +2595,13 @@
           <div class="kpi-lbl">Защитные щиты</div>
         </div>
       `;
+      const existingShareBtn = document.getElementById('profileShareActionBtn');
+      if (existingShareBtn) existingShareBtn.remove();
       const isMyProfile = p.name === getMyParticipantName();
       if (isMyProfile) {
-        document.getElementById('profileKpis').insertAdjacentHTML('beforeend', `
-          <button class="primary-btn secondary-btn share-result-btn" onclick="prepareAndShareResult()">
-            🖼️ Поделиться красивой картинкой
+        document.getElementById('profileKpis').insertAdjacentHTML('afterend', `
+          <button id="profileShareActionBtn" class="primary-btn secondary-btn share-result-btn" onclick="prepareAndShareResult()">
+            📤 Поделиться
           </button>
         `);
       }
@@ -3259,6 +3461,7 @@
 
         state.data = json;
         syncAdminVisibility();
+
         const sheetHp = Number(json.bossHp || json.goalPoints) || 1000;
         const sheetBossName = String(json.bossName || '').trim() || 'Босс месяца';
         if (!state.bossStore) {
@@ -3315,6 +3518,7 @@
         renderQuests();
         renderStats();
         renderProfile();
+        updateWheelUiState();
         checkAndQueueBossVictories();
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
@@ -3811,87 +4015,227 @@
 
     function downloadScreenshot() {
       const canvas = document.getElementById('screenshotCanvas');
-      const link = document.createElement('a');
-      link.download = `Rakety_Result_${state.data.todayDate}.png`;
-      link.href = canvas.toDataURL('image/png').replace('image/png', 'image/octet-stream');
-      link.click();
+      if (!canvas) return;
+      const datePart = (state.data && state.data.todayDate) ? state.data.todayDate : getTodayDdMmYyyy();
+      const fileName = `Rakety_Result_${datePart}.png`;
+
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              fallbackDataUrlDownload(canvas, fileName);
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            if (tg && typeof tg.openLink === 'function' && /Telegram/i.test(navigator.userAgent || '')) {
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = fileName;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              showToast('📥 Картинка подготовлена. Если скачивание не началось — зажми картинку, чтобы сохранить.');
+            } else {
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = fileName;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              showToast('📥 Картинка скачана: ' + fileName);
+            }
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          }, 'image/png');
+        } else {
+          fallbackDataUrlDownload(canvas, fileName);
+        }
+      } catch (e) {
+        fallbackDataUrlDownload(canvas, fileName);
+      }
+    }
+
+    function fallbackDataUrlDownload(canvas, fileName) {
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('📥 Картинка сохранена: ' + fileName);
+      } catch (err) {
+        showToast('⚠️ Не удалось скачать картинку в этом окне');
+      }
+    }
+
+    function roundRectPath(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
     }
 
     function drawResultImage(p) {
       return new Promise((resolve) => {
         const canvas = document.getElementById('screenshotCanvas');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = 380;
-        const h = 608;
+        const w = 640;
+        const h = 400;
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         const ctx = canvas.getContext('2d');
         ctx.scale(dpr, dpr);
 
-        const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#16a34a');
-        bg.addColorStop(1, '#15803d');
+        // Rich emerald & deep forest gradient background
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#0f291e');
+        bg.addColorStop(0.5, '#15803d');
+        bg.addColorStop(1, '#16a34a');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-        ctx.beginPath();
-        ctx.arc(w * 0.85, h * 0.12, w * 0.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(w * 0.15, h * 0.88, w * 0.2, 0, Math.PI * 2);
-        ctx.fill();
+        // Subtle decorative glow circles
+        const glow1 = ctx.createRadialGradient(w * 0.88, h * 0.14, 10, w * 0.88, h * 0.14, 210);
+        glow1.addColorStop(0, 'rgba(110, 231, 183, 0.28)');
+        glow1.addColorStop(1, 'rgba(110, 231, 183, 0)');
+        ctx.fillStyle = glow1;
+        ctx.fillRect(0, 0, w, h);
 
+        const glow2 = ctx.createRadialGradient(w * 0.14, h * 0.9, 10, w * 0.14, h * 0.9, 180);
+        glow2.addColorStop(0, 'rgba(52, 211, 153, 0.22)');
+        glow2.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        ctx.fillStyle = glow2;
+        ctx.fillRect(0, 0, w, h);
+
+        // Outer glass card frame
+        const pad = 22;
+        roundRectPath(ctx, pad, pad, w - pad * 2, h - pad * 2, 24);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.stroke();
+
+        // Top header bar inside frame
+        ctx.textAlign = 'left';
+        ctx.font = '800 22px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
         ctx.fillStyle = '#ffffff';
+        ctx.fillText('🚀 РАКЕТЫ', 44, 62);
+
+        ctx.textAlign = 'right';
+        ctx.font = '700 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#a7f3d0';
+        const dateLabel = getTodayDdMmYyyy();
+        ctx.fillText(`РЕЗУЛЬТАТ В РЕЙТИНГЕ · ${dateLabel}`, w - 44, 60);
+
+        // Horizontal divider
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(44, 78);
+        ctx.lineTo(w - 44, 78);
+        ctx.stroke();
+
+        // LEFT COLUMN: Rank badge + Partner Name + Total Points
+        const leftCenterX = 175;
+
+        // Rank Circle
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(leftCenterX, 154, 48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
         ctx.textAlign = 'center';
-
-        ctx.font = '800 44px SF Pro Display, Inter, sans-serif';
-        ctx.fillText('РАКЕТЫ', w / 2, h * 0.15);
-
-        ctx.font = '600 18px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.fillText('РЕЗУЛЬТАТ ТУРА', w / 2, h * 0.20);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
-        ctx.shadowBlur = 20;
-        ctx.shadowOffsetY = 10;
-        ctx.beginPath();
-        ctx.arc(w / 2, h * 0.42, 70, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-
-        ctx.font = '800 60px Inter, sans-serif';
+        ctx.font = '800 38px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
         ctx.fillStyle = '#15803d';
-        ctx.fillText('#' + p.rank, w / 2, h * 0.445);
+        ctx.fillText('#' + p.rank, leftCenterX, 167);
 
-        ctx.font = '700 24px Inter, sans-serif';
+        // Rank caption
+        ctx.font = '700 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.fillText('МЕСТО В КОМАНДЕ', leftCenterX, 222);
+
+        // Partner name (auto-fit font size so long names never clip or overlap)
+        const displayName = String(p.name || 'Партнёр').trim();
+        let nameFontSize = 22;
+        ctx.font = `800 ${nameFontSize}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+        while (ctx.measureText(displayName).width > 245 && nameFontSize > 14) {
+          nameFontSize -= 1;
+          ctx.font = `800 ${nameFontSize}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+        }
         ctx.fillStyle = '#ffffff';
-        ctx.fillText(p.name, w / 2, h * 0.55);
+        ctx.fillText(displayName, leftCenterX, 256);
 
-        ctx.font = '800 40px Inter, sans-serif';
-        ctx.fillText(p.totalPoints + ' баллов', w / 2, h * 0.62);
+        // Points pill
+        const ptsText = `${p.totalPoints} баллов`;
+        ctx.font = '800 18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        const pillW = Math.max(150, ctx.measureText(ptsText).width + 36);
+        const pillH = 38;
+        roundRectPath(ctx, leftCenterX - pillW / 2, 274, pillW, pillH, 19);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(167, 243, 208, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
-        const statY = h * 0.73;
-        const drawStat = (val, lbl, x) => {
-          ctx.font = '800 32px Inter, sans-serif';
-          ctx.fillText(val, x, statY);
-          ctx.font = '600 14px Inter, sans-serif';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
-          ctx.fillText(lbl, x, statY + 20);
+        ctx.fillStyle = '#ecfdf5';
+        ctx.fillText(ptsText, leftCenterX, 299);
+
+        // Vertical separator between Left & Right columns
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(318, 96);
+        ctx.lineTo(318, 332);
+        ctx.stroke();
+
+        // RIGHT COLUMN: 3 clean horizontal metric cards
+        const rightX = 338;
+        const cardW = w - rightX - 44;
+        const cardH = 68;
+        const metrics = [
+          { icon: '🔥', value: `${p.streak} дн.`, label: 'Текущий стрик' },
+          { icon: '🎯', value: `${p.progressPct}%`, label: 'Прогресс к цели' },
+          { icon: '🛡️', value: `${p.shields}`, label: 'Защитные щиты' }
+        ];
+
+        metrics.forEach((m, idx) => {
+          const cy = 100 + idx * (cardH + 12);
+          roundRectPath(ctx, rightX, cy, cardW, cardH, 16);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.font = '24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
           ctx.fillStyle = '#ffffff';
-        };
-        drawStat('🔥 ' + p.streak, 'Дней', w * 0.25);
-        drawStat('🎯 ' + p.progressPct + '%', 'Цель', w * 0.5);
-        drawStat('🛡️ ' + p.shields, 'Щиты', w * 0.75);
+          ctx.fillText(m.icon, rightX + 16, cy + 42);
 
-        ctx.font = '600 16px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.fillText('Тур: ' + state.data.tourDates, w / 2, h * 0.85);
+          ctx.font = '800 20px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(m.value, rightX + 54, cy + 32);
 
-        ctx.font = '500 12px Inter, sans-serif';
-        ctx.fillText('Присоединяйся к команде Ракеты!', w / 2, h * 0.93);
+          ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.fillText(m.label, rightX + 54, cy + 52);
+        });
+
+        // Bottom footer line
+        ctx.textAlign = 'center';
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = 'rgba(236, 253, 245, 0.85)';
+        ctx.fillText('Команда «Ракеты» · Двигаемся к цели каждый день 🚀', w / 2, h - 36);
 
         resolve();
       });
@@ -3901,7 +4245,532 @@
       return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
+    // ==================== КОСМИЧЕСКОЕ КОЛЕСО ЗАДАНИЙ ====================
+    const WHEEL_SECTORS_KEY = 'rakety_wheel_sectors_v1';
+    const WHEEL_SPINS_KEY = 'rakety_wheel_spins_v1';
+
+    const DEFAULT_WHEEL_SECTORS = [
+      { id: 'ws-1', task: 'Сделать 30 касаний', reward: '+15 баллов дополнительно' },
+      { id: 'ws-2', task: 'Провести встречи / зумы', reward: '×2 баллов за встречи на неделе' },
+      { id: 'ws-3', task: 'Сделать 20 предложений', reward: '+12 баллов дополнительно' },
+      { id: 'ws-4', task: 'Провести 2 трёшки', reward: '+25 баллов дополнительно' },
+      { id: 'ws-5', task: 'Выложить 5 единиц контента', reward: '+10 баллов дополнительно' },
+      { id: 'ws-6', task: 'Пройти 3 обучения за неделю', reward: '×2 баллов за обучение' }
+    ];
+
+    function loadWheelSectors() {
+      try {
+        const raw = localStorage.getItem(WHEEL_SECTORS_KEY);
+        if (!raw) return [...DEFAULT_WHEEL_SECTORS];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length >= 2) return parsed;
+        return [...DEFAULT_WHEEL_SECTORS];
+      } catch (e) {
+        return [...DEFAULT_WHEEL_SECTORS];
+      }
+    }
+
+    function saveWheelSectors(sectors) {
+      try {
+        localStorage.setItem(WHEEL_SECTORS_KEY, JSON.stringify(sectors));
+      } catch (e) {}
+    }
+
+    function getMondayWeekKey() {
+      // Compute ISO Monday date YYYY-MM-DD in local time (or from todayDate if available)
+      let baseDate = new Date();
+      if (state.data && state.data.todayDate) {
+        const parsed = parseDdMmYyyyToDate(state.data.todayDate);
+        if (parsed && !isNaN(parsed.getTime())) baseDate = parsed;
+      }
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const day = d.getDay(); // 0 = Sun, 1 = Mon, ...
+      const diffToMonday = (day === 0 ? -6 : 1 - day);
+      d.setDate(d.getDate() + diffToMonday);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getNextMondayLabel() {
+      let baseDate = new Date();
+      if (state.data && state.data.todayDate) {
+        const parsed = parseDdMmYyyyToDate(state.data.todayDate);
+        if (parsed && !isNaN(parsed.getTime())) baseDate = parsed;
+      }
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const day = d.getDay();
+      const daysUntilNextMon = day === 0 ? 1 : (8 - day);
+      d.setDate(d.getDate() + daysUntilNextMon);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function getWheelActorKey() {
+      const myName = getMyParticipantName();
+      if (myName) return `user:${myName.toLowerCase()}`;
+      const actor = getCurrentTgActor();
+      if (actor.id) return `tgid:${actor.id}`;
+      if (actor.username) return `tgu:${actor.username}`;
+      return 'guest';
+    }
+
+    function loadWheelSpinsMap() {
+      try {
+        const raw = localStorage.getItem(WHEEL_SPINS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveWheelSpinRecord(record) {
+      const map = loadWheelSpinsMap();
+      const key = `${getWheelActorKey()}__${getMondayWeekKey()}`;
+      map[key] = record;
+      try {
+        localStorage.setItem(WHEEL_SPINS_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getCurrentWeekSpinRecord() {
+      const map = loadWheelSpinsMap();
+      const key = `${getWheelActorKey()}__${getMondayWeekKey()}`;
+      return map[key] || null;
+    }
+
+    let wheelState = {
+      sectors: loadWheelSectors(),
+      angle: 0,
+      angularVelocity: 0,
+      spinning: false,
+      spinStartTime: 0,
+      spinDurationMs: 10000, // ~10 seconds
+      boostCount: 0,
+      maxBoosts: 2,
+      rafId: null,
+      lastFrameTime: 0,
+      stars: Array.from({ length: 26 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.8 + Math.random() * 1.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.5 + Math.random() * 2.2
+      }))
+    };
+
+    const WHEEL_SECTOR_PALETTES = [
+      ['#0f2e24', '#16523e'],
+      ['#102347', '#1b3b73'],
+      ['#153b2b', '#1e6347'],
+      ['#162a54', '#23468a'],
+      ['#0d3326', '#145941'],
+      ['#13264a', '#1f3e78']
+    ];
+
+    function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = cur ? `${cur} ${words[i]}` : words[i];
+        if (ctx.measureText(test).width <= maxWidth) {
+          cur = test;
+        } else {
+          if (cur) lines.push(cur);
+          cur = words[i];
+        }
+      }
+      if (cur) lines.push(cur);
+      if (lines.length > maxLines) {
+        const trimmed = lines.slice(0, maxLines);
+        let last = trimmed[maxLines - 1];
+        while (ctx.measureText(last + '…').width > maxWidth && last.length > 1) {
+          last = last.slice(0, -1);
+        }
+        trimmed[maxLines - 1] = last + '…';
+        return trimmed;
+      }
+      return lines;
+    }
+
+    function drawCosmicWheelFrame(now) {
+      const canvas = document.getElementById('questWheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = canvas.clientWidth || 300;
+      if (canvas.width !== Math.round(size * dpr) || canvas.height !== Math.round(size * dpr)) {
+        canvas.width = Math.round(size * dpr);
+        canvas.height = Math.round(size * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const dt = wheelState.lastFrameTime ? Math.min(0.05, (now - wheelState.lastFrameTime) / 1000) : 0.016;
+      wheelState.lastFrameTime = now;
+
+      const t = now * 0.001;
+      const cx = size / 2;
+      const cy = size / 2 + 4;
+      const outerR = size * 0.44;
+
+      // Update angle: gentle idle sway when not spinning, 10s smooth deceleration when spinning
+      let renderAngle = wheelState.angle;
+      if (wheelState.spinning) {
+        const elapsed = now - wheelState.spinStartTime;
+        const progress = Math.min(1, elapsed / wheelState.spinDurationMs);
+        // Smooth ease-out curve with boost impulse decay
+        const easeFactor = Math.pow(1 - progress, 2.2);
+        const baseSpeed = 11.5 * easeFactor;
+        wheelState.angularVelocity = Math.max(baseSpeed, wheelState.angularVelocity * Math.pow(0.28, dt));
+        wheelState.angle = (wheelState.angle + wheelState.angularVelocity * dt) % (Math.PI * 2);
+        renderAngle = wheelState.angle;
+
+        if (progress >= 1) {
+          wheelState.spinning = false;
+          wheelState.angularVelocity = 0;
+          finishWheelSpin();
+        }
+      } else {
+        // Gentle left-right sway in resting state
+        renderAngle = wheelState.angle + Math.sin(t * 1.9) * 0.14;
+      }
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Subtle cosmic twinkling stars around wheel
+      for (let i = 0; i < wheelState.stars.length; i++) {
+        const st = wheelState.stars[i];
+        const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+        ctx.fillStyle = i % 2 === 0 ? `rgba(110, 231, 183, ${alpha.toFixed(2)})` : `rgba(125, 211, 252, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(st.x * size, st.y * size, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Outer cosmic nebula glow
+      const halo = ctx.createRadialGradient(cx, cy, outerR * 0.85, cx, cy, outerR * 1.16);
+      halo.addColorStop(0, 'rgba(52, 211, 153, 0.32)');
+      halo.addColorStop(0.6, 'rgba(56, 189, 248, 0.14)');
+      halo.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR * 1.16, 0, Math.PI * 2);
+      ctx.fill();
+
+      const sectors = wheelState.sectors.length > 0 ? wheelState.sectors : DEFAULT_WHEEL_SECTORS;
+      const count = sectors.length;
+      const arc = (Math.PI * 2) / count;
+
+      // Draw wheel sectors
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(renderAngle);
+
+      for (let i = 0; i < count; i++) {
+        const startA = i * arc - Math.PI / 2;
+        const endA = startA + arc;
+        const pal = WHEEL_SECTOR_PALETTES[i % WHEEL_SECTOR_PALETTES.length];
+
+        const segGrad = ctx.createRadialGradient(0, 0, 14, 0, 0, outerR);
+        segGrad.addColorStop(0, pal[0]);
+        segGrad.addColorStop(1, pal[1]);
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, outerR, startA, endA);
+        ctx.closePath();
+        ctx.fillStyle = segGrad;
+        ctx.fill();
+
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(110, 231, 183, 0.36)';
+        ctx.stroke();
+
+        // Sector text along radial spoke
+        ctx.save();
+        const midA = startA + arc / 2;
+        ctx.rotate(midA);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ecfdf5';
+        ctx.font = '700 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        const lines = wrapCanvasText(ctx, sectors[i].task, outerR * 0.64, 2);
+        const lineHeight = 11.5;
+        const startY = -((lines.length - 1) * lineHeight) / 2 + 3;
+        lines.forEach((ln, li) => {
+          ctx.fillText(ln, outerR - 14, startY + li * lineHeight);
+        });
+        ctx.restore();
+      }
+
+      // Outer metallic/emerald rim + orbital bulbs
+      ctx.beginPath();
+      ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = '#6ee7b7';
+      ctx.stroke();
+
+      for (let i = 0; i < count * 2; i++) {
+        const bAng = (i * Math.PI) / count;
+        const bx = Math.cos(bAng) * (outerR - 0.5);
+        const by = Math.sin(bAng) * (outerR - 0.5);
+        ctx.fillStyle = i % 2 === 0 ? '#fde68a' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      // Center rocket hub
+      const hubGrad = ctx.createLinearGradient(cx - 24, cy - 24, cx + 24, cy + 24);
+      hubGrad.addColorStop(0, '#34d399');
+      hubGrad.addColorStop(1, '#059669');
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = hubGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ecfdf5';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText('🚀', cx, cy + 1);
+      ctx.textBaseline = 'alphabetic';
+
+      // Top pointer arrow (12 o'clock)
+      const ptrY = cy - outerR - 5;
+      ctx.save();
+      ctx.shadowColor = 'rgba(251, 191, 36, 0.6)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#0f291e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, ptrY + 18);
+      ctx.lineTo(cx - 11, ptrY - 2);
+      ctx.lineTo(cx + 11, ptrY - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      wheelState.rafId = requestAnimationFrame(drawCosmicWheelFrame);
+    }
+
+    function startWheelCanvasLoop() {
+      if (wheelState.rafId) cancelAnimationFrame(wheelState.rafId);
+      wheelState.lastFrameTime = performance.now();
+      wheelState.rafId = requestAnimationFrame(drawCosmicWheelFrame);
+    }
+
+    function getWinningSectorIndex() {
+      const sectors = wheelState.sectors.length > 0 ? wheelState.sectors : DEFAULT_WHEEL_SECTORS;
+      const count = sectors.length;
+      const arc = (Math.PI * 2) / count;
+      // Pointer is at top (-PI/2). Wheel is rotated by `wheelState.angle`.
+      // Normalized angle under pointer:
+      const norm = (((-wheelState.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      return Math.floor(norm / arc) % count;
+    }
+
+    function onWheelSpinButtonClick() {
+      if (wheelState.spinning) {
+        // Allow up to 2 speed boosts while spinning
+        if (wheelState.boostCount < wheelState.maxBoosts) {
+          wheelState.boostCount += 1;
+          wheelState.angularVelocity += 11 + wheelState.boostCount * 4;
+          updateWheelUiState();
+          showToast(`⚡ Ускорение (${wheelState.boostCount}/${wheelState.maxBoosts})!`);
+        }
+        return;
+      }
+
+      const existing = getCurrentWeekSpinRecord();
+      if (existing) {
+        showToast(`⏳ Колесо уже прокручено на этой неделе! Следующий спин с понедельника (${getNextMondayLabel()})`);
+        updateWheelUiState();
+        return;
+      }
+
+      wheelState.spinning = true;
+      wheelState.spinStartTime = performance.now();
+      wheelState.boostCount = 0;
+      wheelState.angularVelocity = 14 + Math.random() * 4;
+      updateWheelUiState();
+    }
+
+    function finishWheelSpin() {
+      const sectors = wheelState.sectors.length > 0 ? wheelState.sectors : DEFAULT_WHEEL_SECTORS;
+      const winIdx = getWinningSectorIndex();
+      const wonSector = sectors[winIdx] || sectors[0];
+      const record = {
+        weekKey: getMondayWeekKey(),
+        spunAt: getTodayDdMmYyyy(),
+        task: wonSector.task,
+        reward: wonSector.reward
+      };
+      saveWheelSpinRecord(record);
+      updateWheelUiState();
+      showToast(`🎉 Выпало задание: ${wonSector.task} (${wonSector.reward})`);
+    }
+
+    function updateWheelUiState() {
+      const btn = document.getElementById('wheelSpinBtn');
+      const pill = document.getElementById('wheelStatusPill');
+      const resCard = document.getElementById('wheelResultCard');
+      const resTask = document.getElementById('wheelResultTask');
+      const resReward = document.getElementById('wheelResultReward');
+      const resMeta = document.getElementById('wheelResultMeta');
+      if (!btn) return;
+
+      const record = getCurrentWeekSpinRecord();
+      const nextMon = getNextMondayLabel();
+
+      if (wheelState.spinning) {
+        const leftBoosts = wheelState.maxBoosts - wheelState.boostCount;
+        btn.disabled = leftBoosts <= 0;
+        btn.classList.add('boost-mode');
+        btn.textContent = leftBoosts > 0
+          ? `⚡ Ускорить вращение (осталось ${leftBoosts})`
+          : '🚀 Максимальная скорость!';
+        if (pill) pill.textContent = 'Вращается...';
+        return;
+      }
+
+      btn.classList.remove('boost-mode');
+
+      if (record) {
+        btn.disabled = true;
+        btn.textContent = `🔒 Доступно с понедельника (${nextMon})`;
+        if (pill) pill.textContent = 'Задание получено';
+        if (resCard) {
+          resCard.style.display = 'block';
+          if (resTask) resTask.textContent = record.task;
+          if (resReward) resReward.textContent = `Награда: ${record.reward}`;
+          if (resMeta) resMeta.textContent = `Получено: ${record.spunAt} · Новое вращение откроется в понедельник ${nextMon}`;
+        }
+      } else {
+        btn.disabled = false;
+        btn.textContent = '🚀 Крутить колесо';
+        if (pill) pill.textContent = 'Доступен 1 спин';
+        if (resCard) resCard.style.display = 'none';
+      }
+    }
+
+    function renderAdminWheelManager() {
+      const listEl = document.getElementById('adminWheelSectorsList');
+      const pillEl = document.getElementById('adminWheelCountPill');
+      const sectors = wheelState.sectors || [];
+      if (pillEl) pillEl.textContent = `${sectors.length} сект.`;
+      if (!listEl) return;
+
+      if (sectors.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Секторов пока нет</div>`;
+        return;
+      }
+
+      listEl.innerHTML = sectors.map((s, idx) => `
+        <div class="boss-list-item is-active">
+          <div>
+            <div class="boss-list-title">${idx + 1}. ${escapeHtml(s.task)}</div>
+            <div class="boss-list-sub">Награда: ${escapeHtml(s.reward)}</div>
+          </div>
+          <div class="boss-action-row">
+            <button type="button" class="boss-del-btn" onclick="adminRemoveWheelSector('${escapeJs(s.id)}')">
+              🗑️ Убрать
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adminAddWheelSector() {
+      const taskInp = document.getElementById('adminWheelTaskInput');
+      const rewardInp = document.getElementById('adminWheelRewardInput');
+      const taskText = String(taskInp ? taskInp.value : '').trim();
+      const rewardText = String(rewardInp ? rewardInp.value : '').trim();
+      if (!taskText) {
+        showToast('⚠️ Впиши текст задания для колеса');
+        return;
+      }
+      if (!rewardText) {
+        showToast('⚠️ Впиши повышенную оценку баллов (награду)');
+        return;
+      }
+      wheelState.sectors.push({
+        id: `ws-${Date.now()}`,
+        task: taskText,
+        reward: rewardText
+      });
+      saveWheelSectors(wheelState.sectors);
+      if (taskInp) taskInp.value = '';
+      if (rewardInp) rewardInp.value = '';
+      renderAdminWheelManager();
+      showToast('🎡 Сектор добавлен в Колесо заданий');
+    }
+
+    function adminRemoveWheelSector(sectorId) {
+      if ((wheelState.sectors || []).length <= 2) {
+        showToast('⚠️ В колесе должно оставаться минимум 2 задания');
+        return;
+      }
+      const target = wheelState.sectors.find(s => s.id === sectorId);
+      if (!target) return;
+      openAdminConfirm({
+        title: '🗑️ Удалить задание из колеса?',
+        text: `Убрать сектор <strong>${escapeHtml(target.task)}</strong> (${escapeHtml(target.reward)})?`,
+        confirmLabel: 'Да, убрать',
+        danger: true,
+        onConfirm: async () => {
+          wheelState.sectors = wheelState.sectors.filter(s => s.id !== sectorId);
+          saveWheelSectors(wheelState.sectors);
+          renderAdminWheelManager();
+          showToast('🗑️ Задание убрано из колеса');
+        }
+      });
+    }
+
+    function adminResetMyWheelSpin() {
+      openAdminConfirm({
+        title: '🔄 Сбросить вращение колеса?',
+        text: 'Сбросить отметку прокрутки колеса на текущей неделе для твоего аккаунта, чтобы протестировать вращение заново?',
+        confirmLabel: 'Да, сбросить',
+        danger: false,
+        onConfirm: async () => {
+          const map = loadWheelSpinsMap();
+          const key = `${getWheelActorKey()}__${getMondayWeekKey()}`;
+          delete map[key];
+          try {
+            localStorage.setItem(WHEEL_SPINS_KEY, JSON.stringify(map));
+          } catch (e) {}
+          updateWheelUiState();
+          showToast('🔄 Спин сброшен — можно крутить снова');
+        }
+      });
+    }
+
     syncAdminVisibility();
+    renderAdminWheelManager();
+    updateWheelUiState();
+    startWheelCanvasLoop();
+
     renderAdminBossManager();
     renderTasks();
     loadData(false);
