@@ -728,6 +728,10 @@
       font-weight: 500;
     }
 
+    input, textarea, select, [contenteditable], .rank-conv-input, .selected-text-editor-box input, .text-suggestion-item {
+      caret-color: #94a3b8;
+    }
+
     select, input[type="text"], input[type="url"] {
       width: 100%;
       padding: 12px 13px;
@@ -9448,21 +9452,44 @@
         return;
       }
 
-      captureOriginalTextDefaults();
-      const orig = ORIGINAL_TEXT_DEFAULTS[entry.id] || '';
-      const map = loadCustomTextsMap();
-      const prevVal = map[entry.id] !== undefined ? map[entry.id] : orig;
+      openAdminConfirm({
+        title: '💾 Подтверди сохранение заголовка',
+        text: `Сохранить новый текст для <strong>${escapeHtml(entry.label)}</strong>:<br><strong>«${escapeHtml(newVal)}»</strong>?`,
+        confirmLabel: '💾 Сохранить',
+        danger: false,
+        onConfirm: async () => {
+          captureOriginalTextDefaults();
+          const orig = ORIGINAL_TEXT_DEFAULTS[entry.id] || '';
+          const map = loadCustomTextsMap();
+          const prevVal = map[entry.id] !== undefined ? map[entry.id] : orig;
 
-      if (newVal === orig) {
-        delete map[entry.id];
-      } else {
-        map[entry.id] = newVal;
-      }
+          if (newVal === orig) {
+            delete map[entry.id];
+          } else {
+            map[entry.id] = newVal;
+          }
 
-      saveCustomTextsMap(map);
-      recordTextChangeHistory(entry, prevVal, newVal);
-      applyCustomTextsToDom();
-      showToast('💾 Сохранено: ' + entry.label);
+          saveCustomTextsMap(map);
+          recordTextChangeHistory(entry, prevVal, newVal);
+
+          selectedEditableTextId = '';
+          const searchInp = document.getElementById('adminTextsFilterInput');
+          if (searchInp) searchInp.value = '';
+          const suggBox = document.getElementById('adminTextsSuggestionsBox');
+          if (suggBox) {
+            suggBox.style.display = 'none';
+            suggBox.innerHTML = '';
+          }
+          const editBox = document.getElementById('adminSelectedTextEditor');
+          if (editBox) {
+            editBox.style.display = 'none';
+            editBox.innerHTML = '';
+          }
+
+          applyCustomTextsToDom();
+          showToast('💾 Сохранено: ' + entry.label);
+        }
+      });
     }
 
     function toggleRecentTextChangesPanel() {
@@ -9694,6 +9721,7 @@
     applyAdminSectionsState();
     syncAdminVisibility();
     applyQuestsSectionOrder();
+    applyProfileSectionOrder();
     renderCustomQuests();
     renderMaintenanceBanner();
     renderAdminWheelManager();
