@@ -1789,13 +1789,13 @@
       <select id="partnerSelect" onchange="onPartnerChange()">
         <option value="">Загрузка списка...</option>
       </select>
-      <div class="draft-notice" id="draftNotice">💾 Черновик сохранён автоматически — значения не пропадут при закрытии.</div>
     </div>
 
     <div class="card" id="tasksCard">
       <div class="card-title">Выполненные действия за сегодня</div>
       <div class="task-list" id="taskList"></div>
       <button class="primary-btn" id="submitBtn" onclick="submitReport()">🚀 Отправить отчёт</button>
+      <div class="draft-notice" id="draftNotice" style="margin-top:10px;">💾 Черновик сохранён автоматически — значения не пропадут при закрытии.</div>
     </div>
 
     <div class="card" id="doneCard" style="display:none;">
@@ -2782,7 +2782,7 @@
           wheelSheetMaxVal = Math.max(wheelSheetMaxVal, valNum);
           if (wheelRowIndex === -1) {
             wheelRowIndex = displayRows.length;
-            displayRows.push({ label: '🎡 Колесо фортуны', value: '0 б.', isWheel: true });
+            displayRows.push({ label: '🎡 Колесо фортуны', value: '0', isWheel: true });
           }
         } else {
           const cleanTitle = trimmedKey.replace(/\s*\([^)]*\)\s*$/g, '').trim() || trimmedKey;
@@ -2796,9 +2796,9 @@
 
       const finalWheelVal = isMyProf ? Math.max(wheelSheetMaxVal, myWheelBonus) : wheelSheetMaxVal;
       if (wheelRowIndex !== -1) {
-        displayRows[wheelRowIndex].value = `${finalWheelVal} б.`;
+        displayRows[wheelRowIndex].value = `${finalWheelVal}`;
       } else if (isMyProf) {
-        displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal} б.`, isWheel: true });
+        displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal}`, isWheel: true });
       }
 
       document.getElementById('profileBreakdown').innerHTML = displayRows.length
@@ -3664,17 +3664,35 @@
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
         state.data = json;
+        syncMaintenanceFromServerData(json);
         syncMonthlySeasonLifecycle(json);
     
     // ==================== ОПОВЕЩЕНИЕ О ТЕХ.РАБОТАХ ====================
     const MAINT_ENABLED_KEY = 'rakety_maintenance_enabled_v1';
     const MAINT_DISMISSED_KEY = 'rakety_maintenance_dismissed_v1';
+    const MAINT_SERVER_STATE_KEY = 'rakety_maintenance_server_flag_v1';
 
     function getMaintenanceEnabled() {
       if (state.data && typeof state.data.maintenanceMode === 'boolean') {
         return state.data.maintenanceMode;
       }
+      if (localStorage.getItem(MAINT_SERVER_STATE_KEY) === '1') {
+        return true;
+      }
       return localStorage.getItem(MAINT_ENABLED_KEY) === '1';
+    }
+
+    function syncMaintenanceFromServerData(json) {
+      if (!json || typeof json.maintenanceMode !== 'boolean') return;
+      const serverFlag = Boolean(json.maintenanceMode);
+      try {
+        localStorage.setItem(MAINT_SERVER_STATE_KEY, serverFlag ? '1' : '0');
+        localStorage.setItem(MAINT_ENABLED_KEY, serverFlag ? '1' : '0');
+        if (serverFlag) {
+          // Show banner for users if maintenance is active on server
+          localStorage.removeItem(MAINT_DISMISSED_KEY);
+        }
+      } catch (e) {}
     }
 
     function renderMaintenanceBanner() {
@@ -3708,7 +3726,7 @@
       const isOn = Boolean(checked);
       try {
         localStorage.setItem(MAINT_ENABLED_KEY, isOn ? '1' : '0');
-        // Reset per-user dismissal when turning maintenance ON so everyone sees it
+        localStorage.setItem(MAINT_SERVER_STATE_KEY, isOn ? '1' : '0');
         if (isOn) {
           localStorage.removeItem(MAINT_DISMISSED_KEY);
         }
@@ -3719,11 +3737,10 @@
       }
       renderMaintenanceBanner();
 
-      // Try syncing to Apps Script backend if supported; ignore network/unknown-action errors gracefully
       try {
         if (state.apiUrl && isAdminUser()) {
           const actor = getCurrentTgActor();
-          await fetch(state.apiUrl, {
+          const res = await fetch(state.apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
@@ -3733,6 +3750,10 @@
               adminTgUsername: actor.username
             })
           });
+          const json = await res.json();
+          if (json && json.ok) {
+            await loadData(false);
+          }
         }
       } catch (e) {}
 
