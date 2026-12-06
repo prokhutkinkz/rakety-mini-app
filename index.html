@@ -2543,27 +2543,16 @@
     </div>
     </div>
 
-    <div class="card admin-card" id="adminQuestsOrderCard" data-admin-sec="admin-sec-3">
-      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-3')">
-        <span><span>↕️ Порядок блоков на экране «Задания»</span></span>
+        <div class="card admin-card" id="adminQuestsHubCard" data-admin-sec="admin-sec-quests-hub">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-quests-hub')">
+        <span>⚔️ Задания</span>
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body">
-      <div class="admin-note">
-        Перемещай блоки вверх и вниз: например, опусти Колесо фортуны ниже, а сражения с боссами или задания от команды подними выше.
-      </div>
-      <div id="adminQuestsOrderList"></div>
-    </div>
-    </div>
-
-    <div class="card admin-card" id="adminBossCard" data-admin-sec="admin-sec-4">
-      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-4')">
-        <span><span>👹 Боссы месяца и недели</span>
-        <span class="points-pill" id="adminBossCurrentPill">1000 б.</span></span>
-        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
-      </div>
-      <div class="admin-card-body">
-      <div class="admin-note">
+        <div class="boss-section-label" style="margin-top:0;">
+          <span>👹 Боссы месяца и недели</span>
+        </div>
+        <div class="admin-note">
         Добавляй боссов (по умолчанию <strong>1000</strong> баллов), обновляй их показатели и убирай побеждённых или лишних боссов.
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -2595,48 +2584,11 @@
         <span>Список боссов</span>
       </div>
       <div id="adminBossesList"></div>
-    </div>
-    </div>
 
-    <div class="card admin-card" id="adminTeamActionGoalCard" data-admin-sec="admin-sec-5">
-      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-5')">
-        <span><span>🎯 Цель команды на месяц (по действию)</span>
-        <span class="points-pill" id="adminTeamGoalActionPill">Предложения</span></span>
-        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
-      </div>
-      <div class="admin-card-body">
-      <div class="admin-note">
-        Выбери конкретное действие из списка и задай командную цель на месяц. В баннере сверху будут считаться именно выполненные действия всей команды по этому пункту.
-      </div>
-      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:8px;margin-bottom:10px;">
-        <div>
-          <label for="adminTeamGoalActionSelect">Действие из списка</label>
-          <select id="adminTeamGoalActionSelect" onchange="renderAdminTeamActionGoalUi()"></select>
+        <div class="boss-section-label" style="margin-top:16px;">
+          <span>📋 Задания (список действий)</span>
         </div>
-        <div>
-          <label for="adminTeamGoalTargetInput">Цель команды (шт.)</label>
-          <input type="text" id="adminTeamGoalTargetInput" placeholder="Например: 500" />
-        </div>
-      </div>
-      <div class="boss-section-label" style="margin-top:12px;">
-        <span>Показатели в плашке сверху (выбери нужные)</span>
-      </div>
-      <div class="banner-metrics-grid" id="adminBannerMetricsGrid"></div>
-
-      <button type="button" class="primary-btn" style="margin-top:0;" id="adminSaveTeamActionGoalBtn" onclick="adminSaveTeamActionGoal()">
-        💾 Сохранить плашку и цель
-      </button>
-    </div>
-    </div>
-
-    <div class="card admin-card" id="adminCustomQuestsCard" data-admin-sec="admin-sec-6">
-      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-6')">
-        <span><span>📋 Задания (список действий)</span>
-        <span class="points-pill" id="adminQuestsCountPill">0 шт.</span></span>
-        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
-      </div>
-      <div class="admin-card-body">
-      <div class="admin-note">
+        <div class="admin-note">
         Создавай, меняй или удаляй задания. Каждое действие пиши с новой строки — оно отобразится списком. Баллы настраиваются здесь и зачисляются по итогам проверки на <strong>пятничном созвоне</strong> в колонку <strong>«Задания»</strong> (вместе с колесом фортуны).
       </div>
       <input type="hidden" id="adminEditingQuestId" value="" />
@@ -2673,17 +2625,11 @@
         <span>Активные задания</span>
       </div>
       <div id="adminCustomQuestsList"></div>
-    </div>
-    </div>
 
-    <div class="card admin-card" id="adminWheelCard" data-admin-sec="admin-sec-7">
-      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-7')">
-        <span><span>🎡 Колесо заданий (настройка)</span>
-        <span class="points-pill" id="adminWheelCountPill">6 сект.</span></span>
-        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
-      </div>
-      <div class="admin-card-body">
-      <div class="admin-note">
+        <div class="boss-section-label" style="margin-top:16px;">
+          <span>🎡 Колесо заданий (настройка)</span>
+        </div>
+        <div class="admin-note">
         Управляй секторами Колеса заданий: вписывай задание и повышенную оценку баллов (например, <strong>+15 б.</strong> или <strong>×2 за встречи</strong>).
       </div>
       <div style="margin-bottom:8px;">
@@ -2706,8 +2652,53 @@
         <span>Сектора колеса</span>
       </div>
       <div id="adminWheelSectorsList"></div>
+
+        <div class="boss-section-label" style="margin-top:16px;">
+          <span>↕️ Порядок блоков на экране «Задания»</span>
+        </div>
+        <div class="admin-note">
+        Перемещай блоки вверх и вниз: например, опусти Колесо фортуны ниже, а сражения с боссами или задания от команды подними выше.
+      </div>
+      <div id="adminQuestsOrderList"></div>
+      </div>
+    </div>
+
+    
+
+    <div class="card admin-card" id="adminTeamActionGoalCard" data-admin-sec="admin-sec-5">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-5')">
+        <span><span>🎯 Цель команды на месяц (по действию)</span>
+        <span class="points-pill" id="adminTeamGoalActionPill">Предложения</span></span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
+      <div class="admin-note">
+        Выбери конкретное действие из списка и задай командную цель на месяц. В баннере сверху будут считаться именно выполненные действия всей команды по этому пункту.
+      </div>
+      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:8px;margin-bottom:10px;">
+        <div>
+          <label for="adminTeamGoalActionSelect">Действие из списка</label>
+          <select id="adminTeamGoalActionSelect" onchange="renderAdminTeamActionGoalUi()"></select>
+        </div>
+        <div>
+          <label for="adminTeamGoalTargetInput">Цель команды (шт.)</label>
+          <input type="text" id="adminTeamGoalTargetInput" placeholder="Например: 500" />
+        </div>
+      </div>
+      <div class="boss-section-label" style="margin-top:12px;">
+        <span>Показатели в плашке сверху (выбери нужные)</span>
+      </div>
+      <div class="banner-metrics-grid" id="adminBannerMetricsGrid"></div>
+
+      <button type="button" class="primary-btn" style="margin-top:0;" id="adminSaveTeamActionGoalBtn" onclick="adminSaveTeamActionGoal()">
+        💾 Сохранить плашку и цель
+      </button>
     </div>
     </div>
+
+    
+
+    
 
     </div>
 
