@@ -9445,9 +9445,8 @@
 
     const splashSoundState = {
       active: false,
-      oscSpace1: null,
-      oscSpace2: null,
-      noiseSource: null,
+      nodes: [],
+      timers: [],
       masterGain: null
     };
 
@@ -9460,32 +9459,56 @@
         const now = ctx.currentTime;
         const master = ctx.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.028, now + 0.6);
+        master.gain.linearRampToValueAtTime(0.036, now + 0.9);
         master.connect(ctx.destination);
 
-        // Soft cosmic ambient pad (two gentle sine tones)
-        const oscSpace1 = ctx.createOscillator();
-        const g1 = ctx.createGain();
-        oscSpace1.type = 'sine';
-        oscSpace1.frequency.setValueAtTime(110, now);
-        oscSpace1.frequency.linearRampToValueAtTime(124, now + 4.5);
-        g1.gain.setValueAtTime(0.35, now);
-        oscSpace1.connect(g1);
-        g1.connect(master);
-        oscSpace1.start(now);
+        const nodes = [];
+        const timers = [];
 
-        const oscSpace2 = ctx.createOscillator();
-        const g2 = ctx.createGain();
-        oscSpace2.type = 'sine';
-        oscSpace2.frequency.setValueAtTime(164.8, now);
-        oscSpace2.frequency.linearRampToValueAtTime(174.6, now + 4.5);
-        g2.gain.setValueAtTime(0.22, now);
-        oscSpace2.connect(g2);
-        g2.connect(master);
-        oscSpace2.start(now);
+        // 1. Deep space drone & fifth harmonic (D2 = 73.42 Hz, A2 = 110 Hz, E3 = 164.81 Hz)
+        const padFilter = ctx.createBiquadFilter();
+        padFilter.type = 'lowpass';
+        padFilter.frequency.setValueAtTime(340, now);
+        padFilter.frequency.linearRampToValueAtTime(680, now + 4.2);
+        padFilter.Q.setValueAtTime(2.2, now);
+        padFilter.connect(master);
+        nodes.push(padFilter);
 
-        // Quiet filtered white-noise rocket thruster whoosh
-        const bufferSize = Math.floor(ctx.sampleRate * 2.5);
+        const padFreqs = [
+          { f0: 73.42, f1: 77.78, gain: 0.34, type: 'sine' },
+          { f0: 110.0, f1: 116.54, gain: 0.24, type: 'triangle' },
+          { f0: 164.81, f1: 174.61, gain: 0.14, type: 'sine' }
+        ];
+        padFreqs.forEach(p => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = p.type;
+          osc.frequency.setValueAtTime(p.f0, now);
+          osc.frequency.linearRampToValueAtTime(p.f1, now + 4.5);
+          g.gain.setValueAtTime(p.gain, now);
+          osc.connect(g);
+          g.connect(padFilter);
+          osc.start(now);
+          nodes.push(osc);
+        });
+
+        // 2. Gentle rocket ignition & warp-glide sweep
+        const warpOsc = ctx.createOscillator();
+        const warpGain = ctx.createGain();
+        warpOsc.type = 'sine';
+        warpOsc.frequency.setValueAtTime(145, now + 0.15);
+        warpOsc.frequency.exponentialRampToValueAtTime(440, now + 2.4);
+        warpOsc.frequency.exponentialRampToValueAtTime(293.66, now + 4.6);
+        warpGain.gain.setValueAtTime(0.0001, now);
+        warpGain.gain.linearRampToValueAtTime(0.11, now + 0.8);
+        warpGain.gain.exponentialRampToValueAtTime(0.008, now + 4.6);
+        warpOsc.connect(warpGain);
+        warpGain.connect(master);
+        warpOsc.start(now + 0.15);
+        nodes.push(warpOsc);
+
+        // 3. Soft filtered solar-wind / thruster shimmer
+        const bufferSize = Math.floor(ctx.sampleRate * 3.0);
         const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
@@ -9495,47 +9518,75 @@
         whiteNoise.buffer = noiseBuffer;
         whiteNoise.loop = true;
 
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(240, now);
-        filter.frequency.linearRampToValueAtTime(420, now + 2.2);
-        filter.Q.setValueAtTime(1.1, now);
+        const bandpass = ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(320, now);
+        bandpass.frequency.linearRampToValueAtTime(920, now + 3.2);
+        bandpass.Q.setValueAtTime(2.6, now);
 
         const gn = ctx.createGain();
-        gn.gain.setValueAtTime(0.28, now);
+        gn.gain.setValueAtTime(0.16, now);
 
-        whiteNoise.connect(filter);
-        filter.connect(gn);
+        whiteNoise.connect(bandpass);
+        bandpass.connect(gn);
         gn.connect(master);
         whiteNoise.start(now);
+        nodes.push(whiteNoise);
+
+        // 4. Sparkling star/radar arpeggio notes in D major pentatonic
+        const starNotes = [587.33, 880.0, 1174.66, 739.99, 1318.51, 880.0];
+        starNotes.forEach((freq, idx) => {
+          const delayMs = 350 + idx * 580;
+          const timerId = setTimeout(() => {
+            if (!splashSoundState.active || !isGlobalSoundEnabled_()) return;
+            try {
+              const tNote = ctx.currentTime;
+              const noteOsc = ctx.createOscillator();
+              const noteGain = ctx.createGain();
+              noteOsc.type = 'sine';
+              noteOsc.frequency.setValueAtTime(freq, tNote);
+              noteGain.gain.setValueAtTime(0.0001, tNote);
+              noteGain.gain.linearRampToValueAtTime(0.075, tNote + 0.03);
+              noteGain.gain.exponentialRampToValueAtTime(0.0001, tNote + 0.65);
+              noteOsc.connect(noteGain);
+              noteGain.connect(master);
+              noteOsc.start(tNote);
+              noteOsc.stop(tNote + 0.68);
+            } catch (e) {}
+          }, delayMs);
+          timers.push(timerId);
+        });
 
         splashSoundState.active = true;
-        splashSoundState.oscSpace1 = oscSpace1;
-        splashSoundState.oscSpace2 = oscSpace2;
-        splashSoundState.noiseSource = whiteNoise;
+        splashSoundState.nodes = nodes;
+        splashSoundState.timers = timers;
         splashSoundState.masterGain = master;
       } catch (e) {}
     }
 
     function stopSplashRocketSpaceSound_() {
-      if (!splashSoundState.active) return;
+      if (!splashSoundState.active && (!splashSoundState.timers || splashSoundState.timers.length === 0)) return;
       try {
+        if (Array.isArray(splashSoundState.timers)) {
+          splashSoundState.timers.forEach(id => clearTimeout(id));
+          splashSoundState.timers = [];
+        }
         const ctx = wheelAudioState.ctx;
         const now = ctx ? ctx.currentTime : 0;
         if (splashSoundState.masterGain && ctx) {
           splashSoundState.masterGain.gain.cancelScheduledValues(now);
-          splashSoundState.masterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+          splashSoundState.masterGain.gain.setTargetAtTime(0.0001, now, 0.09);
         }
+        const nodesToStop = splashSoundState.nodes || [];
+        splashSoundState.nodes = [];
         setTimeout(() => {
-          try { if (splashSoundState.oscSpace1) splashSoundState.oscSpace1.stop(); } catch (e) {}
-          try { if (splashSoundState.oscSpace2) splashSoundState.oscSpace2.stop(); } catch (e) {}
-          try { if (splashSoundState.noiseSource) splashSoundState.noiseSource.stop(); } catch (e) {}
+          nodesToStop.forEach(n => {
+            try { if (n && typeof n.stop === 'function') n.stop(); } catch (e) {}
+            try { if (n && typeof n.disconnect === 'function') n.disconnect(); } catch (e) {}
+          });
           splashSoundState.active = false;
-          splashSoundState.oscSpace1 = null;
-          splashSoundState.oscSpace2 = null;
-          splashSoundState.noiseSource = null;
           splashSoundState.masterGain = null;
-        }, 260);
+        }, 280);
       } catch (e) {
         splashSoundState.active = false;
       }
@@ -9641,6 +9692,48 @@
         });
       } catch (e) {}
     }
+
+    let lastUiTapTime_ = 0;
+
+    function playUiTapSound_() {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      try {
+        const nowPerf = performance.now();
+        if (nowPerf - lastUiTapTime_ < 38) return;
+        lastUiTapTime_ = nowPerf;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        // Subtle, soft iPhone-style haptic tick: ultra-short sine impulse with crisp high-freq drop
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.014);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.032, now + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.016);
+      } catch (e) {}
+    }
+
+    document.addEventListener('pointerdown', function(e) {
+      if (!isGlobalSoundEnabled_()) return;
+      if (!e || !e.target || typeof e.target.closest !== 'function') return;
+      const btn = e.target.closest('button, [role="button"], [role="menuitem"], .nav-btn');
+      if (!btn) return;
+      if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+      if (btn.id === 'wheelSpinBtn') return;
+      playUiTapSound_();
+    }, { passive: true, capture: true });
 
     function drawCosmicWheelFrame(now) {
       const canvas = document.getElementById('questWheelCanvas');
@@ -9952,16 +10045,6 @@
       return Number(evalRes.earnedBonus) || 0;
     }
 
-    function finishWheelSpin() {
-      const sectors = wheelState.sectors.length > 0 ? wheelState.sectors : DEFAULT_WHEEL_SECTORS;
-      const winIdx = getWinningSectorIndex();
-      const wonSector = sectors[winIdx] || sectors[0];
-      const record = {
-        weekKey: getMondayWeekKey(),
-        spunAt: getTodayDdMmYyyy(),
-        task: wonSector.task,
-        reward: wonSector.reward
-      };
     function openWheelSpinPopupModal(record) {
       if (!record) return;
       const modal = document.getElementById('wheelSpinPopupModal');
@@ -10006,6 +10089,16 @@
       }
     }
 
+    function finishWheelSpin() {
+      const sectors = wheelState.sectors.length > 0 ? wheelState.sectors : DEFAULT_WHEEL_SECTORS;
+      const winIdx = getWinningSectorIndex();
+      const wonSector = sectors[winIdx] || sectors[0];
+      const record = {
+        weekKey: getMondayWeekKey(),
+        spunAt: getTodayDdMmYyyy(),
+        task: wonSector.task,
+        reward: wonSector.reward
+      };
       saveWheelSpinRecord(record);
       playWheelWinSound_();
       syncWheelBonusToSheetIfCompleted(record);
