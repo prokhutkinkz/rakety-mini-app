@@ -6558,6 +6558,9 @@
     function getPartnerGrantedPermissions(partnerName) {
       const key = normalizePartnerPermKey_(partnerName);
       if (!key) return [];
+      if (isOwnerPartnerProfile_(partnerName)) {
+        return ADMIN_PERMISSION_OPTIONS.map(o => o.id);
+      }
       const validIds = new Set(ADMIN_PERMISSION_OPTIONS.map(o => o.id));
       const serverMap = (state.data && state.data.partnerPermissions && typeof state.data.partnerPermissions === 'object')
         ? state.data.partnerPermissions
@@ -6606,9 +6609,48 @@
       return getEffectiveAdminPermissions().includes(permId);
     }
 
+    function isOwnerPartnerProfile_(partnerName) {
+      const cleanName = String(partnerName || '').trim().toLowerCase().replace(/ё/g, 'е');
+      if (!cleanName) return false;
+      if (cleanName.includes('иван прохуткин') || cleanName.startsWith('иван прох')) {
+        return true;
+      }
+      const participants = (state.data && state.data.participants) || [];
+      const found = participants.find(p => String(p.name || '').trim().toLowerCase().replace(/ё/g, 'е') === cleanName);
+      if (found) {
+        const bound = getBoundTg(found);
+        const ownerTg = String(ADMIN_TG_USERNAME || '').trim().replace(/^@+/, '').toLowerCase();
+        if (bound && ownerTg && bound === ownerTg) return true;
+      }
+      return false;
+    }
+
     function renderAdminPartnerPermissionsUi(partnerName) {
       const grid = document.getElementById('adminPartnerPermsGrid');
+      const saveBtn = document.getElementById('adminSavePartnerPermsBtn');
       if (!grid) return;
+
+      const isOwnerActor = isOwnerAdminUser();
+      if (!isOwnerActor) {
+        grid.innerHTML = `<div class="admin-note" style="margin-bottom:0;">🔒 Выдавать и снимать права администратора может только главный администратор.</div>`;
+        if (saveBtn) saveBtn.style.display = 'none';
+        return;
+      }
+
+      if (saveBtn) saveBtn.style.display = '';
+
+      if (isOwnerPartnerProfile_(partnerName)) {
+        const allIds = ADMIN_PERMISSION_OPTIONS.map(o => o.id);
+        grid.innerHTML = ADMIN_PERMISSION_OPTIONS.map(opt => `
+          <label class="partner-perm-chip is-selected" style="margin-bottom:0;opacity:0.85;cursor:not-allowed;">
+            <span>${escapeHtml(opt.label)}</span>
+            <input type="checkbox" value="${escapeHtml(opt.id)}" checked disabled />
+          </label>
+        `).join('') + `<div class="partner-perm-hint" style="margin-top:6px;margin-bottom:0;font-weight:700;color:#15803d;">🛡️ С главного администратора снять или изменить права нельзя (включая самого себя).</div>`;
+        if (saveBtn) saveBtn.style.display = 'none';
+        return;
+      }
+
       const selected = getPartnerGrantedPermissions(partnerName);
       grid.innerHTML = ADMIN_PERMISSION_OPTIONS.map(opt => {
         const checked = selected.includes(opt.id);
@@ -6632,13 +6674,19 @@
 
     async function adminSavePartnerPermissions() {
       if (!isOwnerAdminUser()) {
-        showToast('⛔ Выдавать права может только главный администратор');
+        showToast('⛔ Выдавать и снимать права может только главный администратор');
         return;
       }
       const sel = document.getElementById('adminPartnerSelect');
       const partnerName = sel ? String(sel.value || '').trim() : '';
       if (!partnerName) {
         showToast('⚠️ Выбери партнёра');
+        return;
+      }
+
+      if (isOwnerPartnerProfile_(partnerName)) {
+        showToast('🛡️ С главного администратора нельзя снять или изменить права');
+        renderAdminPartnerPermissionsUi(partnerName);
         return;
       }
 
@@ -9177,7 +9225,14 @@
       { id: 'nav_quests', label: 'Пункт меню: Задания', selector: '#nav-quests span:last-child', kind: 'text' },
       { id: 'nav_stats', label: 'Пункт меню: Статистика', selector: '#nav-stats span:last-child', kind: 'text' },
       { id: 'nav_profile', label: 'Пункт меню: Кабинет', selector: '#nav-profile span:last-child', kind: 'text' },
-      { id: 'nav_admin', label: 'Пункт меню: Админ', selector: '#nav-admin span:last-child', kind: 'text' }
+      { id: 'nav_admin', label: 'Пункт меню: Админ', selector: '#nav-admin span:last-child', kind: 'text' },
+      { id: 'admin_sec0_title', label: 'Админка: заголовок «Технические работы»', selector: '#adminMaintenanceCard .admin-card-header > span > span', kind: 'text' },
+      { id: 'admin_sec1_title', label: 'Админка: заголовок «Редактирование партнера»', selector: '#adminPartnerEditCard .admin-card-header > span', kind: 'text' },
+      { id: 'admin_sec_badges_title', label: 'Админка: заголовок «Плашки и роли партнёров»', selector: '#adminRoleBadgesCard .admin-card-header > span', kind: 'text' },
+      { id: 'admin_sec2_title', label: 'Админка: заголовок «Добавить нового участника»', selector: '[data-admin-sec="admin-sec-2"] .admin-card-header > span', kind: 'text' },
+      { id: 'admin_sec_quests_title', label: 'Админка: заголовок «Задания»', selector: '#adminQuestsHubCard .admin-card-header > span', kind: 'text' },
+      { id: 'admin_sec_texts_title', label: 'Админка: заголовок «Редактирование заголовков и текстов»', selector: '#adminTextsEditorCard .admin-card-header > span', kind: 'text' },
+      { id: 'admin_sec5_title', label: 'Админка: заголовок «Цель команды на месяц»', selector: '#adminTeamActionGoalCard .admin-card-header > div > span:first-child', kind: 'text' }
     ];
 
     const ORIGINAL_TEXT_DEFAULTS = {};
