@@ -121,6 +121,58 @@
 
 
 
+
+    .quest-sec-header {
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0;
+    }
+
+    .quest-sec-card.is-expanded .quest-sec-header {
+      margin-bottom: 12px;
+    }
+
+    .quest-sec-body {
+      display: none;
+    }
+
+    .quest-sec-card.is-expanded .quest-sec-body {
+      display: block;
+    }
+
+    .quest-sec-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid rgba(22, 163, 74, 0.24);
+      background: #f3faf6;
+      color: #15803d;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.14s ease;
+    }
+
+    .quest-sec-card.is-expanded .quest-sec-toggle {
+      background: #dcfce7;
+      transform: rotate(180deg);
+    }
+
+    .quest-sec-card.is-expanded .wheel-cosmic-card .quest-sec-toggle {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: rgba(110, 231, 183, 0.42);
+      color: #a7f3d0;
+    }
+
+    .quest-sec-card .wheel-cosmic-card .quest-sec-toggle {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(110, 231, 183, 0.28);
+      color: #a7f3d0;
+    }
+
     .admin-card-header {
       cursor: pointer;
       user-select: none;
@@ -593,6 +645,21 @@
     .step-btn.plus {
       background: #dcfce7;
       color: #15803d;
+    }
+
+
+    .step-btn.plus.is-limit-reached {
+      background: #e2e8f0;
+      color: #94a3b8;
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .step-btn.plus.is-limit-reached:active {
+      transform: none;
+      background: #e2e8f0;
+      color: #94a3b8;
     }
 
     .step-btn:active {
@@ -2265,61 +2332,84 @@
   <div id="screen-quests" class="screen">
     <div id="questsSectionsContainer">
       <div id="quest-block-wheel" class="quest-section-block">
-        <div class="wheel-cosmic-card">
-          <div class="wheel-header">
+        <div class="wheel-cosmic-card quest-sec-card" data-quest-sec="qsec-wheel">
+          <div class="wheel-header quest-sec-header" onclick="toggleQuestSection('qsec-wheel')">
             <div class="wheel-title">🎡 Колесо заданий недели</div>
-            <span class="wheel-week-pill" id="wheelStatusPill">Понедельник</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="wheel-week-pill" id="wheelStatusPill">Понедельник</span>
+              <span class="quest-sec-toggle" aria-hidden="true">▼</span>
+            </div>
           </div>
-          <div class="wheel-sub" id="wheelSubText">
-            Крути раз в неделю с понедельника — выпадет персональное задание с повышенной наградой баллов!
-          </div>
+          <div class="quest-sec-body">
+            <div class="wheel-sub" id="wheelSubText">
+              Крути раз в неделю с понедельника — выпадет персональное задание с повышенной наградой баллов!
+            </div>
 
-          <div class="wheel-stage">
-            <canvas id="questWheelCanvas"></canvas>
-          </div>
+            <div class="wheel-stage">
+              <canvas id="questWheelCanvas"></canvas>
+            </div>
 
-          <button type="button" class="wheel-spin-btn" id="wheelSpinBtn" onclick="onWheelSpinButtonClick()">
-            🚀 Крутить колесо
-          </button>
+            <button type="button" class="wheel-spin-btn" id="wheelSpinBtn" onclick="onWheelSpinButtonClick()">
+              🚀 Крутить колесо
+            </button>
 
-          <div class="wheel-result-card" id="wheelResultCard" style="display:none;">
-            <div class="wheel-result-badge">✨ Твоё задание на эту неделю</div>
-            <div class="wheel-result-task" id="wheelResultTask">—</div>
-            <div class="wheel-result-reward" id="wheelResultReward">—</div>
-            <div class="wheel-result-meta" id="wheelResultMeta">—</div>
+            <div class="wheel-result-card" id="wheelResultCard" style="display:none;">
+              <div class="wheel-result-badge">✨ Твоё задание на эту неделю</div>
+              <div class="wheel-result-task" id="wheelResultTask">—</div>
+              <div class="wheel-result-reward" id="wheelResultReward">—</div>
+              <div class="wheel-result-meta" id="wheelResultMeta">—</div>
+            </div>
           </div>
         </div>
       </div>
 
       <div id="quest-block-custom" class="quest-section-block">
-        <div class="custom-quests-card" id="customQuestsCard">
-          <div class="card-title">
+        <div class="custom-quests-card quest-sec-card" id="customQuestsCard" data-quest-sec="qsec-custom">
+          <div class="card-title quest-sec-header" onclick="toggleQuestSection('qsec-custom')">
             <span>📋 Задания от команды</span>
-            <span class="points-pill" id="customQuestsCountPill">0</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="points-pill" id="customQuestsCountPill">0</span>
+              <span class="quest-sec-toggle" aria-hidden="true">▼</span>
+            </div>
           </div>
-          <div class="admin-note" style="margin-bottom:10px;">
-            Проверяем выполнение заданий на <strong>пятничном созвоне</strong>. Баллы суммируются в колонке <strong>«Задания»</strong> вместе с колесом фортуны.
+          <div class="quest-sec-body">
+            <div class="admin-note" style="margin-bottom:10px;">
+              Проверяем выполнение заданий на <strong>пятничном созвоне</strong>. Баллы суммируются в колонке <strong>«Задания»</strong> вместе с колесом фортуны.
+            </div>
+            <div id="customQuestsList"></div>
           </div>
-          <div id="customQuestsList"></div>
         </div>
       </div>
 
       <div id="quest-block-bosses" class="quest-section-block">
-        <div class="boss-mode-tabs">
-          <button type="button" class="boss-mode-btn active" id="bossTab-month" onclick="setBossViewType('month')">🗓️ Боссы месяца</button>
-          <button type="button" class="boss-mode-btn" id="bossTab-week" onclick="setBossViewType('week')">⚡ Недельные боссы</button>
-        </div>
+        <div class="card quest-sec-card" data-quest-sec="qsec-bosses">
+          <div class="card-title quest-sec-header" onclick="toggleQuestSection('qsec-bosses')">
+            <span>⚔️ Боссы</span>
+            <span class="quest-sec-toggle" aria-hidden="true">▼</span>
+          </div>
+          <div class="quest-sec-body">
+            <div class="boss-mode-tabs">
+              <button type="button" class="boss-mode-btn active" id="bossTab-month" onclick="setBossViewType('month')">🗓️ Боссы месяца</button>
+              <button type="button" class="boss-mode-btn" id="bossTab-week" onclick="setBossViewType('week')">⚡ Недельные боссы</button>
+            </div>
 
-        <div id="activeBossesContainer"></div>
+            <div id="activeBossesContainer"></div>
+          </div>
+        </div>
       </div>
 
       <div id="quest-block-defeated" class="quest-section-block">
-        <div class="card">
-          <div class="card-title">
+        <div class="card quest-sec-card" data-quest-sec="qsec-defeated">
+          <div class="card-title quest-sec-header" onclick="toggleQuestSection('qsec-defeated')">
             <span>🏆 Побеждённые боссы</span>
-            <span class="points-pill" id="defeatedBossCount">0</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="points-pill" id="defeatedBossCount">0</span>
+              <span class="quest-sec-toggle" aria-hidden="true">▼</span>
+            </div>
           </div>
-          <div id="defeatedBossesList"></div>
+          <div class="quest-sec-body">
+            <div id="defeatedBossesList"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -2396,20 +2486,47 @@
     </div>
     </div>
 
-    <div class="card admin-card" data-admin-sec="admin-sec-1">
+    <div class="card admin-card" id="adminPartnerEditCard" data-admin-sec="admin-sec-1">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-1')">
-        <span><span>🛡️ Админ-панель</span>
+        <span><span>✏️ Редактирование партнера</span>
         <span id="adminTgBadge" class="points-pill">ID: —</span></span>
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body">
-      <div class="admin-note">
-        Управление доступно только твоему Telegram-аккаунту. Все действия записываются в «Журнал действий».
+        <div class="admin-note">
+          Выбери участника, чтобы посмотреть статус, отменить последний отчёт, сбросить Telegram или изменить щиты и стрик.
+        </div>
+        <label for="adminPartnerSelect">Выбери участника</label>
+        <select id="adminPartnerSelect" onchange="onAdminPartnerChange()"></select>
+        <div id="adminPartnerInfo" class="admin-note" style="margin-top:10px;margin-bottom:12px;">—</div>
+
+        <div class="boss-section-label">
+          <span>Отчёт и привязка Telegram</span>
+        </div>
+        <button class="primary-btn" style="margin-top:0;" id="adminUndoBtn" onclick="adminUndoLastReport()">
+          ↩️ Отменить последний отчёт участника
+        </button>
+        <button class="danger-btn" id="adminUnbindBtn" onclick="adminUnbindTg()">
+          🔓 Сбросить привязку Telegram (столбец T)
+        </button>
+
+        <div class="boss-section-label" style="margin-top:14px;">
+          <span>Щиты и стрик участника</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label for="adminShieldsInput">Щиты</label>
+            <input type="text" id="adminShieldsInput" placeholder="например, 1" />
+          </div>
+          <div>
+            <label for="adminStreakInput">Стрик (дн.)</label>
+            <input type="text" id="adminStreakInput" placeholder="например, 3" />
+          </div>
+        </div>
+        <button class="primary-btn" id="adminSaveStatsBtn" onclick="adminSaveShieldsStreak()">
+          💾 Сохранить щиты и стрик
+        </button>
       </div>
-      <label for="adminPartnerSelect">Выбери участника</label>
-      <select id="adminPartnerSelect" onchange="onAdminPartnerChange()"></select>
-      <div id="adminPartnerInfo" class="admin-note" style="margin-top:10px;margin-bottom:0;">—</div>
-    </div>
     </div>
 
     <div class="card admin-card" data-admin-sec="admin-sec-2">
@@ -2592,43 +2709,7 @@
     </div>
     </div>
 
-    <div class="card admin-card" data-admin-sec="admin-sec-8">
-      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-8')">
-        <span>🧪 Отмена отчёта и привязка Telegram</span>
-        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
-      </div>
-      <div class="admin-card-body">
-      <button class="primary-btn" style="margin-top:0;" id="adminUndoBtn" onclick="adminUndoLastReport()">
-        ↩️ Отменить последний отчёт участника
-      </button>
-      <button class="danger-btn" id="adminUnbindBtn" onclick="adminUnbindTg()">
-        🔓 Сбросить привязку Telegram (столбец T)
-      </button>
     </div>
-    </div>
-
-    <div class="card admin-card" data-admin-sec="admin-sec-9">
-      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-9')">
-        <span>🛡️ Щиты и стрик участника</span>
-        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
-      </div>
-      <div class="admin-card-body">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div>
-          <label for="adminShieldsInput">Щиты</label>
-          <input type="text" id="adminShieldsInput" placeholder="например, 1" />
-        </div>
-        <div>
-          <label for="adminStreakInput">Стрик (дн.)</label>
-          <input type="text" id="adminStreakInput" placeholder="например, 3" />
-        </div>
-      </div>
-      <button class="primary-btn" id="adminSaveStatsBtn" onclick="adminSaveShieldsStreak()">
-        💾 Сохранить щиты и стрик
-      </button>
-    </div>
-    </div>
-  </div>
 
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <nav class="bottom-nav" aria-label="Навигация">
@@ -2911,17 +2992,17 @@
       const container = document.getElementById('taskList');
       container.innerHTML = TASKS.map(t => {
         const val = state.counts[t.key] || 0;
-        const limitText = t.maxPerDay ? ` · макс. ${t.maxPerDay}/день` : '';
+        const atLimit = Boolean(t.maxPerDay && val >= t.maxPerDay);
         return `
           <div class="task-item ${val > 0 ? 'has-val' : ''}" id="row-${t.key}">
             <div class="task-info">
               <div class="task-name">${t.label}</div>
-              <div class="task-pts">+${t.points} б. за действие${limitText}</div>
+              <div class="task-pts">+${t.points} б. за действие</div>
             </div>
             <div class="stepper">
               <button class="step-btn" onclick="changeCount('${t.key}', -1)">−</button>
               <div class="step-val" id="cnt-${t.key}">${val}</div>
-              <button class="step-btn plus" id="plus-${t.key}" onclick="changeCount('${t.key}', 1)">+</button>
+              <button class="step-btn plus ${atLimit ? 'is-limit-reached' : ''}" id="plus-${t.key}" ${atLimit ? 'disabled aria-disabled="true"' : ''} onclick="changeCount('${t.key}', 1)">+</button>
             </div>
           </div>
         `;
@@ -2935,7 +3016,6 @@
       const cur = state.counts[key] || 0;
 
       if (delta > 0 && cur >= maxCap) {
-        showToast(`⚠️ Лимит за день для «${taskObj ? taskObj.label : key}»: максимум ${maxCap} шт.`);
         return;
       }
 
@@ -2947,6 +3027,13 @@
       }
       const el = document.getElementById('cnt-' + key);
       if (el) el.textContent = next;
+      const plusBtn = document.getElementById('plus-' + key);
+      if (plusBtn) {
+        const reached = next >= maxCap;
+        plusBtn.disabled = reached;
+        plusBtn.setAttribute('aria-disabled', reached ? 'true' : 'false');
+        plusBtn.classList.toggle('is-limit-reached', reached);
+      }
       const row = document.getElementById('row-' + key);
       if (row) row.classList.toggle('has-val', next > 0);
       saveReportDraft();
@@ -6976,7 +7063,50 @@
         expanded.add(secId);
       }
       saveSessionExpandedAdminSections(Array.from(expanded));
-      applyAdminSectionsState();
+  
+    // ==================== СВОРАЧИВАНИЕ РАЗДЕЛОВ В «ЗАДАНИЯ» (⚔️, НА СЕССИЮ) ====================
+    const QUESTS_SESSION_OPEN_KEY = 'rakety_quests_session_open_v1';
+
+    function loadSessionExpandedQuestSections() {
+      try {
+        const raw = sessionStorage.getItem(QUESTS_SESSION_OPEN_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSessionExpandedQuestSections(ids) {
+      try {
+        sessionStorage.setItem(QUESTS_SESSION_OPEN_KEY, JSON.stringify(Array.from(new Set(ids))));
+      } catch (e) {}
+    }
+
+    function applyQuestSectionsState() {
+      const expanded = new Set(loadSessionExpandedQuestSections());
+      const cards = document.querySelectorAll('#screen-quests .quest-sec-card[data-quest-sec]');
+      cards.forEach(card => {
+        const secId = card.getAttribute('data-quest-sec') || '';
+        card.classList.toggle('is-expanded', expanded.has(secId));
+      });
+    }
+
+    function toggleQuestSection(secId) {
+      if (!secId) return;
+      const expanded = new Set(loadSessionExpandedQuestSections());
+      if (expanded.has(secId)) {
+        expanded.delete(secId);
+      } else {
+        expanded.add(secId);
+      }
+      saveSessionExpandedQuestSections(Array.from(expanded));
+      applyQuestSectionsState();
+    }
+
+    applyQuestSectionsState();
+    applyAdminSectionsState();
     }
 
     applyAdminSectionsState();
