@@ -1539,6 +1539,79 @@
       background: #dcfce7;
     }
 
+    .partner-socials-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+
+    .partner-social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(22, 163, 74, 0.24);
+      background: #f4fbf7;
+      color: #0f291e;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .partner-social-btn:active {
+      transform: scale(0.96);
+    }
+
+    .partner-social-btn.is-tg {
+      background: #e0f2fe;
+      border-color: rgba(2, 132, 199, 0.35);
+      color: #0369a1;
+    }
+
+    .partner-social-btn.is-ig {
+      background: #fdf2f8;
+      border-color: rgba(219, 39, 119, 0.32);
+      color: #be185d;
+    }
+
+    .partner-social-btn.is-wa {
+      background: #dcfce7;
+      border-color: rgba(22, 163, 74, 0.36);
+      color: #15803d;
+    }
+
+    .partner-social-btn.is-unbound {
+      opacity: 0.62;
+      filter: grayscale(0.25);
+    }
+
+    .social-bind-box {
+      margin-top: 10px;
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.24);
+      border-radius: 15px;
+      padding: 11px 12px;
+    }
+
+    .social-bind-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f291e;
+      margin-bottom: 6px;
+    }
+
+    .social-bind-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .profile-dm-unlinked {
       margin-top: 8px;
       font-size: 11px;
@@ -3064,6 +3137,8 @@
               <div id="profilePartnerDmSlot"></div>
             </div>
           </div>
+          <div id="profileSocialLinksSlot"></div>
+          <div id="profileSocialBindSlot"></div>
 
           <div class="kpi-grid" id="profileKpis"></div>
         </div>
@@ -4607,6 +4682,238 @@
       showToast('💾 Плашки сохранены для ' + partnerName);
     }
 
+    // ==================== СОЦСЕТИ ПАРТНЁРА (TG АВТО, INSTAGRAM И WHATSAPP) ====================
+    const PARTNER_SOCIALS_KEY = 'rakety_partner_socials_v1';
+    let activeSocialBindPlatform = '';
+    let activeSocialBindPartnerKey = '';
+
+    function loadPartnerSocialsMap() {
+      try {
+        const raw = localStorage.getItem(PARTNER_SOCIALS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePartnerSocialsMap(map) {
+      try {
+        localStorage.setItem(PARTNER_SOCIALS_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function normalizePartnerSocialKey_(name) {
+      return String(name || '').trim().toLowerCase().replace(/ё/g, 'е');
+    }
+
+    function getPartnerSocialData(partner) {
+      const key = normalizePartnerSocialKey_(partner && partner.name);
+      const localMap = loadPartnerSocialsMap();
+      const localEntry = (key && localMap[key] && typeof localMap[key] === 'object') ? localMap[key] : {};
+      return {
+        instagram: String((partner && partner.instagram) || localEntry.instagram || '').trim(),
+        whatsapp: String((partner && partner.whatsapp) || localEntry.whatsapp || '').trim()
+      };
+    }
+
+    function buildInstagramUrl_(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      const clean = s.replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/+$/, '').trim();
+      if (!clean) return '';
+      return `https://instagram.com/${encodeURIComponent(clean)}`;
+    }
+
+    function buildWhatsAppUrl_(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s) || /^wa\.me\//i.test(s)) {
+        return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+      }
+      const digits = s.replace(/\D+/g, '');
+      if (!digits) return '';
+      return `https://wa.me/${digits}`;
+    }
+
+    function isViewingOwnPartnerProfile_(partner) {
+      if (!partner) return false;
+      const myName = getMyParticipantName();
+      const actor = getCurrentTgActor();
+      const bound = getBoundTg(partner);
+      if (myName && partner.name === myName) return true;
+      if (bound && ((actor.username && bound === actor.username) || (actor.id && bound === actor.id))) return true;
+      if (!myName && !bound && state.selectedPartner === partner.name) return true;
+      return false;
+    }
+
+    function openExternalProfileLink_(url) {
+      if (!url) return;
+      if (tg && typeof tg.openLink === 'function') {
+        tg.openLink(url);
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function onPartnerSocialButtonClick(platform, partnerName) {
+      const list = (state.data && state.data.participants) || [];
+      const partner = list.find(x => x.name === partnerName);
+      if (!partner) return;
+
+      if (platform === 'tg') {
+        const tgUrl = getPartnerDirectChatUrl(partner);
+        if (!tgUrl) {
+          showToast('ℹ️ Telegram этого партнёра ещё не привязан');
+          return;
+        }
+        if (tg && typeof tg.openTelegramLink === 'function' && tgUrl.startsWith('https://t.me/')) {
+          tg.openTelegramLink(tgUrl);
+        } else {
+          openExternalProfileLink_(tgUrl);
+        }
+        return;
+      }
+
+      const socials = getPartnerSocialData(partner);
+      const rawLink = platform === 'ig' ? socials.instagram : socials.whatsapp;
+      const targetUrl = platform === 'ig' ? buildInstagramUrl_(rawLink) : buildWhatsAppUrl_(rawLink);
+      const canBindSelf = isViewingOwnPartnerProfile_(partner);
+
+      if (targetUrl) {
+        openExternalProfileLink_(targetUrl);
+        return;
+      }
+
+      if (canBindSelf) {
+        const pKey = normalizePartnerSocialKey_(partner.name);
+        if (activeSocialBindPlatform === platform && activeSocialBindPartnerKey === pKey) {
+          activeSocialBindPlatform = '';
+          activeSocialBindPartnerKey = '';
+        } else {
+          activeSocialBindPlatform = platform;
+          activeSocialBindPartnerKey = pKey;
+        }
+        renderProfileSocialLinks(partner);
+      } else {
+        const label = platform === 'ig' ? 'Instagram' : 'WhatsApp';
+        showToast(`ℹ️ ${label} партнёра пока не привязан`);
+      }
+    }
+
+    function openSocialBindEditor(platform, partnerName) {
+      const list = (state.data && state.data.participants) || [];
+      const partner = list.find(x => x.name === partnerName);
+      if (!partner || !isViewingOwnPartnerProfile_(partner)) {
+        showToast('ℹ️ Привязать профиль можно в своём кабинете');
+        return;
+      }
+      const pKey = normalizePartnerSocialKey_(partner.name);
+      if (activeSocialBindPlatform === platform && activeSocialBindPartnerKey === pKey) {
+        activeSocialBindPlatform = '';
+        activeSocialBindPartnerKey = '';
+      } else {
+        activeSocialBindPlatform = platform;
+        activeSocialBindPartnerKey = pKey;
+      }
+      renderProfileSocialLinks(partner);
+      const inp = document.getElementById('partnerSocialBindInput');
+      if (inp) inp.focus();
+    }
+
+    function savePartnerSocialBinding(platform, partnerName) {
+      const list = (state.data && state.data.participants) || [];
+      const partner = list.find(x => x.name === partnerName);
+      if (!partner || !isViewingOwnPartnerProfile_(partner)) return;
+
+      const inp = document.getElementById('partnerSocialBindInput');
+      const val = String(inp ? inp.value : '').trim();
+      const pKey = normalizePartnerSocialKey_(partner.name);
+      const map = loadPartnerSocialsMap();
+      const prev = (map[pKey] && typeof map[pKey] === 'object') ? Object.assign({}, map[pKey]) : {};
+
+      if (platform === 'ig') {
+        prev.instagram = val;
+      } else {
+        prev.whatsapp = val;
+      }
+      map[pKey] = prev;
+      savePartnerSocialsMap(map);
+
+      activeSocialBindPlatform = '';
+      activeSocialBindPartnerKey = '';
+      renderProfileSocialLinks(partner);
+      showToast(val ? '✅ Профиль привязан' : '🗑️ Привязка удалена');
+    }
+
+    function renderProfileSocialLinks(partner) {
+      const slot = document.getElementById('profileSocialLinksSlot');
+      const bindSlot = document.getElementById('profileSocialBindSlot');
+      if (!slot || !partner) return;
+
+      const tgUrl = getPartnerDirectChatUrl(partner);
+      const socials = getPartnerSocialData(partner);
+      const igUrl = buildInstagramUrl_(socials.instagram);
+      const waUrl = buildWhatsAppUrl_(socials.whatsapp);
+      const isSelf = isViewingOwnPartnerProfile_(partner);
+
+      const tgCls = tgUrl ? '' : 'is-unbound';
+      const igCls = igUrl ? '' : 'is-unbound';
+      const waCls = waUrl ? '' : 'is-unbound';
+
+      slot.innerHTML = `
+        <div class="partner-socials-row">
+          <button type="button" class="partner-social-btn is-tg ${tgCls}" onclick="onPartnerSocialButtonClick('tg', '${escapeJs(partner.name)}')" title="${tgUrl ? 'Открыть Telegram' : 'Telegram не привязан'}">
+            <span>✈️</span>
+            <span>Telegram</span>
+          </button>
+          <button type="button" class="partner-social-btn is-ig ${igCls}" onclick="onPartnerSocialButtonClick('ig', '${escapeJs(partner.name)}')" title="${igUrl ? 'Открыть Instagram' : (isSelf ? 'Привязать Instagram' : 'Instagram не привязан')}">
+            <span>📸</span>
+            <span>${igUrl ? 'Instagram' : (isSelf ? '+ Insta' : 'Instagram')}</span>
+          </button>
+          <button type="button" class="partner-social-btn is-wa ${waCls}" onclick="onPartnerSocialButtonClick('wa', '${escapeJs(partner.name)}')" title="${waUrl ? 'Открыть WhatsApp' : (isSelf ? 'Привязать WhatsApp' : 'WhatsApp не привязан')}">
+            <span>💬</span>
+            <span>${waUrl ? 'WhatsApp' : (isSelf ? '+ WA' : 'WhatsApp')}</span>
+          </button>
+        </div>
+        ${isSelf ? `
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button type="button" class="avatar-mini-btn" onclick="openSocialBindEditor('ig', '${escapeJs(partner.name)}')">
+              📸 ${igUrl ? 'Изменить Instagram' : 'Привязать Instagram'}
+            </button>
+            <button type="button" class="avatar-mini-btn" onclick="openSocialBindEditor('wa', '${escapeJs(partner.name)}')">
+              💬 ${waUrl ? 'Изменить WhatsApp' : 'Привязать WhatsApp'}
+            </button>
+          </div>
+        ` : ''}
+      `;
+
+      if (!bindSlot) return;
+      const pKey = normalizePartnerSocialKey_(partner.name);
+      if (isSelf && activeSocialBindPlatform && activeSocialBindPartnerKey === pKey) {
+        const isIg = activeSocialBindPlatform === 'ig';
+        const curVal = isIg ? socials.instagram : socials.whatsapp;
+        bindSlot.innerHTML = `
+          <div class="social-bind-box">
+            <div class="social-bind-title">${isIg ? '📸 Привязать Instagram' : '💬 Привязать WhatsApp'}</div>
+            <input type="text" id="partnerSocialBindInput" value="${escapeHtml(curVal)}" placeholder="${isIg ? '@username или ссылка на профиль' : 'Номер телефона или ссылка wa.me/...'}" />
+            <div class="social-bind-actions">
+              <button type="button" class="primary-btn" style="margin-top:0;padding:10px 12px;font-size:13px;" onclick="savePartnerSocialBinding('${activeSocialBindPlatform}', '${escapeJs(partner.name)}')">
+                💾 Сохранить
+              </button>
+              <button type="button" class="secondary-btn" onclick="activeSocialBindPlatform='';activeSocialBindPartnerKey='';renderProfileSocialLinks(getCurrentProfileParticipant());">
+                Отмена
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        bindSlot.innerHTML = '';
+      }
+    }
+
     function renderProfile() {
       if (!state.data) return;
       const name = document.getElementById('profileSelect').value;
@@ -4618,6 +4925,7 @@
       renderProfileRoleBadge(p);
       syncRankCalculatorUi(p);
       renderProfilePartnerDm(p);
+      renderProfileSocialLinks(p);
 
       document.getElementById('profileKpis').innerHTML = `
         <div class="kpi-box">
@@ -8968,7 +9276,7 @@
         .toLowerCase()
         .replace(/ё/g, 'е');
       const words = normText
-        .split(/[\s(),.:;«»"'—–\-/!?]+/)
+        .split(/[\s(),.:;«»"\'—–\-/!?]+/)
         .filter(Boolean);
       const qWords = queryLower.split(/\s+/).filter(Boolean);
       if (qWords.length === 0) return true;
@@ -9202,11 +9510,7 @@
     }
 
         applyQuestsSectionOrder();
-    applyProfileSectionOrder();
-      const meta = DEFAULT_QUESTS_BLOCKS.find(b => b.id === blockId);
-      const title = meta ? meta.title : blockId;
-      showToast(exists ? `👁️ Показан: ${title}` : `🙈 Скрыт: ${title}`);
-    }
+
 
     function moveQuestsSection(blockId, delta) {
       const orderIds = loadQuestsSectionOrder();
