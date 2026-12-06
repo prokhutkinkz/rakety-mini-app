@@ -1830,6 +1830,7 @@
 
     .admin-quest-btns {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       justify-content: flex-end;
     }
@@ -1872,7 +1873,65 @@
       cursor: not-allowed;
     }
 
-      background: #bbf7d0;
+    .section-order-item {
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-order-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-order-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f291e;
+    }
+
+
+    .section-vis-btn {
+      border: 1px solid rgba(22, 163, 74, 0.28);
+      background: #dcfce7;
+      color: #15803d;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .section-vis-btn.is-hidden {
+      border-color: rgba(100, 116, 139, 0.35);
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .section-vis-btn:active {
+      transform: scale(0.94);
+    }
+
+    .section-order-item.is-section-hidden {
+      opacity: 0.68;
+      background: #f8fafc;
+    }
+
+    .section-order-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     .splash-progress-bar {
@@ -1993,55 +2052,65 @@
 
   <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОССЫ -->
   <div id="screen-quests" class="screen">
-    <div class="wheel-cosmic-card">
-      <div class="wheel-header">
-        <div class="wheel-title">🎡 Колесо заданий недели</div>
-        <span class="wheel-week-pill" id="wheelStatusPill">Понедельник</span>
-      </div>
-      <div class="wheel-sub" id="wheelSubText">
-        Крути раз в неделю с понедельника — выпадет персональное задание с повышенной наградой баллов!
+    <div id="questsSectionsContainer">
+      <div id="quest-block-wheel" class="quest-section-block">
+        <div class="wheel-cosmic-card">
+          <div class="wheel-header">
+            <div class="wheel-title">🎡 Колесо заданий недели</div>
+            <span class="wheel-week-pill" id="wheelStatusPill">Понедельник</span>
+          </div>
+          <div class="wheel-sub" id="wheelSubText">
+            Крути раз в неделю с понедельника — выпадет персональное задание с повышенной наградой баллов!
+          </div>
+
+          <div class="wheel-stage">
+            <canvas id="questWheelCanvas"></canvas>
+          </div>
+
+          <button type="button" class="wheel-spin-btn" id="wheelSpinBtn" onclick="onWheelSpinButtonClick()">
+            🚀 Крутить колесо
+          </button>
+
+          <div class="wheel-result-card" id="wheelResultCard" style="display:none;">
+            <div class="wheel-result-badge">✨ Твоё задание на эту неделю</div>
+            <div class="wheel-result-task" id="wheelResultTask">—</div>
+            <div class="wheel-result-reward" id="wheelResultReward">—</div>
+            <div class="wheel-result-meta" id="wheelResultMeta">—</div>
+          </div>
+        </div>
       </div>
 
-      <div class="wheel-stage">
-        <canvas id="questWheelCanvas"></canvas>
+      <div id="quest-block-custom" class="quest-section-block">
+        <div class="custom-quests-card" id="customQuestsCard">
+          <div class="card-title">
+            <span>📋 Задания от команды</span>
+            <span class="points-pill" id="customQuestsCountPill">0</span>
+          </div>
+          <div class="admin-note" style="margin-bottom:10px;">
+            Проверяем выполнение заданий на <strong>пятничном созвоне</strong>. Баллы суммируются в колонке <strong>«Задания»</strong> вместе с колесом фортуны.
+          </div>
+          <div id="customQuestsList"></div>
+        </div>
       </div>
 
-      <button type="button" class="wheel-spin-btn" id="wheelSpinBtn" onclick="onWheelSpinButtonClick()">
-        🚀 Крутить колесо
-      </button>
+      <div id="quest-block-bosses" class="quest-section-block">
+        <div class="boss-mode-tabs">
+          <button type="button" class="boss-mode-btn active" id="bossTab-month" onclick="setBossViewType('month')">🗓️ Боссы месяца</button>
+          <button type="button" class="boss-mode-btn" id="bossTab-week" onclick="setBossViewType('week')">⚡ Недельные боссы</button>
+        </div>
 
-      <div class="wheel-result-card" id="wheelResultCard" style="display:none;">
-        <div class="wheel-result-badge">✨ Твоё задание на эту неделю</div>
-        <div class="wheel-result-task" id="wheelResultTask">—</div>
-        <div class="wheel-result-reward" id="wheelResultReward">—</div>
-        <div class="wheel-result-meta" id="wheelResultMeta">—</div>
+        <div id="activeBossesContainer"></div>
       </div>
-    </div>
 
-    <div class="custom-quests-card" id="customQuestsCard">
-      <div class="card-title">
-        <span>📋 Задания от команды</span>
-        <span class="points-pill" id="customQuestsCountPill">0</span>
+      <div id="quest-block-defeated" class="quest-section-block">
+        <div class="card">
+          <div class="card-title">
+            <span>🏆 Побеждённые боссы</span>
+            <span class="points-pill" id="defeatedBossCount">0</span>
+          </div>
+          <div id="defeatedBossesList"></div>
+        </div>
       </div>
-      <div class="admin-note" style="margin-bottom:10px;">
-        Проверяем выполнение заданий на <strong>пятничном созвоне</strong>. Баллы суммируются в колонке <strong>«Задания»</strong> вместе с колесом фортуны.
-      </div>
-      <div id="customQuestsList"></div>
-    </div>
-
-    <div class="boss-mode-tabs">
-      <button type="button" class="boss-mode-btn active" id="bossTab-month" onclick="setBossViewType('month')">🗓️ Боссы месяца</button>
-      <button type="button" class="boss-mode-btn" id="bossTab-week" onclick="setBossViewType('week')">⚡ Недельные боссы</button>
-    </div>
-
-    <div id="activeBossesContainer"></div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>🏆 Побеждённые боссы</span>
-        <span class="points-pill" id="defeatedBossCount">0</span>
-      </div>
-      <div id="defeatedBossesList"></div>
     </div>
   </div>
 
@@ -2126,6 +2195,16 @@
       <button class="primary-btn" id="adminAddParticipantBtn" onclick="adminAddParticipant()">
         ➕ Добавить в команду
       </button>
+    </div>
+
+    <div class="card" id="adminQuestsOrderCard">
+      <div class="card-title">
+        <span>↕️ Порядок блоков на экране «Задания»</span>
+      </div>
+      <div class="admin-note">
+        Перемещай блоки вверх и вниз: например, опусти Колесо фортуны ниже, а сражения с боссами или задания от команды подними выше.
+      </div>
+      <div id="adminQuestsOrderList"></div>
     </div>
 
     <div class="card" id="adminBossCard">
@@ -5920,7 +5999,131 @@
       });
     }
 
+
+    // ==================== ПОРЯДОК БЛОКОВ НА ЭКРАНЕ «ЗАДАНИЯ» ====================
+    const QUESTS_ORDER_KEY = 'rakety_quests_blocks_order_v1';
+    const DEFAULT_QUESTS_BLOCKS = [
+      { id: 'wheel', domId: 'quest-block-wheel', title: '🎡 Колесо заданий недели' },
+      { id: 'custom', domId: 'quest-block-custom', title: '📋 Задания от команды' },
+      { id: 'bosses', domId: 'quest-block-bosses', title: '⚔️ Сражения с боссами' },
+      { id: 'defeated', domId: 'quest-block-defeated', title: '🏆 Побеждённые боссы' }
+    ];
+
+    function loadQuestsSectionOrder() {
+      const validIds = DEFAULT_QUESTS_BLOCKS.map(b => b.id);
+      try {
+        const raw = localStorage.getItem(QUESTS_ORDER_KEY);
+        if (!raw) return [...validIds];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [...validIds];
+        const clean = parsed.filter(id => validIds.includes(id));
+        validIds.forEach(id => {
+          if (!clean.includes(id)) clean.push(id);
+        });
+        return clean;
+      } catch (e) {
+        return [...validIds];
+      }
+    }
+
+    function saveQuestsSectionOrder(orderIds) {
+      try {
+        localStorage.setItem(QUESTS_ORDER_KEY, JSON.stringify(orderIds));
+      } catch (e) {}
+    }
+
+    const QUESTS_HIDDEN_KEY = 'rakety_quests_blocks_hidden_v1';
+
+    function loadHiddenQuestsSections() {
+      try {
+        const raw = localStorage.getItem(QUESTS_HIDDEN_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHiddenQuestsSections(hiddenIds) {
+      try {
+        localStorage.setItem(QUESTS_HIDDEN_KEY, JSON.stringify(Array.from(new Set(hiddenIds))));
+      } catch (e) {}
+    }
+
+    function applyQuestsSectionOrder() {
+      const container = document.getElementById('questsSectionsContainer');
+      if (!container) return;
+      const orderIds = loadQuestsSectionOrder();
+      const hiddenIds = loadHiddenQuestsSections();
+
+      orderIds.forEach(id => {
+        const meta = DEFAULT_QUESTS_BLOCKS.find(b => b.id === id);
+        if (!meta) return;
+        const blockEl = document.getElementById(meta.domId);
+        if (blockEl) {
+          container.appendChild(blockEl);
+          blockEl.style.display = hiddenIds.includes(id) ? 'none' : '';
+        }
+      });
+      renderAdminQuestsOrderManager();
+    }
+
+    function toggleQuestsSectionVisibility(blockId) {
+      const hiddenIds = loadHiddenQuestsSections();
+      const exists = hiddenIds.includes(blockId);
+      const nextHidden = exists
+        ? hiddenIds.filter(x => x !== blockId)
+        : [...hiddenIds, blockId];
+      saveHiddenQuestsSections(nextHidden);
+      applyQuestsSectionOrder();
+      const meta = DEFAULT_QUESTS_BLOCKS.find(b => b.id === blockId);
+      const title = meta ? meta.title : blockId;
+      showToast(exists ? `👁️ Показан: ${title}` : `🙈 Скрыт: ${title}`);
+    }
+
+    function moveQuestsSection(blockId, delta) {
+      const orderIds = loadQuestsSectionOrder();
+      const idx = orderIds.indexOf(blockId);
+      if (idx === -1) return;
+      const targetIdx = idx + Number(delta || 0);
+      if (targetIdx < 0 || targetIdx >= orderIds.length) return;
+
+      const tmp = orderIds[idx];
+      orderIds[idx] = orderIds[targetIdx];
+      orderIds[targetIdx] = tmp;
+
+      saveQuestsSectionOrder(orderIds);
+      applyQuestsSectionOrder();
+      showToast(delta < 0 ? '⬆️ Блок поднят выше' : '⬇️ Блок опущен ниже');
+    }
+
+    function renderAdminQuestsOrderManager() {
+      const listEl = document.getElementById('adminQuestsOrderList');
+      if (!listEl) return;
+      const orderIds = loadQuestsSectionOrder();
+      const hiddenIds = loadHiddenQuestsSections();
+
+      listEl.innerHTML = orderIds.map((id, idx) => {
+        const meta = DEFAULT_QUESTS_BLOCKS.find(b => b.id === id) || { id, title: id };
+        const isFirst = idx === 0;
+        const isLast = idx === orderIds.length - 1;
+        const isHidden = hiddenIds.includes(id);
+        return `
+          <div class="section-order-item ${isHidden ? 'is-section-hidden' : ''}">
+            <div class="section-order-label">${idx + 1}. ${escapeHtml(meta.title)}</div>
+            <div class="section-order-btns">
+              <button type="button" class="section-vis-btn ${isHidden ? 'is-hidden' : ''}" onclick="toggleQuestsSectionVisibility('${escapeJs(id)}')" title="${isHidden ? 'Показать блок' : 'Скрыть блок'}">${isHidden ? '👁️ Показать' : '🙈 Скрыть'}</button>
+              <button type="button" class="quest-move-btn" ${isFirst ? 'disabled' : ''} onclick="moveQuestsSection('${escapeJs(id)}', -1)" title="Поднять выше">↑ Вверх</button>
+              <button type="button" class="quest-move-btn" ${isLast ? 'disabled' : ''} onclick="moveQuestsSection('${escapeJs(id)}', 1)" title="Опустить ниже">↓ Вниз</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     syncAdminVisibility();
+    applyQuestsSectionOrder();
     renderCustomQuests();
     renderMaintenanceBanner();
     renderAdminWheelManager();
