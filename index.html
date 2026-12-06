@@ -30,13 +30,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    :root {
+      --top-safe-offset: calc(env(safe-area-inset-top) + 46px);
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Inter, sans-serif;
       background:
         radial-gradient(circle at 50% -10%, rgba(52, 211, 153, 0.22) 0%, rgba(245, 251, 247, 0) 55%),
         linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
       color: var(--text);
-      padding: 16px 14px calc(104px + env(safe-area-inset-bottom));
+      padding: calc(16px + var(--top-safe-offset)) 14px calc(104px + env(safe-area-inset-bottom));
       min-height: 100vh;
     }
 
@@ -141,7 +145,7 @@
 
     .support-popover {
       position: fixed;
-      top: 68px;
+      top: calc(68px + var(--top-safe-offset));
       left: 14px;
       right: 14px;
       max-width: 390px;
@@ -1833,7 +1837,7 @@
 
     .toast {
       position: fixed;
-      top: 14px;
+      top: calc(14px + var(--top-safe-offset));
       left: 14px;
       right: 14px;
       background: #0f291e;
@@ -4794,11 +4798,15 @@
 
     function getPartnerSocialData(partner) {
       const key = normalizePartnerSocialKey_(partner && partner.name);
+      const serverMap = (state.data && state.data.partnerSocials && typeof state.data.partnerSocials === 'object')
+        ? state.data.partnerSocials
+        : {};
+      const serverEntry = (key && serverMap[key] && typeof serverMap[key] === 'object') ? serverMap[key] : {};
       const localMap = loadPartnerSocialsMap();
       const localEntry = (key && localMap[key] && typeof localMap[key] === 'object') ? localMap[key] : {};
       return {
-        instagram: String((partner && partner.instagram) || localEntry.instagram || '').trim(),
-        whatsapp: String((partner && partner.whatsapp) || localEntry.whatsapp || '').trim()
+        instagram: String((partner && partner.instagram) || serverEntry.instagram || localEntry.instagram || '').trim(),
+        whatsapp: String((partner && partner.whatsapp) || serverEntry.whatsapp || localEntry.whatsapp || '').trim()
       };
     }
 
@@ -4907,7 +4915,7 @@
       if (inp) inp.focus();
     }
 
-    function savePartnerSocialBinding(platform, partnerName) {
+    async function savePartnerSocialBinding(platform, partnerName) {
       const list = (state.data && state.data.participants) || [];
       const partner = list.find(x => x.name === partnerName);
       if (!partner || !isViewingOwnPartnerProfile_(partner)) return;
@@ -4926,10 +4934,37 @@
       map[pKey] = prev;
       savePartnerSocialsMap(map);
 
+      if (state.data) {
+        if (!state.data.partnerSocials || typeof state.data.partnerSocials !== 'object') {
+          state.data.partnerSocials = {};
+        }
+        state.data.partnerSocials[pKey] = Object.assign({}, state.data.partnerSocials[pKey] || {}, prev);
+        if (platform === 'ig') partner.instagram = val;
+        else partner.whatsapp = val;
+      }
+
       activeSocialBindPlatform = '';
       activeSocialBindPartnerKey = '';
       renderProfileSocialLinks(partner);
       showToast(val ? '✅ Профиль привязан' : '🗑️ Привязка удалена');
+
+      try {
+        if (state.apiUrl) {
+          const actor = getCurrentTgActor();
+          await fetch(state.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'save_partner_social',
+              name: partner.name,
+              platform: platform === 'ig' ? 'instagram' : 'whatsapp',
+              value: val,
+              tgUsername: actor.username,
+              tgId: actor.id
+            })
+          });
+        }
+      } catch (e) {}
     }
 
     function renderProfileSocialLinks(partner) {
@@ -6281,6 +6316,28 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
+        const localSocials = loadPartnerSocialsMap();
+        const serverSocials = (json.partnerSocials && typeof json.partnerSocials === 'object') ? json.partnerSocials : {};
+        const mergedSocials = Object.assign({}, serverSocials);
+        Object.keys(localSocials).forEach(k => {
+          const sObj = (serverSocials[k] && typeof serverSocials[k] === 'object') ? serverSocials[k] : {};
+          const lObj = (localSocials[k] && typeof localSocials[k] === 'object') ? localSocials[k] : {};
+          mergedSocials[k] = {
+            instagram: String(sObj.instagram || lObj.instagram || '').trim(),
+            whatsapp: String(sObj.whatsapp || lObj.whatsapp || '').trim()
+          };
+        });
+        json.partnerSocials = mergedSocials;
+        if (Array.isArray(json.participants)) {
+          json.participants.forEach(p => {
+            const pKey = normalizePartnerSocialKey_(p && p.name);
+            const entry = (pKey && mergedSocials[pKey]) ? mergedSocials[pKey] : null;
+            if (entry) {
+              if (!p.instagram && entry.instagram) p.instagram = entry.instagram;
+              if (!p.whatsapp && entry.whatsapp) p.whatsapp = entry.whatsapp;
+            }
+          });
+        }
         state.data = json;
         syncMaintenanceFromServerData(json);
         syncMonthlySeasonLifecycle(json);
@@ -10017,9 +10074,10 @@
         <div style="margin-top:3px;">
           Минимальная пассивная прибыль за месяц: <strong>${escapeHtml(rankObj.monthlyIncome)}</strong> (в день: <strong>${escapeHtml(rankObj.dailyIncome)}</strong>)
         </div>
+        ${['silver', 'gold', 'platinum'].includes(rankObj.id) ? '' : `
         <div style="margin-top:2px;font-size:11px;opacity:0.92;">
           В двух плечах: <strong>${rankObj.teamPerLeg}</strong> человек от тебя + <strong>столько же (${rankObj.teamPerLeg}) от наставника</strong> (можешь поставить своих людей)
-        </div>
+        </div>` }
         <div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(0,0,0,0.1);font-size:11px;font-weight:700;">
           Это минимальная пассивная прибыль, активная прибыль в 2–3 раза больше.
         </div>
@@ -10385,9 +10443,12 @@
         ? 'Оплата ежемесячной подписки $120'
         : `Минимальная пассивная прибыль за месяц: <strong>${escapeHtml(plan.desObj.monthlyIncome)}</strong> (активная прибыль в 2–3 раза больше)`;
 
+      const hideLegsForTarget = ['silver', 'gold', 'platinum'].includes(plan.desObj.id);
       const desShoulderNote = plan.desObj.isAmbassador
         ? 'Стартовый уровень перед рангом Silver.'
-        : `Нужно в твоём плече: <strong>${plan.myTargetPeople}</strong> чел. (прирост: <strong>+${plan.additionalPeopleNeeded}</strong> чел.) — <strong>обязательно столько же людей (${plan.myTargetPeople}) должно быть от наставника</strong> (можешь поставить своих людей).`;
+        : (hideLegsForTarget
+            ? `Нужно для ранга: <strong>${plan.myTargetPeople}</strong> чел. (прирост: <strong>+${plan.additionalPeopleNeeded}</strong> чел.).`
+            : `Нужно в твоём плече: <strong>${plan.myTargetPeople}</strong> чел. (прирост: <strong>+${plan.additionalPeopleNeeded}</strong> чел.) — <strong>обязательно столько же людей (${plan.myTargetPeople}) должно быть от наставника</strong> (можешь поставить своих людей).`);
 
       if (contentEl) {
         contentEl.innerHTML = `
@@ -10408,7 +10469,6 @@
             <div>• Касаний / сообщений в день: <strong>~${plan.dailyOutreachNeeded}</strong></div>
             <div>• Отвечают в день: <strong>~${plan.dailyRepliesNeeded}</strong></div>
             <div>• Соглашаются на встречу в день: <strong>~${plan.dailyMeetingsNeeded}</strong></div>
-            <div>• Регистраций в день: <strong>~${plan.dailyRegsNeeded}</strong></div>
             <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(22,163,74,0.14);font-size:11px;color:var(--text-muted);">
               Рабочих дней до цели: <strong>~${Math.round(plan.timeInfo.workingDays)}</strong> из ${plan.timeInfo.calendarDays} дн. (вычтено ~${Math.round(plan.timeInfo.offDaysInPeriod)} дн. без работы при норме ${plan.daysOffPerMonth} дн./мес · рост нагрузки на рабочий день: <strong>+${plan.loadIncreasePct}%</strong>).
             </div>
@@ -10515,8 +10575,8 @@
         `• Касаний: ~${plan.dailyOutreachNeeded}/день (~${plan.monthlyOutreachNeeded}/мес)`,
         `• Ответов: ~${plan.dailyRepliesNeeded}/день (~${plan.monthlyRepliesNeeded}/мес)`,
         `• Встреч: ~${plan.dailyMeetingsNeeded}/день (~${plan.monthlyMeetingsNeeded}/мес)`,
-        `• Регистраций: ~${plan.dailyRegsNeeded}/день (~${plan.monthlyRegsNeeded}/мес)`,
-        `• Людей в твоём плече: ~${plan.myTargetPeople} чел.`,
+        `• Регистраций в месяц: ~${plan.monthlyRegsNeeded}/мес`,
+        `• Людей в плече: ~${plan.myTargetPeople} чел.`,
         `• Второе плечо: столько же (~${plan.myTargetPeople})`,
         `  от наставника / своих людей`,
         `• Дней без работы/мес: ~${Math.round(plan.daysOffPerMonth)} (+${plan.loadIncreasePct}% нагрузки)`
