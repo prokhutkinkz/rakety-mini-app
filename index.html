@@ -6379,7 +6379,7 @@
       }, 240);
     }
 
-    // Quiet, ~2.2s low growl & snarl when opening "Боссы месяца"
+    // ~2.2s cartoon villain evil laugh ("mu-ha-ha-ha-ha!") when opening "Боссы месяца"
     function playMonthBossGrowlSound_() {
       if (!isGlobalSoundEnabled_()) return;
       const ctx = ensureWheelAudioContext_();
@@ -6389,64 +6389,104 @@
         const dur = 2.2;
         const now = ctx.currentTime;
         const master = ctx.createGain();
-        master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.032, now + 0.35);
-        master.gain.setValueAtTime(0.030, now + 1.35);
+        master.gain.setValueAtTime(0.036, now);
+        master.gain.setValueAtTime(0.034, now + 1.55);
         master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
         master.connect(ctx.destination);
 
-        // Low growl oscillator + formant lowpass
-        const growlOsc = ctx.createOscillator();
-        growlOsc.type = 'sawtooth';
-        growlOsc.frequency.setValueAtTime(58, now);
-        growlOsc.frequency.linearRampToValueAtTime(48, now + 0.9);
-        growlOsc.frequency.linearRampToValueAtTime(64, now + 1.55);
-        growlOsc.frequency.exponentialRampToValueAtTime(38, now + dur);
+        const created = [master];
 
-        const growlFilter = ctx.createBiquadFilter();
-        growlFilter.type = 'lowpass';
-        growlFilter.frequency.setValueAtTime(175, now);
-        growlFilter.frequency.linearRampToValueAtTime(240, now + 1.2);
-        growlFilter.frequency.exponentialRampToValueAtTime(110, now + dur);
-        growlFilter.Q.setValueAtTime(3.2, now);
+        // Cartoon villain laugh syllables: descending & slightly rising mischievous "ha!" bursts
+        const syllables = [
+          { t: 0.02, len: 0.17, fStart: 255, fEnd: 175, amp: 0.72 },
+          { t: 0.22, len: 0.17, fStart: 235, fEnd: 162, amp: 0.76 },
+          { t: 0.42, len: 0.18, fStart: 215, fEnd: 148, amp: 0.80 },
+          { t: 0.64, len: 0.20, fStart: 195, fEnd: 132, amp: 0.84 },
+          { t: 0.90, len: 0.24, fStart: 178, fEnd: 118, amp: 0.86 },
+          { t: 1.22, len: 0.48, fStart: 165, fEnd: 92,  amp: 0.88 }
+        ];
 
-        const growlGain = ctx.createGain();
-        growlGain.gain.setValueAtTime(0.65, now);
+        syllables.forEach((syl, idx) => {
+          const t0 = now + syl.t;
+          const t1 = t0 + syl.len;
+          const isFinal = idx === syllables.length - 1;
 
-        growlOsc.connect(growlFilter);
-        growlFilter.connect(growlGain);
-        growlGain.connect(master);
+          // Vocal cord buzz (sawtooth + detuned square for classic cartoon villain timbre)
+          const oscMain = ctx.createOscillator();
+          oscMain.type = 'sawtooth';
+          oscMain.frequency.setValueAtTime(syl.fStart, t0);
+          if (isFinal) {
+            // Classic villain "mu-ha-haaa-haaa!" pitch dive at the end
+            oscMain.frequency.linearRampToValueAtTime(syl.fStart * 1.12, t0 + syl.len * 0.35);
+            oscMain.frequency.exponentialRampToValueAtTime(syl.fEnd, t1);
+          } else {
+            oscMain.frequency.exponentialRampToValueAtTime(syl.fEnd, t1);
+          }
 
-        // Soft snarl breath texture (bandpass noise)
-        const bufLen = Math.floor(ctx.sampleRate * dur);
-        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) {
-          ch[i] = Math.random() * 2 - 1;
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buf;
+          const oscSub = ctx.createOscillator();
+          oscSub.type = 'square';
+          oscSub.frequency.setValueAtTime(syl.fStart * 0.5, t0);
+          oscSub.frequency.exponentialRampToValueAtTime(syl.fEnd * 0.5, t1);
 
-        const snarlFilter = ctx.createBiquadFilter();
-        snarlFilter.type = 'bandpass';
-        snarlFilter.frequency.setValueAtTime(420, now);
-        snarlFilter.frequency.linearRampToValueAtTime(620, now + 1.1);
-        snarlFilter.frequency.linearRampToValueAtTime(360, now + dur);
-        snarlFilter.Q.setValueAtTime(2.4, now);
+          // Formant / mouth resonance filter ("ah" open vowel -> slightly darker on laugh)
+          const formant = ctx.createBiquadFilter();
+          formant.type = 'bandpass';
+          formant.frequency.setValueAtTime(isFinal ? 680 : 860, t0);
+          formant.frequency.linearRampToValueAtTime(isFinal ? 460 : 640, t1);
+          formant.Q.setValueAtTime(2.6, t0);
 
-        const snarlGain = ctx.createGain();
-        snarlGain.gain.setValueAtTime(0.28, now);
+          // Breathy air puff for "h" consonant at the start of each laugh syllable
+          const puffLen = Math.max(1, Math.floor(ctx.sampleRate * Math.min(0.08, syl.len * 0.45)));
+          const puffBuf = ctx.createBuffer(1, puffLen, ctx.sampleRate);
+          const puffData = puffBuf.getChannelData(0);
+          for (let i = 0; i < puffLen; i++) {
+            puffData[i] = (Math.random() * 2 - 1) * (1 - i / puffLen);
+          }
+          const puffSrc = ctx.createBufferSource();
+          puffSrc.buffer = puffBuf;
 
-        noise.connect(snarlFilter);
-        snarlFilter.connect(snarlGain);
-        snarlGain.connect(master);
+          const puffFilter = ctx.createBiquadFilter();
+          puffFilter.type = 'bandpass';
+          puffFilter.frequency.setValueAtTime(1500, t0);
+          puffFilter.Q.setValueAtTime(1.4, t0);
 
-        growlOsc.start(now);
-        noise.start(now);
-        growlOsc.stop(now + dur + 0.05);
-        noise.stop(now + dur + 0.05);
+          const puffGain = ctx.createGain();
+          puffGain.gain.setValueAtTime(0.0001, t0);
+          puffGain.gain.linearRampToValueAtTime(0.32, t0 + 0.01);
+          puffGain.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.min(0.075, syl.len * 0.42));
 
-        bossSoundState.nodes = [growlOsc, noise, growlFilter, snarlFilter, growlGain, snarlGain, master];
+          // Syllable envelope (snappy "ha!" attack and clean release)
+          const sylGain = ctx.createGain();
+          sylGain.gain.setValueAtTime(0.0001, t0);
+          sylGain.gain.linearRampToValueAtTime(syl.amp, t0 + 0.018);
+          sylGain.gain.setValueAtTime(syl.amp * 0.9, Math.max(t0 + 0.02, t1 - 0.045));
+          sylGain.gain.exponentialRampToValueAtTime(0.0001, t1);
+
+          const subGain = ctx.createGain();
+          subGain.gain.setValueAtTime(0.34, t0);
+
+          oscMain.connect(formant);
+          oscSub.connect(subGain);
+          subGain.connect(formant);
+          formant.connect(sylGain);
+          sylGain.connect(master);
+
+          puffSrc.connect(puffFilter);
+          puffFilter.connect(puffGain);
+          puffGain.connect(master);
+
+          oscMain.start(t0);
+          oscSub.start(t0);
+          puffSrc.start(t0);
+
+          oscMain.stop(t1 + 0.02);
+          oscSub.stop(t1 + 0.02);
+          puffSrc.stop(t0 + Math.min(0.08, syl.len * 0.45) + 0.01);
+
+          created.push(oscMain, oscSub, formant, sylGain, subGain, puffSrc, puffFilter, puffGain);
+        });
+
+        bossSoundState.nodes = created;
         bossSoundState.gainNode = master;
         bossSoundState.activeTimer = setTimeout(() => {
           bossSoundState.nodes = [];
