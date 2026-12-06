@@ -115,25 +115,28 @@
     }
 
     .support-inline-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1px solid rgba(22, 163, 74, 0.28);
-      background: #ecfdf5;
-      color: #15803d;
-      font-size: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 17px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 0;
       line-height: 1;
-      transition: transform 0.12s ease, background 0.14s ease, box-shadow 0.14s ease;
-      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.12);
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.05);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
     }
 
     .support-inline-btn:active {
-      transform: scale(0.9);
+      transform: scale(0.94);
       background: #dcfce7;
     }
 
@@ -458,6 +461,52 @@
       transform: translateX(22px);
     }
 
+
+
+    .partner-perms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .partner-perm-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.2);
+      border-radius: 13px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f291e;
+      user-select: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .partner-perm-chip.is-selected {
+      background: #dcfce7;
+      border-color: rgba(22, 163, 74, 0.52);
+      color: #15803d;
+    }
+
+    .partner-perm-chip input[type="checkbox"] {
+      accent-color: #16a34a;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .partner-perm-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.38;
+    }
 
     .banner-metrics-grid {
       display: grid;
@@ -1191,6 +1240,37 @@
 
     .avatar-mini-btn:active {
       background: #dcfce7;
+    }
+
+
+    .profile-dm-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid rgba(22, 163, 74, 0.28);
+      border-radius: 14px;
+      background: #ecfdf5;
+      color: #15803d;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+
+    .profile-dm-btn:active {
+      transform: scale(0.98);
+      background: #dcfce7;
+    }
+
+    .profile-dm-unlinked {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
 
     .kpi-grid {
@@ -2407,11 +2487,11 @@
         <div class="brand-team-sub">Oksana Akimova’s Team</div>
         <div class="sync-row">
           <div class="brand-sub" id="syncStatus">Загрузка данных...</div>
-          <button type="button" class="support-inline-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка">🛟</button>
         </div>
       </div>
     </div>
     <div class="header-actions">
+      <button type="button" class="icon-btn support-inline-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка">🛟</button>
       <button class="icon-btn" onclick="loadData(true)" title="Обновить">🔄</button>
       <button class="icon-btn" id="settingsBtn" style="display:none;" onclick="openSettings()" title="Настройки">⚙️</button>
     </div>
@@ -2588,6 +2668,7 @@
         <div class="profile-header-select">
           <label for="profileSelect">Партнёр</label>
           <select id="profileSelect" onchange="renderProfile()"></select>
+          <div id="profilePartnerDmSlot"></div>
         </div>
       </div>
 
@@ -2689,6 +2770,17 @@
         </div>
         <button class="primary-btn" id="adminSaveStatsBtn" onclick="adminSaveShieldsStreak()">
           💾 Сохранить щиты и стрик
+        </button>
+
+        <div class="boss-section-label" style="margin-top:16px;">
+          <span>🛡️ Права администратора для партнёра</span>
+        </div>
+        <div class="partner-perm-hint">
+          Отметь, какие разделы админки доступны выбранному партнёру (если ничего не выбрано — права администратора отключены).
+        </div>
+        <div class="partner-perms-grid" id="adminPartnerPermsGrid"></div>
+        <button type="button" class="primary-btn" style="margin-top:0;" id="adminSavePartnerPermsBtn" onclick="adminSavePartnerPermissions()">
+          🛡️ Сохранить права партнёра
         </button>
       </div>
     </div>
@@ -3599,6 +3691,74 @@
       `).join('') + `</div>`;
     }
 
+
+    function getPartnerDirectChatUrl(partner) {
+      if (!partner) return '';
+      const boundRaw = String(partner.tgUsername || partner.telegram || partner.tg || '').trim();
+      const handle = normalizeTgHandle(boundRaw);
+      if (handle && !/^id:/i.test(handle) && !/^\d+$/.test(handle)) {
+        return `https://t.me/${encodeURIComponent(handle)}`;
+      }
+      const tgIdMatch = boundRaw.match(/(\d{5,})/);
+      if (tgIdMatch) {
+        return `tg://user?id=${encodeURIComponent(tgIdMatch[1])}`;
+      }
+      if (partner.tgId && /^\d{5,}$/.test(String(partner.tgId).trim())) {
+        return `tg://user?id=${encodeURIComponent(String(partner.tgId).trim())}`;
+      }
+      return '';
+    }
+
+    function openPartnerDirectChat(partnerName) {
+      const list = (state.data && state.data.participants) || [];
+      const target = list.find(x => x.name === partnerName);
+      if (!target) {
+        showToast('⚠️ Партнёр не найден');
+        return;
+      }
+      const url = getPartnerDirectChatUrl(target);
+      if (!url) {
+        showToast('ℹ️ У этого партнёра пока не привязан Telegram');
+        return;
+      }
+      if (tg && typeof tg.openTelegramLink === 'function' && url.startsWith('https://t.me/')) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function renderProfilePartnerDm(partner) {
+      const slot = document.getElementById('profilePartnerDmSlot');
+      if (!slot || !partner) return;
+
+      const myName = getMyParticipantName();
+      const actor = getCurrentTgActor();
+      const partnerBound = getBoundTg(partner);
+      const isSelfByName = Boolean(myName) && partner.name === myName;
+      const isSelfByTg = Boolean(
+        partnerBound &&
+        ((actor.username && partnerBound === actor.username) || (actor.id && partnerBound === actor.id))
+      );
+
+      if (isSelfByName || isSelfByTg) {
+        slot.innerHTML = '';
+        return;
+      }
+
+      const chatUrl = getPartnerDirectChatUrl(partner);
+      if (!chatUrl) {
+        slot.innerHTML = `<div class="profile-dm-unlinked">Telegram партнёра ещё не привязан</div>`;
+        return;
+      }
+
+      slot.innerHTML = `
+        <button type="button" class="profile-dm-btn" onclick="openPartnerDirectChat('${escapeJs(partner.name)}')">
+          💬 Написать сообщение
+        </button>
+      `;
+    }
+
     function renderProfile() {
       if (!state.data) return;
       const name = document.getElementById('profileSelect').value;
@@ -3606,6 +3766,7 @@
       if (!p) return;
 
       renderProfileAvatarUi(p);
+      renderProfilePartnerDm(p);
 
       document.getElementById('profileKpis').innerHTML = `
         <div class="kpi-box">
@@ -4297,13 +4458,7 @@
         const centerX = w * 0.5;
         const baseTopY = Math.max(54, Math.min(92, h * 0.11));
 
-        // Soft cosmic aura behind the title block
-        const titleAura = ctx.createRadialGradient(centerX, baseTopY + 18, 12, centerX, baseTopY + 18, Math.min(w * 0.48, 220));
-        titleAura.addColorStop(0, 'rgba(110, 231, 183, 0.22)');
-        titleAura.addColorStop(0.55, 'rgba(56, 189, 248, 0.10)');
-        titleAura.addColorStop(1, 'rgba(15, 23, 42, 0)');
-        ctx.fillStyle = titleAura;
-        ctx.fillRect(0, 0, w, baseTopY + 95);
+
 
         ctx.save();
         ctx.textAlign = 'center';
@@ -5191,8 +5346,8 @@
     }
 
     function openSettings() {
-      if (!isAdminUser()) {
-        showToast('⛔ Доступно только администратору');
+      if (!isOwnerAdminUser()) {
+        showToast('⛔ Доступно только главному администратору');
         return;
       }
       document.getElementById('apiUrlInput').value = state.apiUrl;
@@ -5226,24 +5381,218 @@
 
     const ADMIN_TG_USERNAME = 'ivan_travel';
 
-    function isAdminUser() {
+    // ==================== ВЫДАЧА ВЫБОРОЧНЫХ ПРАВ АДМИНА ПАРТНЁРУ ====================
+    const PARTNER_PERMS_KEY = 'rakety_partner_admin_perms_v1';
+
+    const ADMIN_PERMISSION_OPTIONS = [
+      { id: 'maintenance', label: '🛠️ Технические работы', sectionId: 'admin-sec-0' },
+      { id: 'edit_partner', label: '✏️ Редактирование партнёров', sectionId: 'admin-sec-1' },
+      { id: 'add_participant', label: '➕ Добавление участников', sectionId: 'admin-sec-2' },
+      { id: 'quests_hub', label: '⚔️ Задания, боссы и колесо', sectionId: 'admin-sec-quests-hub' },
+      { id: 'team_goal', label: '🎯 Цель команды и плашка', sectionId: 'admin-sec-5' }
+    ];
+
+    function loadPartnerPermissionsMap() {
+      try {
+        const raw = localStorage.getItem(PARTNER_PERMS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePartnerPermissionsMap(map) {
+      try {
+        localStorage.setItem(PARTNER_PERMS_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function normalizePartnerPermKey_(name) {
+      return String(name || '').trim().toLowerCase();
+    }
+
+    function getPartnerGrantedPermissions(partnerName) {
+      const key = normalizePartnerPermKey_(partnerName);
+      if (!key) return [];
+      const validIds = new Set(ADMIN_PERMISSION_OPTIONS.map(o => o.id));
+      const serverMap = (state.data && state.data.partnerPermissions && typeof state.data.partnerPermissions === 'object')
+        ? state.data.partnerPermissions
+        : null;
+      const localMap = loadPartnerPermissionsMap();
+
+      let rawList = null;
+      if (serverMap && Array.isArray(serverMap[key])) {
+        rawList = serverMap[key];
+      } else if (Array.isArray(localMap[key])) {
+        rawList = localMap[key];
+      }
+      if (!Array.isArray(rawList)) return [];
+      return Array.from(new Set(rawList.filter(id => validIds.has(id))));
+    }
+
+    function getCurrentDelegatedParticipant() {
+      const participants = (state.data && state.data.participants) || [];
+      const actor = getCurrentTgActor();
+      if (actor.username || actor.id) {
+        const matched = participants.find(p => {
+          const b = getBoundTg(p);
+          if (!b) return false;
+          return (actor.username && b === actor.username) || (actor.id && b === actor.id);
+        });
+        if (matched) return matched;
+      }
+      if (state.selectedPartner) {
+        const selObj = participants.find(p => p.name === state.selectedPartner);
+        if (selObj) return selObj;
+      }
+      return null;
+    }
+
+    function getEffectiveAdminPermissions() {
+      const allIds = ADMIN_PERMISSION_OPTIONS.map(o => o.id);
+      if (isOwnerAdminUser()) {
+        return allIds;
+      }
+      const delPartner = getCurrentDelegatedParticipant();
+      if (!delPartner) return [];
+      return getPartnerGrantedPermissions(delPartner.name);
+    }
+
+    function hasAdminPermission(permId) {
+      return getEffectiveAdminPermissions().includes(permId);
+    }
+
+    function renderAdminPartnerPermissionsUi(partnerName) {
+      const grid = document.getElementById('adminPartnerPermsGrid');
+      if (!grid) return;
+      const selected = getPartnerGrantedPermissions(partnerName);
+      grid.innerHTML = ADMIN_PERMISSION_OPTIONS.map(opt => {
+        const checked = selected.includes(opt.id);
+        return `
+          <label class="partner-perm-chip ${checked ? 'is-selected' : ''}" style="margin-bottom:0;">
+            <span>${escapeHtml(opt.label)}</span>
+            <input type="checkbox" value="${escapeHtml(opt.id)}" ${checked ? 'checked' : ''} onchange="onPartnerPermCheckboxVisualChange()" />
+          </label>
+        `;
+      }).join('');
+    }
+
+    function onPartnerPermCheckboxVisualChange() {
+      const grid = document.getElementById('adminPartnerPermsGrid');
+      if (!grid) return;
+      grid.querySelectorAll('.partner-perm-chip').forEach(chip => {
+        const cb = chip.querySelector('input[type="checkbox"]');
+        chip.classList.toggle('is-selected', Boolean(cb && cb.checked));
+      });
+    }
+
+    async function adminSavePartnerPermissions() {
+      if (!isOwnerAdminUser()) {
+        showToast('⛔ Выдавать права может только главный администратор');
+        return;
+      }
+      const sel = document.getElementById('adminPartnerSelect');
+      const partnerName = sel ? String(sel.value || '').trim() : '';
+      if (!partnerName) {
+        showToast('⚠️ Выбери партнёра');
+        return;
+      }
+
+      const grid = document.getElementById('adminPartnerPermsGrid');
+      const checkedIds = grid
+        ? Array.from(grid.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value)
+        : [];
+      const validIds = new Set(ADMIN_PERMISSION_OPTIONS.map(o => o.id));
+      const cleanIds = Array.from(new Set(checkedIds.filter(id => validIds.has(id))));
+
+      const key = normalizePartnerPermKey_(partnerName);
+      const map = loadPartnerPermissionsMap();
+      if (cleanIds.length > 0) {
+        map[key] = cleanIds;
+      } else {
+        delete map[key];
+      }
+      savePartnerPermissionsMap(map);
+
+      if (state.data) {
+        if (!state.data.partnerPermissions || typeof state.data.partnerPermissions !== 'object') {
+          state.data.partnerPermissions = {};
+        }
+        if (cleanIds.length > 0) {
+          state.data.partnerPermissions[key] = cleanIds;
+        } else {
+          delete state.data.partnerPermissions[key];
+        }
+      }
+
+      try {
+        if (state.apiUrl) {
+          await callAdminAction('admin_set_partner_permissions', {
+            name: partnerName,
+            permissions: cleanIds
+          });
+        }
+      } catch (e) {}
+
+      renderAdminPartnerPermissionsUi(partnerName);
+      syncAdminVisibility();
+      if (cleanIds.length > 0) {
+        showToast(`🛡️ Права обновлены для ${partnerName} (${cleanIds.length} шт.)`);
+      } else {
+        showToast(`🔒 Права администратора сняты с ${partnerName}`);
+      }
+    }
+
+    function applyAdminSectionPermissionsToCards() {
+      const isOwner = isOwnerAdminUser();
+      const allowedPerms = new Set(getEffectiveAdminPermissions());
+
+      ADMIN_PERMISSION_OPTIONS.forEach(opt => {
+        const card = document.querySelector(`#screen-admin .admin-card[data-admin-sec="${opt.sectionId}"]`);
+        if (!card) return;
+        // Prevent a delegated partner from editing their own or others' permission grant block unless owner
+        if (opt.id === 'edit_partner' && !isOwner) {
+          const permsGrid = document.getElementById('adminPartnerPermsGrid');
+          const permsBtn = document.getElementById('adminSavePartnerPermsBtn');
+          if (permsGrid) permsGrid.style.display = 'none';
+          if (permsBtn) permsBtn.style.display = 'none';
+        } else if (opt.id === 'edit_partner' && isOwner) {
+          const permsGrid = document.getElementById('adminPartnerPermsGrid');
+          const permsBtn = document.getElementById('adminSavePartnerPermsBtn');
+          if (permsGrid) permsGrid.style.display = '';
+          if (permsBtn) permsBtn.style.display = '';
+        }
+        card.style.display = allowedPerms.has(opt.id) ? '' : 'none';
+      });
+    }
+
+
+    function isOwnerAdminUser() {
       const actor = getCurrentTgActor();
       const allowedUsername = String(ADMIN_TG_USERNAME || '').trim().replace(/^@+/, '').toLowerCase();
       if (!allowedUsername || !actor.username) return false;
       return actor.username === allowedUsername;
     }
 
+    function isAdminUser() {
+      if (isOwnerAdminUser()) return true;
+      return getEffectiveAdminPermissions().length > 0;
+    }
+
     function syncAdminVisibility() {
-      const actor = getCurrentTgActor();
       const navAdmin = document.getElementById('nav-admin');
       const allowed = isAdminUser();
+      const isOwner = isOwnerAdminUser();
       if (navAdmin) {
         navAdmin.style.display = allowed ? 'flex' : 'none';
       }
       const settingsBtn = document.getElementById('settingsBtn');
       if (settingsBtn) {
-        settingsBtn.style.display = allowed ? 'flex' : 'none';
+        settingsBtn.style.display = isOwner ? 'flex' : 'none';
       }
+      applyAdminSectionPermissionsToCards();
       if (!allowed && document.getElementById('screen-admin').classList.contains('active')) {
         switchTab('report');
       }
@@ -5266,6 +5615,7 @@
       const stInput = document.getElementById('adminStreakInput');
       if (shInput) shInput.value = p.shields;
       if (stInput) stInput.value = p.streak;
+      renderAdminPartnerPermissionsUi(p.name);
     }
 
     async function callAdminAction(action, extraPayload) {
