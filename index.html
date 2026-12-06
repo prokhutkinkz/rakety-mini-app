@@ -2033,22 +2033,24 @@
     }
 
     @keyframes splashBarGlide {
-      0% { width: 8%; }
-      35% { width: 42%; }
-      70% { width: 74%; }
-      100% { width: 92%; }
+      0% { width: 6%; }
+      20% { width: 26%; }
+      45% { width: 52%; }
+      72% { width: 76%; }
+      100% { width: 95%; }
     }
 
     .splash-progress-bar {
       height: 100%;
-      width: 8%;
+      width: 6%;
       border-radius: 999px;
       background: linear-gradient(90deg, #34d399, #6ee7b7, #38bdf8);
       box-shadow: 0 0 12px rgba(110, 231, 183, 0.6);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .splash-screen:not(.hidden) .splash-progress-bar {
-      animation: splashBarGlide 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: splashBarGlide 5.5s linear forwards;
     }
 
     .splash-screen.hidden .splash-progress-bar {
@@ -2094,7 +2096,7 @@
     <div class="team-banner-top">
       <div class="team-stat">
         <div class="team-stat-val" id="teamPoints">—</div>
-        <div class="team-stat-lbl">Баллы команды</div>
+        <div class="team-stat-lbl" id="teamActionDoneLabel">Выполнено командой</div>
       </div>
       <div class="divider-v"></div>
       <div class="team-stat">
@@ -2109,7 +2111,7 @@
     </div>
     <div class="team-progress-wrap">
       <div class="team-progress-meta">
-        <span id="teamGoalProgressTitle">Прогресс команды к общей цели</span>
+        <span id="teamGoalProgressTitle">Прогресс команды к цели по действию</span>
         <span id="teamGoalPct">0%</span>
       </div>
       <div class="team-progress-track">
@@ -2367,6 +2369,29 @@
         <span>Список боссов</span>
       </div>
       <div id="adminBossesList"></div>
+    </div>
+
+    <div class="card" id="adminTeamActionGoalCard">
+      <div class="card-title">
+        <span>🎯 Цель команды на месяц (по действию)</span>
+        <span class="points-pill" id="adminTeamGoalActionPill">Предложения</span>
+      </div>
+      <div class="admin-note">
+        Выбери конкретное действие из списка и задай командную цель на месяц. В баннере сверху будут считаться именно выполненные действия всей команды по этому пункту.
+      </div>
+      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:8px;margin-bottom:10px;">
+        <div>
+          <label for="adminTeamGoalActionSelect">Действие из списка</label>
+          <select id="adminTeamGoalActionSelect" onchange="renderAdminTeamActionGoalUi()"></select>
+        </div>
+        <div>
+          <label for="adminTeamGoalTargetInput">Цель команды (шт.)</label>
+          <input type="text" id="adminTeamGoalTargetInput" placeholder="Например: 500" />
+        </div>
+      </div>
+      <button type="button" class="primary-btn" style="margin-top:0;" id="adminSaveTeamActionGoalBtn" onclick="adminSaveTeamActionGoal()">
+        💾 Сохранить цель команды
+      </button>
     </div>
 
 
@@ -3007,7 +3032,7 @@
           : `<div class="rank-avatar-wrap">${escapeHtml(initials)}</div>`;
         return `
           <div class="rank-item ${isMine ? 'is-my-card' : ''}" onclick="openPartnerProfile('${escapeJs(p.name)}')">
-            <div class="rank-pos ${rankClass}">#${p.rank}</div>
+            <div class="rank-pos ${rankClass}">${p.rank}.</div>
             ${avatarHtml}
             <div class="rank-main">
               <div class="rank-name"><span class="status-dot ${dotClass}"></span>${escapeHtml(p.name)}${tgTag}${myTag}</div>
@@ -3221,10 +3246,14 @@
 
       Object.keys(rawActions).forEach(k => {
         const trimmedKey = String(k || '').trim();
-        const isWheelCol = /^(?:[🎡🎯]?\s*(?:колесо\s*фортуны|задания))$/i.test(trimmedKey);
-        const isReserve = /^резерв(\s*\d*)?(|\s*\()/i.test(trimmedKey);
+        const isReserve = /^резерв(?:\s*\d*)?(?:\s|\(|$)/i.test(trimmedKey);
+        if (isReserve) {
+          return;
+        }
 
-        if (isWheelCol || isReserve) {
+        const isWheelCol = /^(?:[🎡🎯]?\s*(?:колесо\s*фортуны|задания))$/i.test(trimmedKey);
+
+        if (isWheelCol) {
           const valNum = Number(rawActions[k]) || 0;
           wheelSheetMaxVal = Math.max(wheelSheetMaxVal, valNum);
           if (wheelRowIndex === -1) {
@@ -3602,7 +3631,8 @@
         }
       }
 
-      renderAdminBossManager();
+      populateTeamGoalActionSelect();
+    renderAdminBossManager();
       renderCustomQuests();
     }
 
@@ -4098,6 +4128,141 @@
       };
     }
 
+
+    // ==================== ЦЕЛЬ КОМАНДЫ НА МЕСЯЦ ПО КОНКРЕТНОМУ ДЕЙСТВИЮ ====================
+    const TEAM_ACTION_GOAL_KEY = 'rakety_team_action_goal_v1';
+
+    function getDefaultTeamActionGoal() {
+      return {
+        actionKey: 'Предложения',
+        targetCount: 100
+      };
+    }
+
+    function loadTeamActionGoal() {
+      try {
+        const raw = localStorage.getItem(TEAM_ACTION_GOAL_KEY);
+        if (!raw) return getDefaultTeamActionGoal();
+        const parsed = JSON.parse(raw);
+        const validKeys = new Set(TASKS.map(t => t.key));
+        const actionKey = (parsed && validKeys.has(parsed.actionKey)) ? parsed.actionKey : 'Предложения';
+        const numTarget = Number(parsed && parsed.targetCount);
+        const targetCount = (!isNaN(numTarget) && numTarget > 0) ? numTarget : 100;
+        return { actionKey, targetCount };
+      } catch (e) {
+        return getDefaultTeamActionGoal();
+      }
+    }
+
+    function saveTeamActionGoal(goalObj) {
+      try {
+        localStorage.setItem(TEAM_ACTION_GOAL_KEY, JSON.stringify({
+          actionKey: goalObj.actionKey,
+          targetCount: Number(goalObj.targetCount) || 100
+        }));
+      } catch (e) {}
+    }
+
+    function getTeamTotalForAction(actionKey, participantsList) {
+      const list = Array.isArray(participantsList) ? participantsList : ((state.data && state.data.participants) || []);
+      const sum = list.reduce((acc, p) => acc + getActionValue(p.actions, actionKey), 0);
+      return Number(sum.toFixed(1));
+    }
+
+    function populateTeamGoalActionSelect() {
+      const sel = document.getElementById('adminTeamGoalActionSelect');
+      if (!sel) return;
+      const goal = loadTeamActionGoal();
+      sel.innerHTML = TASKS.map(t => (
+        `<option value="${escapeHtml(t.key)}">${escapeHtml(t.label)} (+${t.points} б.)</option>`
+      )).join('');
+      sel.value = goal.actionKey;
+      renderAdminTeamActionGoalUi();
+    }
+
+    function renderAdminTeamActionGoalUi() {
+      const sel = document.getElementById('adminTeamGoalActionSelect');
+      const inp = document.getElementById('adminTeamGoalTargetInput');
+      const pill = document.getElementById('adminTeamGoalActionPill');
+      const goal = loadTeamActionGoal();
+      const selectedKey = (sel && sel.value) ? sel.value : goal.actionKey;
+      const taskObj = TASKS.find(t => t.key === selectedKey) || TASKS[0];
+      if (pill && taskObj) pill.textContent = taskObj.label;
+      if (inp) {
+        inp.value = String(selectedKey === goal.actionKey ? goal.targetCount : goal.targetCount);
+      }
+    }
+
+    async function adminSaveTeamActionGoal() {
+      const sel = document.getElementById('adminTeamGoalActionSelect');
+      const inp = document.getElementById('adminTeamGoalTargetInput');
+      const actionKey = sel ? String(sel.value || '').trim() : 'Предложения';
+      const targetRaw = String(inp ? inp.value : '').replace(',', '.').trim();
+      const targetCount = Number(targetRaw);
+
+      if (!actionKey || isNaN(targetCount) || targetCount <= 0) {
+        showToast('⚠️ Выбери действие и введи цель больше 0');
+        return;
+      }
+
+      saveTeamActionGoal({ actionKey, targetCount });
+      if (state.data) {
+        state.data.teamGoalAction = actionKey;
+        state.data.teamGoalTarget = targetCount;
+      }
+      renderTeamActionGoalBanner();
+      renderAdminTeamActionGoalUi();
+
+      try {
+        if (state.apiUrl && isAdminUser()) {
+          await callAdminAction('admin_set_team_action_goal', {
+            actionKey,
+            targetCount
+          });
+        }
+      } catch (e) {}
+
+      const taskObj = TASKS.find(t => t.key === actionKey);
+      showToast(`🎯 Цель команды: ${taskObj ? taskObj.label : actionKey} — ${targetCount}`);
+    }
+
+    function renderTeamActionGoalBanner() {
+      if (!state.data) return;
+      const serverAction = String(state.data.teamGoalAction || '').trim();
+      const serverTarget = Number(state.data.teamGoalTarget);
+      let goal = loadTeamActionGoal();
+      const validKeys = new Set(TASKS.map(t => t.key));
+      if (serverAction && validKeys.has(serverAction) && !isNaN(serverTarget) && serverTarget > 0) {
+        goal = { actionKey: serverAction, targetCount: serverTarget };
+        saveTeamActionGoal(goal);
+      }
+
+      const taskObj = TASKS.find(t => t.key === goal.actionKey) || { key: goal.actionKey, label: goal.actionKey };
+      const rawLabel = String(taskObj.label || goal.actionKey).trim();
+      const lowerLabel = rawLabel.toLowerCase();
+      const doneCount = getTeamTotalForAction(goal.actionKey, state.data.participants || []);
+      const targetCount = Math.max(1, Number(goal.targetCount) || 100);
+      const pct = Math.max(0, Math.min(100, Math.round((doneCount / targetCount) * 100)));
+
+      const ptsEl = document.getElementById('teamPoints');
+      const doneLblEl = document.getElementById('teamActionDoneLabel');
+      const activeEl = document.getElementById('teamActive');
+      const goalValEl = document.getElementById('teamGoal');
+      const goalLblEl = document.getElementById('teamGoalLabel');
+      const progTitleEl = document.getElementById('teamGoalProgressTitle');
+      const pctEl = document.getElementById('teamGoalPct');
+      const fillEl = document.getElementById('teamGoalFill');
+
+      if (ptsEl) ptsEl.textContent = String(doneCount);
+      if (doneLblEl) doneLblEl.textContent = `${lowerLabel} команды`;
+      if (activeEl) activeEl.textContent = `${state.data.activeCount}/${state.data.totalCount}`;
+      if (goalValEl) goalValEl.textContent = String(targetCount);
+      if (goalLblEl) goalLblEl.textContent = `${lowerLabel} команды цель на месяц`;
+      if (progTitleEl) progTitleEl.textContent = `${doneCount} из ${targetCount} · ${lowerLabel} команды`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+    }
+
     async function loadData(notify) {
       const statusEl = document.getElementById('syncStatus');
       statusEl.textContent = 'Синхронизация...';
@@ -4175,6 +4340,8 @@
         renderProfile();
         updateWheelUiState();
         renderMaintenanceBanner();
+        renderTeamActionGoalBanner();
+        populateTeamGoalActionSelect();
         checkAndQueueBossVictories();
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
