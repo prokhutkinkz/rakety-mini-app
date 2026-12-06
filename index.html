@@ -1772,6 +1772,88 @@
       background: #d97706;
     }
 
+    .medal-card.is-clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .medal-card.is-clickable:active {
+      transform: scale(0.98);
+      border-color: rgba(22, 163, 74, 0.48);
+    }
+
+    .award-detail-hero {
+      text-align: center;
+      padding: 8px 0 12px;
+    }
+
+    .award-detail-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      background: #ecfdf5;
+      border: 1.5px solid rgba(22, 163, 74, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .award-detail-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f291e;
+      margin-bottom: 4px;
+    }
+
+    .award-detail-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .award-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .award-detail-box {
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .award-detail-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .award-detail-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f291e;
+      margin-top: 3px;
+    }
+
+    .award-popup-card-box {
+      background: #f4fbf7;
+      border: 1.5px solid rgba(22, 163, 74, 0.28);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -1860,8 +1942,14 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: calc(16px + var(--top-safe-offset)) 16px calc(20px + env(safe-area-inset-bottom));
       z-index: 90;
+    }
+
+    #rankCalcModal {
+      align-items: flex-start;
+      padding-top: calc(44px + var(--top-safe-offset));
+      overflow-y: auto;
     }
 
     .modal-backdrop.open {
@@ -3194,7 +3282,7 @@
       <div id="profile-block-medals" class="profile-section-block">
         <div class="card">
           <div class="card-title">
-            <span>🏅 Награды за победу над боссами</span>
+            <span>🏅 Награды</span>
             <span class="points-pill" id="profileMedalsTotalPill">0</span>
           </div>
           <div id="profileMedalsList"></div>
@@ -3761,7 +3849,7 @@
 
   <!-- МОДАЛЬНОЕ ОКНО РАСЧЁТА РАНГА И ТАБЛИЦЫ РАНГОВ -->
   <div class="modal-backdrop" id="rankCalcModal" onclick="onRankModalBackdropClick(event)">
-    <div class="modal" style="max-width:460px;max-height:88vh;overflow-y:auto;">
+    <div class="modal" style="max-width:460px;max-height:calc(100vh - 64px - var(--top-safe-offset));overflow-y:auto;">
       <div class="card-title">
         <span id="rankCalcModalTitle">📊 Ежедневный план к рангу</span>
         <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="closeRankCalculationModal()">✕</button>
@@ -3793,6 +3881,29 @@
       <button type="button" class="primary-btn" style="margin-top:0;" onclick="dismissBossVictoryModal()">
         🎉 Забрать трофей
       </button>
+    </div>
+  </div>
+
+
+  <!-- МОДАЛЬНОЕ ОКНО НОВОЙ НАГРАДЫ (ПОКАЗЫВАЕТСЯ 1 РАЗ ПОСЛЕ ПРИСВОЕНИЯ) -->
+  <div class="modal-backdrop" id="newAwardPopupModal">
+    <div class="modal">
+      <div class="card-title">
+        <span>🏅 Новая награда!</span>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="dismissNewAwardPopup()" title="Закрыть">✕</button>
+      </div>
+      <div id="newAwardPopupBody"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ НАГРАДЫ ПРИ НАЖАТИИ -->
+  <div class="modal-backdrop" id="awardDetailsModal" onclick="onAwardDetailsBackdropClick(event)">
+    <div class="modal">
+      <div class="card-title">
+        <span>🎖️ Информация о награде</span>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="closeAwardDetailsModal()" title="Закрыть">✕</button>
+      </div>
+      <div id="awardDetailsBody"></div>
     </div>
   </div>
 
@@ -4466,22 +4577,430 @@
       return Array.from(awardsMap.values());
     }
 
+    // ==================== ЕЖЕМЕСЯЧНЫЕ НАГРАДЫ, ИСТОРИЯ ДОСТИЖЕНИЙ И POPUP ====================
+    const MONTHLY_CATEGORY_AWARDS_META = {
+      'Обучение': { title: 'Мастер знаний месяца', icon: '📚' },
+      'Контент': { title: 'Мастер контента месяца', icon: '🎬' },
+      'Касание': { title: 'Мастер касаний месяца', icon: '👋' },
+      'Предложения': { title: 'Мастер предложений месяца', icon: '📨' },
+      'Встреча / Зум': { title: 'Мастер встреч месяца', icon: '🤝' },
+      'Трёшка': { title: 'Мастер трёшек месяца', icon: '🔥' },
+      'Регистрация': { title: 'Мастер регистраций месяца', icon: '🚀' }
+    };
+
+    const PARTNER_AWARDS_LEDGER_KEY = 'rakety_partner_awards_ledger_v1';
+    const AWARD_POPUP_SHOWN_KEY = 'rakety_award_popup_shown_v1';
+
+    function loadPartnerAwardsLedger() {
+      try {
+        const raw = localStorage.getItem(PARTNER_AWARDS_LEDGER_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePartnerAwardsLedger(map) {
+      try {
+        localStorage.setItem(PARTNER_AWARDS_LEDGER_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function loadShownAwardPopupsSet() {
+      try {
+        const raw = localStorage.getItem(AWARD_POPUP_SHOWN_KEY);
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        return new Set(Array.isArray(arr) ? arr.map(String) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markAwardPopupShown(uniqueKey) {
+      if (!uniqueKey) return;
+      const s = loadShownAwardPopupsSet();
+      s.add(String(uniqueKey));
+      try {
+        localStorage.setItem(AWARD_POPUP_SHOWN_KEY, JSON.stringify(Array.from(s)));
+      } catch (e) {}
+    }
+
+    function getPartnerTotalActionsCount_(partner) {
+      const rawActions = (partner && partner.actions) || {};
+      let sum = 0;
+      Object.keys(rawActions).forEach(k => {
+        const trimmed = String(k || '').trim();
+        const isReserve = /^резерв(\s*\d*)?(\b|\s*\()/i.test(trimmed);
+        const isWheelCol = /^(?:[🎡🎯]?\s*(?:колесо\s*фортуны|задания))$/i.test(trimmed);
+        if (!isReserve && !isWheelCol) {
+          sum += Number(rawActions[k]) || 0;
+        }
+      });
+      return Number(sum.toFixed(1));
+    }
+
+    function getPreviousSeasonSnapshotForPartner_(partnerName) {
+      const archive = loadSeasonArchive();
+      const curKey = getCurrentSeasonMonthKey();
+      const cleanName = String(partnerName || '').trim().toLowerCase();
+      const priorKeys = Object.keys(archive)
+        .filter(k => k < curKey)
+        .sort()
+        .reverse();
+
+      for (const mk of priorKeys) {
+        const snap = archive[mk];
+        if (!snap || !Array.isArray(snap.entries)) continue;
+        const found = snap.entries.find(e => String(e.name || '').trim().toLowerCase() === cleanName);
+        if (found) {
+          return {
+            monthKey: mk,
+            label: snap.label || formatSeasonMonthLabel(mk),
+            savedAt: snap.savedAt || '',
+            points: Number(found.points) || 0,
+            actionsCount: Number(found.actionsCount) || 0,
+            categoryCounts: (found.categoryCounts && typeof found.categoryCounts === 'object') ? found.categoryCounts : {}
+          };
+        }
+      }
+      return null;
+    }
+
+    function recordAwardInLedger_(partnerName, awardObj) {
+      if (!partnerName || !awardObj || !awardObj.key) return;
+      const pKey = String(partnerName).trim().toLowerCase();
+      const monthKey = awardObj.monthKey || getCurrentSeasonMonthKey();
+      const instanceId = `${pKey}__${monthKey}__${awardObj.key}`;
+
+      const ledger = loadPartnerAwardsLedger();
+      if (!Array.isArray(ledger[pKey])) {
+        ledger[pKey] = [];
+      }
+
+      const existing = ledger[pKey].find(item => item.instanceId === instanceId);
+      if (existing) {
+        awardObj.awardedDate = existing.awardedDate || awardObj.awardedDate || getTodayDdMmYyyy();
+        if (existing.actionsDone !== undefined) {
+          awardObj.actionsDone = existing.actionsDone;
+        }
+        awardObj.instanceId = instanceId;
+        return;
+      }
+
+      const awardedDate = awardObj.awardedDate || getTodayDdMmYyyy();
+      const actionsDone = awardObj.actionsDone !== undefined ? awardObj.actionsDone : 0;
+
+      ledger[pKey].push({
+        instanceId,
+        key: awardObj.key,
+        title: awardObj.title,
+        subtitle: awardObj.subtitle,
+        icon: awardObj.icon,
+        isDestroyer: Boolean(awardObj.isDestroyer),
+        monthKey,
+        awardedDate,
+        actionsDone
+      });
+      savePartnerAwardsLedger(ledger);
+
+      awardObj.awardedDate = awardedDate;
+      awardObj.actionsDone = actionsDone;
+      awardObj.instanceId = instanceId;
+    }
+
+    function computeMonthlyCategoryAwards(partner) {
+      if (!partner || !partner.name || !state.data || !Array.isArray(state.data.participants)) {
+        return [];
+      }
+      const participants = state.data.participants;
+      if (participants.length === 0) return [];
+
+      const curMonthKey = getCurrentSeasonMonthKey();
+      const seasonLabel = formatSeasonMonthLabel(curMonthKey);
+      const prevSnap = getPreviousSeasonSnapshotForPartner_(partner.name);
+      const hasCurrentActivity = getPartnerTotalActionsCount_(partner) > 0 || (Number(partner.totalPoints) || 0) > 0;
+
+      const earned = [];
+      TASKS.forEach(t => {
+        const meta = MONTHLY_CATEGORY_AWARDS_META[t.key];
+        if (!meta) return;
+
+        let maxVal = 0;
+        const vals = participants.map(p => {
+          const v = Number(getActionValue(p.actions, t.key)) || 0;
+          if (v > maxVal) maxVal = v;
+          return { name: p.name, val: v };
+        });
+
+        if (maxVal > 0) {
+          const winners = vals.filter(item => item.val === maxVal);
+          if (winners.some(w => w.name === partner.name)) {
+            const tieNote = winners.length > 1 ? ` (разделил 1-е место с ${winners.length - 1} уч.)` : '';
+            const awardObj = {
+              key: `monthly_cat_${t.key}`,
+              title: meta.title,
+              subtitle: `Лучший результат по «${t.label}» за ${seasonLabel}: ${maxVal} шт.${tieNote}`,
+              icon: meta.icon,
+              isDestroyer: false,
+              count: 1,
+              monthKey: curMonthKey,
+              awardedDate: getTodayDdMmYyyy(),
+              actionsDone: maxVal
+            };
+            recordAwardInLedger_(partner.name, awardObj);
+            earned.push(awardObj);
+          }
+        }
+
+        // After a monthly reset (e.g. Jan 1) when current month is freshly reset with 0 actions,
+        // carry forward the previous month's category winner achievement so it isn't lost on reset.
+        if (!hasCurrentActivity && prevSnap && prevSnap.categoryCounts && Number(prevSnap.categoryCounts[t.key]) > 0) {
+          const prevVal = Number(prevSnap.categoryCounts[t.key]) || 0;
+          const prevAwardObj = {
+            key: `monthly_cat_${t.key}`,
+            title: meta.title,
+            subtitle: `Лучший результат по «${t.label}» за ${prevSnap.label}: ${prevVal} шт.`,
+            icon: meta.icon,
+            isDestroyer: false,
+            count: 1,
+            monthKey: prevSnap.monthKey,
+            awardedDate: prevSnap.savedAt || getTodayDdMmYyyy(),
+            actionsDone: prevVal
+          };
+          recordAwardInLedger_(partner.name, prevAwardObj);
+          if (!earned.some(e => e.instanceId === prevAwardObj.instanceId)) {
+            earned.push(prevAwardObj);
+          }
+        }
+      });
+
+      return earned;
+    }
+
+    function getAllPartnerAwards(partner) {
+      if (!partner || !partner.name) return [];
+      const curMonthKey = getCurrentSeasonMonthKey();
+      const totalActions = getPartnerTotalActionsCount_(partner);
+      const awardsMap = new Map();
+
+      function pushAward(item) {
+        if (!item || !item.key) return;
+        recordAwardInLedger_(partner.name, item);
+        const id = item.instanceId || `${partner.name}__${item.monthKey || curMonthKey}__${item.key}`;
+        if (!awardsMap.has(id)) {
+          awardsMap.set(id, item);
+        }
+      }
+
+      // 1. Boss awards
+      computePartnerBossAwards(partner).forEach(b => {
+        b.monthKey = curMonthKey;
+        b.awardedDate = getTodayDdMmYyyy();
+        b.actionsDone = totalActions;
+        pushAward(b);
+      });
+
+      // 2. Monthly category awards (can be earned again in subsequent months!)
+      computeMonthlyCategoryAwards(partner).forEach(m => {
+        pushAward(m);
+      });
+
+      // 3. Weekly wheel & team quest awards
+      const isMyProf = Boolean(partner.name === getMyParticipantName());
+      const wheelBonusPts = isMyProf && typeof getMyWheelBonusPoints === 'function'
+        ? Number(getMyWheelBonusPoints()) || 0
+        : 0;
+      const customQuestPts = Number(getPartnerCustomQuestPoints(partner.name)) || 0;
+
+      if (wheelBonusPts > 0) {
+        const spinRec = typeof getCurrentWeekSpinRecord === 'function' ? getCurrentWeekSpinRecord() : null;
+        const wheelActionsCount = (spinRec && spinRec.task)
+          ? getActionValue(partner.actions, parseWheelRequirement(spinRec)?.targetTaskKey || '') || totalActions
+          : totalActions;
+        pushAward({
+          key: 'wheel_weekly_bonus',
+          title: 'Награда Колеса заданий недели',
+          subtitle: `Выполнено недельное задание колеса (+${wheelBonusPts} б.)`,
+          icon: '🎡',
+          isDestroyer: false,
+          count: 1,
+          monthKey: curMonthKey,
+          awardedDate: (spinRec && spinRec.spunAt) || getTodayDdMmYyyy(),
+          actionsDone: wheelActionsCount
+        });
+      }
+
+      if (customQuestPts > 0) {
+        pushAward({
+          key: 'custom_quest_award',
+          title: 'Награда за задания команды',
+          subtitle: `Начислено за задания на созвоне (+${customQuestPts} б.)`,
+          icon: '📋',
+          isDestroyer: false,
+          count: 1,
+          monthKey: curMonthKey,
+          awardedDate: getTodayDdMmYyyy(),
+          actionsDone: totalActions
+        });
+      }
+
+      // 4. Include any previously recorded ledger awards for this partner so past achievements remain saved
+      const pKey = String(partner.name).trim().toLowerCase();
+      const ledger = loadPartnerAwardsLedger();
+      const storedList = Array.isArray(ledger[pKey]) ? ledger[pKey] : [];
+      storedList.forEach(st => {
+        if (!st || !st.instanceId || awardsMap.has(st.instanceId)) return;
+        awardsMap.set(st.instanceId, {
+          key: st.key,
+          title: st.title,
+          subtitle: st.subtitle,
+          icon: st.icon || '🏅',
+          isDestroyer: Boolean(st.isDestroyer),
+          count: 1,
+          monthKey: st.monthKey || '',
+          awardedDate: st.awardedDate || '',
+          actionsDone: st.actionsDone !== undefined ? st.actionsDone : 0,
+          instanceId: st.instanceId
+        });
+      });
+
+      return Array.from(awardsMap.values());
+    }
+
+    let currentProfileAwardsCache = [];
+    let newAwardPopupQueue = [];
+
+    function openAwardDetailsModal(index) {
+      const item = currentProfileAwardsCache[index];
+      if (!item) return;
+      const modal = document.getElementById('awardDetailsModal');
+      const body = document.getElementById('awardDetailsBody');
+      if (!modal || !body) return;
+
+      const dateText = item.awardedDate || getTodayDdMmYyyy();
+      const actionsText = item.actionsDone !== undefined ? `${item.actionsDone}` : '0';
+      const periodText = item.monthKey ? formatSeasonMonthLabel(item.monthKey) : 'Текущий сезон';
+
+      body.innerHTML = `
+        <div class="award-detail-hero">
+          <div class="award-detail-icon">${escapeHtml(item.icon || '🏅')}</div>
+          <div class="award-detail-title">${escapeHtml(item.title)}</div>
+          <div class="award-detail-sub">${escapeHtml(item.subtitle || '')}</div>
+        </div>
+        <div class="award-detail-grid">
+          <div class="award-detail-box">
+            <div class="award-detail-lbl">Дата получения</div>
+            <div class="award-detail-val">${escapeHtml(dateText)}</div>
+          </div>
+          <div class="award-detail-box">
+            <div class="award-detail-lbl">Действий за награду</div>
+            <div class="award-detail-val">${escapeHtml(actionsText)}</div>
+          </div>
+        </div>
+        <div class="admin-note" style="margin-top:10px;margin-bottom:0;">
+          Сезон: <strong>${escapeHtml(periodText)}</strong>
+        </div>
+      `;
+      modal.classList.add('open');
+    }
+
+    function closeAwardDetailsModal() {
+      const modal = document.getElementById('awardDetailsModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function onAwardDetailsBackdropClick(event) {
+      if (event && event.target && event.target.id === 'awardDetailsModal') {
+        closeAwardDetailsModal();
+      }
+    }
+
+    function checkAndShowNewAwardPopups() {
+      if (!state.data) return;
+      const myName = getMyParticipantName();
+      if (!myName) return;
+      const myObj = (state.data.participants || []).find(p => p.name === myName);
+      if (!myObj) return;
+
+      const awards = getAllPartnerAwards(myObj);
+      const shownSet = loadShownAwardPopupsSet();
+      const unseen = awards.filter(a => a && a.instanceId && !shownSet.has(a.instanceId));
+      if (unseen.length === 0) return;
+
+      newAwardPopupQueue = unseen;
+      renderNextNewAwardPopup_();
+    }
+
+    function renderNextNewAwardPopup_() {
+      const modal = document.getElementById('newAwardPopupModal');
+      const body = document.getElementById('newAwardPopupBody');
+      if (!modal || !body) return;
+
+      if (!newAwardPopupQueue || newAwardPopupQueue.length === 0) {
+        modal.classList.remove('open');
+        body.innerHTML = '';
+        return;
+      }
+
+      const item = newAwardPopupQueue[0];
+      const dateText = item.awardedDate || getTodayDdMmYyyy();
+      const actionsText = item.actionsDone !== undefined ? `${item.actionsDone}` : '0';
+
+      body.innerHTML = `
+        <div class="award-popup-card-box">
+          <div class="medal-icon">${escapeHtml(item.icon || '🏅')}</div>
+          <div>
+            <div class="medal-title">${escapeHtml(item.title)}</div>
+            <div class="medal-sub">${escapeHtml(item.subtitle || '')}</div>
+          </div>
+        </div>
+        <div class="award-detail-grid">
+          <div class="award-detail-box">
+            <div class="award-detail-lbl">Дата присвоения</div>
+            <div class="award-detail-val">${escapeHtml(dateText)}</div>
+          </div>
+          <div class="award-detail-box">
+            <div class="award-detail-lbl">Выполнено действий</div>
+            <div class="award-detail-val">${escapeHtml(actionsText)}</div>
+          </div>
+        </div>
+        <div class="admin-note" style="margin-top:10px;margin-bottom:0;">
+          Награда сохранена в разделе <strong>«Награды»</strong> вашего кабинета.
+        </div>
+      `;
+      modal.classList.add('open');
+    }
+
+    function dismissNewAwardPopup() {
+      if (newAwardPopupQueue && newAwardPopupQueue.length > 0) {
+        const current = newAwardPopupQueue.shift();
+        if (current && current.instanceId) {
+          markAwardPopupShown(current.instanceId);
+        }
+      }
+      renderNextNewAwardPopup_();
+    }
+
     function renderProfileMedals(partner) {
       const listEl = document.getElementById('profileMedalsList');
       const pillEl = document.getElementById('profileMedalsTotalPill');
       if (!listEl) return;
 
-      const awards = computePartnerBossAwards(partner);
-      const totalCount = awards.reduce((acc, item) => acc + item.count, 0);
+      const awards = getAllPartnerAwards(partner);
+      currentProfileAwardsCache = awards;
+      const totalCount = awards.reduce((acc, item) => acc + (Number(item.count) || 1), 0);
       if (pillEl) pillEl.textContent = `×${totalCount}`;
 
       if (awards.length === 0) {
-        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Пока нет медалей за победу над боссами (нужно от 20% урона побеждённому боссу)</div>`;
+        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Пока нет наград</div>`;
         return;
       }
 
-      listEl.innerHTML = `<div class="medals-grid">` + awards.map(a => `
-        <div class="medal-card ${a.isDestroyer ? 'destroyer' : ''}">
+      listEl.innerHTML = `<div class="medals-grid">` + awards.map((a, idx) => `
+        <div class="medal-card is-clickable ${a.isDestroyer ? 'destroyer' : ''}" onclick="openAwardDetailsModal(${idx})" title="Нажми, чтобы увидеть дату и действия">
           <div class="medal-left">
             <div class="medal-icon">${a.icon}</div>
             <div>
@@ -4489,7 +5008,7 @@
               <div class="medal-sub">${escapeHtml(a.subtitle)}</div>
             </div>
           </div>
-          <div class="medal-count-pill">×${a.count}</div>
+          <div class="medal-count-pill">×${a.count || 1}</div>
         </div>
       `).join('') + `</div>`;
     }
@@ -5097,7 +5616,7 @@
           <div class="kpi-lbl">Место в рейтинге</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-val">${Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0) + getPartnerCustomQuestPoints(p.name)).toFixed(1))} б.</div>
+          <div class="kpi-val">${Number((Number(p.totalPoints || 0) + getPartnerPriorMonthsPoints_(p.name) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0) + getPartnerCustomQuestPoints(p.name)).toFixed(1))} б.</div>
           <div class="kpi-lbl">Всего баллов (${p.progressPct}%)</div>
         </div>
         <div class="kpi-box">
@@ -6346,14 +6865,18 @@
       bannerEl.innerHTML = `${titleHtml}<div class="team-banner-top">${topHtml}</div>${progressHtml}`;
     }
 
-    async function loadData(notify) {
+    async function loadData(notify, options) {
+      const silentBackground = Boolean(options && options.silent);
       const statusEl = document.getElementById('syncStatus');
-      statusEl.textContent = 'Синхронизация...';
-      if (!state.data) {
+      if (!silentBackground) {
+        statusEl.textContent = 'Синхронизация...';
+      }
+      const showSplash = !silentBackground && !state.data;
+      if (showSplash) {
         setSplashVisible(true, 'Выходим на орбиту и загружаем приложение...');
       }
       const safetyTimer = setTimeout(() => {
-        setSplashVisible(false);
+        if (showSplash) setSplashVisible(false);
       }, 6000);
 
       try {
@@ -6431,6 +6954,7 @@
         renderTeamActionGoalBanner();
         populateTeamGoalActionSelect();
         checkAndQueueBossVictories();
+        checkAndShowNewAwardPopups();
         if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
@@ -6438,7 +6962,9 @@
         showToast('⚠️ Не удалось загрузить данные: ' + err.message);
       } finally {
         clearTimeout(safetyTimer);
-        setSplashVisible(false);
+        if (showSplash) {
+          setSplashVisible(false);
+        }
       }
     }
 
@@ -8061,19 +8587,27 @@
         });
         totalMonthActions = Number(totalMonthActions.toFixed(1));
 
-        // Calculate all earned awards (boss medals + wheel bonus badge if earned)
-        const bossAwards = typeof computePartnerBossAwards === 'function' ? computePartnerBossAwards(p) : [];
-        const totalBossMedals = bossAwards.reduce((acc, item) => acc + (Number(item.count) || 0), 0);
-        const myWheelBonus = p.name === getMyParticipantName() && typeof getMyWheelBonusPoints === 'function'
-          ? getMyWheelBonusPoints()
-          : 0;
-        const totalAwardsCount = totalBossMedals + (myWheelBonus > 0 ? 1 : 0);
+        // Calculate all earned awards (boss medals + wheel & quest awards)
+        const allAwards = typeof getAllPartnerAwards === 'function'
+          ? getAllPartnerAwards(p)
+          : (typeof computePartnerBossAwards === 'function' ? computePartnerBossAwards(p) : []);
+        const totalAwardsCount = allAwards.reduce((acc, item) => acc + (Number(item.count) || 0), 0);
+        const totalBossMedals = allAwards
+          .filter(item => !String(item.key || '').startsWith('monthly_cat_') && item.key !== 'wheel_weekly_bonus' && item.key !== 'custom_quest_award')
+          .reduce((acc, item) => acc + (Number(item.count) || 0), 0);
+        const totalCategoryAwards = allAwards
+          .filter(item => String(item.key || '').startsWith('monthly_cat_'))
+          .reduce((acc, item) => acc + (Number(item.count) || 0), 0);
+        const hasWheelAward = allAwards.some(item => item.key === 'wheel_weekly_bonus');
+        const hasQuestAward = allAwards.some(item => item.key === 'custom_quest_award');
 
         let awardsSummaryText = 'Пока нет наград';
         if (totalAwardsCount > 0) {
           const parts = [];
-          if (totalBossMedals > 0) parts.push(`медалей за боссов: ×${totalBossMedals}`);
-          if (myWheelBonus > 0) parts.push(`колесо: +${myWheelBonus} б.`);
+          if (totalBossMedals > 0) parts.push(`за боссов: ×${totalBossMedals}`);
+          if (totalCategoryAwards > 0) parts.push(`категории месяца: ×${totalCategoryAwards}`);
+          if (hasWheelAward) parts.push('колесо');
+          if (hasQuestAward) parts.push('задания');
           awardsSummaryText = `${totalAwardsCount} (${parts.join(', ')})`;
         }
 
@@ -8195,17 +8729,45 @@
       } catch (e) {}
     }
 
+    function buildSeasonEntryForPartner_(p, idx) {
+      const catCounts = {};
+      TASKS.forEach(t => {
+        catCounts[t.key] = Number(getActionValue(p.actions, t.key)) || 0;
+      });
+      return {
+        name: String(p.name || '').trim(),
+        rank: Number(p.rank) || (idx + 1),
+        points: Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1)),
+        actionsCount: getPartnerTotalActionsCount_(p),
+        categoryCounts: catCounts
+      };
+    }
+
+    function getPartnerPriorMonthsPoints_(partnerName) {
+      const archive = loadSeasonArchive();
+      const curKey = getCurrentSeasonMonthKey();
+      const cleanName = String(partnerName || '').trim().toLowerCase();
+      if (!cleanName) return 0;
+      let totalPrior = 0;
+      Object.keys(archive).forEach(mk => {
+        if (mk >= curKey) return;
+        const snap = archive[mk];
+        if (!snap || !Array.isArray(snap.entries)) return;
+        const found = snap.entries.find(e => String(e.name || '').trim().toLowerCase() === cleanName);
+        if (found) {
+          totalPrior += Number(found.points) || 0;
+        }
+      });
+      return Number(totalPrior.toFixed(1));
+    }
+
     function archiveCurrentSeasonSnapshot(monthKey, participantsList) {
       if (!monthKey || !Array.isArray(participantsList) || participantsList.length === 0) return;
       const archive = loadSeasonArchive();
       if (archive[monthKey] && Array.isArray(archive[monthKey].entries) && archive[monthKey].entries.length > 0) {
-        return; // Already archived for this month
+        return;
       }
-      const entries = participantsList.map((p, idx) => ({
-        name: String(p.name || '').trim(),
-        rank: Number(p.rank) || (idx + 1),
-        points: Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1))
-      }));
+      const entries = participantsList.map((p, idx) => buildSeasonEntryForPartner_(p, idx));
       archive[monthKey] = {
         monthKey,
         label: formatSeasonMonthLabel(monthKey),
@@ -8222,25 +8784,23 @@
 
       if (prevMonthKey && prevMonthKey !== currentMonthKey) {
         archiveCurrentSeasonSnapshot(prevMonthKey, json.participants);
-        // Reset current-month local wheel spin & draft on new season (e.g. January 1)
         try {
           localStorage.removeItem(DRAFT_STORAGE_KEY);
         } catch (e) {}
       }
 
-      // Also keep a live record of the current month snapshot so if inspected/closed, history is available
       const archive = loadSeasonArchive();
-      archive[currentMonthKey] = {
-        monthKey: currentMonthKey,
-        label: formatSeasonMonthLabel(currentMonthKey),
-        savedAt: json.todayDate || getTodayDdMmYyyy(),
-        entries: json.participants.map((p, idx) => ({
-          name: String(p.name || '').trim(),
-          rank: Number(p.rank) || (idx + 1),
-          points: Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1))
-        }))
-      };
-      saveSeasonArchive(archive);
+      const existingSnap = archive[currentMonthKey];
+      const hasAnyLivePoints = json.participants.some(p => (Number(p.totalPoints) || 0) > 0 || getPartnerTotalActionsCount_(p) > 0);
+      if (!existingSnap || hasAnyLivePoints) {
+        archive[currentMonthKey] = {
+          monthKey: currentMonthKey,
+          label: formatSeasonMonthLabel(currentMonthKey),
+          savedAt: json.todayDate || getTodayDdMmYyyy(),
+          entries: json.participants.map((p, idx) => buildSeasonEntryForPartner_(p, idx))
+        };
+        saveSeasonArchive(archive);
+      }
       localStorage.setItem(SEASON_LAST_MONTH_KEY, currentMonthKey);
     }
 
@@ -9301,7 +9861,7 @@
     const PROFILE_HIDDEN_KEY = 'rakety_profile_blocks_hidden_v1';
     const DEFAULT_PROFILE_BLOCKS = [
       { id: 'main', domId: 'profile-block-main', title: '👤 Профиль и показатели' },
-      { id: 'medals', domId: 'profile-block-medals', title: '🏅 Награды за победу над боссами' },
+      { id: 'medals', domId: 'profile-block-medals', title: '🏅 Награды' },
       { id: 'breakdown', domId: 'profile-block-breakdown', title: '📊 Детализация по действиям' },
       { id: 'seasons', domId: 'profile-block-seasons', title: '📅 История по месяцам' },
       { id: 'rank', domId: 'profile-block-rank', title: '📐 Расчёт ранга' }
@@ -9403,7 +9963,7 @@
       { id: 'bosses_card_title', label: 'Заголовок блока «Боссы»', selector: '#quest-block-bosses .card-title > span:first-child', kind: 'text' },
       { id: 'defeated_card_title', label: 'Заголовок блока «Побеждённые боссы»', selector: '#quest-block-defeated .card-title > span:first-child', kind: 'text' },
       { id: 'profile_partner_label', label: 'Подпись «Партнёр» в кабинете', selector: 'label[for="profileSelect"]', kind: 'text' },
-      { id: 'profile_medals_title', label: 'Заголовок наград за боссов', selector: '#profile-block-medals .card-title > span:first-child', kind: 'text' },
+      { id: 'profile_medals_title', label: 'Заголовок «Награды»', selector: '#profile-block-medals .card-title > span:first-child', kind: 'text' },
       { id: 'profile_breakdown_title', label: 'Заголовок детализации по действиям', selector: '#profile-block-breakdown .card-title', kind: 'text' },
       { id: 'profile_seasons_title', label: 'Заголовок истории по месяцам', selector: '#profile-block-seasons .card-title', kind: 'text' },
       { id: 'rank_calc_title', label: 'Заголовок «Расчёт ранга»', selector: '#rankCalculatorSection .card-title > span:first-child', kind: 'text' },
@@ -9933,7 +10493,7 @@
       ) {
         return;
       }
-      loadData(false);
+      loadData(false, { silent: true });
     }
 
     function startAutoSyncEvery10Minutes() {
@@ -10124,7 +10684,7 @@
           В двух плечах: <strong>${rankObj.teamPerLeg}</strong> человек от тебя + <strong>столько же (${rankObj.teamPerLeg}) от наставника</strong> (можешь поставить своих людей)
         </div>` }
         <div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(0,0,0,0.1);font-size:11px;font-weight:700;">
-          Это минимальная пассивная прибыль, активная прибыль в 2–3 раза больше.
+          Это минимальная пассивная прибыль, активная прибыль в несколько раз больше.
         </div>
       `;
     }
@@ -10486,7 +11046,7 @@
 
       const desIncomeNote = plan.desObj.isAmbassador
         ? 'Оплата ежемесячной подписки $120'
-        : `Минимальная пассивная прибыль за месяц: <strong>${escapeHtml(plan.desObj.monthlyIncome)}</strong> (активная прибыль в 2–3 раза больше)`;
+        : `Минимальная пассивная прибыль за месяц: <strong>${escapeHtml(plan.desObj.monthlyIncome)}</strong> (активная прибыль в несколько раз больше)`;
 
       const hideLegsForTarget = ['silver', 'gold', 'platinum'].includes(plan.desObj.id);
       const desShoulderNote = plan.desObj.isAmbassador
@@ -10543,7 +11103,7 @@
             </table>
           </div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.35;">
-            * Указано число людей в твоём плече; в другом плече должно быть столько же людей от наставника (можешь поставить своих людей). Минимальная пассивная прибыль указана без учёта активного дохода (активная прибыль в 2–3 раза больше).
+            * Указано число людей в твоём плече; в другом плече должно быть столько же людей от наставника (можешь поставить своих людей). Минимальная пассивная прибыль указана без учёта активного дохода (активная прибыль в несколько раз больше).
           </div>
         `;
       }
@@ -10570,14 +11130,20 @@
         return;
       }
 
-      const canvas = document.createElement('canvas');
+      const overlay = document.getElementById('screenshotOverlay');
+      const canvas = document.getElementById('screenshotCanvas');
+      if (!overlay || !canvas) return;
+
+      lastShareFilePrefix = `Rakety_Rank_${plan.desObj.name.replace(/\s+/g, '_')}`;
+      overlay.classList.add('open');
+
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = 740;
       const h = 510;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const bgGrad = ctx.createLinearGradient(0, 0, w, h);
       bgGrad.addColorStop(0, '#0f291e');
@@ -10603,7 +11169,6 @@
       ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       ctx.fillText(`Цель: ${plan.timeInfo.formattedTargetDate} · ${plan.desObj.monthlyIncome}`, w - 40, 57);
 
-      // Left box: daily + monthly actions
       roundRectPath(ctx, 38, 84, 325, 355, 18);
       ctx.fillStyle = 'rgba(15, 41, 30, 0.54)';
       ctx.fill();
@@ -10632,7 +11197,6 @@
         ctx.fillText(ln, 54, 142 + idx * 33);
       });
 
-      // Right box: rank ladder around selected ranks
       roundRectPath(ctx, 378, 84, 324, 355, 18);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
       ctx.fill();
@@ -10672,45 +11236,7 @@
       ctx.fillStyle = '#ecfdf5';
       ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       ctx.fillText('Минимальная пассивная прибыль · Активная прибыль в 2–3 раза больше 🚀', w / 2, h - 32);
-
-      const datePart = getTodayDdMmYyyy();
-      const fileName = `Rakety_Rank_${plan.desObj.name.replace(/\s+/g, '_')}_${datePart}.png`;
-      try {
-        const dataUrl = canvas.toDataURL('image/png');
-        const res = await fetch(dataUrl);
-        const blob = await res.blob();
-        if (navigator.canShare && navigator.share) {
-          const file = new File([blob], fileName, { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                files: [file],
-                title: `Расчёт ранга ${plan.desObj.name} — Ракеты`,
-                text: `Мой план к рангу ${plan.desObj.name} в команде Ракеты 🚀`
-              });
-              showToast('📤 Картинка готова к отправке / сохранению');
-              return;
-            } catch (e) {
-              if (e && e.name === 'AbortError') return;
-            }
-          }
-        }
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast('📥 Картинка сохранена: ' + fileName);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-      } catch (err) {
-        showToast('⚠️ Не удалось сохранить картинку');
-      }
     }
-
     if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
     renderTasks();
     loadData(false);
