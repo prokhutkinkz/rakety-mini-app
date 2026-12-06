@@ -3032,6 +3032,86 @@
       animation: splashBarGlide 5.5s linear forwards;
     }
 
+
+    .hamburger-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.06);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .hamburger-btn:active {
+      transform: scale(0.94);
+      background: #dcfce7;
+    }
+
+    .hamburger-line {
+      width: 17px;
+      height: 2.2px;
+      border-radius: 999px;
+      background: #0f291e;
+      display: block;
+    }
+
+    .header-menu-dropdown {
+      position: fixed;
+      top: calc(66px + var(--top-safe-offset));
+      right: 14px;
+      width: 245px;
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 163, 74, 0.25);
+      border-radius: 18px;
+      padding: 6px;
+      z-index: 125;
+      display: none;
+      box-shadow: 0 16px 38px rgba(15, 41, 30, 0.22);
+      animation: supportPopIn 0.15s ease-out;
+    }
+
+    .header-menu-dropdown.open {
+      display: block;
+    }
+
+    .header-menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #0f291e;
+      padding: 11px 12px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .header-menu-item:hover,
+    .header-menu-item:active {
+      background: #ecfdf5;
+    }
+
+    .header-menu-divider {
+      height: 1px;
+      background: rgba(22, 163, 74, 0.12);
+      margin: 3px 8px;
+    }
+
     .splash-screen.hidden .splash-progress-bar {
       animation: none;
       width: 100%;
@@ -3081,10 +3161,33 @@
         </div>
       </div>
     </div>
-    <div class="header-actions">
-      <button type="button" class="emoji-action-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка">🚨</button>
-      <button type="button" class="emoji-action-btn" onclick="loadData(true)" title="Обновить">🔄</button>
-      <button type="button" class="emoji-action-btn" id="settingsBtn" style="display:none;" onclick="openSettings()" title="Настройки">⚙️</button>
+    <div class="header-actions" style="position:relative;">
+      <button type="button" class="hamburger-btn" id="hamburgerMenuBtn" onclick="toggleHeaderMenu(event)" aria-label="Меню" title="Меню">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      <div class="header-menu-dropdown" id="headerMenuDropdown" role="menu">
+        <button type="button" class="header-menu-item" role="menuitem" onclick="onMenuRefreshClick()">
+          <span>🔄</span>
+          <span>Обновить страницу</span>
+        </button>
+        <div class="header-menu-divider"></div>
+        <button type="button" class="header-menu-item" role="menuitem" onclick="onMenuSupportClick(event)">
+          <span>🚨</span>
+          <span>Связаться с поддержкой</span>
+        </button>
+        <div class="header-menu-divider"></div>
+        <button type="button" class="header-menu-item" role="menuitem" id="menuSoundBtn" onclick="onMenuSoundClick(event)">
+          <span id="menuSoundEmoji">🔊</span>
+          <span>Звук</span>
+        </button>
+        <div id="menuSettingsDivider" class="header-menu-divider" style="display:none;"></div>
+        <button type="button" class="header-menu-item" role="menuitem" id="settingsBtn" style="display:none;" onclick="onMenuSettingsClick()">
+          <span>⚙️</span>
+          <span>Настройки</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -3483,6 +3586,32 @@
         <button class="primary-btn" id="adminSaveStatsBtn" onclick="adminSaveShieldsStreak()">
           💾 Сохранить щиты и стрик
         </button>
+
+        <div class="boss-section-label" style="margin-top:16px;">
+          <span>🏅 Награды и достижения партнёра</span>
+        </div>
+        <div class="partner-perm-hint">
+          Добавляй награды партнёру или убирай уже выданные (награды сразу появляются и обновляются в разделе «Награды» кабинета).
+        </div>
+        <div style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label for="adminAwardTypeSelect">Награда / достижение</label>
+            <select id="adminAwardTypeSelect"></select>
+          </div>
+          <div>
+            <label for="adminAwardActionsInput">Действий</label>
+            <input type="text" id="adminAwardActionsInput" placeholder="например, 25" value="1" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button type="button" class="primary-btn" style="margin-top:0;" id="adminAddPartnerAwardBtn" onclick="adminAddPartnerAchievement()">
+            ➕ Выдать награду
+          </button>
+          <button type="button" class="danger-btn" style="margin-top:0;" id="adminRemovePartnerAwardBtn" onclick="adminRemovePartnerAchievement()">
+            ➖ Убавить награду
+          </button>
+        </div>
+        <div id="adminPartnerAwardsList"></div>
 
         <div class="boss-section-label" style="margin-top:16px;">
           <span>🛡️ Права администратора для партнёра</span>
@@ -3896,6 +4025,20 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО ВЫПАВШЕГО ЗАДАНИЯ КОЛЕСА -->
+  <div class="modal-backdrop" id="wheelSpinPopupModal" onclick="onWheelSpinPopupBackdropClick(event)">
+    <div class="modal">
+      <div class="card-title">
+        <span>🎡 Выпало задание недели!</span>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="closeWheelSpinPopupModal()" title="Закрыть">✕</button>
+      </div>
+      <div id="wheelSpinPopupBody"></div>
+      <button type="button" class="primary-btn" style="margin-top:12px;" onclick="closeWheelSpinPopupModal()">
+        🚀 Отлично, погнали выполнять!
+      </button>
+    </div>
+  </div>
+
   <!-- МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ НАГРАДЫ ПРИ НАЖАТИИ -->
   <div class="modal-backdrop" id="awardDetailsModal" onclick="onAwardDetailsBackdropClick(event)">
     <div class="modal">
@@ -3907,7 +4050,29 @@
     </div>
   </div>
 
-  <script>
+
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЙКИ ЗВУКА ПРИЛОЖЕНИЯ -->
+  <div class="modal-backdrop" id="soundControlModal" onclick="onSoundModalBackdropClick(event)">
+    <div class="modal">
+      <div class="card-title">
+        <span id="soundModalTitle">🔊 Звук приложения</span>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="closeSoundControlModal()" title="Закрыть">✕</button>
+      </div>
+      <div class="admin-note" id="soundControlStatusText" style="margin-bottom:12px;">
+        Управляет звуком заставки, полёта ракеты, космоса и колеса заданий.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="primary-btn" style="margin-top:0;" onclick="setGlobalSoundEnabled(true)">
+          🔊 Включить звук
+        </button>
+        <button type="button" class="danger-btn" style="margin-top:0;" onclick="setGlobalSoundEnabled(false)">
+          🔇 Выключить звук
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwiu4pC-3g19SQeBlngVwteCXcQ5M5D7K-L_xrzFPaKiHDpNCdYcrAtS3iX4I-5JO1f7A/exec';
 
     const TASKS = [
@@ -4711,6 +4876,20 @@
       awardObj.instanceId = instanceId;
     }
 
+    function isFirstDayOfSeasonMonth_() {
+      const todayStr = getTodayDdMmYyyy();
+      const parts = String(todayStr || '').split('.');
+      if (parts.length >= 2) {
+        return Number(parts[0]) === 1;
+      }
+      let baseDate = new Date();
+      if (state.data && state.data.todayDate) {
+        const parsed = parseDdMmYyyyToDate(state.data.todayDate);
+        if (parsed && !isNaN(parsed.getTime())) baseDate = parsed;
+      }
+      return baseDate.getDate() === 1;
+    }
+
     function computeMonthlyCategoryAwards(partner) {
       if (!partner || !partner.name || !state.data || !Array.isArray(state.data.participants)) {
         return [];
@@ -4719,63 +4898,47 @@
       if (participants.length === 0) return [];
 
       const curMonthKey = getCurrentSeasonMonthKey();
-      const seasonLabel = formatSeasonMonthLabel(curMonthKey);
       const prevSnap = getPreviousSeasonSnapshotForPartner_(partner.name);
-      const hasCurrentActivity = getPartnerTotalActionsCount_(partner) > 0 || (Number(partner.totalPoints) || 0) > 0;
-
       const earned = [];
-      TASKS.forEach(t => {
-        const meta = MONTHLY_CATEGORY_AWARDS_META[t.key];
-        if (!meta) return;
 
-        let maxVal = 0;
-        const vals = participants.map(p => {
-          const v = Number(getActionValue(p.actions, t.key)) || 0;
-          if (v > maxVal) maxVal = v;
-          return { name: p.name, val: v };
+      // Награды за лучшие категории месяца начисляются и вручаются каждое 1-е число месяца
+      // по итогам предыдущего месяца (и сохраняются в истории достижений партнёра).
+      if (isFirstDayOfSeasonMonth_() && prevSnap && prevSnap.categoryCounts) {
+        const allCatMax = {};
+        TASKS.forEach(t => {
+          let mVal = 0;
+          participants.forEach(p => {
+            const pPrev = getPreviousSeasonSnapshotForPartner_(p.name);
+            const v = (pPrev && pPrev.monthKey === prevSnap.monthKey && pPrev.categoryCounts)
+              ? (Number(pPrev.categoryCounts[t.key]) || 0)
+              : 0;
+            if (v > mVal) mVal = v;
+          });
+          allCatMax[t.key] = mVal;
         });
 
-        if (maxVal > 0) {
-          const winners = vals.filter(item => item.val === maxVal);
-          if (winners.some(w => w.name === partner.name)) {
-            const tieNote = winners.length > 1 ? ` (разделил 1-е место с ${winners.length - 1} уч.)` : '';
-            const awardObj = {
-              key: `monthly_cat_${t.key}`,
-              title: meta.title,
-              subtitle: `Лучший результат по «${t.label}» за ${seasonLabel}: ${maxVal} шт.${tieNote}`,
-              icon: meta.icon,
-              isDestroyer: false,
-              count: 1,
-              monthKey: curMonthKey,
-              awardedDate: getTodayDdMmYyyy(),
-              actionsDone: maxVal
-            };
-            recordAwardInLedger_(partner.name, awardObj);
-            earned.push(awardObj);
-          }
-        }
+        TASKS.forEach(t => {
+          const meta = MONTHLY_CATEGORY_AWARDS_META[t.key];
+          if (!meta) return;
+          const myVal = Number(prevSnap.categoryCounts[t.key]) || 0;
+          const maxVal = Number(allCatMax[t.key]) || 0;
+          if (maxVal <= 0 || myVal < maxVal) return;
 
-        // After a monthly reset (e.g. Jan 1) when current month is freshly reset with 0 actions,
-        // carry forward the previous month's category winner achievement so it isn't lost on reset.
-        if (!hasCurrentActivity && prevSnap && prevSnap.categoryCounts && Number(prevSnap.categoryCounts[t.key]) > 0) {
-          const prevVal = Number(prevSnap.categoryCounts[t.key]) || 0;
-          const prevAwardObj = {
+          const awardObj = {
             key: `monthly_cat_${t.key}`,
             title: meta.title,
-            subtitle: `Лучший результат по «${t.label}» за ${prevSnap.label}: ${prevVal} шт.`,
+            subtitle: `Лучший результат по «${t.label}» за ${prevSnap.label}: ${myVal} шт.`,
             icon: meta.icon,
             isDestroyer: false,
             count: 1,
             monthKey: prevSnap.monthKey,
-            awardedDate: prevSnap.savedAt || getTodayDdMmYyyy(),
-            actionsDone: prevVal
+            awardedDate: getTodayDdMmYyyy(),
+            actionsDone: myVal
           };
-          recordAwardInLedger_(partner.name, prevAwardObj);
-          if (!earned.some(e => e.instanceId === prevAwardObj.instanceId)) {
-            earned.push(prevAwardObj);
-          }
-        }
-      });
+          recordAwardInLedger_(partner.name, awardObj);
+          earned.push(awardObj);
+        });
+      }
 
       return earned;
     }
@@ -4786,10 +4949,14 @@
       const totalActions = getPartnerTotalActionsCount_(partner);
       const awardsMap = new Map();
 
+      const pKeyLower = String(partner.name).trim().toLowerCase();
+      const removedList = (loadRemovedAwardsMap_()[pKeyLower]) || [];
+
       function pushAward(item) {
         if (!item || !item.key) return;
+        const id = `${pKeyLower}__${item.monthKey || curMonthKey}__${item.key}`;
+        if (removedList.includes(id)) return;
         recordAwardInLedger_(partner.name, item);
-        const id = item.instanceId || `${partner.name}__${item.monthKey || curMonthKey}__${item.key}`;
         if (!awardsMap.has(id)) {
           awardsMap.set(id, item);
         }
@@ -4847,12 +5014,14 @@
         });
       }
 
-      // 4. Include any previously recorded ledger awards for this partner so past achievements remain saved
+      // 4. Include previously recorded ledger awards for this partner (excluding non-1st-day monthly category awards if any)
       const pKey = String(partner.name).trim().toLowerCase();
       const ledger = loadPartnerAwardsLedger();
       const storedList = Array.isArray(ledger[pKey]) ? ledger[pKey] : [];
       storedList.forEach(st => {
         if (!st || !st.instanceId || awardsMap.has(st.instanceId)) return;
+        if (removedList.includes(st.instanceId)) return;
+        if (String(st.key || '').startsWith('monthly_cat_') && !isFirstDayOfSeasonMonth_()) return;
         awardsMap.set(st.instanceId, {
           key: st.key,
           title: st.title,
@@ -5011,6 +5180,194 @@
           <div class="medal-count-pill">×${a.count || 1}</div>
         </div>
       `).join('') + `</div>`;
+    }
+
+    const AWARD_REMOVED_KEYS_KEY = 'rakety_partner_awards_removed_v1';
+
+    function loadRemovedAwardsMap_() {
+      try {
+        const raw = localStorage.getItem(AWARD_REMOVED_KEYS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRemovedAwardsMap_(map) {
+      try {
+        localStorage.setItem(AWARD_REMOVED_KEYS_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function getAvailableAwardCatalog_() {
+      const items = [
+        { key: 'month_destroyer', title: 'Разрушитель босса месяца', icon: '👑', isDestroyer: true },
+        { key: 'month_helper', title: 'За участие в победе над боссом месяца', icon: '🏅', isDestroyer: false },
+        { key: 'week_destroyer', title: 'Разрушитель босса недели', icon: '⚡', isDestroyer: true },
+        { key: 'week_helper', title: 'За участие в победе над недельным боссом', icon: '🥈', isDestroyer: false },
+        { key: 'wheel_weekly_bonus', title: 'Награда Колеса заданий недели', icon: '🎡', isDestroyer: false },
+        { key: 'custom_quest_award', title: 'Награда за задания команды', icon: '📋', isDestroyer: false }
+      ];
+      Object.keys(MONTHLY_CATEGORY_AWARDS_META).forEach(catKey => {
+        const m = MONTHLY_CATEGORY_AWARDS_META[catKey];
+        items.push({
+          key: `monthly_cat_${catKey}`,
+          title: m.title,
+          icon: m.icon,
+          isDestroyer: false
+        });
+      });
+      return items;
+    }
+
+    function renderAdminPartnerAwardsManager(partner) {
+      const sel = document.getElementById('adminAwardTypeSelect');
+      const listEl = document.getElementById('adminPartnerAwardsList');
+      if (!sel || !listEl) return;
+
+      const catalog = getAvailableAwardCatalog_();
+      const prevVal = sel.value;
+      sel.innerHTML = catalog.map(item => (
+        `<option value="${escapeHtml(item.key)}">${escapeHtml(item.icon)} ${escapeHtml(item.title)}</option>`
+      )).join('');
+      if (prevVal && catalog.some(c => c.key === prevVal)) {
+        sel.value = prevVal;
+      }
+
+      if (!partner || !partner.name) {
+        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Выбери участника</div>`;
+        return;
+      }
+
+      const pKey = String(partner.name).trim().toLowerCase();
+      const ledger = loadPartnerAwardsLedger();
+      const storedList = Array.isArray(ledger[pKey]) ? ledger[pKey] : [];
+
+      if (storedList.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">У участника пока нет записанных наград</div>`;
+        return;
+      }
+
+      listEl.innerHTML = storedList.map(st => `
+        <div class="boss-list-item is-active">
+          <div>
+            <div class="boss-list-title">${escapeHtml(st.icon || '🏅')} ${escapeHtml(st.title)}</div>
+            <div class="boss-list-sub">Дата: ${escapeHtml(st.awardedDate || '—')} · Действий: ${escapeHtml(String(st.actionsDone ?? 0))}</div>
+          </div>
+          <div class="boss-action-row">
+            <button type="button" class="boss-del-btn" onclick="adminDeleteAwardInstance('${escapeJs(partner.name)}', '${escapeJs(st.instanceId)}')">
+              ➖ Убрать
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adminAddPartnerAchievement() {
+      const pSel = document.getElementById('adminPartnerSelect');
+      const aSel = document.getElementById('adminAwardTypeSelect');
+      const actInp = document.getElementById('adminAwardActionsInput');
+      const partnerName = String(pSel ? pSel.value : '').trim();
+      const awardKey = String(aSel ? aSel.value : '').trim();
+      const actionsNum = Math.max(0, Number(String(actInp ? actInp.value : '0').replace(',', '.')) || 0);
+
+      if (!partnerName) {
+        showToast('⚠️ Выбери участника');
+        return;
+      }
+      const meta = getAvailableAwardCatalog_().find(c => c.key === awardKey);
+      if (!meta) return;
+
+      const pKey = partnerName.toLowerCase();
+      const monthKey = getCurrentSeasonMonthKey();
+      const instanceId = `${pKey}__${monthKey}__${meta.key}`;
+      const ledger = loadPartnerAwardsLedger();
+      if (!Array.isArray(ledger[pKey])) ledger[pKey] = [];
+
+      const existingIdx = ledger[pKey].findIndex(item => item.instanceId === instanceId);
+      const entryObj = {
+        instanceId,
+        key: meta.key,
+        title: meta.title,
+        subtitle: `Выдано администратором (${formatSeasonMonthLabel(monthKey)})`,
+        icon: meta.icon,
+        isDestroyer: Boolean(meta.isDestroyer),
+        monthKey,
+        awardedDate: getTodayDdMmYyyy(),
+        actionsDone: actionsNum
+      };
+
+      if (existingIdx !== -1) {
+        ledger[pKey][existingIdx] = entryObj;
+      } else {
+        ledger[pKey].push(entryObj);
+      }
+      savePartnerAwardsLedger(ledger);
+
+      const removedMap = loadRemovedAwardsMap_();
+      if (Array.isArray(removedMap[pKey])) {
+        removedMap[pKey] = removedMap[pKey].filter(id => id !== instanceId);
+        saveRemovedAwardsMap_(removedMap);
+      }
+
+      const partnerObj = (state.data && state.data.participants || []).find(x => x.name === partnerName);
+      renderAdminPartnerAwardsManager(partnerObj || { name: partnerName });
+      const profSel = document.getElementById('profileSelect');
+      if (profSel && profSel.value === partnerName) {
+        renderProfile();
+      }
+      showToast(`🏅 Награда «${meta.title}» выдана для ${partnerName}`);
+    }
+
+    function adminDeleteAwardInstance(partnerName, instanceId) {
+      if (!partnerName || !instanceId) return;
+      const pKey = String(partnerName).trim().toLowerCase();
+      const ledger = loadPartnerAwardsLedger();
+      if (Array.isArray(ledger[pKey])) {
+        ledger[pKey] = ledger[pKey].filter(item => item.instanceId !== instanceId);
+        savePartnerAwardsLedger(ledger);
+      }
+
+      const removedMap = loadRemovedAwardsMap_();
+      if (!Array.isArray(removedMap[pKey])) removedMap[pKey] = [];
+      if (!removedMap[pKey].includes(instanceId)) {
+        removedMap[pKey].push(instanceId);
+      }
+      saveRemovedAwardsMap_(removedMap);
+
+      const partnerObj = (state.data && state.data.participants || []).find(x => x.name === partnerName);
+      renderAdminPartnerAwardsManager(partnerObj || { name: partnerName });
+      const profSel = document.getElementById('profileSelect');
+      if (profSel && profSel.value === partnerName) {
+        renderProfile();
+      }
+      showToast('➖ Награда убрана');
+    }
+
+    function adminRemovePartnerAchievement() {
+      const pSel = document.getElementById('adminPartnerSelect');
+      const aSel = document.getElementById('adminAwardTypeSelect');
+      const partnerName = String(pSel ? pSel.value : '').trim();
+      const awardKey = String(aSel ? aSel.value : '').trim();
+      if (!partnerName) {
+        showToast('⚠️ Выбери участника');
+        return;
+      }
+
+      const pKey = partnerName.toLowerCase();
+      const ledger = loadPartnerAwardsLedger();
+      const storedList = Array.isArray(ledger[pKey]) ? ledger[pKey] : [];
+      const matching = storedList.filter(item => item && item.key === awardKey);
+
+      if (matching.length === 0) {
+        showToast('ℹ️ Такой награды у участника нет в списке');
+        return;
+      }
+
+      const lastMatch = matching[matching.length - 1];
+      adminDeleteAwardInstance(partnerName, lastMatch.instanceId);
     }
 
 
@@ -6210,7 +6567,9 @@
         }
         splash.classList.remove('hidden');
         startSplashCanvas();
+        startSplashRocketSpaceSound_();
       } else {
+        stopSplashRocketSpaceSound_();
         const bar = document.getElementById('splashProgressBar');
         if (bar) {
           bar.style.animation = 'none';
@@ -6950,6 +7309,7 @@
         renderStats();
         renderProfile();
         updateWheelUiState();
+        updateSoundMenuUi_();
         renderMaintenanceBanner();
         renderTeamActionGoalBanner();
         populateTeamGoalActionSelect();
@@ -7519,8 +7879,12 @@
         navAdmin.style.display = allowed ? 'flex' : 'none';
       }
       const settingsBtn = document.getElementById('settingsBtn');
+      const settingsDiv = document.getElementById('menuSettingsDivider');
       if (settingsBtn) {
         settingsBtn.style.display = isOwner ? 'flex' : 'none';
+      }
+      if (settingsDiv) {
+        settingsDiv.style.display = isOwner ? 'block' : 'none';
       }
       applyAdminSectionPermissionsToCards();
       if (!allowed && document.getElementById('screen-admin').classList.contains('active')) {
@@ -7547,6 +7911,7 @@
       if (stInput) stInput.value = p.streak;
       renderAdminPartnerPermissionsUi(p.name);
       renderAdminPartnerPhotoUi(p);
+      renderAdminPartnerAwardsManager(p);
     }
 
     async function callAdminAction(action, extraPayload) {
@@ -8980,6 +9345,303 @@
       return lines;
     }
 
+        // ==================== ЗВУКОВОЙ ДВИЖОК КОЛЕСА ЗАДАНИЙ (WEB AUDIO API) ====================
+    const GLOBAL_SOUND_ENABLED_KEY = 'rakety_global_sound_enabled_v1';
+
+    function isGlobalSoundEnabled_() {
+      try {
+        const raw = localStorage.getItem(GLOBAL_SOUND_ENABLED_KEY);
+        if (raw === '0' || raw === 'false') return false;
+        return true;
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function setGlobalSoundEnabled(enabled) {
+      const flag = Boolean(enabled);
+      try {
+        localStorage.setItem(GLOBAL_SOUND_ENABLED_KEY, flag ? '1' : '0');
+      } catch (e) {}
+      if (!flag) {
+        stopSplashRocketSpaceSound_();
+      }
+      updateSoundMenuUi_();
+      closeSoundControlModal();
+      showToast(flag ? '🔊 Звук у всего приложения включён' : '🔇 Звук у всего приложения выключен');
+    }
+
+    function updateSoundMenuUi_() {
+      const enabled = isGlobalSoundEnabled_();
+      const emojiEl = document.getElementById('menuSoundEmoji');
+      const statusEl = document.getElementById('soundControlStatusText');
+      if (emojiEl) {
+        emojiEl.textContent = enabled ? '🔊' : '🔇';
+      }
+      if (statusEl) {
+        statusEl.innerHTML = enabled
+          ? 'Сейчас звук <strong>включён</strong> для всего приложения (заставка, полёт ракеты, космос и колесо заданий).'
+          : 'Сейчас звук <strong>выключен</strong> для всего приложения.';
+      }
+    }
+
+    function openSoundControlModal() {
+      updateSoundMenuUi_();
+      const modal = document.getElementById('soundControlModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeSoundControlModal() {
+      const modal = document.getElementById('soundControlModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function onSoundModalBackdropClick(event) {
+      if (event && event.target && event.target.id === 'soundControlModal') {
+        closeSoundControlModal();
+      }
+    }
+
+    function toggleHeaderMenu(event) {
+      if (event) event.stopPropagation();
+      const dd = document.getElementById('headerMenuDropdown');
+      if (!dd) return;
+      dd.classList.toggle('open');
+    }
+
+    function closeHeaderMenu() {
+      const dd = document.getElementById('headerMenuDropdown');
+      if (dd) dd.classList.remove('open');
+    }
+
+    function onMenuRefreshClick() {
+      closeHeaderMenu();
+      loadData(true);
+    }
+
+    function onMenuSupportClick(event) {
+      closeHeaderMenu();
+      toggleSupportPopover(event);
+    }
+
+    function onMenuSoundClick(event) {
+      if (event) event.stopPropagation();
+      closeHeaderMenu();
+      openSoundControlModal();
+    }
+
+    function onMenuSettingsClick() {
+      closeHeaderMenu();
+      openSettings();
+    }
+
+    document.addEventListener('click', function(e) {
+      const dd = document.getElementById('headerMenuDropdown');
+      const btn = document.getElementById('hamburgerMenuBtn');
+      if (!dd || !dd.classList.contains('open')) return;
+      if (dd.contains(e.target) || (btn && btn.contains(e.target))) return;
+      dd.classList.remove('open');
+    });
+
+    const splashSoundState = {
+      active: false,
+      oscSpace1: null,
+      oscSpace2: null,
+      noiseSource: null,
+      masterGain: null
+    };
+
+    function startSplashRocketSpaceSound_() {
+      if (!isGlobalSoundEnabled_()) return;
+      if (splashSoundState.active) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.028, now + 0.6);
+        master.connect(ctx.destination);
+
+        // Soft cosmic ambient pad (two gentle sine tones)
+        const oscSpace1 = ctx.createOscillator();
+        const g1 = ctx.createGain();
+        oscSpace1.type = 'sine';
+        oscSpace1.frequency.setValueAtTime(110, now);
+        oscSpace1.frequency.linearRampToValueAtTime(124, now + 4.5);
+        g1.gain.setValueAtTime(0.35, now);
+        oscSpace1.connect(g1);
+        g1.connect(master);
+        oscSpace1.start(now);
+
+        const oscSpace2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        oscSpace2.type = 'sine';
+        oscSpace2.frequency.setValueAtTime(164.8, now);
+        oscSpace2.frequency.linearRampToValueAtTime(174.6, now + 4.5);
+        g2.gain.setValueAtTime(0.22, now);
+        oscSpace2.connect(g2);
+        g2.connect(master);
+        oscSpace2.start(now);
+
+        // Quiet filtered white-noise rocket thruster whoosh
+        const bufferSize = Math.floor(ctx.sampleRate * 2.5);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(240, now);
+        filter.frequency.linearRampToValueAtTime(420, now + 2.2);
+        filter.Q.setValueAtTime(1.1, now);
+
+        const gn = ctx.createGain();
+        gn.gain.setValueAtTime(0.28, now);
+
+        whiteNoise.connect(filter);
+        filter.connect(gn);
+        gn.connect(master);
+        whiteNoise.start(now);
+
+        splashSoundState.active = true;
+        splashSoundState.oscSpace1 = oscSpace1;
+        splashSoundState.oscSpace2 = oscSpace2;
+        splashSoundState.noiseSource = whiteNoise;
+        splashSoundState.masterGain = master;
+      } catch (e) {}
+    }
+
+    function stopSplashRocketSpaceSound_() {
+      if (!splashSoundState.active) return;
+      try {
+        const ctx = wheelAudioState.ctx;
+        const now = ctx ? ctx.currentTime : 0;
+        if (splashSoundState.masterGain && ctx) {
+          splashSoundState.masterGain.gain.cancelScheduledValues(now);
+          splashSoundState.masterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+        }
+        setTimeout(() => {
+          try { if (splashSoundState.oscSpace1) splashSoundState.oscSpace1.stop(); } catch (e) {}
+          try { if (splashSoundState.oscSpace2) splashSoundState.oscSpace2.stop(); } catch (e) {}
+          try { if (splashSoundState.noiseSource) splashSoundState.noiseSource.stop(); } catch (e) {}
+          splashSoundState.active = false;
+          splashSoundState.oscSpace1 = null;
+          splashSoundState.oscSpace2 = null;
+          splashSoundState.noiseSource = null;
+          splashSoundState.masterGain = null;
+        }, 260);
+      } catch (e) {
+        splashSoundState.active = false;
+      }
+    }
+
+    const wheelAudioState = {
+      ctx: null,
+      lastTickSectorIdx: null
+    };
+
+    function ensureWheelAudioContext_() {
+      if (!isGlobalSoundEnabled_()) return null;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!wheelAudioState.ctx) {
+          wheelAudioState.ctx = new AudioCtx();
+        }
+        if (wheelAudioState.ctx.state === 'suspended' && typeof wheelAudioState.ctx.resume === 'function') {
+          wheelAudioState.ctx.resume().catch(() => {});
+        }
+        return wheelAudioState.ctx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playWheelTickSound_(speedFactor) {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const clampedSpeed = Math.max(0.2, Math.min(3.5, Number(speedFactor) || 1));
+
+        osc.type = 'triangle';
+        const baseFreq = 520 + Math.min(380, clampedSpeed * 95);
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.042);
+
+        const peakGain = Math.min(0.22, 0.08 + clampedSpeed * 0.035);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    function playWheelBoostSound_(boostIndex) {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        const startFreq = 260 + (Number(boostIndex) || 1) * 90;
+        const endFreq = startFreq * 2.45;
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.24);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.27);
+      } catch (e) {}
+    }
+
+    function playWheelWinSound_() {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      try {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const start = ctx.currentTime + i * 0.085;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.26);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.28);
+        });
+      } catch (e) {}
+    }
+
     function drawCosmicWheelFrame(now) {
       const canvas = document.getElementById('questWheelCanvas');
       if (!canvas) return;
@@ -9014,9 +9676,16 @@
         wheelState.angle = (wheelState.angle + wheelState.angularVelocity * dt) % (Math.PI * 2);
         renderAngle = wheelState.angle;
 
+        const curSectorIdx = getWinningSectorIndex();
+        if (wheelAudioState.lastTickSectorIdx !== curSectorIdx) {
+          wheelAudioState.lastTickSectorIdx = curSectorIdx;
+          playWheelTickSound_(wheelState.angularVelocity / 7);
+        }
+
         if (progress >= 1) {
           wheelState.spinning = false;
           wheelState.angularVelocity = 0;
+          wheelAudioState.lastTickSectorIdx = null;
           finishWheelSpin();
         }
       } else {
@@ -9177,6 +9846,7 @@
         if (wheelState.boostCount < wheelState.maxBoosts) {
           wheelState.boostCount += 1;
           wheelState.angularVelocity += 11 + wheelState.boostCount * 4;
+          playWheelBoostSound_(wheelState.boostCount);
           updateWheelUiState();
           showToast(`⚡ Ускорение (${wheelState.boostCount}/${wheelState.maxBoosts})!`);
         }
@@ -9190,6 +9860,9 @@
         return;
       }
 
+      ensureWheelAudioContext_();
+      wheelAudioState.lastTickSectorIdx = getWinningSectorIndex();
+      playWheelBoostSound_(0);
       wheelState.spinning = true;
       wheelState.spinStartTime = performance.now();
       wheelState.boostCount = 0;
@@ -9289,9 +9962,55 @@
         task: wonSector.task,
         reward: wonSector.reward
       };
+    function openWheelSpinPopupModal(record) {
+      if (!record) return;
+      const modal = document.getElementById('wheelSpinPopupModal');
+      const body = document.getElementById('wheelSpinPopupBody');
+      if (!modal || !body) return;
+
+      const prog = evaluateWheelSpinProgress(record);
+      const nextMon = getNextMondayLabel();
+      body.innerHTML = `
+        <div class="award-popup-card-box">
+          <div class="medal-icon">🎡</div>
+          <div>
+            <div class="medal-title">${escapeHtml(record.task || 'Задание недели')}</div>
+            <div class="medal-sub">Награда: <strong>${escapeHtml(record.reward || '')}</strong></div>
+          </div>
+        </div>
+        <div class="award-detail-grid">
+          <div class="award-detail-box">
+            <div class="award-detail-lbl">Дата выпадения</div>
+            <div class="award-detail-val">${escapeHtml(record.spunAt || getTodayDdMmYyyy())}</div>
+          </div>
+          <div class="award-detail-box">
+            <div class="award-detail-lbl">Следующий спин</div>
+            <div class="award-detail-val">${escapeHtml(nextMon)}</div>
+          </div>
+        </div>
+        <div class="admin-note" style="margin-top:10px;margin-bottom:0;">
+          ${escapeHtml(prog.statusText || 'Задание закреплено на текущую неделю.')}
+        </div>
+      `;
+      modal.classList.add('open');
+    }
+
+    function closeWheelSpinPopupModal() {
+      const modal = document.getElementById('wheelSpinPopupModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function onWheelSpinPopupBackdropClick(event) {
+      if (event && event.target && event.target.id === 'wheelSpinPopupModal') {
+        closeWheelSpinPopupModal();
+      }
+    }
+
       saveWheelSpinRecord(record);
+      playWheelWinSound_();
       syncWheelBonusToSheetIfCompleted(record);
       updateWheelUiState();
+      openWheelSpinPopupModal(record);
       showToast(`🎉 Выпало задание: ${wonSector.task} (${wonSector.reward})`);
     }
 
