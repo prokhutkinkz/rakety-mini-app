@@ -901,6 +901,20 @@
       color: #94a3b8;
     }
 
+    .step-btn.minus.is-zero-reached {
+      background: #e2e8f0;
+      color: #94a3b8;
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .step-btn.minus.is-zero-reached:active {
+      transform: none;
+      background: #e2e8f0;
+      color: #94a3b8;
+    }
+
     .step-btn:active {
       transform: scale(0.92);
       background: var(--accent);
@@ -4318,6 +4332,7 @@
       const container = document.getElementById('taskList');
       container.innerHTML = TASKS.map(t => {
         const val = state.counts[t.key] || 0;
+        const atZero = val <= 0;
         const atLimit = Boolean(t.maxPerDay && val >= t.maxPerDay);
         return `
           <div class="task-item ${val > 0 ? 'has-val' : ''}" id="row-${t.key}">
@@ -4326,7 +4341,7 @@
               <div class="task-pts">+${t.points} б. за действие</div>
             </div>
             <div class="stepper">
-              <button class="step-btn" onclick="changeCount('${t.key}', -1)">−</button>
+              <button class="step-btn minus ${atZero ? 'is-zero-reached' : ''}" id="minus-${t.key}" ${atZero ? 'disabled aria-disabled="true"' : ''} onclick="changeCount('${t.key}', -1)">−</button>
               <div class="step-val" id="cnt-${t.key}">${val}</div>
               <button class="step-btn plus ${atLimit ? 'is-limit-reached' : ''}" id="plus-${t.key}" ${atLimit ? 'disabled aria-disabled="true"' : ''} onclick="changeCount('${t.key}', 1)">+</button>
             </div>
@@ -4341,6 +4356,9 @@
       const maxCap = (taskObj && Number(taskObj.maxPerDay) > 0) ? Number(taskObj.maxPerDay) : Infinity;
       const cur = state.counts[key] || 0;
 
+      if (delta < 0 && cur <= 0) {
+        return;
+      }
       if (delta > 0 && cur >= maxCap) {
         return;
       }
@@ -4353,6 +4371,13 @@
       }
       const el = document.getElementById('cnt-' + key);
       if (el) el.textContent = next;
+      const minusBtn = document.getElementById('minus-' + key);
+      if (minusBtn) {
+        const isZero = next <= 0;
+        minusBtn.disabled = isZero;
+        minusBtn.setAttribute('aria-disabled', isZero ? 'true' : 'false');
+        minusBtn.classList.toggle('is-zero-reached', isZero);
+      }
       const plusBtn = document.getElementById('plus-' + key);
       if (plusBtn) {
         const reached = next >= maxCap;
@@ -4622,10 +4647,12 @@
         const boundRaw = getBoundTg(p);
         const tgDisplay = boundRaw ? (/^\d+$/.test(boundRaw) ? `id:${boundRaw}` : `@${boundRaw}`) : '';
         const tgTag = tgDisplay ? `<span class="rank-tg-handle">${escapeHtml(tgDisplay)}</span>` : '';
-        const avatarSrc = getProfileAvatarSrc(p);
+        const avatarCands = getAvatarCandidates(p);
+        const avatarSrc = avatarCands[0] || '';
         const initials = getInitialsBadge(p.name);
+        const fbJson = escapeHtml(JSON.stringify(avatarCands));
         const avatarHtml = avatarSrc
-          ? `<div class="rank-avatar-wrap"><img src="${escapeAttrOrUrl(avatarSrc)}" alt="${escapeHtml(p.name)}" onerror="this.parentElement.textContent='${escapeJs(initials)}';" /></div>`
+          ? `<div class="rank-avatar-wrap"><img src="${escapeAttrOrUrl(avatarSrc)}" referrerpolicy="no-referrer" data-fb-idx="0" data-fallbacks="${fbJson}" alt="${escapeHtml(p.name)}" onerror="handleAvatarImgError_(this, '${escapeJs(initials)}');" /></div>`
           : `<div class="rank-avatar-wrap">${escapeHtml(initials)}</div>`;
         return `
           <div class="rank-item ${isMine ? 'is-my-card' : ''}" onclick="openPartnerProfile('${escapeJs(p.name)}')">
@@ -7701,7 +7728,7 @@
       }, 6000);
 
       try {
-        const res = await fetch(state.apiUrl);
+        const res = await fetch(state.apiUrl, { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
@@ -7727,7 +7754,21 @@
             }
           });
         }
+        const localAppPhotos = loadPartnerAppPhotosMap();
+        const serverAppPhotos = (json.partnerAppPhotos && typeof json.partnerAppPhotos === 'object') ? json.partnerAppPhotos : {};
+        const mergedAppPhotos = Object.assign({}, localAppPhotos, serverAppPhotos);
+        json.partnerAppPhotos = mergedAppPhotos;
+        if (Array.isArray(json.participants)) {
+          json.participants.forEach(p => {
+            const k = String(p && p.name || '').trim().toLowerCase();
+            if (!p.photoUrl && k && mergedAppPhotos[k]) {
+              p.photoUrl = mergedAppPhotos[k];
+            }
+          });
+        }
+
         state.data = json;
+        syncCurrentUserTgPhotoAutomatically_(json.participants);
         syncMaintenanceFromServerData(json);
         syncMonthlySeasonLifecycle(json);
     
@@ -7796,6 +7837,142 @@
     const MAINT_DISMISSED_KEY = 'rakety_maintenance_dismissed_v1';
     const MAINT_SERVER_STATE_KEY = 'rakety_maintenance_server_flag_v1';
     const MAINT_SEEN_NONCE_KEY = 'rakety_maintenance_seen_nonce_v1';
+    const MAINT_STARTED_AT_KEY = 'rakety_maintenance_started_at_v1';
+    const MAINT_AUTO_OFF_MS = 2 * 60 * 60 * 1000; // 2 hours
+    const MAINT_BEEP_PLAYED_NONCE_KEY = 'rakety_maintenance_beep_nonce_v1';
+
+    let maintAutoOffTimerId = null;
+    let lastRenderedMaintBannerActive_ = false;
+
+    function playMaintenanceBeepBeepSound_() {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const beeps = [
+          { offset: 0.00, dur: 0.11, freq: 880 },
+          { offset: 0.17, dur: 0.11, freq: 1046.5 }
+        ];
+        beeps.forEach(b => {
+          const t0 = now + b.offset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(b.freq, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(0.055, t0 + 0.012);
+          gain.gain.setValueAtTime(0.052, t0 + Math.max(0.02, b.dur - 0.025));
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + b.dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + b.dur + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function getMaintenanceStartedAtMs_() {
+      if (state.data && state.data.maintenanceStartedAt) {
+        const v = Number(state.data.maintenanceStartedAt);
+        if (!isNaN(v) && v > 0) return v;
+      }
+      try {
+        const raw = localStorage.getItem(MAINT_STARTED_AT_KEY);
+        const v = Number(raw);
+        if (!isNaN(v) && v > 0) return v;
+      } catch (e) {}
+      return 0;
+    }
+
+    function setMaintenanceStartedAtMs_(tsMs) {
+      const val = Number(tsMs) || 0;
+      try {
+        if (val > 0) localStorage.setItem(MAINT_STARTED_AT_KEY, String(val));
+        else localStorage.removeItem(MAINT_STARTED_AT_KEY);
+      } catch (e) {}
+      if (state.data) {
+        state.data.maintenanceStartedAt = val;
+      }
+    }
+
+    function scheduleMaintenanceAutoOff_() {
+      if (maintAutoOffTimerId) {
+        clearTimeout(maintAutoOffTimerId);
+        maintAutoOffTimerId = null;
+      }
+      if (!getMaintenanceEnabled()) return;
+      const startedAt = getMaintenanceStartedAtMs_();
+      if (!startedAt) return;
+      const remainingMs = startedAt + MAINT_AUTO_OFF_MS - Date.now();
+      if (remainingMs <= 0) {
+        autoDisableMaintenanceAfter2Hours_();
+        return;
+      }
+      maintAutoOffTimerId = setTimeout(() => {
+        autoDisableMaintenanceAfter2Hours_();
+      }, remainingMs);
+    }
+
+    async function autoDisableMaintenanceAfter2Hours_() {
+      if (maintAutoOffTimerId) {
+        clearTimeout(maintAutoOffTimerId);
+        maintAutoOffTimerId = null;
+      }
+      if (!getMaintenanceEnabled()) return;
+      const nonce = String(Date.now());
+      try {
+        localStorage.setItem(MAINT_ENABLED_KEY, '0');
+        localStorage.setItem(MAINT_SERVER_STATE_KEY, '0');
+        localStorage.removeItem(MAINT_STARTED_AT_KEY);
+      } catch (e) {}
+      if (state.data) {
+        state.data.maintenanceMode = false;
+        state.data.maintenanceStartedAt = 0;
+        state.data.maintenanceUpdatedAt = nonce;
+      }
+      renderMaintenanceBanner();
+      try {
+        if (state.apiUrl) {
+          const actor = getCurrentTgActor();
+          await fetch(state.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'admin_set_maintenance',
+              enabled: false,
+              startedAt: 0,
+              autoExpired: true,
+              updatedAt: nonce,
+              adminTgId: actor.id,
+              adminTgUsername: actor.username
+            })
+          });
+        }
+      } catch (e) {}
+    }
+
+    function checkAndExpireMaintenanceIfNeeded_() {
+      if (!getMaintenanceEnabled()) {
+        if (maintAutoOffTimerId) {
+          clearTimeout(maintAutoOffTimerId);
+          maintAutoOffTimerId = null;
+        }
+        return false;
+      }
+      const startedAt = getMaintenanceStartedAtMs_();
+      if (!startedAt) {
+        setMaintenanceStartedAtMs_(Date.now());
+        scheduleMaintenanceAutoOff_();
+        return false;
+      }
+      if (Date.now() - startedAt >= MAINT_AUTO_OFF_MS) {
+        autoDisableMaintenanceAfter2Hours_();
+        return true;
+      }
+      scheduleMaintenanceAutoOff_();
+      return false;
+    }
 
     function getMaintenanceEnabled() {
       if (state.data && typeof state.data.maintenanceMode === 'boolean') {
@@ -7811,18 +7988,39 @@
       if (!json || typeof json.maintenanceMode !== 'boolean') return;
       const serverFlag = Boolean(json.maintenanceMode);
       const serverNonce = String(json.maintenanceUpdatedAt || (serverFlag ? 'on' : 'off'));
+      const serverStartedAt = Number(json.maintenanceStartedAt) || 0;
       try {
         localStorage.setItem(MAINT_SERVER_STATE_KEY, serverFlag ? '1' : '0');
         localStorage.setItem(MAINT_ENABLED_KEY, serverFlag ? '1' : '0');
-        const prevNonce = localStorage.getItem(MAINT_SEEN_NONCE_KEY) || '';
-        if (serverFlag && serverNonce !== prevNonce) {
-          localStorage.removeItem(MAINT_DISMISSED_KEY);
-          localStorage.setItem(MAINT_SEEN_NONCE_KEY, serverNonce);
+        if (serverFlag) {
+          if (serverStartedAt > 0) {
+            localStorage.setItem(MAINT_STARTED_AT_KEY, String(serverStartedAt));
+          } else if (!getMaintenanceStartedAtMs_()) {
+            localStorage.setItem(MAINT_STARTED_AT_KEY, String(Date.now()));
+          }
+          const prevNonce = localStorage.getItem(MAINT_SEEN_NONCE_KEY) || '';
+          if (serverNonce !== prevNonce) {
+            localStorage.removeItem(MAINT_DISMISSED_KEY);
+            localStorage.setItem(MAINT_SEEN_NONCE_KEY, serverNonce);
+          }
+        } else {
+          localStorage.removeItem(MAINT_STARTED_AT_KEY);
+          if (maintAutoOffTimerId) {
+            clearTimeout(maintAutoOffTimerId);
+            maintAutoOffTimerId = null;
+          }
         }
       } catch (e) {}
+
+      if (serverFlag && serverStartedAt > 0 && (Date.now() - serverStartedAt >= MAINT_AUTO_OFF_MS)) {
+        autoDisableMaintenanceAfter2Hours_();
+      } else if (serverFlag) {
+        scheduleMaintenanceAutoOff_();
+      }
     }
 
     function renderMaintenanceBanner() {
+      checkAndExpireMaintenanceIfNeeded_();
       const banner = document.getElementById('maintenanceBanner');
       const sw = document.getElementById('adminMaintenanceSwitch');
       const enabled = getMaintenanceEnabled();
@@ -7834,11 +8032,25 @@
       if (!banner) return;
       if (!enabled) {
         banner.classList.remove('active');
+        lastRenderedMaintBannerActive_ = false;
         return;
       }
 
       const dismissed = localStorage.getItem(MAINT_DISMISSED_KEY) === '1';
-      banner.classList.toggle('active', !dismissed);
+      const shouldBeActive = !dismissed;
+      const wasActive = lastRenderedMaintBannerActive_;
+      banner.classList.toggle('active', shouldBeActive);
+      lastRenderedMaintBannerActive_ = shouldBeActive;
+
+      if (shouldBeActive && !wasActive) {
+        const nonce = String((state.data && state.data.maintenanceUpdatedAt) || getMaintenanceStartedAtMs_() || 'active');
+        let playedNonce = '';
+        try { playedNonce = localStorage.getItem(MAINT_BEEP_PLAYED_NONCE_KEY) || ''; } catch (e) {}
+        if (playedNonce !== nonce) {
+          try { localStorage.setItem(MAINT_BEEP_PLAYED_NONCE_KEY, nonce); } catch (e) {}
+          playMaintenanceBeepBeepSound_();
+        }
+      }
     }
 
     function dismissMaintenanceBanner() {
@@ -7847,23 +8059,67 @@
       } catch (e) {}
       const banner = document.getElementById('maintenanceBanner');
       if (banner) banner.classList.remove('active');
+      lastRenderedMaintBannerActive_ = false;
+    }
+
+    let maintLivePollTimerId = null;
+
+    async function checkMaintenanceLiveStatus_() {
+      if (document.hidden || !state.apiUrl || !state.data) return;
+      checkAndExpireMaintenanceIfNeeded_();
+      try {
+        const res = await fetch(state.apiUrl, { cache: 'no-store' });
+        const json = await res.json();
+        if (!json || !json.ok || typeof json.maintenanceMode !== 'boolean') return;
+
+        const prevMode = Boolean(state.data.maintenanceMode);
+        const prevNonce = String(state.data.maintenanceUpdatedAt || '');
+        const nextMode = Boolean(json.maintenanceMode);
+        const nextNonce = String(json.maintenanceUpdatedAt || (nextMode ? 'on' : 'off'));
+
+        if (prevMode !== nextMode || prevNonce !== nextNonce) {
+          // Silently sync full state without showing the splash screen
+          await loadData(false, { silent: true });
+        }
+      } catch (e) {}
+    }
+
+    function startMaintenanceLiveSync() {
+      if (maintLivePollTimerId) {
+        clearInterval(maintLivePollTimerId);
+      }
+      checkAndExpireMaintenanceIfNeeded_();
+      // Fast 4-second live check so all open clients receive the maintenance banner almost immediately without splash
+      maintLivePollTimerId = setInterval(checkMaintenanceLiveStatus_, 4000);
     }
 
     async function onAdminMaintenanceToggle(checked) {
       const isOn = Boolean(checked);
-      const nonce = String(Date.now());
+      const nowTs = Date.now();
+      const nonce = String(nowTs);
       try {
         localStorage.setItem(MAINT_ENABLED_KEY, isOn ? '1' : '0');
         localStorage.setItem(MAINT_SERVER_STATE_KEY, isOn ? '1' : '0');
         if (isOn) {
+          localStorage.setItem(MAINT_STARTED_AT_KEY, String(nowTs));
           localStorage.removeItem(MAINT_DISMISSED_KEY);
           localStorage.setItem(MAINT_SEEN_NONCE_KEY, nonce);
+        } else {
+          localStorage.removeItem(MAINT_STARTED_AT_KEY);
+          if (maintAutoOffTimerId) {
+            clearTimeout(maintAutoOffTimerId);
+            maintAutoOffTimerId = null;
+          }
         }
       } catch (e) {}
 
       if (state.data) {
         state.data.maintenanceMode = isOn;
+        state.data.maintenanceStartedAt = isOn ? nowTs : 0;
         state.data.maintenanceUpdatedAt = nonce;
+      }
+      if (isOn) {
+        scheduleMaintenanceAutoOff_();
       }
       renderMaintenanceBanner();
 
@@ -7876,6 +8132,7 @@
             body: JSON.stringify({
               action: 'admin_set_maintenance',
               enabled: isOn,
+              startedAt: isOn ? nowTs : 0,
               updatedAt: nonce,
               adminTgId: actor.id,
               adminTgUsername: actor.username
@@ -7884,12 +8141,20 @@
           const json = await res.json();
           if (json && json.ok && typeof json.maintenanceMode === 'boolean' && state.data) {
             state.data.maintenanceMode = json.maintenanceMode;
+            if (json.maintenanceStartedAt) {
+              state.data.maintenanceStartedAt = Number(json.maintenanceStartedAt) || (isOn ? nowTs : 0);
+            }
+            if (json.maintenanceUpdatedAt) {
+              state.data.maintenanceUpdatedAt = String(json.maintenanceUpdatedAt);
+            }
             renderMaintenanceBanner();
           }
+          // Trigger immediate silent sync without splash
+          await loadData(false, { silent: true });
         }
       } catch (e) {}
 
-      showToast(isOn ? '🛠️ Тех.работы включены для всех' : '✅ Тех.работы выключены');
+      showToast(isOn ? '🛠️ Тех.работы включены на 2 часа' : '✅ Тех.работы выключены');
     }
 
     function validateReportBeforeConfirm() {
@@ -7985,6 +8250,9 @@
 
       const actor = getCurrentTgActor();
       const tgUser = actor.username || actor.display || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.first_name : '');
+      const tgPhotoUrl = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url)
+        ? normalizeAvatarUrl_(tg.initDataUnsafe.user.photo_url)
+        : '';
 
       try {
         const res = await fetch(state.apiUrl, {
@@ -7996,7 +8264,8 @@
             items: state.counts,
             tgUser,
             tgUsername: actor.username,
-            tgId: actor.id
+            tgId: actor.id,
+            photoUrl: tgPhotoUrl
           })
         });
         const json = await res.json();
@@ -8797,45 +9066,175 @@
       }
     }
 
-    function getBoundTgUsernameOnly(participant) {
-      const bound = getBoundTg(participant);
-      if (!bound || /^\d+$/.test(bound)) return '';
-      return bound.replace(/^@+/, '').toLowerCase();
+    function normalizeAvatarUrl_(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      if (s.startsWith('data:image/')) return s;
+      if (/^http:\/\//i.test(s)) return s.replace(/^http:\/\//i, 'https://');
+      if (/^\/\//.test(s)) return 'https:' + s;
+      return s;
     }
 
-    function getTelegramAvatarSrc(participant) {
+    function getBoundTgUsernameOnly(participant) {
       if (!participant) return '';
-      const directUrl = String(participant.photoUrl || participant.avatarUrl || participant.tgPhoto || '').trim();
-      if (directUrl) return directUrl;
-
-      const actor = getCurrentTgActor();
-      const bound = getBoundTg(participant);
-      const isCurrentTgUser = Boolean(
-        tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url &&
-        ((actor.username && bound && actor.username === bound) ||
-         (actor.id && bound && actor.id === bound) ||
-         (participant.name === getMyParticipantName()))
-      );
-      if (isCurrentTgUser) {
-        return String(tg.initDataUnsafe.user.photo_url).trim();
-      }
-
-      const tgHandle = getBoundTgUsernameOnly(participant);
-      if (tgHandle) {
-        return `https://t.me/i/userpic/320/${encodeURIComponent(tgHandle)}.jpg`;
+      const candidates = [
+        participant.tgUsername,
+        participant.telegram,
+        participant.tg,
+        participant.username,
+        participant.tgHandle,
+        participant.tgLogin
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        const raw = String(candidates[i] || '').trim();
+        if (!raw) continue;
+        const mUrl = raw.match(/(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([a-zA-Z0-9_]{3,})/i);
+        if (mUrl && mUrl[1]) return mUrl[1].toLowerCase();
+        const cleaned = raw.replace(/^@+/, '').trim();
+        if (!cleaned || /^id:/i.test(cleaned) || /^\d+$/.test(cleaned)) continue;
+        if (/^[a-zA-Z0-9_]{3,}$/.test(cleaned)) return cleaned.toLowerCase();
       }
       return '';
     }
 
+    function getCurrentTgUserPhotoUrl_(participant) {
+      if (!participant) return '';
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const webAppPhoto = u && u.photo_url ? normalizeAvatarUrl_(u.photo_url) : '';
+      if (!webAppPhoto) return '';
+      const actor = getCurrentTgActor();
+      const bound = getBoundTg(participant);
+      const isMatch = Boolean(
+        (actor.username && bound && actor.username === bound) ||
+        (actor.id && bound && actor.id === bound) ||
+        (participant.name && participant.name === getMyParticipantName())
+      );
+      return isMatch ? webAppPhoto : '';
+    }
+
+    function getAvatarCandidates(partner) {
+      if (!partner) return [];
+      const list = [];
+      const pushUnique = (u) => {
+        const norm = normalizeAvatarUrl_(u);
+        if (norm && !list.includes(norm)) list.push(norm);
+      };
+
+      // 1. Explicit photo fields returned from server / sheet
+      [partner.photoUrl, partner.avatarUrl, partner.tgPhoto, partner.photo_url, partner.avatar].forEach(pushUnique);
+
+      // 2. Current WebApp user photo_url if matched
+      pushUnique(getCurrentTgUserPhotoUrl_(partner));
+
+      // 3. Saved in-app photo (server partnerAppPhotos or local storage)
+      pushUnique(getPartnerAppPhotoSrc(partner));
+
+      // 4. Public Telegram userpic endpoints (primary + fallback CDN)
+      const tgHandle = getBoundTgUsernameOnly(partner);
+      if (tgHandle) {
+        const enc = encodeURIComponent(tgHandle);
+        pushUnique(`https://t.me/i/userpic/320/${enc}.jpg`);
+        pushUnique(`https://t.me/i/userpic/160/${enc}.jpg`);
+        pushUnique(`https://unavatar.io/telegram/${enc}`);
+      }
+
+      return list;
+    }
+
+    function getTelegramAvatarSrc(participant) {
+      if (!participant) return '';
+      const direct = normalizeAvatarUrl_(participant.photoUrl || participant.avatarUrl || participant.tgPhoto || participant.photo_url || '');
+      if (direct) return direct;
+      const selfPhoto = getCurrentTgUserPhotoUrl_(participant);
+      if (selfPhoto) return selfPhoto;
+      const tgHandle = getBoundTgUsernameOnly(participant);
+      if (tgHandle) return `https://t.me/i/userpic/320/${encodeURIComponent(tgHandle)}.jpg`;
+      return '';
+    }
+
     function hasTelegramPhoto_(participant) {
-      return Boolean(getTelegramAvatarSrc(participant));
+      if (!participant) return false;
+      const direct = normalizeAvatarUrl_(participant.photoUrl || participant.avatarUrl || participant.tgPhoto || participant.photo_url || '');
+      if (direct) return true;
+      if (getCurrentTgUserPhotoUrl_(participant)) return true;
+      return false;
     }
 
     function getProfileAvatarSrc(partner) {
-      if (!partner) return '';
-      const tgPhoto = getTelegramAvatarSrc(partner);
-      if (tgPhoto) return tgPhoto;
-      return getPartnerAppPhotoSrc(partner);
+      const cands = getAvatarCandidates(partner);
+      return cands.length > 0 ? cands[0] : '';
+    }
+
+    function handleAvatarImgError_(imgEl, initials) {
+      if (!imgEl) return;
+      let list = [];
+      try {
+        list = JSON.parse(imgEl.getAttribute('data-fallbacks') || '[]');
+      } catch (e) {
+        list = [];
+      }
+      const nextIdx = Number(imgEl.getAttribute('data-fb-idx') || '0') + 1;
+      if (Array.isArray(list) && nextIdx < list.length && list[nextIdx]) {
+        imgEl.setAttribute('data-fb-idx', String(nextIdx));
+        imgEl.src = list[nextIdx];
+        return;
+      }
+      const parent = imgEl.parentElement;
+      if (parent) {
+        parent.classList.remove('is-zoomable');
+        parent.onclick = null;
+        parent.textContent = initials || '👤';
+      }
+    }
+
+    async function syncPartnerPhotoToServer_(partnerName, photoDataOrUrl) {
+      if (!partnerName || !state.apiUrl) return;
+      const actor = getCurrentTgActor();
+      try {
+        await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save_partner_photo',
+            name: partnerName,
+            photoUrl: photoDataOrUrl || '',
+            tgUsername: actor.username,
+            tgId: actor.id
+          })
+        });
+      } catch (e) {}
+    }
+
+    function syncCurrentUserTgPhotoAutomatically_(participants) {
+      if (!Array.isArray(participants) || participants.length === 0) return;
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const webAppPhoto = u && u.photo_url ? normalizeAvatarUrl_(u.photo_url) : '';
+      if (!webAppPhoto) return;
+
+      const actor = getCurrentTgActor();
+      const myName = getMyParticipantName();
+      const target = participants.find(p => {
+        const b = getBoundTg(p);
+        if (actor.username && b === actor.username) return true;
+        if (actor.id && b === actor.id) return true;
+        if (myName && p.name === myName) return true;
+        return false;
+      });
+      if (!target) return;
+
+      const existingAppPhoto = getPartnerAppPhotoSrc(target);
+      const cacheKey = `rakety_tg_photo_synced_${target.name.toLowerCase()}`;
+      const lastSyncedUrl = localStorage.getItem(cacheKey) || '';
+
+      if (!existingAppPhoto || existingAppPhoto.startsWith('http')) {
+        if (existingAppPhoto !== webAppPhoto) {
+          setPartnerAppPhotoSrc(target.name, webAppPhoto);
+        }
+        if (lastSyncedUrl !== webAppPhoto) {
+          localStorage.setItem(cacheKey, webAppPhoto);
+          syncPartnerPhotoToServer_(target.name, webAppPhoto);
+        }
+      }
     }
 
     function openAvatarLightbox(srcUrl, partnerName) {
@@ -8863,7 +9262,9 @@
       const box = document.getElementById('profileAvatarBox');
       if (!box || !partner) return;
       const initials = getInitialsBadge(partner.name);
-      const srcUrl = getProfileAvatarSrc(partner);
+      const cands = getAvatarCandidates(partner);
+      const srcUrl = cands[0] || '';
+      const fbJson = escapeHtml(JSON.stringify(cands));
 
       box.onclick = null;
       box.classList.remove('is-zoomable');
@@ -8871,7 +9272,7 @@
       if (srcUrl) {
         box.classList.add('is-zoomable');
         box.title = 'Нажми, чтобы увеличить фото';
-        box.innerHTML = `<img src="${escapeAttrOrUrl(srcUrl)}" alt="${escapeHtml(partner.name)}" onerror="this.parentElement.classList.remove('is-zoomable');this.parentElement.onclick=null;this.parentElement.textContent='${escapeJs(initials)}';" />`;
+        box.innerHTML = `<img src="${escapeAttrOrUrl(srcUrl)}" referrerpolicy="no-referrer" data-fb-idx="0" data-fallbacks="${fbJson}" alt="${escapeHtml(partner.name)}" onerror="handleAvatarImgError_(this, '${escapeJs(initials)}');" />`;
         box.onclick = function(e) {
           e.stopPropagation();
           const img = box.querySelector('img');
@@ -8980,9 +9381,10 @@
 
       compressPhotoFileToDataUrl_(file, function(compressedDataUrl) {
         setPartnerAppPhotoSrc(p.name, compressedDataUrl);
+        syncPartnerPhotoToServer_(p.name, compressedDataUrl);
         renderRating();
         renderProfile();
-        showToast('📷 Фото установлено только в приложении для ' + p.name);
+        showToast('📷 Фото установлено и сохранено для ' + p.name);
       });
     }
 
@@ -8992,6 +9394,7 @@
       const p = state.data.participants.find(x => x.name === targetName);
       if (!p || hasTelegramPhoto_(p) || !canSelfSetAppPhoto_(p)) return;
       setPartnerAppPhotoSrc(p.name, '');
+      syncPartnerPhotoToServer_(p.name, '');
       renderRating();
       renderProfile();
       showToast('🗑️ Фото удалено');
@@ -9055,10 +9458,11 @@
 
       compressPhotoFileToDataUrl_(file, function(compressed) {
         setPartnerAppPhotoSrc(name, compressed);
+        syncPartnerPhotoToServer_(name, compressed);
         renderAdminPartnerPhotoUi(p);
         renderRating();
         renderProfile();
-        showToast('📷 Фото сохранено только в приложении для ' + name);
+        showToast('📷 Фото сохранено для ' + name);
       });
     }
 
@@ -9070,6 +9474,7 @@
       const p = state.data.participants.find(x => x.name === name);
       if (!p) return;
       setPartnerAppPhotoSrc(name, '');
+      syncPartnerPhotoToServer_(name, '');
       renderAdminPartnerPhotoUi(p);
       renderRating();
       renderProfile();
@@ -12353,7 +12758,7 @@
             </table>
           </div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.35;">
-            * Указано число людей в твоём плече; в другом плече должно быть столько же людей от наставника (можешь поставить своих людей). Минимальная пассивная прибыль указана без учёта активного дохода (активная прибыль в несколько раз больше).
+            * Указано число людей в твоём плече; второе плечо от наставника включается с ранга <strong>Titanium</strong> — в нём должно быть столько же людей от наставника (можешь поставить своих людей). Минимальная пассивная прибыль указана без учёта активного дохода (активная прибыль в несколько раз больше).
           </div>
         `;
       }
@@ -12491,6 +12896,7 @@
     renderTasks();
     loadData(false);
     startAutoSyncEvery10Minutes();
+    startMaintenanceLiveSync();
   </script>
 
   <!-- ЭКРАН ШЕРИНГА КАРТИНКИ -->
