@@ -2588,20 +2588,103 @@
     }
 
 
-    .custom-text-edit-item {
-      background: #f4fbf7;
-      border: 1px solid rgba(22, 163, 74, 0.16);
+    .text-suggestions-box {
+      margin-top: 6px;
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 163, 74, 0.32);
       border-radius: 14px;
-      padding: 11px 12px;
-      margin-bottom: 9px;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: 0 10px 24px rgba(15, 41, 30, 0.12);
     }
 
-    .custom-text-edit-item:last-child {
+    .text-suggestion-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(22, 163, 74, 0.1);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .text-suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .text-suggestion-item:hover,
+    .text-suggestion-item.is-active {
+      background: #dcfce7;
+    }
+
+    .text-suggestion-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f291e;
+    }
+
+    .text-suggestion-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .selected-text-editor-box {
+      background: #f4fbf7;
+      border: 1.5px solid rgba(22, 163, 74, 0.34);
+      border-radius: 15px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .recent-changes-panel {
+      margin-top: 10px;
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.22);
+      border-radius: 15px;
+      padding: 11px 12px;
+    }
+
+    .recent-change-item {
+      background: #ffffff;
+      border: 1px solid rgba(22, 163, 74, 0.14);
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .recent-change-item:last-child {
       margin-bottom: 0;
     }
 
-    .custom-text-edit-label {
+    .recent-change-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .recent-change-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f291e;
+    }
+
+    .recent-change-val {
       font-size: 11.5px;
+      color: #15803d;
+      font-weight: 700;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .recent-change-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .custom-text-edit-label {
+      font-size: 12px;
       font-weight: 800;
       color: #0f291e;
       margin-bottom: 6px;
@@ -2612,16 +2695,10 @@
     }
 
     .custom-text-edit-orig {
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--text-muted);
-      margin-top: 5px;
+      margin-top: 6px;
       line-height: 1.35;
-    }
-
-    .custom-text-edit-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
     }
 
     .section-order-item {
@@ -2732,7 +2809,7 @@
     <canvas id="splashCanvas"></canvas>
     <div class="splash-hud">
       <div class="splash-title">Ракеты</div>
-      <div class="splash-subtitle" id="splashStatusText">Выходим на орбиту и загружаем таблицу...</div>
+      <div class="splash-subtitle" id="splashStatusText">Выходим на орбиту и загружаем приложение...</div>
       <div class="splash-progress-track">
         <div class="splash-progress-bar" id="splashProgressBar"></div>
       </div>
@@ -2773,7 +2850,7 @@
     <div class="header-actions">
       <button type="button" class="emoji-action-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка">🚨</button>
       <button type="button" class="emoji-action-btn" onclick="loadData(true)" title="Обновить">🔄</button>
-      <button class="icon-btn" id="settingsBtn" style="display:none;" onclick="openSettings()" title="Настройки">⚙️</button>
+      <button type="button" class="emoji-action-btn" id="settingsBtn" style="display:none;" onclick="openSettings()" title="Настройки">⚙️</button>
     </div>
   </div>
 
@@ -3331,16 +3408,22 @@
       </div>
       <div class="admin-card-body">
         <div class="admin-note">
-          Меняй любые заголовки и подсказки в приложении — изменения применяются сразу и сохраняются в браузере (и отправляются на сервер при наличии прав).
+          Введи первые буквы слова — сразу появятся подходящие заголовки и тексты. Выбери нужный, впиши свой вариант и нажми «Сохранить».
         </div>
-        <div style="margin-bottom:10px;">
-          <label for="adminTextsFilterInput">Поиск по заголовкам и текстам</label>
-          <input type="text" id="adminTextsFilterInput" placeholder="Например: Колесо, Боссы, Отчёт, Кабинет..." oninput="renderAdminTextsEditor()" />
+        <div style="margin-bottom:10px;position:relative;">
+          <label for="adminTextsFilterInput">Поиск по первым буквам заголовка или текста</label>
+          <input type="text" id="adminTextsFilterInput" placeholder="Начни вводить буквы, например: кол, бос, отч, каб..." oninput="onAdminTextsSearchInput()" autocomplete="off" />
+          <div id="adminTextsSuggestionsBox" class="text-suggestions-box" style="display:none;"></div>
         </div>
-        <div id="adminTextsEditorList"></div>
-        <button type="button" class="secondary-btn" style="width:100%;margin-top:10px;" onclick="adminResetAllCustomTexts()">
-          ↩️ Сбросить все тексты к исходным
-        </button>
+
+        <div id="adminSelectedTextEditor" class="selected-text-editor-box" style="display:none;"></div>
+
+        <div style="margin-top:12px;">
+          <button type="button" class="secondary-btn" style="width:100%;" id="adminToggleRecentChangesBtn" onclick="toggleRecentTextChangesPanel()">
+            🕒 Последние изменения
+          </button>
+          <div id="adminRecentChangesPanel" class="recent-changes-panel" style="display:none;"></div>
+        </div>
       </div>
     </div>
 
@@ -5507,7 +5590,7 @@
       const statusEl = document.getElementById('syncStatus');
       statusEl.textContent = 'Синхронизация...';
       if (!state.data) {
-        setSplashVisible(true, 'Выходим на орбиту и загружаем таблицу...');
+        setSplashVisible(true, 'Выходим на орбиту и загружаем приложение...');
       }
       const safetyTimer = setTimeout(() => {
         setSplashVisible(false);
@@ -5566,7 +5649,7 @@
         renderTeamActionGoalBanner();
         populateTeamGoalActionSelect();
         checkAndQueueBossVictories();
-        applyCustomTextsToDom();
+        if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
         statusEl.textContent = 'Ошибка подключения';
@@ -8452,6 +8535,7 @@
 
     // ==================== РЕДАКТИРОВАНИЕ ВСЕХ ЗАГОЛОВКОВ И ТЕКСТОВ ====================
     const CUSTOM_TEXTS_KEY = 'rakety_custom_texts_v1';
+    const CUSTOM_TEXTS_HISTORY_KEY = 'rakety_custom_texts_history_v1';
 
     const EDITABLE_TEXT_REGISTRY = [
       { id: 'brand_title', label: 'Название бренда (шапка)', selector: '.brand-title', kind: 'text' },
@@ -8491,6 +8575,8 @@
     ];
 
     const ORIGINAL_TEXT_DEFAULTS = {};
+    let selectedEditableTextId = '';
+    let recentChangesPanelOpen = false;
 
     function captureOriginalTextDefaults() {
       EDITABLE_TEXT_REGISTRY.forEach(entry => {
@@ -8524,6 +8610,36 @@
       } catch (e) {}
     }
 
+    function loadTextChangesHistory() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_TEXTS_HISTORY_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveTextChangesHistory(list) {
+      try {
+        localStorage.setItem(CUSTOM_TEXTS_HISTORY_KEY, JSON.stringify((list || []).slice(0, 30)));
+      } catch (e) {}
+    }
+
+    function recordTextChangeHistory(entry, prevVal, newVal) {
+      const list = loadTextChangesHistory();
+      list.unshift({
+        changeId: `chg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        textId: entry.id,
+        label: entry.label,
+        prevVal: prevVal,
+        newVal: newVal,
+        timeLabel: getTodayDdMmYyyy()
+      });
+      saveTextChangesHistory(list);
+    }
+
     function applyCustomTextsToDom() {
       captureOriginalTextDefaults();
       const customMap = loadCustomTextsMap();
@@ -8543,24 +8659,210 @@
           el.textContent = val;
         }
       });
-      renderAdminTextsEditor();
+      renderSelectedTextEditor();
+      if (recentChangesPanelOpen) {
+        renderRecentTextChangesPanel();
+      }
     }
 
-    function adminSaveSingleText(textId) {
+    function matchesPrefixQuery_(haystack, queryLower) {
+      const words = String(haystack || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .split(/[\s(),.:;«»"'—–\-/!?]+/)
+        .filter(Boolean);
+      const qWords = queryLower.split(/\s+/).filter(Boolean);
+      if (qWords.length === 0) return true;
+      return qWords.every(qw => words.some(w => w.startsWith(qw)));
+    }
+
+    function onAdminTextsSearchInput() {
+      captureOriginalTextDefaults();
+      const inp = document.getElementById('adminTextsFilterInput');
+      const box = document.getElementById('adminTextsSuggestionsBox');
+      if (!inp || !box) return;
+
+      const rawQ = String(inp.value || '').trim();
+      const q = rawQ.toLowerCase().replace(/ё/g, 'е');
+      if (!q) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      const customMap = loadCustomTextsMap();
+      const matches = EDITABLE_TEXT_REGISTRY.filter(e => {
+        const orig = ORIGINAL_TEXT_DEFAULTS[e.id] || '';
+        const cur = customMap[e.id] !== undefined ? customMap[e.id] : orig;
+        return matchesPrefixQuery_(e.label, q) ||
+               matchesPrefixQuery_(orig, q) ||
+               matchesPrefixQuery_(cur, q);
+      });
+
+      if (matches.length === 0) {
+        box.style.display = 'block';
+        box.innerHTML = `<div class="text-suggestion-item"><div class="text-suggestion-sub">Нет заголовков или текстов, начинающихся с «${escapeHtml(rawQ)}»</div></div>`;
+        return;
+      }
+
+      box.style.display = 'block';
+      box.innerHTML = matches.map(e => {
+        const orig = ORIGINAL_TEXT_DEFAULTS[e.id] || '';
+        const cur = customMap[e.id] !== undefined ? customMap[e.id] : orig;
+        const isActive = selectedEditableTextId === e.id;
+        return `
+          <div class="text-suggestion-item ${isActive ? 'is-active' : ''}" onclick="selectEditableText('${escapeJs(e.id)}')">
+            <div class="text-suggestion-title">${escapeHtml(e.label)}</div>
+            <div class="text-suggestion-sub">Сейчас: ${escapeHtml(cur)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectEditableText(textId) {
       const entry = EDITABLE_TEXT_REGISTRY.find(e => e.id === textId);
       if (!entry) return;
-      const inp = document.getElementById('custom-text-inp-' + textId);
-      if (!inp) return;
-      const newVal = String(inp.value || '').trim();
-      const map = loadCustomTextsMap();
-      const orig = ORIGINAL_TEXT_DEFAULTS[textId] || '';
-      if (!newVal || newVal === orig) {
-        delete map[textId];
-      } else {
-        map[textId] = newVal;
+      selectedEditableTextId = entry.id;
+
+      const box = document.getElementById('adminTextsSuggestionsBox');
+      if (box) {
+        box.style.display = 'none';
       }
+      const searchInp = document.getElementById('adminTextsFilterInput');
+      if (searchInp) {
+        searchInp.value = entry.label;
+      }
+
+      renderSelectedTextEditor();
+      const editInp = document.getElementById('selectedTextValueInput');
+      if (editInp) {
+        editInp.focus();
+      }
+    }
+
+    function renderSelectedTextEditor() {
+      const panel = document.getElementById('adminSelectedTextEditor');
+      if (!panel) return;
+      if (!selectedEditableTextId) {
+        panel.style.display = 'none';
+        panel.innerHTML = '';
+        return;
+      }
+
+      const entry = EDITABLE_TEXT_REGISTRY.find(e => e.id === selectedEditableTextId);
+      if (!entry) {
+        panel.style.display = 'none';
+        return;
+      }
+
+      captureOriginalTextDefaults();
+      const customMap = loadCustomTextsMap();
+      const orig = ORIGINAL_TEXT_DEFAULTS[entry.id] || '';
+      const cur = customMap[entry.id] !== undefined ? customMap[entry.id] : orig;
+
+      panel.style.display = 'block';
+      panel.innerHTML = `
+        <div class="custom-text-edit-label">
+          <span>${escapeHtml(entry.label)}</span>
+        </div>
+        <input type="text" id="selectedTextValueInput" value="${escapeHtml(cur)}" placeholder="Введи свой текст..." />
+        <div class="custom-text-edit-orig">Исходный текст: ${escapeHtml(orig)}</div>
+        <button type="button" class="primary-btn" style="margin-top:10px;padding:11px 14px;font-size:13.5px;" onclick="adminSaveSelectedText()">
+          💾 Сохранить
+        </button>
+      `;
+    }
+
+    function adminSaveSelectedText() {
+      if (!selectedEditableTextId) return;
+      const entry = EDITABLE_TEXT_REGISTRY.find(e => e.id === selectedEditableTextId);
+      if (!entry) return;
+      const inp = document.getElementById('selectedTextValueInput');
+      if (!inp) return;
+
+      const newVal = String(inp.value || '').trim();
+      if (!newVal) {
+        showToast('⚠️ Введи текст перед сохранением');
+        return;
+      }
+
+      captureOriginalTextDefaults();
+      const orig = ORIGINAL_TEXT_DEFAULTS[entry.id] || '';
+      const map = loadCustomTextsMap();
+      const prevVal = map[entry.id] !== undefined ? map[entry.id] : orig;
+
+      if (newVal === orig) {
+        delete map[entry.id];
+      } else {
+        map[entry.id] = newVal;
+      }
+
       saveCustomTextsMap(map);
+      recordTextChangeHistory(entry, prevVal, newVal);
       applyCustomTextsToDom();
+      showToast('💾 Сохранено: ' + entry.label);
+    }
+
+    function toggleRecentTextChangesPanel() {
+      recentChangesPanelOpen = !recentChangesPanelOpen;
+      const panel = document.getElementById('adminRecentChangesPanel');
+      if (!panel) return;
+      if (!recentChangesPanelOpen) {
+        panel.style.display = 'none';
+        return;
+      }
+      panel.style.display = 'block';
+      renderRecentTextChangesPanel();
+    }
+
+    function renderRecentTextChangesPanel() {
+      const panel = document.getElementById('adminRecentChangesPanel');
+      if (!panel) return;
+      const history = loadTextChangesHistory();
+      if (history.length === 0) {
+        panel.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Пока нет сохранённых изменений</div>`;
+        return;
+      }
+
+      panel.innerHTML = history.map(item => `
+        <div class="recent-change-item">
+          <div class="recent-change-meta">
+            <div class="recent-change-title">${escapeHtml(item.label)}</div>
+            <div class="recent-change-val">«${escapeHtml(item.prevVal)}» → «${escapeHtml(item.newVal)}»</div>
+            <div class="recent-change-time">${escapeHtml(item.timeLabel || '')}</div>
+          </div>
+          <button type="button" class="boss-del-btn" onclick="undoTextChangeById('${escapeJs(item.changeId)}')">
+            ↩️ Отменить
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function undoTextChangeById(changeId) {
+      const history = loadTextChangesHistory();
+      const target = history.find(h => h.changeId === changeId);
+      if (!target) return;
+
+      captureOriginalTextDefaults();
+      const orig = ORIGINAL_TEXT_DEFAULTS[target.textId] || '';
+      const map = loadCustomTextsMap();
+      const restoreVal = String(target.prevVal !== undefined ? target.prevVal : orig);
+
+      if (!restoreVal || restoreVal === orig) {
+        delete map[target.textId];
+      } else {
+        map[target.textId] = restoreVal;
+      }
+
+      saveCustomTextsMap(map);
+      const nextHistory = history.filter(h => h.changeId !== changeId);
+      saveTextChangesHistory(nextHistory);
+      applyCustomTextsToDom();
+      renderRecentTextChangesPanel();
+      showToast('↩️ Изменение отменено: ' + target.label);
+    }
+
+    applyCustomTextsToDom();
       showToast('✏️ Текст сохранён: ' + entry.label);
     }
 
@@ -9613,6 +9915,7 @@
       }
     }
 
+    if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
     renderTasks();
     loadData(false);
     startAutoSyncEvery10Minutes();
