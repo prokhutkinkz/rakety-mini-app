@@ -1452,6 +1452,36 @@
       border: 1px solid rgba(3, 105, 161, 0.34);
     }
 
+    .profile-role-badge.badge-green {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.34);
+    }
+
+    .profile-role-badge.badge-blue {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(3, 105, 161, 0.34);
+    }
+
+    .profile-role-badge.badge-amber {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid rgba(217, 119, 6, 0.36);
+    }
+
+    .profile-role-badge.badge-purple {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border: 1px solid rgba(147, 51, 234, 0.34);
+    }
+
+    .profile-role-badge.badge-rose {
+      background: #ffe4e6;
+      color: #be123c;
+      border: 1px solid rgba(225, 29, 72, 0.34);
+    }
+
     .profile-role-badge.is-mentor {
       background: #fef3c7;
       color: #b45309;
@@ -3257,6 +3287,56 @@
       </div>
     </div>
 
+    <div class="card admin-card" id="adminRoleBadgesCard" data-admin-sec="admin-sec-badges">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-badges')">
+        <span>🏷️ Плашки и роли партнёров</span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
+        <div class="admin-note">
+          Создавай новые плашки (например, <strong>ТОП-лидер</strong>, <strong>Наставник</strong>, <strong>Новичок</strong>), выбирай цвет и назначай их конкретным партнёрам в личном кабинете.
+        </div>
+
+        <div class="boss-section-label" style="margin-top:0;">
+          <span>1. Создать новую плашку</span>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="adminNewBadgeTitleInput">Название плашки</label>
+          <input type="text" id="adminNewBadgeTitleInput" placeholder="Например: 🌟 Лидер месяца" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="adminNewBadgeColorSelect">Цвет плашки</label>
+          <select id="adminNewBadgeColorSelect">
+            <option value="green">🟢 Зелёная (Разработчик / Успех)</option>
+            <option value="blue">🔵 Голубая (Поддержка / Команда)</option>
+            <option value="amber">🟡 Золотая (Наставник / ТОП)</option>
+            <option value="purple">🟣 Фиолетовая (VIP / Премиум)</option>
+            <option value="rose">🔴 Красная (Огонь / Важно)</option>
+          </select>
+        </div>
+        <button type="button" class="primary-btn" style="margin-top:0;margin-bottom:14px;" onclick="adminCreateRoleBadge()">
+          ➕ Создать плашку
+        </button>
+
+        <div class="boss-section-label">
+          <span>2. Назначить или снять плашки партнёру</span>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="adminBadgePartnerSelect">Партнёр</label>
+          <select id="adminBadgePartnerSelect" onchange="renderAdminRoleBadgesManager()"></select>
+        </div>
+        <div id="adminPartnerBadgesChecklist" class="partner-perms-grid"></div>
+        <button type="button" class="primary-btn" style="margin-top:4px;margin-bottom:14px;" onclick="adminSavePartnerRoleBadges()">
+          💾 Сохранить плашки партнёру
+        </button>
+
+        <div class="boss-section-label">
+          <span>3. Все доступные плашки</span>
+        </div>
+        <div id="adminRoleBadgesList"></div>
+      </div>
+    </div>
+
     <div class="card admin-card" data-admin-sec="admin-sec-2">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-2')">
         <span>➕ Добавить нового участника</span>
@@ -3962,6 +4042,7 @@
       const profSel = document.getElementById('profileSelect');
       const statsSel = document.getElementById('statsPartnerSelect');
       const adminSel = document.getElementById('adminPartnerSelect');
+      syncBadgePartnerSelectOptions();
       const prevStatsVal = statsSel ? statsSel.value : '';
       const prevAdminVal = adminSel ? adminSel.value : '';
       if (statsSel) statsSel.innerHTML = allOptionsHtml;
@@ -4290,11 +4371,59 @@
     }
 
 
-    function renderProfileRoleBadge(partner) {
-      const slot = document.getElementById('profileRoleBadgeSlot');
-      if (!slot || !partner) return;
+    const ROLE_BADGES_CATALOG_KEY = 'rakety_role_badges_catalog_v1';
+    const ROLE_BADGES_ASSIGNMENTS_KEY = 'rakety_role_badges_assignments_v1';
 
-      const pName = String(partner.name || '').trim().toLowerCase().replace(/ё/g, 'е');
+    const DEFAULT_ROLE_BADGES = [
+      { id: 'badge_dev', title: '🛠️ Разработчик', color: 'green' },
+      { id: 'badge_support', title: '🚨 Тех.поддержка', color: 'blue' },
+      { id: 'badge_mentor', title: '🌟 Наставник команды', color: 'amber' }
+    ];
+
+    function loadRoleBadgesCatalog() {
+      try {
+        const raw = localStorage.getItem(ROLE_BADGES_CATALOG_KEY);
+        if (!raw) return [...DEFAULT_ROLE_BADGES];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return [...DEFAULT_ROLE_BADGES];
+        return parsed.filter(b => b && b.id && b.title);
+      } catch (e) {
+        return [...DEFAULT_ROLE_BADGES];
+      }
+    }
+
+    function saveRoleBadgesCatalog(list) {
+      try {
+        localStorage.setItem(ROLE_BADGES_CATALOG_KEY, JSON.stringify(list || []));
+      } catch (e) {}
+    }
+
+    function loadRoleBadgeAssignments() {
+      try {
+        const raw = localStorage.getItem(ROLE_BADGES_ASSIGNMENTS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveRoleBadgeAssignments(map) {
+      try {
+        localStorage.setItem(ROLE_BADGES_ASSIGNMENTS_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function getAssignedBadgeIdsForPartner(partner) {
+      if (!partner || !partner.name) return [];
+      const key = String(partner.name).trim().toLowerCase().replace(/ё/g, 'е');
+      const customMap = loadRoleBadgeAssignments();
+      if (customMap && Array.isArray(customMap[key])) {
+        return customMap[key];
+      }
+
+      // Default initial assignments when no custom assignment map has been saved yet
       const actor = getCurrentTgActor();
       const bound = getBoundTg(partner);
       const isSelfByName = Boolean(getMyParticipantName()) && partner.name === getMyParticipantName();
@@ -4303,24 +4432,179 @@
         ((actor.username && bound === actor.username) || (actor.id && bound === actor.id))
       );
       const isOwnerAccount = isOwnerAdminUser();
-      const isOlga = pName.includes('ольга') || pName.includes('оксана') || pName.includes('акимова');
-      const isIvanDevProfile = !isOlga && (
-        (pName.includes('иван') && (pName.includes('прох') || isSelfByName || isSelfByTg || isOwnerAccount)) ||
+      const isOlga = key.includes('ольга');
+      const isOksana = key.includes('оксана') || key.includes('акимова');
+
+      if (isOlga) return [];
+      if (isOksana) return ['badge_mentor'];
+
+      const isIvanDevProfile =
+        (key.includes('иван') && (key.includes('прох') || isSelfByName || isSelfByTg || isOwnerAccount)) ||
         (isSelfByName && isOwnerAccount) ||
-        (isSelfByTg && isOwnerAccount)
-      );
+        (isSelfByTg && isOwnerAccount);
 
       if (isIvanDevProfile) {
-        slot.innerHTML = `<span class="profile-role-badge is-dev">🛠️ Разработчик</span><span class="profile-role-badge is-support">🚨 Тех.поддержка</span>`;
+        return ['badge_dev', 'badge_support'];
+      }
+      return [];
+    }
+
+    function renderProfileRoleBadge(partner) {
+      const slot = document.getElementById('profileRoleBadgeSlot');
+      if (!slot || !partner) return;
+
+      const catalog = loadRoleBadgesCatalog();
+      const assignedIds = getAssignedBadgeIdsForPartner(partner);
+      if (!assignedIds || assignedIds.length === 0) {
+        slot.innerHTML = '';
         return;
       }
 
-      if (pName.includes('оксана акимова') || (pName.includes('оксана') && pName.includes('акимова'))) {
-        slot.innerHTML = `<span class="profile-role-badge is-mentor">🌟 Наставник команды</span>`;
-        return;
+      const validColors = new Set(['green', 'blue', 'amber', 'purple', 'rose']);
+      slot.innerHTML = assignedIds
+        .map(bid => catalog.find(item => item.id === bid))
+        .filter(Boolean)
+        .map(badge => {
+          const colorCls = validColors.has(badge.color) ? `badge-${badge.color}` : 'badge-green';
+          return `<span class="profile-role-badge ${colorCls}">${escapeHtml(badge.title)}</span>`;
+        })
+        .join('');
+    }
+
+    function syncBadgePartnerSelectOptions() {
+      const sel = document.getElementById('adminBadgePartnerSelect');
+      const participants = (state.data && state.data.participants) || [];
+      if (!sel || participants.length === 0) return;
+      const prev = sel.value;
+      sel.innerHTML = participants
+        .map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
+        .join('');
+      if (prev && participants.some(p => p.name === prev)) {
+        sel.value = prev;
+      } else if (state.selectedPartner && participants.some(p => p.name === state.selectedPartner)) {
+        sel.value = state.selectedPartner;
+      }
+      renderAdminRoleBadgesManager();
+    }
+
+    function renderAdminRoleBadgesManager() {
+      const sel = document.getElementById('adminBadgePartnerSelect');
+      const checkGrid = document.getElementById('adminPartnerBadgesChecklist');
+      const catalogList = document.getElementById('adminRoleBadgesList');
+      const catalog = loadRoleBadgesCatalog();
+      const participants = (state.data && state.data.participants) || [];
+      const chosenName = sel ? sel.value : (participants[0] ? participants[0].name : '');
+      const partnerObj = participants.find(p => p.name === chosenName) || { name: chosenName };
+      const assignedIds = getAssignedBadgeIdsForPartner(partnerObj);
+
+      if (checkGrid) {
+        checkGrid.innerHTML = catalog.map(b => {
+          const checked = assignedIds.includes(b.id);
+          return `
+            <label class="partner-perm-chip ${checked ? 'is-selected' : ''}" style="margin-bottom:0;">
+              <span>${escapeHtml(b.title)}</span>
+              <input type="checkbox" value="${escapeHtml(b.id)}" ${checked ? 'checked' : ''} onchange="onPartnerPermCheckboxVisualChange()" />
+            </label>
+          `;
+        }).join('');
       }
 
-      slot.innerHTML = '';
+      if (catalogList) {
+        const colorLabels = {
+          green: '🟢 Зелёная',
+          blue: '🔵 Голубая',
+          amber: '🟡 Золотая',
+          purple: '🟣 Фиолетовая',
+          rose: '🔴 Красная'
+        };
+        catalogList.innerHTML = catalog.map(b => `
+          <div class="boss-list-item is-active">
+            <div>
+              <div class="boss-list-title">${escapeHtml(b.title)}</div>
+              <div class="boss-list-sub">Цвет: ${escapeHtml(colorLabels[b.color] || '🟢 Зелёная')}</div>
+            </div>
+            <div class="boss-action-row">
+              <button type="button" class="boss-del-btn" onclick="adminDeleteRoleBadge('${escapeJs(b.id)}')">
+                🗑️ Удалить
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function adminCreateRoleBadge() {
+      const titleInp = document.getElementById('adminNewBadgeTitleInput');
+      const colorSel = document.getElementById('adminNewBadgeColorSelect');
+      const title = String(titleInp ? titleInp.value : '').trim();
+      const color = String(colorSel ? colorSel.value : 'green').trim() || 'green';
+      if (!title) {
+        showToast('⚠️ Введи название плашки');
+        return;
+      }
+      const catalog = loadRoleBadgesCatalog();
+      catalog.push({
+        id: `badge-${Date.now()}`,
+        title,
+        color
+      });
+      saveRoleBadgesCatalog(catalog);
+      if (titleInp) titleInp.value = '';
+      renderAdminRoleBadgesManager();
+      renderProfile();
+      showToast('🏷️ Создана плашка: ' + title);
+    }
+
+    function adminDeleteRoleBadge(badgeId) {
+      const catalog = loadRoleBadgesCatalog();
+      const target = catalog.find(b => b.id === badgeId);
+      if (!target) return;
+      const filtered = catalog.filter(b => b.id !== badgeId);
+      saveRoleBadgesCatalog(filtered);
+
+      const map = loadRoleBadgeAssignments() || {};
+      Object.keys(map).forEach(k => {
+        if (Array.isArray(map[k])) {
+          map[k] = map[k].filter(id => id !== badgeId);
+        }
+      });
+      saveRoleBadgeAssignments(map);
+
+      renderAdminRoleBadgesManager();
+      renderProfile();
+      showToast('🗑️ Плашка удалена: ' + target.title);
+    }
+
+    function adminSavePartnerRoleBadges() {
+      const sel = document.getElementById('adminBadgePartnerSelect');
+      const checkGrid = document.getElementById('adminPartnerBadgesChecklist');
+      const partnerName = String(sel ? sel.value : '').trim();
+      if (!partnerName) {
+        showToast('⚠️ Выбери партнёра');
+        return;
+      }
+      const checkedIds = checkGrid
+        ? Array.from(checkGrid.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value)
+        : [];
+
+      const map = loadRoleBadgeAssignments() || {};
+      const participants = (state.data && state.data.participants) || [];
+      if (!loadRoleBadgeAssignments()) {
+        participants.forEach(p => {
+          const pKey = String(p.name || '').trim().toLowerCase().replace(/ё/g, 'е');
+          map[pKey] = getAssignedBadgeIdsForPartner(p);
+        });
+      }
+      const targetKey = partnerName.toLowerCase().replace(/ё/g, 'е');
+      map[targetKey] = checkedIds;
+      saveRoleBadgeAssignments(map);
+
+      renderAdminRoleBadgesManager();
+      const profSel = document.getElementById('profileSelect');
+      if (profSel && profSel.value === partnerName) {
+        renderProfile();
+      }
+      showToast('💾 Плашки сохранены для ' + partnerName);
     }
 
     function renderProfile() {
@@ -4782,6 +5066,7 @@
 
       populateTeamGoalActionSelect();
     renderAdminBossManager();
+    renderAdminRoleBadgesManager();
       renderCustomQuests();
     }
 
