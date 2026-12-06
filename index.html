@@ -6221,16 +6221,23 @@
       const isOksana = isOksanaAkimovaProfile_(p.name);
       const isDev = !isOksana && isDeveloperProfile_(p);
 
+      const profileScreenEl = document.getElementById('screen-profile');
+      const isProfileScreenActive = Boolean(profileScreenEl && profileScreenEl.classList.contains('active'));
       if (oksanaAscensionState.lastShownName !== p.name) {
         stopOksanaAscensionSound_();
         stopDevProfileSound_();
-        if (isOksana) {
-          playOksanaHallelujahAscensionSound_();
-        } else if (isDev) {
-          playDeveloperProfileSound_();
+        if (isProfileScreenActive) {
+          if (isOksana) {
+            playOksanaHallelujahAscensionSound_();
+          } else if (isDev) {
+            playDeveloperProfileSound_();
+          }
+          oksanaAscensionState.lastShownName = p.name;
         }
+      } else if (!isProfileScreenActive) {
+        stopOksanaAscensionSound_();
+        stopDevProfileSound_();
       }
-      oksanaAscensionState.lastShownName = p.name;
 
       renderProfileAvatarUi(p);
       renderProfileSelfPhotoUi(p);
@@ -7056,7 +7063,9 @@
         }
         splash.classList.remove('hidden');
         startSplashCanvas();
-        startSplashRocketSpaceSound_();
+        if (!splash.classList.contains('hidden') && !state.data) {
+          startSplashRocketSpaceSound_();
+        }
       } else {
         stopSplashRocketSpaceSound_();
         const bar = document.getElementById('splashProgressBar');
@@ -7720,6 +7729,9 @@
         statusEl.textContent = 'Синхронизация...';
       }
       const showSplash = !silentBackground && !state.data;
+      if (silentBackground) {
+        stopSplashRocketSpaceSound_();
+      }
       if (showSplash) {
         setSplashVisible(true, 'Выходим на орбиту и загружаем приложение...');
       }
@@ -7984,8 +7996,22 @@
       return localStorage.getItem(MAINT_ENABLED_KEY) === '1';
     }
 
+    let maintToggleInFlightUntil_ = 0;
+
     function syncMaintenanceFromServerData(json) {
       if (!json || typeof json.maintenanceMode !== 'boolean') return;
+      if (Date.now() < maintToggleInFlightUntil_) {
+        if (state.data) {
+          const localEnabled = localStorage.getItem(MAINT_ENABLED_KEY) === '1';
+          const localStarted = Number(localStorage.getItem(MAINT_STARTED_AT_KEY) || '0') || 0;
+          const localNonce = String(localStorage.getItem(MAINT_SEEN_NONCE_KEY) || '');
+          state.data.maintenanceMode = localEnabled;
+          state.data.maintenanceStartedAt = localStarted;
+          if (localNonce) state.data.maintenanceUpdatedAt = localNonce;
+        }
+        return;
+      }
+
       const serverFlag = Boolean(json.maintenanceMode);
       const serverNonce = String(json.maintenanceUpdatedAt || (serverFlag ? 'on' : 'off'));
       const serverStartedAt = Number(json.maintenanceStartedAt) || 0;
@@ -8020,12 +8046,14 @@
     }
 
     function renderMaintenanceBanner() {
-      checkAndExpireMaintenanceIfNeeded_();
+      if (Date.now() >= maintToggleInFlightUntil_) {
+        checkAndExpireMaintenanceIfNeeded_();
+      }
       const banner = document.getElementById('maintenanceBanner');
       const sw = document.getElementById('adminMaintenanceSwitch');
       const enabled = getMaintenanceEnabled();
 
-      if (sw) {
+      if (sw && sw.checked !== enabled) {
         sw.checked = enabled;
       }
 
@@ -8066,6 +8094,7 @@
 
     async function checkMaintenanceLiveStatus_() {
       if (document.hidden || !state.apiUrl || !state.data) return;
+      if (Date.now() < maintToggleInFlightUntil_) return;
       checkAndExpireMaintenanceIfNeeded_();
       try {
         const res = await fetch(state.apiUrl, { cache: 'no-store' });
@@ -8078,7 +8107,6 @@
         const nextNonce = String(json.maintenanceUpdatedAt || (nextMode ? 'on' : 'off'));
 
         if (prevMode !== nextMode || prevNonce !== nextNonce) {
-          // Silently sync full state without showing the splash screen
           await loadData(false, { silent: true });
         }
       } catch (e) {}
@@ -8089,7 +8117,6 @@
         clearInterval(maintLivePollTimerId);
       }
       checkAndExpireMaintenanceIfNeeded_();
-      // Fast 4-second live check so all open clients receive the maintenance banner almost immediately without splash
       maintLivePollTimerId = setInterval(checkMaintenanceLiveStatus_, 4000);
     }
 
@@ -8097,6 +8124,14 @@
       const isOn = Boolean(checked);
       const nowTs = Date.now();
       const nonce = String(nowTs);
+      maintToggleInFlightUntil_ = nowTs + 4000;
+
+      const sw = document.getElementById('adminMaintenanceSwitch');
+      if (sw) {
+        sw.disabled = true;
+        sw.checked = isOn;
+      }
+
       try {
         localStorage.setItem(MAINT_ENABLED_KEY, isOn ? '1' : '0');
         localStorage.setItem(MAINT_SERVER_STATE_KEY, isOn ? '1' : '0');
@@ -8149,10 +8184,13 @@
             }
             renderMaintenanceBanner();
           }
-          // Trigger immediate silent sync without splash
-          await loadData(false, { silent: true });
         }
-      } catch (e) {}
+      } catch (e) {} finally {
+        if (sw) {
+          sw.disabled = false;
+          sw.checked = getMaintenanceEnabled();
+        }
+      }
 
       showToast(isOn ? '🛠️ Тех.работы включены на 2 часа' : '✅ Тех.работы выключены');
     }
@@ -9083,7 +9121,8 @@
         participant.tg,
         participant.username,
         participant.tgHandle,
-        participant.tgLogin
+        participant.tgLogin,
+        participant.tgUser
       ];
       for (let i = 0; i < candidates.length; i++) {
         const raw = String(candidates[i] || '').trim();
@@ -9120,16 +9159,16 @@
         if (norm && !list.includes(norm)) list.push(norm);
       };
 
-      // 1. Explicit photo fields returned from server / sheet
-      [partner.photoUrl, partner.avatarUrl, partner.tgPhoto, partner.photo_url, partner.avatar].forEach(pushUnique);
-
-      // 2. Current WebApp user photo_url if matched
-      pushUnique(getCurrentTgUserPhotoUrl_(partner));
-
-      // 3. Saved in-app photo (server partnerAppPhotos or local storage)
+      // 1. Saved in-app photo (server partnerAppPhotos or local storage)
       pushUnique(getPartnerAppPhotoSrc(partner));
 
-      // 4. Public Telegram userpic endpoints (primary + fallback CDN)
+      // 2. Explicit photo fields returned from server / sheet
+      [partner.photoUrl, partner.avatarUrl, partner.tgPhoto, partner.photo_url, partner.avatar].forEach(pushUnique);
+
+      // 3. Current WebApp user photo_url if matched
+      pushUnique(getCurrentTgUserPhotoUrl_(partner));
+
+      // 4. Telegram public userpic endpoints for bound username (works even without submitting a new report!)
       const tgHandle = getBoundTgUsernameOnly(partner);
       if (tgHandle) {
         const enc = encodeURIComponent(tgHandle);
@@ -9147,6 +9186,8 @@
       if (direct) return direct;
       const selfPhoto = getCurrentTgUserPhotoUrl_(participant);
       if (selfPhoto) return selfPhoto;
+      const appPhoto = getPartnerAppPhotoSrc(participant);
+      if (appPhoto) return appPhoto;
       const tgHandle = getBoundTgUsernameOnly(participant);
       if (tgHandle) return `https://t.me/i/userpic/320/${encodeURIComponent(tgHandle)}.jpg`;
       return '';
@@ -9209,10 +9250,9 @@
       if (!Array.isArray(participants) || participants.length === 0) return;
       const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
       const webAppPhoto = u && u.photo_url ? normalizeAvatarUrl_(u.photo_url) : '';
-      if (!webAppPhoto) return;
-
       const actor = getCurrentTgActor();
       const myName = getMyParticipantName();
+
       const target = participants.find(p => {
         const b = getBoundTg(p);
         if (actor.username && b === actor.username) return true;
@@ -9222,17 +9262,20 @@
       });
       if (!target) return;
 
+      const resolvedPhoto = webAppPhoto || (actor.username ? `https://t.me/i/userpic/320/${encodeURIComponent(actor.username)}.jpg` : '');
+      if (!resolvedPhoto) return;
+
       const existingAppPhoto = getPartnerAppPhotoSrc(target);
       const cacheKey = `rakety_tg_photo_synced_${target.name.toLowerCase()}`;
       const lastSyncedUrl = localStorage.getItem(cacheKey) || '';
 
       if (!existingAppPhoto || existingAppPhoto.startsWith('http')) {
-        if (existingAppPhoto !== webAppPhoto) {
-          setPartnerAppPhotoSrc(target.name, webAppPhoto);
+        if (existingAppPhoto !== resolvedPhoto) {
+          setPartnerAppPhotoSrc(target.name, resolvedPhoto);
         }
-        if (lastSyncedUrl !== webAppPhoto) {
-          localStorage.setItem(cacheKey, webAppPhoto);
-          syncPartnerPhotoToServer_(target.name, webAppPhoto);
+        if (lastSyncedUrl !== resolvedPhoto) {
+          localStorage.setItem(cacheKey, resolvedPhoto);
+          syncPartnerPhotoToServer_(target.name, resolvedPhoto);
         }
       }
     }
