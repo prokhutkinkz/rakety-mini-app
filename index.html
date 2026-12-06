@@ -117,16 +117,13 @@
 
 
 
-    .support-inline-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+    .emoji-action-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
       color: var(--text);
-      font-size: 17px;
+      font-size: 20px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -134,13 +131,12 @@
       padding: 0;
       line-height: 1;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.05);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      box-shadow: none;
+      transition: transform 0.14s ease;
     }
 
-    .support-inline-btn:active {
-      transform: scale(0.94);
-      background: #dcfce7;
+    .emoji-action-btn:active {
+      transform: scale(0.9);
     }
 
     .support-popover {
@@ -1301,6 +1297,11 @@
       font-weight: 500;
     }
 
+.rank-conv-input:focus::placeholder {
+      color: transparent;
+      opacity: 0;
+    }
+
     .rank-conv-input {
       width: 96px !important;
       padding: 9px 10px !important;
@@ -1317,6 +1318,69 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 12px;
+    }
+
+
+    .profile-avatar-wrap.is-zoomable {
+      cursor: zoom-in;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .profile-avatar-wrap.is-zoomable:active {
+      transform: scale(0.95);
+    }
+
+    .avatar-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 21, 28, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 260;
+    }
+
+    .avatar-lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .avatar-lightbox-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .avatar-lightbox-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0f291e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .avatar-lightbox-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-lightbox-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f291e;
+      margin-bottom: 10px;
     }
 
     .profile-avatar-wrap {
@@ -1356,6 +1420,13 @@
       margin-bottom: 0;
     }
 
+    #profileRoleBadgeSlot {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .profile-role-badge {
       display: inline-flex;
       align-items: center;
@@ -1366,6 +1437,7 @@
       letter-spacing: 0.02em;
       line-height: 1.25;
       white-space: nowrap;
+      margin-right: 4px;
     }
 
     .profile-role-badge.is-dev {
@@ -2515,6 +2587,43 @@
       cursor: not-allowed;
     }
 
+
+    .custom-text-edit-item {
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.16);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+    }
+
+    .custom-text-edit-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .custom-text-edit-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f291e;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .custom-text-edit-orig {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    .custom-text-edit-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     .section-order-item {
       background: #f4fbf7;
       border: 1px solid rgba(22, 163, 74, 0.16);
@@ -2662,8 +2771,8 @@
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" class="icon-btn support-inline-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка">🚨</button>
-      <button class="icon-btn" onclick="loadData(true)" title="Обновить">🔄</button>
+      <button type="button" class="emoji-action-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка">🚨</button>
+      <button type="button" class="emoji-action-btn" onclick="loadData(true)" title="Обновить">🔄</button>
       <button class="icon-btn" id="settingsBtn" style="display:none;" onclick="openSettings()" title="Настройки">⚙️</button>
     </div>
   </div>
@@ -2833,43 +2942,52 @@
 
   <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
   <div id="screen-profile" class="screen">
-    <div class="card">
-      <div class="profile-header-row">
-        <div class="profile-avatar-wrap" id="profileAvatarBox">👤</div>
-        <div class="profile-header-select">
-          <div class="profile-label-row">
-            <label for="profileSelect">Партнёр</label>
-            <span id="profileRoleBadgeSlot"></span>
+    <div id="profileSectionsContainer">
+      <div id="profile-block-main" class="profile-section-block">
+        <div class="card">
+          <div class="profile-header-row">
+            <div class="profile-avatar-wrap" id="profileAvatarBox">👤</div>
+            <div class="profile-header-select">
+              <div class="profile-label-row">
+                <label for="profileSelect">Партнёр</label>
+                <span id="profileRoleBadgeSlot"></span>
+              </div>
+              <select id="profileSelect" onchange="renderProfile()"></select>
+              <div id="profileSelfPhotoSlot"></div>
+              <div id="profilePartnerDmSlot"></div>
+            </div>
           </div>
-          <select id="profileSelect" onchange="renderProfile()"></select>
-          <div id="profilePartnerDmSlot"></div>
+
+          <div class="kpi-grid" id="profileKpis"></div>
         </div>
       </div>
 
-
-
-      <div class="kpi-grid" id="profileKpis"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>🏅 Награды за победу над боссами</span>
-        <span class="points-pill" id="profileMedalsTotalPill">0</span>
+      <div id="profile-block-medals" class="profile-section-block">
+        <div class="card">
+          <div class="card-title">
+            <span>🏅 Награды за победу над боссами</span>
+            <span class="points-pill" id="profileMedalsTotalPill">0</span>
+          </div>
+          <div id="profileMedalsList"></div>
+        </div>
       </div>
-      <div id="profileMedalsList"></div>
-    </div>
 
-    <div class="card">
-      <div class="card-title">📊 Детализация по действиям</div>
-      <div id="profileBreakdown"></div>
-    </div>
+      <div id="profile-block-breakdown" class="profile-section-block">
+        <div class="card">
+          <div class="card-title">📊 Детализация по действиям</div>
+          <div id="profileBreakdown"></div>
+        </div>
+      </div>
 
-    <div class="card">
-      <div class="card-title">📅 История по месяцам</div>
-      <div id="profileSeasonHistory"></div>
-    </div>
+      <div id="profile-block-seasons" class="profile-section-block">
+        <div class="card">
+          <div class="card-title">📅 История по месяцам</div>
+          <div id="profileSeasonHistory"></div>
+        </div>
+      </div>
 
-    <div class="rank-calc-card" id="rankCalculatorSection" style="display:none;">
+      <div id="profile-block-rank" class="profile-section-block">
+        <div class="rank-calc-card" id="rankCalculatorSection" style="display:none;">
       <div class="card-title rank-calc-header" onclick="toggleRankCalculatorSection()">
         <span>📐 Расчёт ранга</span>
         <span class="rank-calc-toggle" aria-hidden="true">▼</span>
@@ -2953,7 +3071,10 @@
           📊 Рассчитать ежедневный план действий
         </button>
       </div>
-    </div>  </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ЭКРАН 4: СТАТИСТИКА -->
   <div id="screen-stats" class="screen">
@@ -3013,6 +3134,21 @@
         <button class="danger-btn" id="adminUnbindBtn" onclick="adminUnbindTg()">
           🔓 Сбросить привязку Telegram (столбец T)
         </button>
+
+        <div id="adminPartnerPhotoSection" style="margin-top:14px;">
+          <div class="boss-section-label">
+            <span>🖼️ Фото в приложении (для всех, у кого нет фото в Telegram — сам; у кого есть — только админ)</span>
+          </div>
+          <div id="adminPartnerPhotoStatus" class="admin-note" style="margin-bottom:8px;">—</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="secondary-btn" style="flex:1;" id="adminPickPartnerPhotoBtn" onclick="triggerAdminPartnerPhotoUpload()">
+              📷 Установить фото в приложении
+            </button>
+            <button type="button" class="secondary-btn" id="adminClearPartnerPhotoBtn" onclick="adminClearPartnerAppPhoto()" style="display:none;">
+              🗑️ Удалить
+            </button>
+          </div>
+        </div>
 
         <div class="boss-section-label" style="margin-top:14px;">
           <span>Щиты и стрик участника</span>
@@ -3175,10 +3311,38 @@
         Перемещай блоки вверх и вниз: например, опусти Колесо фортуны ниже, а сражения с боссами или задания от команды подними выше.
       </div>
       <div id="adminQuestsOrderList"></div>
+
+        <div class="boss-section-label" style="margin-top:16px;">
+          <span>↕️ Порядок блоков на экране «Кабинет»</span>
+        </div>
+        <div class="admin-note">
+        Перемещай блоки вверх и вниз или скрывай/показывай нужные разделы на экране «Кабинет» так же, как на экране «Задания».
+      </div>
+      <div id="adminProfileOrderList"></div>
       </div>
     </div>
 
     
+
+    <div class="card admin-card" id="adminTextsEditorCard" data-admin-sec="admin-sec-texts">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-texts')">
+        <span>✏️ Редактирование заголовков и текстов</span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
+        <div class="admin-note">
+          Меняй любые заголовки и подсказки в приложении — изменения применяются сразу и сохраняются в браузере (и отправляются на сервер при наличии прав).
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="adminTextsFilterInput">Поиск по заголовкам и текстам</label>
+          <input type="text" id="adminTextsFilterInput" placeholder="Например: Колесо, Боссы, Отчёт, Кабинет..." oninput="renderAdminTextsEditor()" />
+        </div>
+        <div id="adminTextsEditorList"></div>
+        <button type="button" class="secondary-btn" style="width:100%;margin-top:10px;" onclick="adminResetAllCustomTexts()">
+          ↩️ Сбросить все тексты к исходным
+        </button>
+      </div>
+    </div>
 
     <div class="card admin-card" id="adminTeamActionGoalCard" data-admin-sec="admin-sec-5">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-5')">
@@ -4080,6 +4244,7 @@
       if (!p) return;
 
       renderProfileAvatarUi(p);
+      renderProfileSelfPhotoUi(p);
       renderProfileRoleBadge(p);
       syncRankCalculatorUi(p);
       renderProfilePartnerDm(p);
@@ -5401,6 +5566,7 @@
         renderTeamActionGoalBanner();
         populateTeamGoalActionSelect();
         checkAndQueueBossVictories();
+        applyCustomTextsToDom();
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
         statusEl.textContent = 'Ошибка подключения';
@@ -5936,6 +6102,7 @@
       if (shInput) shInput.value = p.shields;
       if (stInput) stInput.value = p.streak;
       renderAdminPartnerPermissionsUi(p.name);
+      renderAdminPartnerPhotoUi(p);
     }
 
     async function callAdminAction(action, extraPayload) {
@@ -6304,7 +6471,61 @@
     }
 
 
-    // ==================== ПРИВЯЗКА ФОТО ИЗ TELEGRAM (ВИДНА ВСЕМ В ТОПЕ И КАБИНЕТЕ) ====================
+    // ==================== ПРИВЯЗКА ФОТО ИЗ TELEGRAM + ЛОКАЛЬНОЕ ФОТО В ПРИЛОЖЕНИИ (АДМИНЫ) ====================
+    const PARTNER_APP_PHOTOS_KEY = 'rakety_partner_app_photos_v1';
+
+    function loadPartnerAppPhotosMap() {
+      try {
+        const raw = localStorage.getItem(PARTNER_APP_PHOTOS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePartnerAppPhotosMap(map) {
+      try {
+        localStorage.setItem(PARTNER_APP_PHOTOS_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function getPartnerAppPhotoSrc(partner) {
+      if (!partner || !partner.name) return '';
+      const key = String(partner.name).trim().toLowerCase();
+      const serverMap = (state.data && state.data.partnerAppPhotos && typeof state.data.partnerAppPhotos === 'object')
+        ? state.data.partnerAppPhotos
+        : null;
+      if (serverMap && typeof serverMap[key] === 'string' && serverMap[key].trim()) {
+        return serverMap[key].trim();
+      }
+      const localMap = loadPartnerAppPhotosMap();
+      return (typeof localMap[key] === 'string' && localMap[key].trim()) ? localMap[key].trim() : '';
+    }
+
+    function setPartnerAppPhotoSrc(partnerName, dataUrlOrEmpty) {
+      const key = String(partnerName || '').trim().toLowerCase();
+      if (!key) return;
+      const map = loadPartnerAppPhotosMap();
+      if (dataUrlOrEmpty) {
+        map[key] = dataUrlOrEmpty;
+      } else {
+        delete map[key];
+      }
+      savePartnerAppPhotosMap(map);
+      if (state.data) {
+        if (!state.data.partnerAppPhotos || typeof state.data.partnerAppPhotos !== 'object') {
+          state.data.partnerAppPhotos = {};
+        }
+        if (dataUrlOrEmpty) {
+          state.data.partnerAppPhotos[key] = dataUrlOrEmpty;
+        } else {
+          delete state.data.partnerAppPhotos[key];
+        }
+      }
+    }
+
     function getBoundTgUsernameOnly(participant) {
       const bound = getBoundTg(participant);
       if (!bound || /^\d+$/.test(bound)) return '';
@@ -6335,19 +6556,253 @@
       return '';
     }
 
+    function hasTelegramPhoto_(participant) {
+      return Boolean(getTelegramAvatarSrc(participant));
+    }
+
     function getProfileAvatarSrc(partner) {
-      return getTelegramAvatarSrc(partner);
+      if (!partner) return '';
+      const tgPhoto = getTelegramAvatarSrc(partner);
+      if (tgPhoto) return tgPhoto;
+      return getPartnerAppPhotoSrc(partner);
+    }
+
+    function openAvatarLightbox(srcUrl, partnerName) {
+      if (!srcUrl) return;
+      const modal = document.getElementById('avatarLightboxModal');
+      const imgEl = document.getElementById('avatarLightboxImg');
+      const nameEl = document.getElementById('avatarLightboxName');
+      if (imgEl) imgEl.src = srcUrl;
+      if (nameEl) nameEl.textContent = partnerName || '';
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeAvatarLightbox() {
+      const modal = document.getElementById('avatarLightboxModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function onAvatarLightboxBackdropClick(event) {
+      if (event && event.target && event.target.id === 'avatarLightboxModal') {
+        closeAvatarLightbox();
+      }
     }
 
     function renderProfileAvatarUi(partner) {
       const box = document.getElementById('profileAvatarBox');
       if (!box || !partner) return;
-      const srcUrl = getTelegramAvatarSrc(partner);
+      const initials = getInitialsBadge(partner.name);
+      const srcUrl = getProfileAvatarSrc(partner);
+
+      box.onclick = null;
+      box.classList.remove('is-zoomable');
+
       if (srcUrl) {
-        box.innerHTML = `<img src="${escapeAttrOrUrl(srcUrl)}" alt="${escapeHtml(partner.name)}" onerror="this.parentElement.textContent='${escapeJs(getInitialsBadge(partner.name))}';" />`;
+        box.classList.add('is-zoomable');
+        box.title = 'Нажми, чтобы увеличить фото';
+        box.innerHTML = `<img src="${escapeAttrOrUrl(srcUrl)}" alt="${escapeHtml(partner.name)}" onerror="this.parentElement.classList.remove('is-zoomable');this.parentElement.onclick=null;this.parentElement.textContent='${escapeJs(initials)}';" />`;
+        box.onclick = function(e) {
+          e.stopPropagation();
+          const img = box.querySelector('img');
+          const activeSrc = (img && img.getAttribute('src')) || srcUrl;
+          openAvatarLightbox(activeSrc, partner.name);
+        };
       } else {
-        box.textContent = getInitialsBadge(partner.name);
+        box.removeAttribute('title');
+        box.textContent = initials;
       }
+    }
+
+    function canSelfSetAppPhoto_(partner) {
+      if (!partner) return false;
+      if (hasTelegramPhoto_(partner)) return false;
+      const myName = getMyParticipantName();
+      const actor = getCurrentTgActor();
+      const bound = getBoundTg(partner);
+      const isSelfByName = Boolean(myName) && partner.name === myName;
+      const isSelfByTg = Boolean(
+        bound &&
+        ((actor.username && bound === actor.username) || (actor.id && bound === actor.id))
+      );
+      const isUnbound = !bound;
+      return Boolean(isSelfByName || isSelfByTg || isUnbound);
+    }
+
+    function compressPhotoFileToDataUrl_(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function() {
+        const rawDataUrl = String(reader.result || '');
+        if (!rawDataUrl) return;
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 480;
+          const iw = img.naturalWidth || img.width || 1;
+          const ih = img.naturalHeight || img.height || 1;
+          const scale = Math.min(1, maxDim / Math.max(iw, ih));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(iw * scale));
+          c.height = Math.max(1, Math.round(ih * scale));
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          callback(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = function() {
+          callback(rawDataUrl);
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderProfileSelfPhotoUi(partner) {
+      const slot = document.getElementById('profileSelfPhotoSlot');
+      if (!slot || !partner) return;
+
+      const hasTg = hasTelegramPhoto_(partner);
+      const canSelf = canSelfSetAppPhoto_(partner);
+      const appPhoto = getPartnerAppPhotoSrc(partner);
+
+      if (hasTg || !canSelf) {
+        slot.innerHTML = '';
+        return;
+      }
+
+      slot.innerHTML = `
+        <div class="avatar-actions-row">
+          <button type="button" class="avatar-mini-btn" onclick="triggerSelfPartnerPhotoUpload('${escapeJs(partner.name)}')">
+            📷 Установить фото
+          </button>
+          ${appPhoto ? `<button type="button" class="avatar-mini-btn" onclick="clearSelfPartnerAppPhoto('${escapeJs(partner.name)}')">🗑️ Удалить</button>` : ''}
+        </div>
+      `;
+    }
+
+    let pendingSelfPhotoTargetName = '';
+
+    function triggerSelfPartnerPhotoUpload(partnerName) {
+      if (!state.data) return;
+      const targetName = partnerName || (document.getElementById('profileSelect') && document.getElementById('profileSelect').value) || '';
+      const p = state.data.participants.find(x => x.name === targetName);
+      if (!p) return;
+      if (hasTelegramPhoto_(p)) {
+        showToast('⛔ У этого профиля есть фото в Telegram — менять его могут только админы');
+        return;
+      }
+      if (!canSelfSetAppPhoto_(p)) {
+        showToast('⛔ Установить фото можно только в своём профиле без фото в Telegram');
+        return;
+      }
+      pendingSelfPhotoTargetName = p.name;
+      const fileInput = document.getElementById('selfPartnerPhotoFileInput');
+      if (fileInput) {
+        fileInput.value = '';
+        fileInput.click();
+      }
+    }
+
+    function onSelfPartnerPhotoFileSelected(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file || !state.data) return;
+      const targetName = pendingSelfPhotoTargetName || (document.getElementById('profileSelect') && document.getElementById('profileSelect').value) || '';
+      const p = state.data.participants.find(x => x.name === targetName);
+      if (!p || hasTelegramPhoto_(p) || !canSelfSetAppPhoto_(p)) return;
+
+      compressPhotoFileToDataUrl_(file, function(compressedDataUrl) {
+        setPartnerAppPhotoSrc(p.name, compressedDataUrl);
+        renderRating();
+        renderProfile();
+        showToast('📷 Фото установлено только в приложении для ' + p.name);
+      });
+    }
+
+    function clearSelfPartnerAppPhoto(partnerName) {
+      if (!state.data) return;
+      const targetName = partnerName || (document.getElementById('profileSelect') && document.getElementById('profileSelect').value) || '';
+      const p = state.data.participants.find(x => x.name === targetName);
+      if (!p || hasTelegramPhoto_(p) || !canSelfSetAppPhoto_(p)) return;
+      setPartnerAppPhotoSrc(p.name, '');
+      renderRating();
+      renderProfile();
+      showToast('🗑️ Фото удалено');
+    }
+
+    function renderAdminPartnerPhotoUi(partner) {
+      const secEl = document.getElementById('adminPartnerPhotoSection');
+      const statusEl = document.getElementById('adminPartnerPhotoStatus');
+      const pickBtn = document.getElementById('adminPickPartnerPhotoBtn');
+      const clearBtn = document.getElementById('adminClearPartnerPhotoBtn');
+      if (!secEl || !partner) return;
+
+      if (!isAdminUser()) {
+        secEl.style.display = 'none';
+        return;
+      }
+      secEl.style.display = 'block';
+
+      const hasTg = hasTelegramPhoto_(partner);
+      const appPhoto = getPartnerAppPhotoSrc(partner);
+
+      if (pickBtn) pickBtn.disabled = false;
+      if (statusEl) {
+        if (hasTg) {
+          statusEl.innerHTML = 'У участника <strong>есть фото в Telegram</strong> — задать или изменить фото в приложении может <strong>только администратор</strong>.';
+        } else {
+          statusEl.innerHTML = appPhoto
+            ? 'Установлено фото <strong>только в приложении</strong> (не передаётся в Telegram).'
+            : 'Фото в Telegram не установлено. Можно задать фото <strong>только для приложения</strong>.';
+        }
+      }
+      if (clearBtn) clearBtn.style.display = appPhoto ? 'inline-block' : 'none';
+    }
+
+    function triggerAdminPartnerPhotoUpload() {
+      if (!isAdminUser()) {
+        showToast('⛔ Доступно только администраторам');
+        return;
+      }
+      const sel = document.getElementById('adminPartnerSelect');
+      const name = sel ? String(sel.value || '').trim() : '';
+      if (!name || !state.data) return;
+      const p = state.data.participants.find(x => x.name === name);
+      if (!p) return;
+      const fileInput = document.getElementById('adminPartnerPhotoFileInput');
+      if (fileInput) {
+        fileInput.value = '';
+        fileInput.click();
+      }
+    }
+
+    function onAdminPartnerPhotoFileSelected(event) {
+      if (!isAdminUser()) return;
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const sel = document.getElementById('adminPartnerSelect');
+      const name = sel ? String(sel.value || '').trim() : '';
+      if (!name || !state.data) return;
+      const p = state.data.participants.find(x => x.name === name);
+      if (!p) return;
+
+      compressPhotoFileToDataUrl_(file, function(compressed) {
+        setPartnerAppPhotoSrc(name, compressed);
+        renderAdminPartnerPhotoUi(p);
+        renderRating();
+        renderProfile();
+        showToast('📷 Фото сохранено только в приложении для ' + name);
+      });
+    }
+
+    function adminClearPartnerAppPhoto() {
+      if (!isAdminUser()) return;
+      const sel = document.getElementById('adminPartnerSelect');
+      const name = sel ? String(sel.value || '').trim() : '';
+      if (!name || !state.data) return;
+      const p = state.data.participants.find(x => x.name === name);
+      if (!p) return;
+      setPartnerAppPhotoSrc(name, '');
+      renderAdminPartnerPhotoUi(p);
+      renderRating();
+      renderProfile();
+      showToast('🗑️ Фото в приложении удалено');
     }
 
     function getInitialsBadge(name) {
@@ -7916,7 +8371,315 @@
         ? hiddenIds.filter(x => x !== blockId)
         : [...hiddenIds, blockId];
       saveHiddenQuestsSections(nextHidden);
-      applyQuestsSectionOrder();
+  
+    // ==================== ПОРЯДОК БЛОКОВ НА ЭКРАНЕ «КАБИНЕТ» ====================
+    const PROFILE_ORDER_KEY = 'rakety_profile_blocks_order_v1';
+    const PROFILE_HIDDEN_KEY = 'rakety_profile_blocks_hidden_v1';
+    const DEFAULT_PROFILE_BLOCKS = [
+      { id: 'main', domId: 'profile-block-main', title: '👤 Профиль и показатели' },
+      { id: 'medals', domId: 'profile-block-medals', title: '🏅 Награды за победу над боссами' },
+      { id: 'breakdown', domId: 'profile-block-breakdown', title: '📊 Детализация по действиям' },
+      { id: 'seasons', domId: 'profile-block-seasons', title: '📅 История по месяцам' },
+      { id: 'rank', domId: 'profile-block-rank', title: '📐 Расчёт ранга' }
+    ];
+
+    function loadProfileSectionOrder() {
+      const validIds = DEFAULT_PROFILE_BLOCKS.map(b => b.id);
+      try {
+        const raw = localStorage.getItem(PROFILE_ORDER_KEY);
+        if (!raw) return [...validIds];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [...validIds];
+        const clean = parsed.filter(id => validIds.includes(id));
+        validIds.forEach(id => {
+          if (!clean.includes(id)) clean.push(id);
+        });
+        return clean;
+      } catch (e) {
+        return [...validIds];
+      }
+    }
+
+    function saveProfileSectionOrder(orderIds) {
+      try {
+        localStorage.setItem(PROFILE_ORDER_KEY, JSON.stringify(orderIds));
+      } catch (e) {}
+    }
+
+    function loadHiddenProfileSections() {
+      try {
+        const raw = localStorage.getItem(PROFILE_HIDDEN_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHiddenProfileSections(hiddenIds) {
+      try {
+        localStorage.setItem(PROFILE_HIDDEN_KEY, JSON.stringify(Array.from(new Set(hiddenIds))));
+      } catch (e) {}
+    }
+
+    function applyProfileSectionOrder() {
+      const container = document.getElementById('profileSectionsContainer');
+      if (!container) return;
+      const orderIds = loadProfileSectionOrder();
+      const hiddenIds = loadHiddenProfileSections();
+
+      orderIds.forEach(id => {
+        const meta = DEFAULT_PROFILE_BLOCKS.find(b => b.id === id);
+        if (!meta) return;
+        const blockEl = document.getElementById(meta.domId);
+        if (blockEl) {
+          container.appendChild(blockEl);
+          blockEl.style.display = hiddenIds.includes(id) ? 'none' : '';
+        }
+      });
+      renderAdminProfileOrderManager();
+    }
+
+    function toggleProfileSectionVisibility(blockId) {
+      const hiddenIds = loadHiddenProfileSections();
+      const exists = hiddenIds.includes(blockId);
+      const nextHidden = exists
+        ? hiddenIds.filter(x => x !== blockId)
+        : [...hiddenIds, blockId];
+      saveHiddenProfileSections(nextHidden);
+      applyProfileSectionOrder();
+
+    // ==================== РЕДАКТИРОВАНИЕ ВСЕХ ЗАГОЛОВКОВ И ТЕКСТОВ ====================
+    const CUSTOM_TEXTS_KEY = 'rakety_custom_texts_v1';
+
+    const EDITABLE_TEXT_REGISTRY = [
+      { id: 'brand_title', label: 'Название бренда (шапка)', selector: '.brand-title', kind: 'text' },
+      { id: 'brand_team_sub', label: 'Подзаголовок команды (шапка)', selector: '.brand-team-sub', kind: 'text' },
+      { id: 'support_popover_title', label: 'Заголовок окна поддержки', selector: '.support-popover-badge', kind: 'text' },
+      { id: 'support_popover_text', label: 'Текст в окне поддержки', selector: '.support-popover-text', kind: 'text' },
+      { id: 'support_dm_btn', label: 'Кнопка в окне поддержки', selector: '.support-dm-btn', kind: 'text' },
+      { id: 'maint_banner_text', label: 'Текст плашки тех.работ', selector: '#maintenanceBanner > span', kind: 'text' },
+      { id: 'report_card_title', label: 'Заголовок карточки отчёта', selector: '#screen-report .card .card-title > span:first-child', kind: 'text' },
+      { id: 'report_partner_label', label: 'Подпись выбора участника в отчёте', selector: 'label[for="partnerSelect"]', kind: 'text' },
+      { id: 'report_tasks_title', label: 'Заголовок списка действий за сегодня', selector: '#tasksCard .card-title', kind: 'text' },
+      { id: 'report_submit_btn', label: 'Кнопка отправки отчёта', selector: '#submitBtn', kind: 'text' },
+      { id: 'report_draft_notice', label: 'Текст автосохранения черновика', selector: '#draftNotice', kind: 'text' },
+      { id: 'search_placeholder', label: 'Подсказка поиска в рейтинге', selector: '#searchInput', kind: 'placeholder' },
+      { id: 'rating_share_btn', label: 'Кнопка «Поделиться топом»', selector: '#ratingShareTopBtn', kind: 'text' },
+      { id: 'wheel_title', label: 'Заголовок Колеса заданий', selector: '.wheel-title', kind: 'text' },
+      { id: 'wheel_sub', label: 'Описание Колеса заданий', selector: '#wheelSubText', kind: 'text' },
+      { id: 'custom_quests_title', label: 'Заголовок «Задания от команды»', selector: '#customQuestsCard .card-title > span:first-child', kind: 'text' },
+      { id: 'custom_quests_note', label: 'Подсказка о пятничном созвоне', selector: '#customQuestsCard .admin-note', kind: 'html' },
+      { id: 'bosses_card_title', label: 'Заголовок блока «Боссы»', selector: '#quest-block-bosses .card-title > span:first-child', kind: 'text' },
+      { id: 'defeated_card_title', label: 'Заголовок блока «Побеждённые боссы»', selector: '#quest-block-defeated .card-title > span:first-child', kind: 'text' },
+      { id: 'profile_partner_label', label: 'Подпись «Партнёр» в кабинете', selector: 'label[for="profileSelect"]', kind: 'text' },
+      { id: 'profile_medals_title', label: 'Заголовок наград за боссов', selector: '#profile-block-medals .card-title > span:first-child', kind: 'text' },
+      { id: 'profile_breakdown_title', label: 'Заголовок детализации по действиям', selector: '#profile-block-breakdown .card-title', kind: 'text' },
+      { id: 'profile_seasons_title', label: 'Заголовок истории по месяцам', selector: '#profile-block-seasons .card-title', kind: 'text' },
+      { id: 'rank_calc_title', label: 'Заголовок «Расчёт ранга»', selector: '#rankCalculatorSection .card-title > span:first-child', kind: 'text' },
+      { id: 'rank_calc_desc', label: 'Описание «Расчёт ранга»', selector: '.rank-calc-desc', kind: 'text' },
+      { id: 'rank_calc_btn', label: 'Кнопка расчёта плана к рангу', selector: '#openRankPlanModalBtn', kind: 'text' },
+      { id: 'stats_summary_title', label: 'Заголовок «Сводка команды»', selector: '#screen-stats .card:first-child .card-title', kind: 'text' },
+      { id: 'stats_compare_title', label: 'Заголовок сравнения со средним', selector: '#screen-stats .card:nth-child(2) .card-title', kind: 'text' },
+      { id: 'nav_report', label: 'Пункт меню: Отчёт', selector: '#nav-report span:last-child', kind: 'text' },
+      { id: 'nav_rating', label: 'Пункт меню: Рейтинг', selector: '#nav-rating span:last-child', kind: 'text' },
+      { id: 'nav_quests', label: 'Пункт меню: Задания', selector: '#nav-quests span:last-child', kind: 'text' },
+      { id: 'nav_stats', label: 'Пункт меню: Статистика', selector: '#nav-stats span:last-child', kind: 'text' },
+      { id: 'nav_profile', label: 'Пункт меню: Кабинет', selector: '#nav-profile span:last-child', kind: 'text' },
+      { id: 'nav_admin', label: 'Пункт меню: Админ', selector: '#nav-admin span:last-child', kind: 'text' }
+    ];
+
+    const ORIGINAL_TEXT_DEFAULTS = {};
+
+    function captureOriginalTextDefaults() {
+      EDITABLE_TEXT_REGISTRY.forEach(entry => {
+        if (ORIGINAL_TEXT_DEFAULTS[entry.id] !== undefined) return;
+        const el = document.querySelector(entry.selector);
+        if (!el) return;
+        if (entry.kind === 'placeholder') {
+          ORIGINAL_TEXT_DEFAULTS[entry.id] = el.getAttribute('placeholder') || '';
+        } else if (entry.kind === 'html') {
+          ORIGINAL_TEXT_DEFAULTS[entry.id] = el.innerHTML || '';
+        } else {
+          ORIGINAL_TEXT_DEFAULTS[entry.id] = (el.textContent || '').trim();
+        }
+      });
+    }
+
+    function loadCustomTextsMap() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_TEXTS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCustomTextsMap(map) {
+      try {
+        localStorage.setItem(CUSTOM_TEXTS_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function applyCustomTextsToDom() {
+      captureOriginalTextDefaults();
+      const customMap = loadCustomTextsMap();
+      EDITABLE_TEXT_REGISTRY.forEach(entry => {
+        const el = document.querySelector(entry.selector);
+        if (!el) return;
+        const origVal = ORIGINAL_TEXT_DEFAULTS[entry.id];
+        const val = (customMap[entry.id] !== undefined && String(customMap[entry.id]).trim() !== '')
+          ? String(customMap[entry.id])
+          : origVal;
+        if (val === undefined) return;
+        if (entry.kind === 'placeholder') {
+          el.setAttribute('placeholder', val);
+        } else if (entry.kind === 'html') {
+          el.innerHTML = val;
+        } else {
+          el.textContent = val;
+        }
+      });
+      renderAdminTextsEditor();
+    }
+
+    function adminSaveSingleText(textId) {
+      const entry = EDITABLE_TEXT_REGISTRY.find(e => e.id === textId);
+      if (!entry) return;
+      const inp = document.getElementById('custom-text-inp-' + textId);
+      if (!inp) return;
+      const newVal = String(inp.value || '').trim();
+      const map = loadCustomTextsMap();
+      const orig = ORIGINAL_TEXT_DEFAULTS[textId] || '';
+      if (!newVal || newVal === orig) {
+        delete map[textId];
+      } else {
+        map[textId] = newVal;
+      }
+      saveCustomTextsMap(map);
+      applyCustomTextsToDom();
+      showToast('✏️ Текст сохранён: ' + entry.label);
+    }
+
+    function adminResetSingleText(textId) {
+      const entry = EDITABLE_TEXT_REGISTRY.find(e => e.id === textId);
+      if (!entry) return;
+      const map = loadCustomTextsMap();
+      delete map[textId];
+      saveCustomTextsMap(map);
+      applyCustomTextsToDom();
+      showToast('↩️ Восстановлен исходный текст: ' + entry.label);
+    }
+
+    function adminResetAllCustomTexts() {
+      openAdminConfirm({
+        title: '↩️ Сбросить все тексты?',
+        text: 'Вернуть все заголовки и тексты в приложении к исходным значениям?',
+        confirmLabel: 'Да, сбросить',
+        danger: false,
+        onConfirm: async () => {
+          saveCustomTextsMap({});
+          applyCustomTextsToDom();
+          showToast('↩️ Все тексты возвращены к исходным');
+        }
+      });
+    }
+
+    function renderAdminTextsEditor() {
+      const listEl = document.getElementById('adminTextsEditorList');
+      if (!listEl) return;
+      captureOriginalTextDefaults();
+      const filterEl = document.getElementById('adminTextsFilterInput');
+      const q = (filterEl ? String(filterEl.value || '') : '').trim().toLowerCase();
+      const customMap = loadCustomTextsMap();
+
+      const filtered = EDITABLE_TEXT_REGISTRY.filter(e => {
+        const curVal = customMap[e.id] !== undefined ? customMap[e.id] : (ORIGINAL_TEXT_DEFAULTS[e.id] || '');
+        return !q ||
+          e.label.toLowerCase().includes(q) ||
+          String(curVal).toLowerCase().includes(q) ||
+          String(ORIGINAL_TEXT_DEFAULTS[e.id] || '').toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Ничего не найдено</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(e => {
+        const orig = ORIGINAL_TEXT_DEFAULTS[e.id] || '';
+        const val = customMap[e.id] !== undefined ? customMap[e.id] : orig;
+        const isModified = customMap[e.id] !== undefined && String(customMap[e.id]) !== String(orig);
+        return `
+          <div class="custom-text-edit-item">
+            <div class="custom-text-edit-label">
+              <span>${escapeHtml(e.label)}</span>
+              ${isModified ? '<span class="points-pill" style="font-size:10px;padding:2px 7px;">Изменено</span>' : ''}
+            </div>
+            <input type="text" id="custom-text-inp-${escapeHtml(e.id)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(orig)}" />
+            <div class="custom-text-edit-orig">Исходный текст: ${escapeHtml(orig)}</div>
+            <div class="custom-text-edit-actions">
+              <button type="button" class="primary-btn" style="margin-top:0;padding:9px 12px;font-size:12.5px;" onclick="adminSaveSingleText('${escapeJs(e.id)}')">
+                💾 Сохранить
+              </button>
+              ${isModified ? `<button type="button" class="secondary-btn" onclick="adminResetSingleText('${escapeJs(e.id)}')">↩️ Сброс</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    applyCustomTextsToDom();
+      const meta = DEFAULT_PROFILE_BLOCKS.find(b => b.id === blockId);
+      const title = meta ? meta.title : blockId;
+      showToast(exists ? `👁️ Показан: ${title}` : `🙈 Скрыт: ${title}`);
+    }
+
+    function moveProfileSection(blockId, delta) {
+      const orderIds = loadProfileSectionOrder();
+      const idx = orderIds.indexOf(blockId);
+      if (idx === -1) return;
+      const targetIdx = idx + Number(delta || 0);
+      if (targetIdx < 0 || targetIdx >= orderIds.length) return;
+
+      const tmp = orderIds[idx];
+      orderIds[idx] = orderIds[targetIdx];
+      orderIds[targetIdx] = tmp;
+
+      saveProfileSectionOrder(orderIds);
+      applyProfileSectionOrder();
+      showToast(delta < 0 ? '⬆️ Блок поднят выше' : '⬇️ Блок опущен ниже');
+    }
+
+    function renderAdminProfileOrderManager() {
+      const listEl = document.getElementById('adminProfileOrderList');
+      if (!listEl) return;
+      const orderIds = loadProfileSectionOrder();
+      const hiddenIds = loadHiddenProfileSections();
+
+      listEl.innerHTML = orderIds.map((id, idx) => {
+        const meta = DEFAULT_PROFILE_BLOCKS.find(b => b.id === id) || { id, title: id };
+        const isFirst = idx === 0;
+        const isLast = idx === orderIds.length - 1;
+        const isHidden = hiddenIds.includes(id);
+        return `
+          <div class="section-order-item ${isHidden ? 'is-section-hidden' : ''}">
+            <div class="section-order-label">${idx + 1}. ${escapeHtml(meta.title)}</div>
+            <div class="section-order-btns">
+              <button type="button" class="section-vis-btn ${isHidden ? 'is-hidden' : ''}" onclick="toggleProfileSectionVisibility('${escapeJs(id)}')" title="${isHidden ? 'Показать блок' : 'Скрыть блок'}">${isHidden ? '👁️ Показать' : '🙈 Скрыть'}</button>
+              <button type="button" class="quest-move-btn" ${isFirst ? 'disabled' : ''} onclick="moveProfileSection('${escapeJs(id)}', -1)" title="Поднять выше">↑ Вверх</button>
+              <button type="button" class="quest-move-btn" ${isLast ? 'disabled' : ''} onclick="moveProfileSection('${escapeJs(id)}', 1)" title="Опустить ниже">↓ Вниз</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+        applyQuestsSectionOrder();
+    applyProfileSectionOrder();
       const meta = DEFAULT_QUESTS_BLOCKS.find(b => b.id === blockId);
       const title = meta ? meta.title : blockId;
       showToast(exists ? `👁️ Показан: ${title}` : `🙈 Скрыт: ${title}`);
@@ -8270,6 +9033,39 @@
       `;
     }
 
+
+    function hidePlaceholderOnFocus(inputEl) {
+      if (!inputEl) return;
+      if (!inputEl.dataset.origPlaceholder) {
+        inputEl.dataset.origPlaceholder = inputEl.getAttribute('placeholder') || '';
+      }
+      inputEl.setAttribute('placeholder', '');
+    }
+
+    function restorePlaceholderOnBlur(inputEl) {
+      if (!inputEl) return;
+      if (inputEl.value.trim() === '' && inputEl.dataset.origPlaceholder !== undefined) {
+        inputEl.setAttribute('placeholder', inputEl.dataset.origPlaceholder);
+      }
+    }
+
+    function attachClearPlaceholderOnFocus() {
+      const ids = [
+        'calcRepliesMonth',
+        'calcOutreachMonth',
+        'calcMeetingsMonth',
+        'calcRegsMonth',
+        'calcDaysOffPerMonth'
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.placeholderBound === '1') return;
+        el.dataset.placeholderBound = '1';
+        el.addEventListener('focus', () => hidePlaceholderOnFocus(el));
+        el.addEventListener('blur', () => restorePlaceholderOnBlur(el));
+      });
+    }
+
     function syncRankCalculatorUi(partner) {
       const sectionEl = document.getElementById('rankCalculatorSection');
       if (!sectionEl) return;
@@ -8306,6 +9102,7 @@
       const dateInp = document.getElementById('calcTargetDateInput');
       const offInp = document.getElementById('calcDaysOffPerMonth');
 
+      attachClearPlaceholderOnFocus();
       if (!curSel || !desSel) return;
 
       curSel.innerHTML = CAREER_RANKS.map(r => (
@@ -8495,10 +9292,7 @@
       const myCurrentPeople = Number(curObj.teamPerLeg) || 0;
       const additionalPeopleNeeded = Math.max(1, myTargetPeople - myCurrentPeople);
 
-      // Monthly funnel ratios:
-      // 1) replyPerOutreach = repliesM / outreachM (e.g. 10 / 100 = 0.1)
-      // 2) meetingPerReply = meetingsM / repliesM (e.g. 5 / 10 = 0.5)
-      // 3) regPerMeeting = regsM / meetingsM (e.g. 1 / 5 = 0.2)
+      // Monthly funnel ratios
       const replyPerOutreach = Math.max(0.01, Math.min(1, repliesM / outreachM));
       const meetingPerReply = Math.max(0.01, Math.min(1, meetingsM / Math.max(0.1, meetingBaseM)));
       const regPerMeeting = Math.max(0.01, Math.min(1, regsM / meetingsM));
@@ -8512,14 +9306,27 @@
       const timeInfo = getWorkingDaysUntilDate_(calcState.targetDateIso, daysOffPerMonth);
       const wDays = timeInfo.workingDays;
 
-      const dailyOutreachNeeded = Number((totalOutreachNeeded / wDays).toFixed(1));
-      const dailyRepliesNeeded = Number((totalRepliesNeeded / wDays).toFixed(1));
-      const dailyMeetingsNeeded = Number((totalMeetingsNeeded / wDays).toFixed(1));
-      const dailyRegsNeeded = Number((totalRegsNeeded / wDays).toFixed(1));
+      const rawDailyOutreach = totalOutreachNeeded / wDays;
+      const rawDailyReplies = totalRepliesNeeded / wDays;
+      const rawDailyMeetings = totalMeetingsNeeded / wDays;
+      const rawDailyRegs = totalRegsNeeded / wDays;
 
-      const dailyOutreachWithoutOff = Number((totalOutreachNeeded / timeInfo.workingDaysNoOff).toFixed(1));
+      // Nearest whole integer rounding (Math.round, minimum 1 when > 0)
+      const dailyOutreachNeeded = Math.max(1, Math.round(rawDailyOutreach));
+      const dailyRepliesNeeded = Math.max(1, Math.round(rawDailyReplies));
+      const dailyMeetingsNeeded = Math.max(1, Math.round(rawDailyMeetings));
+      const dailyRegsNeeded = Math.max(1, Math.round(rawDailyRegs));
+
+      // Monthly equivalent (for 1 month / 30 calendar days, or total if period <= 30 days)
+      const monthsInPeriod = Math.max(1, timeInfo.calendarDays / 30);
+      const monthlyOutreachNeeded = Math.max(1, Math.round(totalOutreachNeeded / monthsInPeriod));
+      const monthlyRepliesNeeded = Math.max(1, Math.round(totalRepliesNeeded / monthsInPeriod));
+      const monthlyMeetingsNeeded = Math.max(1, Math.round(totalMeetingsNeeded / monthsInPeriod));
+      const monthlyRegsNeeded = Math.max(1, Math.round(totalRegsNeeded / monthsInPeriod));
+
+      const dailyOutreachWithoutOff = totalOutreachNeeded / timeInfo.workingDaysNoOff;
       const loadIncreasePct = dailyOutreachWithoutOff > 0
-        ? Math.max(0, Math.round(((dailyOutreachNeeded - dailyOutreachWithoutOff) / dailyOutreachWithoutOff) * 100))
+        ? Math.max(0, Math.round(((rawDailyOutreach - dailyOutreachWithoutOff) / dailyOutreachWithoutOff) * 100))
         : 0;
 
       return {
@@ -8534,15 +9341,19 @@
         myTargetPeople,
         additionalPeopleNeeded,
         timeInfo,
-        totalOutreachNeeded: Math.ceil(totalOutreachNeeded),
-        totalRepliesNeeded: Math.ceil(totalRepliesNeeded),
-        totalMeetingsNeeded: Math.ceil(totalMeetingsNeeded),
-        totalRegsNeeded: Math.ceil(totalRegsNeeded),
+        totalOutreachNeeded: Math.round(totalOutreachNeeded),
+        totalRepliesNeeded: Math.round(totalRepliesNeeded),
+        totalMeetingsNeeded: Math.round(totalMeetingsNeeded),
+        totalRegsNeeded: Math.round(totalRegsNeeded),
         dailyOutreachNeeded,
         dailyRepliesNeeded,
         dailyMeetingsNeeded,
         dailyRegsNeeded,
-        dailyOutreachWithoutOff,
+        monthlyOutreachNeeded,
+        monthlyRepliesNeeded,
+        monthlyMeetingsNeeded,
+        monthlyRegsNeeded,
+        dailyOutreachWithoutOff: Math.max(1, Math.round(dailyOutreachWithoutOff)),
         loadIncreasePct
       };
     }
@@ -8606,8 +9417,16 @@
             <div>• Соглашаются на встречу в день: <strong>~${plan.dailyMeetingsNeeded}</strong></div>
             <div>• Регистраций в день: <strong>~${plan.dailyRegsNeeded}</strong></div>
             <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(22,163,74,0.14);font-size:11px;color:var(--text-muted);">
-              Рабочих дней до цели: <strong>${plan.timeInfo.workingDays}</strong> из ${plan.timeInfo.calendarDays} дн. (вычтено ~${plan.timeInfo.offDaysInPeriod} дн. без работы при норме ${plan.daysOffPerMonth} дн./мес · рост нагрузки на рабочий день: <strong>+${plan.loadIncreasePct}%</strong>).
+              Рабочих дней до цели: <strong>~${Math.round(plan.timeInfo.workingDays)}</strong> из ${plan.timeInfo.calendarDays} дн. (вычтено ~${Math.round(plan.timeInfo.offDaysInPeriod)} дн. без работы при норме ${plan.daysOffPerMonth} дн./мес · рост нагрузки на рабочий день: <strong>+${plan.loadIncreasePct}%</strong>).
             </div>
+          </div>
+
+          <div class="admin-note" style="margin-bottom:10px;">
+            <div style="font-weight:800;color:#0f291e;margin-bottom:6px;">🗓️ Сколько действий нужно делать в месяц:</div>
+            <div>• Касаний / сообщений в месяц: <strong>~${plan.monthlyOutreachNeeded}</strong></div>
+            <div>• Отвечают в месяц: <strong>~${plan.monthlyRepliesNeeded}</strong></div>
+            <div>• Соглашаются на встречу в месяц: <strong>~${plan.monthlyMeetingsNeeded}</strong></div>
+            <div>• Регистраций в месяц: <strong>~${plan.monthlyRegsNeeded}</strong></div>
           </div>
 
           <div class="boss-section-label">
@@ -8656,7 +9475,7 @@
       const canvas = document.createElement('canvas');
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = 740;
-      const h = 470;
+      const h = 510;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       const ctx = canvas.getContext('2d');
@@ -8686,8 +9505,8 @@
       ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       ctx.fillText(`Цель: ${plan.timeInfo.formattedTargetDate} · ${plan.desObj.monthlyIncome}`, w - 40, 57);
 
-      // Left box: daily actions
-      roundRectPath(ctx, 38, 84, 325, 315, 18);
+      // Left box: daily + monthly actions
+      roundRectPath(ctx, 38, 84, 325, 355, 18);
       ctx.fillStyle = 'rgba(15, 41, 30, 0.54)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(167, 243, 208, 0.35)';
@@ -8696,27 +9515,27 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#a7f3d0';
-      ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText('ПЛАН ДЕЙСТВИЙ В ДЕНЬ', 54, 114);
+      ctx.font = '800 13.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText('ПЛАН ДЕЙСТВИЙ (В ДЕНЬ / В МЕСЯЦ)', 54, 112);
 
       const lines = [
-        `• Касаний в день: ~${plan.dailyOutreachNeeded}`,
-        `• Отвечают в день: ~${plan.dailyRepliesNeeded}`,
-        `• На встречу в день: ~${plan.dailyMeetingsNeeded}`,
-        `• Регистраций в день: ~${plan.dailyRegsNeeded}`,
-        `• Людей в плече: ${plan.myTargetPeople} чел.`,
-        `• Второе плечо: столько же (${plan.myTargetPeople})`,
+        `• Касаний: ~${plan.dailyOutreachNeeded}/день (~${plan.monthlyOutreachNeeded}/мес)`,
+        `• Ответов: ~${plan.dailyRepliesNeeded}/день (~${plan.monthlyRepliesNeeded}/мес)`,
+        `• Встреч: ~${plan.dailyMeetingsNeeded}/день (~${plan.monthlyMeetingsNeeded}/мес)`,
+        `• Регистраций: ~${plan.dailyRegsNeeded}/день (~${plan.monthlyRegsNeeded}/мес)`,
+        `• Людей в твоём плече: ~${plan.myTargetPeople} чел.`,
+        `• Второе плечо: столько же (~${plan.myTargetPeople})`,
         `  от наставника / своих людей`,
-        `• Дней без работы/мес: ${plan.daysOffPerMonth} (+${plan.loadIncreasePct}% нагрузки)`
+        `• Дней без работы/мес: ~${Math.round(plan.daysOffPerMonth)} (+${plan.loadIncreasePct}% нагрузки)`
       ];
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 12.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       lines.forEach((ln, idx) => {
-        ctx.fillText(ln, 54, 144 + idx * 29);
+        ctx.fillText(ln, 54, 142 + idx * 33);
       });
 
       // Right box: rank ladder around selected ranks
-      roundRectPath(ctx, 378, 84, 324, 315, 18);
+      roundRectPath(ctx, 378, 84, 324, 355, 18);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
       ctx.fill();
 
@@ -8731,8 +9550,8 @@
       const previewRanks = CAREER_RANKS.slice(sliceStart, sliceEnd);
 
       previewRanks.forEach((rk, i) => {
-        const ry = 126 + i * 41;
-        roundRectPath(ctx, 390, ry, 300, 35, 8);
+        const ry = 128 + i * 47;
+        roundRectPath(ctx, 390, ry, 300, 39, 9);
         ctx.fillStyle = rk.bg;
         ctx.fill();
         ctx.strokeStyle = rk.border;
@@ -8742,19 +9561,19 @@
         ctx.textAlign = 'left';
         ctx.fillStyle = rk.fg;
         ctx.font = '800 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillText(rk.name, 399, ry + 21);
+        ctx.fillText(rk.name, 399, ry + 23);
 
         ctx.textAlign = 'center';
-        ctx.fillText(rk.isAmbassador ? '—' : `${rk.teamPerLeg} чел.`, 544, ry + 21);
+        ctx.fillText(rk.isAmbassador ? '—' : `${rk.teamPerLeg} чел.`, 544, ry + 23);
 
         ctx.textAlign = 'right';
-        ctx.fillText(rk.monthlyIncome, 681, ry + 21);
+        ctx.fillText(rk.monthlyIncome, 681, ry + 23);
       });
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ecfdf5';
       ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText('Минимальная пассивная прибыль · Активная прибыль в 2–3 раза больше 🚀', w / 2, h - 34);
+      ctx.fillText('Минимальная пассивная прибыль · Активная прибыль в 2–3 раза больше 🚀', w / 2, h - 32);
 
       const datePart = getTodayDdMmYyyy();
       const fileName = `Rakety_Rank_${plan.desObj.name.replace(/\s+/g, '_')}_${datePart}.png`;
@@ -8809,5 +9628,19 @@
       <button class="secondary-btn" onclick="closeScreenshotOverlay()">Закрыть</button>
     </div>
   </div>
+  <!-- МОДАЛЬНОЕ ОКНО УВЕЛИЧЕННОГО ФОТО ПАРТНЁРА -->
+  <div class="avatar-lightbox-backdrop" id="avatarLightboxModal" onclick="onAvatarLightboxBackdropClick(event)">
+    <div class="avatar-lightbox-card">
+      <div class="avatar-lightbox-img-wrap">
+        <img id="avatarLightboxImg" src="" alt="Фото партнёра" />
+      </div>
+      <div class="avatar-lightbox-name" id="avatarLightboxName"></div>
+      <button type="button" class="primary-btn" style="margin-top:0;" onclick="closeAvatarLightbox()">Закрыть</button>
+    </div>
+  </div>
+
+  <input type="file" id="adminPartnerPhotoFileInput" accept="image/*" style="display:none;" onchange="onAdminPartnerPhotoFileSelected(event)" />
+  <input type="file" id="selfPartnerPhotoFileInput" accept="image/*" style="display:none;" onchange="onSelfPartnerPhotoFileSelected(event)" />
+
 </body>
 </html>
