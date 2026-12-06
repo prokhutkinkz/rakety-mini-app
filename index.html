@@ -31,7 +31,7 @@
     }
 
     :root {
-      --top-safe-offset: calc(env(safe-area-inset-top) + 46px);
+      --top-safe-offset: max(env(safe-area-inset-top), 24px);
     }
 
     body {
@@ -3904,9 +3904,38 @@
     };
 
     const tg = window.Telegram && window.Telegram.WebApp;
+
+    function syncTelegramTopOffset_() {
+      try {
+        const root = document.documentElement;
+        if (!root) return;
+        let topPx = 0;
+        if (tg && tg.contentSafeAreaInset && typeof tg.contentSafeAreaInset.top === 'number') {
+          topPx = Math.max(topPx, Number(tg.contentSafeAreaInset.top) || 0);
+        }
+        if (tg && tg.safeAreaInset && typeof tg.safeAreaInset.top === 'number') {
+          topPx = Math.max(topPx, Number(tg.safeAreaInset.top) || 0);
+        }
+        const isFullscreen = Boolean(tg && tg.isFullscreen);
+        if (topPx > 0) {
+          const extra = isFullscreen ? 38 : 6;
+          root.style.setProperty('--top-safe-offset', `${Math.round(topPx + extra)}px`);
+        } else {
+          root.style.setProperty('--top-safe-offset', isFullscreen ? '56px' : '12px');
+        }
+      } catch (e) {}
+    }
+
     if (tg) {
       tg.ready();
       tg.expand();
+      syncTelegramTopOffset_();
+      if (typeof tg.onEvent === 'function') {
+        tg.onEvent('safeAreaChanged', syncTelegramTopOffset_);
+        tg.onEvent('contentSafeAreaChanged', syncTelegramTopOffset_);
+        tg.onEvent('fullscreenChanged', syncTelegramTopOffset_);
+        tg.onEvent('viewportChanged', syncTelegramTopOffset_);
+      }
     }
 
 
@@ -4804,9 +4833,25 @@
       const serverEntry = (key && serverMap[key] && typeof serverMap[key] === 'object') ? serverMap[key] : {};
       const localMap = loadPartnerSocialsMap();
       const localEntry = (key && localMap[key] && typeof localMap[key] === 'object') ? localMap[key] : {};
+
+      // Also check if any entry in serverMap or localMap matches this partner's bound Telegram username
+      let tgMatchedIg = '';
+      let tgMatchedWa = '';
+      const boundTg = getBoundTg(partner);
+      if (boundTg && Array.isArray(state.data && state.data.participants)) {
+        const sameTgPartners = state.data.participants.filter(p => getBoundTg(p) === boundTg);
+        for (const sp of sameTgPartners) {
+          const spKey = normalizePartnerSocialKey_(sp && sp.name);
+          const sObj = (spKey && serverMap[spKey]) || {};
+          const lObj = (spKey && localMap[spKey]) || {};
+          if (!tgMatchedIg) tgMatchedIg = String((sp && sp.instagram) || sObj.instagram || lObj.instagram || '').trim();
+          if (!tgMatchedWa) tgMatchedWa = String((sp && sp.whatsapp) || sObj.whatsapp || lObj.whatsapp || '').trim();
+        }
+      }
+
       return {
-        instagram: String((partner && partner.instagram) || serverEntry.instagram || localEntry.instagram || '').trim(),
-        whatsapp: String((partner && partner.whatsapp) || serverEntry.whatsapp || localEntry.whatsapp || '').trim()
+        instagram: String((partner && partner.instagram) || serverEntry.instagram || localEntry.instagram || tgMatchedIg || '').trim(),
+        whatsapp: String((partner && partner.whatsapp) || serverEntry.whatsapp || localEntry.whatsapp || tgMatchedWa || '').trim()
       };
     }
 
