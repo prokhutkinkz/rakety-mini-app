@@ -383,6 +383,17 @@
       pointer-events: none;
     }
 
+    .team-banner-heading {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      margin-bottom: 11px;
+      position: relative;
+      z-index: 1;
+    }
+
     .team-banner-top {
       display: flex;
       justify-content: space-between;
@@ -2488,8 +2499,7 @@
 
     <div class="card admin-card" id="adminPartnerEditCard" data-admin-sec="admin-sec-1">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-1')">
-        <span><span>✏️ Редактирование партнера</span>
-        <span id="adminTgBadge" class="points-pill">ID: —</span></span>
+        <span>✏️ Редактирование партнера</span>
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body">
@@ -4544,7 +4554,6 @@
       const selectedMetrics = loadSelectedBannerMetrics();
       const taskObj = TASKS.find(t => t.key === goal.actionKey) || { key: goal.actionKey, label: goal.actionKey };
       const rawLabel = String(taskObj.label || goal.actionKey).trim();
-      const lowerLabel = rawLabel.toLowerCase();
       const doneCount = getTeamTotalForAction(goal.actionKey, state.data.participants || []);
       const targetCount = Math.max(1, Number(goal.targetCount) || 100);
       const pct = Math.max(0, Math.min(100, Math.round((doneCount / targetCount) * 100)));
@@ -4552,22 +4561,23 @@
 
       const statBlocks = [];
       if (selectedMetrics.includes('action_done')) {
-        statBlocks.push({ val: String(doneCount), lbl: `${lowerLabel} команды` });
+        statBlocks.push({ val: String(doneCount), lbl: 'Выполнено командой' });
       }
       if (selectedMetrics.includes('active_count')) {
         statBlocks.push({ val: `${state.data.activeCount}/${state.data.totalCount}`, lbl: 'Активных' });
       }
       if (selectedMetrics.includes('action_goal')) {
-        statBlocks.push({ val: String(targetCount), lbl: `${lowerLabel} команды цель на месяц` });
+        statBlocks.push({ val: String(targetCount), lbl: 'Цель команды' });
       }
       if (selectedMetrics.includes('team_points')) {
         statBlocks.push({ val: String(totalPts), lbl: 'Баллы команды' });
       }
 
       if (statBlocks.length === 0) {
-        statBlocks.push({ val: String(doneCount), lbl: `${lowerLabel} команды` });
+        statBlocks.push({ val: String(doneCount), lbl: 'Выполнено командой' });
       }
 
+      const titleHtml = `<div class="team-banner-heading">${escapeHtml(rawLabel)}</div>`;
       const topHtml = statBlocks.map((b, i) => (
         `${i > 0 ? '<div class="divider-v"></div>' : ''}<div class="team-stat"><div class="team-stat-val">${escapeHtml(b.val)}</div><div class="team-stat-lbl">${escapeHtml(b.lbl)}</div></div>`
       )).join('');
@@ -4576,7 +4586,7 @@
       const progressHtml = hasProgressBar ? `
         <div class="team-progress-wrap">
           <div class="team-progress-meta">
-            <span id="teamGoalProgressTitle">${escapeHtml(`${doneCount} из ${targetCount} · ${lowerLabel} команды`)}</span>
+            <span id="teamGoalProgressTitle">${escapeHtml(`${doneCount} из ${targetCount} · ${rawLabel}`)}</span>
             <span id="teamGoalPct">${pct}%</span>
           </div>
           <div class="team-progress-track">
@@ -4585,7 +4595,7 @@
         </div>
       ` : '';
 
-      bannerEl.innerHTML = `<div class="team-banner-top">${topHtml}</div>${progressHtml}`;
+      bannerEl.innerHTML = `${titleHtml}<div class="team-banner-top">${topHtml}</div>${progressHtml}`;
     }
 
     async function loadData(notify) {
@@ -4631,23 +4641,6 @@
         const currentList = store.viewType === 'week' ? store.weekBosses : store.monthBosses;
         const primaryBoss = currentList.find(b => !isBossDefeated(b, Number(json.teamTotalPoints || 0))) || currentList[0];
         const bossHpMax = Number(primaryBoss ? primaryBoss.hp : sheetHp) || 1000;
-        const teamPtsNum = Number(json.teamTotalPoints || 0);
-
-        document.getElementById('teamPoints').textContent = teamPtsNum;
-        document.getElementById('teamActive').textContent = `${json.activeCount}/${json.totalCount}`;
-        document.getElementById('teamGoal').textContent = bossHpMax;
-        const goalLblEl = document.getElementById('teamGoalLabel');
-        if (goalLblEl) {
-          goalLblEl.textContent = 'Цель команды на месяц';
-        }
-
-        const teamPct = bossHpMax > 0
-          ? Math.min(100, Math.round((teamPtsNum / bossHpMax) * 100))
-          : 0;
-        const pctEl = document.getElementById('teamGoalPct');
-        const fillEl = document.getElementById('teamGoalFill');
-        if (pctEl) pctEl.textContent = `${teamPct}%`;
-        if (fillEl) fillEl.style.width = `${teamPct}%`;
 
         const adminBossPill = document.getElementById('adminBossCurrentPill');
         const adminBossHpInput = document.getElementById('adminBossHpInput');
@@ -4955,10 +4948,6 @@
     function syncAdminVisibility() {
       const actor = getCurrentTgActor();
       const navAdmin = document.getElementById('nav-admin');
-      const badge = document.getElementById('adminTgBadge');
-      if (badge) {
-        badge.textContent = actor.username ? `@${actor.username}` : (actor.id ? `ID: ${actor.id}` : 'не из TG');
-      }
       const allowed = isAdminUser();
       if (navAdmin) {
         navAdmin.style.display = allowed ? 'flex' : 'none';
@@ -7054,7 +7043,9 @@
         expanded.add(secId);
       }
       saveSessionExpandedAdminSections(Array.from(expanded));
-  
+      applyAdminSectionsState();
+    }
+
     // ==================== СВОРАЧИВАНИЕ РАЗДЕЛОВ В «ЗАДАНИЯ» (⚔️, НА СЕССИЮ) ====================
     const QUESTS_SESSION_OPEN_KEY = 'rakety_quests_session_open_v1';
 
