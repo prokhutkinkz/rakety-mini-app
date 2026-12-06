@@ -114,6 +114,27 @@
       margin-top: 0;
     }
 
+
+    @keyframes redBeaconPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.72), 0 4px 12px rgba(220, 38, 38, 0.25);
+        filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.75));
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(239, 68, 68, 0), 0 4px 16px rgba(239, 68, 68, 0.55);
+        filter: drop-shadow(0 0 10px rgba(239, 68, 68, 1));
+      }
+    }
+
+    .red-beacon-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ef4444;
+      animation: redBeaconPulse 1.25s infinite ease-in-out;
+      line-height: 1;
+    }
+
     .support-inline-btn {
       width: 40px;
       height: 40px;
@@ -1213,6 +1234,49 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+
+    .profile-label-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .profile-label-row label {
+      margin-bottom: 0;
+    }
+
+    .profile-role-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .profile-role-badge.is-dev {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.34);
+    }
+
+    .profile-role-badge.is-support {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(3, 105, 161, 0.34);
+    }
+
+    .profile-role-badge.is-mentor {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid rgba(217, 119, 6, 0.36);
     }
 
     .profile-header-select {
@@ -2463,7 +2527,7 @@
 
   <div class="support-popover" id="supportPopover" role="dialog" aria-label="Поддержка">
     <div class="support-popover-top">
-      <div class="support-popover-badge">🛟 Поддержка «Ракеты»</div>
+      <div class="support-popover-badge"><span class="red-beacon-icon">🚨</span> Поддержка «Ракеты»</div>
       <button type="button" class="support-close-btn" onclick="closeSupportPopover()" title="Закрыть">✕</button>
     </div>
     <div class="support-popover-text">
@@ -2491,7 +2555,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" class="icon-btn support-inline-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка">🛟</button>
+      <button type="button" class="icon-btn support-inline-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка"><span class="red-beacon-icon">🚨</span></button>
       <button class="icon-btn" onclick="loadData(true)" title="Обновить">🔄</button>
       <button class="icon-btn" id="settingsBtn" style="display:none;" onclick="openSettings()" title="Настройки">⚙️</button>
     </div>
@@ -2666,7 +2730,10 @@
       <div class="profile-header-row">
         <div class="profile-avatar-wrap" id="profileAvatarBox">👤</div>
         <div class="profile-header-select">
-          <label for="profileSelect">Партнёр</label>
+          <div class="profile-label-row">
+            <label for="profileSelect">Партнёр</label>
+            <span id="profileRoleBadgeSlot"></span>
+          </div>
           <select id="profileSelect" onchange="renderProfile()"></select>
           <div id="profilePartnerDmSlot"></div>
         </div>
@@ -2779,8 +2846,8 @@
           Отметь, какие разделы админки доступны выбранному партнёру (если ничего не выбрано — права администратора отключены).
         </div>
         <div class="partner-perms-grid" id="adminPartnerPermsGrid"></div>
-        <button type="button" class="primary-btn" style="margin-top:0;" id="adminSavePartnerPermsBtn" onclick="adminSavePartnerPermissions()">
-          🛡️ Сохранить права партнёра
+        <button type="button" class="danger-btn" id="adminSavePartnerPermsBtn" onclick="adminSavePartnerPermissions()">
+          🚨 Сохранить права партнёра
         </button>
       </div>
     </div>
@@ -2923,8 +2990,10 @@
 
     <div class="card admin-card" id="adminTeamActionGoalCard" data-admin-sec="admin-sec-5">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-5')">
-        <span><span>🎯 Цель команды на месяц (по действию)</span>
-        <span class="points-pill" id="adminTeamGoalActionPill">Предложения</span></span>
+        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;flex:1;min-width:0;">
+          <span>🎯 Цель команды на месяц (по действию)</span>
+          <span class="points-pill" id="adminTeamGoalActionPill" style="white-space:nowrap;">Предложения</span>
+        </div>
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body">
@@ -3759,6 +3828,40 @@
       `;
     }
 
+
+    function renderProfileRoleBadge(partner) {
+      const slot = document.getElementById('profileRoleBadgeSlot');
+      if (!slot || !partner) return;
+
+      const pName = String(partner.name || '').trim().toLowerCase().replace(/ё/g, 'е');
+      const actor = getCurrentTgActor();
+      const bound = getBoundTg(partner);
+      const isSelfByName = Boolean(getMyParticipantName()) && partner.name === getMyParticipantName();
+      const isSelfByTg = Boolean(
+        bound &&
+        ((actor.username && bound === actor.username) || (actor.id && bound === actor.id))
+      );
+      const isOwnerAccount = isOwnerAdminUser();
+      const isIvanDevProfile = (
+        pName.includes('прохуткин') ||
+        (pName.startsWith('иван') && (pName.includes('прох') || isSelfByName || isSelfByTg || isOwnerAccount)) ||
+        (isSelfByName && isOwnerAccount) ||
+        (isSelfByTg && isOwnerAccount)
+      );
+
+      if (isIvanDevProfile) {
+        slot.innerHTML = `<span class="profile-role-badge is-dev">🛠️ Разработчик</span><span class="profile-role-badge is-support">🛟 Тех.поддержка</span>`;
+        return;
+      }
+
+      if (pName.includes('оксана акимова') || (pName.includes('оксана') && pName.includes('акимова'))) {
+        slot.innerHTML = `<span class="profile-role-badge is-mentor">🌟 Наставник команды</span>`;
+        return;
+      }
+
+      slot.innerHTML = '';
+    }
+
     function renderProfile() {
       if (!state.data) return;
       const name = document.getElementById('profileSelect').value;
@@ -3766,6 +3869,7 @@
       if (!p) return;
 
       renderProfileAvatarUi(p);
+      renderProfileRoleBadge(p);
       renderProfilePartnerDm(p);
 
       document.getElementById('profileKpis').innerHTML = `
@@ -4458,54 +4562,35 @@
         const centerX = w * 0.5;
         const baseTopY = Math.max(54, Math.min(92, h * 0.11));
 
-
-
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        // Line 1: РАКЕТЫ with shimmering star gradient
+        // Static Line 1: РАКЕТЫ (no gradient sweep or glow pulse on text)
         const titleFontSize = Math.max(26, Math.min(36, Math.round(w * 0.082)));
         ctx.font = `900 ${titleFontSize}px -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif`;
         const titleText = 'РАКЕТЫ';
         const titleMetrics = ctx.measureText(titleText);
         const titleHalfW = Math.max(64, titleMetrics.width * 0.56);
 
-        const shimmerPhase = (t * 0.65) % 1;
-        const titleGrad = ctx.createLinearGradient(centerX - titleHalfW, baseTopY, centerX + titleHalfW, baseTopY);
-        titleGrad.addColorStop(0, '#a7f3d0');
-        titleGrad.addColorStop(Math.max(0.05, Math.min(0.95, shimmerPhase - 0.16)), '#6ee7b7');
-        titleGrad.addColorStop(Math.max(0.1, Math.min(0.9, shimmerPhase)), '#fef9c3');
-        titleGrad.addColorStop(Math.max(0.15, Math.min(0.95, shimmerPhase + 0.16)), '#7dd3fc');
-        titleGrad.addColorStop(1, '#a7f3d0');
-
-        const twinkleGlow = 0.55 + 0.45 * Math.sin(t * 3.4);
-        ctx.shadowColor = `rgba(110, 231, 183, ${(0.45 + twinkleGlow * 0.35).toFixed(2)})`;
-        ctx.shadowBlur = 18 + twinkleGlow * 8;
-        ctx.fillStyle = titleGrad;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#a7f3d0';
         ctx.fillText(titleText, centerX, baseTopY);
 
-        // Line 2: Oksana Akimova’s Team right below РАКЕТЫ
+        // Static Line 2: Oksana Akimova’s Team right below РАКЕТЫ (no gradient sweep or glow pulse)
         const subY = baseTopY + titleFontSize * 0.96;
         const subFontSize = Math.max(13, Math.min(18, Math.round(w * 0.041)));
         ctx.font = `700 ${subFontSize}px -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif`;
         const subText = 'Oksana Akimova’s Team';
         const subHalfW = Math.max(88, ctx.measureText(subText).width * 0.54);
 
-        const subShimmer = ((t * 0.52 + 0.35) % 1);
-        const subGrad = ctx.createLinearGradient(centerX - subHalfW, subY, centerX + subHalfW, subY);
-        subGrad.addColorStop(0, '#bae6fd');
-        subGrad.addColorStop(Math.max(0.05, Math.min(0.95, subShimmer - 0.14)), '#a7f3d0');
-        subGrad.addColorStop(Math.max(0.1, Math.min(0.9, subShimmer)), '#fde68a');
-        subGrad.addColorStop(Math.max(0.15, Math.min(0.95, subShimmer + 0.14)), '#6ee7b7');
-        subGrad.addColorStop(1, '#bae6fd');
-
-        ctx.shadowColor = `rgba(253, 230, 138, ${(0.35 + 0.3 * Math.sin(t * 2.8 + 1.1)).toFixed(2)})`;
-        ctx.shadowBlur = 13;
-        ctx.fillStyle = subGrad;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = '#e2f8ee';
         ctx.fillText(subText, centerX, subY);
 
-        // Twinkling stars & glints sparkling across both lines
+        // Twinkling star glints sparkling around the text
         const blockMidY = (baseTopY + subY) * 0.5;
         const spanX = Math.max(titleHalfW, subHalfW) + 18;
         const spanY = Math.max(24, (subY - baseTopY) * 0.85 + 14);
@@ -5507,42 +5592,65 @@
       const validIds = new Set(ADMIN_PERMISSION_OPTIONS.map(o => o.id));
       const cleanIds = Array.from(new Set(checkedIds.filter(id => validIds.has(id))));
 
-      const key = normalizePartnerPermKey_(partnerName);
-      const map = loadPartnerPermissionsMap();
-      if (cleanIds.length > 0) {
-        map[key] = cleanIds;
-      } else {
-        delete map[key];
-      }
-      savePartnerPermissionsMap(map);
+      const permLabels = cleanIds.map(id => {
+        const found = ADMIN_PERMISSION_OPTIONS.find(o => o.id === id);
+        return found ? found.label : id;
+      });
 
-      if (state.data) {
-        if (!state.data.partnerPermissions || typeof state.data.partnerPermissions !== 'object') {
-          state.data.partnerPermissions = {};
-        }
-        if (cleanIds.length > 0) {
-          state.data.partnerPermissions[key] = cleanIds;
-        } else {
-          delete state.data.partnerPermissions[key];
-        }
-      }
+      const summaryHtml = cleanIds.length > 0
+        ? `Передать партнёру <strong>${escapeHtml(partnerName)}</strong> выбранные права администратора:<br>• <strong>${permLabels.map(l => escapeHtml(l)).join('</strong><br>• <strong>')}</strong>`
+        : `Снять все права администратора с партнёра <strong>${escapeHtml(partnerName)}</strong>?`;
 
-      try {
-        if (state.apiUrl) {
-          await callAdminAction('admin_set_partner_permissions', {
-            name: partnerName,
-            permissions: cleanIds
-          });
-        }
-      } catch (e) {}
+      openAdminConfirm({
+        title: '🚨 Подтверди передачу прав администратора',
+        text: summaryHtml,
+        confirmLabel: cleanIds.length > 0 ? '🚨 Передать права' : '🔒 Снять права',
+        danger: true,
+        onConfirm: async () => {
+          const btn = document.getElementById('adminSavePartnerPermsBtn');
+          if (btn) btn.disabled = true;
+          try {
+            const key = normalizePartnerPermKey_(partnerName);
+            const map = loadPartnerPermissionsMap();
+            if (cleanIds.length > 0) {
+              map[key] = cleanIds;
+            } else {
+              delete map[key];
+            }
+            savePartnerPermissionsMap(map);
 
-      renderAdminPartnerPermissionsUi(partnerName);
-      syncAdminVisibility();
-      if (cleanIds.length > 0) {
-        showToast(`🛡️ Права обновлены для ${partnerName} (${cleanIds.length} шт.)`);
-      } else {
-        showToast(`🔒 Права администратора сняты с ${partnerName}`);
-      }
+            if (state.data) {
+              if (!state.data.partnerPermissions || typeof state.data.partnerPermissions !== 'object') {
+                state.data.partnerPermissions = {};
+              }
+              if (cleanIds.length > 0) {
+                state.data.partnerPermissions[key] = cleanIds;
+              } else {
+                delete state.data.partnerPermissions[key];
+              }
+            }
+
+            try {
+              if (state.apiUrl) {
+                await callAdminAction('admin_set_partner_permissions', {
+                  name: partnerName,
+                  permissions: cleanIds
+                });
+              }
+            } catch (e) {}
+
+            renderAdminPartnerPermissionsUi(partnerName);
+            syncAdminVisibility();
+            if (cleanIds.length > 0) {
+              showToast(`🚨 Права переданы: ${partnerName} (${cleanIds.length} шт.)`);
+            } else {
+              showToast(`🔒 Права администратора сняты с ${partnerName}`);
+            }
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        }
+      });
     }
 
     function applyAdminSectionPermissionsToCards() {
@@ -7738,8 +7846,42 @@
     startWheelCanvasLoop();
 
     renderAdminBossManager();
+    // ==================== АВТОСИНХРОНИЗАЦИЯ КАЖДЫЕ 10 МИНУТ ====================
+    const AUTO_SYNC_INTERVAL_MS = 10 * 60 * 1000;
+    let autoSyncTimerId = null;
+
+    function runAutoSyncTick() {
+      if (document.hidden) return;
+      if (typeof wheelState !== 'undefined' && wheelState && wheelState.spinning) return;
+      const confirmModal = document.getElementById('confirmReportModal');
+      const adminConfirmModal = document.getElementById('adminConfirmModal');
+      const settingsModal = document.getElementById('settingsModal');
+      if (
+        (confirmModal && confirmModal.classList.contains('open')) ||
+        (adminConfirmModal && adminConfirmModal.classList.contains('open')) ||
+        (settingsModal && settingsModal.classList.contains('open'))
+      ) {
+        return;
+      }
+      loadData(false);
+    }
+
+    function startAutoSyncEvery10Minutes() {
+      if (autoSyncTimerId) {
+        clearInterval(autoSyncTimerId);
+      }
+      autoSyncTimerId = setInterval(runAutoSyncTick, AUTO_SYNC_INTERVAL_MS);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.data) {
+        runAutoSyncTick();
+      }
+    });
+
     renderTasks();
     loadData(false);
+    startAutoSyncEvery10Minutes();
   </script>
 
   <!-- ЭКРАН ШЕРИНГА КАРТИНКИ -->
