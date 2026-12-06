@@ -3579,7 +3579,7 @@
 
         <div id="adminPartnerPhotoSection" style="margin-top:14px;">
           <div class="boss-section-label">
-            <span>🖼️ Фото в приложении (для всех, у кого нет фото в Telegram — сам; у кого есть — только админ)</span>
+            <span>🖼️ Фото партнёра в приложении (управление администратором для любого участника)</span>
           </div>
           <div id="adminPartnerPhotoStatus" class="admin-note" style="margin-bottom:8px;">—</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -9277,7 +9277,8 @@
       const cacheKey = `rakety_tg_photo_synced_${target.name.toLowerCase()}`;
       const lastSyncedUrl = localStorage.getItem(cacheKey) || '';
 
-      if (!existingAppPhoto || existingAppPhoto.startsWith('http')) {
+      const isAdminUploadedDataPhoto = Boolean(existingAppPhoto && existingAppPhoto.startsWith('data:image/'));
+      if (!isAdminUploadedDataPhoto && (!existingAppPhoto || existingAppPhoto.startsWith('http'))) {
         if (existingAppPhoto !== resolvedPhoto) {
           setPartnerAppPhotoSrc(target.name, resolvedPhoto);
         }
@@ -9464,20 +9465,19 @@
       }
       secEl.style.display = 'block';
 
-      const hasTg = hasTelegramPhoto_(partner);
       const appPhoto = getPartnerAppPhotoSrc(partner);
+      const hasCustomPhoto = Boolean(appPhoto && appPhoto.startsWith('data:image/'));
 
-      if (pickBtn) pickBtn.disabled = false;
-      if (statusEl) {
-        if (hasTg) {
-          statusEl.innerHTML = 'У участника <strong>есть фото в Telegram</strong> — задать или изменить фото в приложении может <strong>только администратор</strong>.';
-        } else {
-          statusEl.innerHTML = appPhoto
-            ? 'Установлено фото <strong>только в приложении</strong> (не передаётся в Telegram).'
-            : 'Фото в Telegram не установлено. Можно задать фото <strong>только для приложения</strong>.';
-        }
+      if (pickBtn) {
+        pickBtn.disabled = false;
+        pickBtn.textContent = hasCustomPhoto ? '📷 Заменить фото партнёра' : '📷 Установить фото партнёру';
       }
-      if (clearBtn) clearBtn.style.display = appPhoto ? 'inline-block' : 'none';
+      if (statusEl) {
+        statusEl.innerHTML = hasCustomPhoto
+          ? `Для участника <strong>${escapeHtml(partner.name)}</strong> задано фото администратором в приложении.`
+          : `Вы можете загрузить или заменить фото в приложении для участника <strong>${escapeHtml(partner.name)}</strong>.`;
+      }
+      if (clearBtn) clearBtn.style.display = hasCustomPhoto ? 'inline-block' : 'none';
     }
 
     function triggerAdminPartnerPhotoUpload() {
@@ -12428,21 +12428,26 @@
       });
     }
 
+    function isPartnerAuthorizedForRankCalc_(partner) {
+      if (!partner) return false;
+      const boundTg = getBoundTg(partner);
+      if (!boundTg) return false;
+
+      const actor = getCurrentTgActor();
+      return Boolean(
+        (actor.username && boundTg === actor.username) ||
+        (actor.id && boundTg === actor.id)
+      );
+    }
+
     function syncRankCalculatorUi(partner) {
       const sectionEl = document.getElementById('rankCalculatorSection');
       if (!sectionEl) return;
 
-      const myName = getMyParticipantName();
-      const actor = getCurrentTgActor();
-      const bound = getBoundTg(partner);
-      const isMyOwnProfile = Boolean(partner) && (
-        (Boolean(myName) && partner.name === myName) ||
-        (Boolean(bound) && ((actor.username && bound === actor.username) || (actor.id && bound === actor.id))) ||
-        (!myName && !bound && state.selectedPartner === partner.name)
-      );
-
-      if (!isMyOwnProfile) {
+      const isAuthorized = isPartnerAuthorizedForRankCalc_(partner);
+      if (!isAuthorized) {
         sectionEl.style.display = 'none';
+        sectionEl.classList.remove('is-expanded');
         return;
       }
 
@@ -12721,6 +12726,16 @@
     }
 
     function openRankCalculationModal() {
+      const profName = document.getElementById('profileSelect') ? document.getElementById('profileSelect').value : '';
+      const profObj = (state.data && Array.isArray(state.data.participants))
+        ? state.data.participants.find(x => x.name === profName)
+        : null;
+      if (!isPartnerAuthorizedForRankCalc_(profObj)) {
+        showToast('🔒 Расчёт ранга доступен только при привязанном к профилю Telegram');
+        if (profObj) syncRankCalculatorUi(profObj);
+        return;
+      }
+
       const plan = computeRankPlanDetails();
       if (plan.error) {
         showToast('⚠️ ' + plan.error);
