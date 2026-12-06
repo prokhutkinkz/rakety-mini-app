@@ -1187,6 +1187,131 @@
     }
 
 
+
+    .rank-calc-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .rank-calc-header {
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0;
+    }
+
+    .rank-calc-card.is-expanded .rank-calc-header {
+      margin-bottom: 12px;
+    }
+
+    .rank-calc-body {
+      display: none;
+    }
+
+    .rank-calc-card.is-expanded .rank-calc-body {
+      display: block;
+    }
+
+    .rank-calc-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid rgba(22, 163, 74, 0.24);
+      background: #f3faf6;
+      color: #15803d;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.14s ease;
+    }
+
+    .rank-calc-card.is-expanded .rank-calc-toggle {
+      background: #dcfce7;
+      transform: rotate(180deg);
+    }
+
+    .rank-calc-desc {
+      background: #f2faf5;
+      border: 1px solid rgba(22, 163, 74, 0.14);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .rank-select-colored {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(15, 23, 42, 0.16);
+      font-size: 14px;
+      font-weight: 800;
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .rank-info-pill-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .rank-conversion-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .rank-conv-item {
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rank-conv-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f291e;
+      flex: 1;
+    }
+
+    .rank-conv-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .rank-conv-input {
+      width: 96px !important;
+      padding: 9px 10px !important;
+      text-align: center;
+      font-weight: 800 !important;
+      font-size: 14px !important;
+      border-radius: 12px !important;
+      background: #ffffff !important;
+      flex-shrink: 0;
+    }
+
     .profile-header-row {
       display: flex;
       align-items: center;
@@ -2743,6 +2868,61 @@
       <div class="card-title">📅 История по месяцам</div>
       <div id="profileSeasonHistory"></div>
     </div>
+
+    <div class="rank-calc-card" id="rankCalculatorSection" style="display:none;">
+      <div class="card-title rank-calc-header" onclick="toggleRankCalculatorSection()">
+        <span>📐 Расчёт ранга</span>
+        <span class="rank-calc-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="rank-calc-body">
+        <div class="rank-calc-desc">
+          С помощью этой функции ты можешь установить свой начальный ранг и желаемый ранг, указать примерную конверсию в день и посмотреть расчёт нужных действий и доход по рангам.
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label for="calcCurrentRankSelect">1. Текущий ранг</label>
+          <select id="calcCurrentRankSelect" class="rank-select-colored" onchange="onCalcCurrentRankChange()"></select>
+          <div id="calcCurrentRankMeta" class="rank-info-pill-box"></div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label for="calcDesiredRankSelect">2. Желаемый ранг (только выше текущего)</label>
+          <select id="calcDesiredRankSelect" class="rank-select-colored" onchange="onCalcDesiredRankChange()"></select>
+          <div id="calcDesiredRankMeta" class="rank-info-pill-box"></div>
+        </div>
+
+        <div class="boss-section-label" style="margin-top:12px;">
+          <span>3. Примерная конверсия в день</span>
+        </div>
+        <div class="rank-conversion-grid">
+          <div class="rank-conv-item">
+            <div>
+              <div class="rank-conv-label">Отвечают из тех, кому пишете за день</div>
+              <div class="rank-conv-sub">Примерное число ответивших в день</div>
+            </div>
+            <input type="text" id="calcRepliesPerDay" class="rank-conv-input" value="15" oninput="onCalcConversionInput()" />
+          </div>
+          <div class="rank-conv-item">
+            <div>
+              <div class="rank-conv-label">Соглашаются на встречу</div>
+              <div class="rank-conv-sub">Из числа ответивших в день</div>
+            </div>
+            <input type="text" id="calcMeetingsPerDay" class="rank-conv-input" value="5" oninput="onCalcConversionInput()" />
+          </div>
+          <div class="rank-conv-item">
+            <div>
+              <div class="rank-conv-label">Регистрируются</div>
+              <div class="rank-conv-sub">Из числа проведённых встреч в день</div>
+            </div>
+            <input type="text" id="calcRegsPerDay" class="rank-conv-input" value="1" oninput="onCalcConversionInput()" />
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="openRankPlanModalBtn" onclick="openRankCalculationModal()">
+          📊 Рассчитать ежедневный план действий
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ЭКРАН 4: СТАТИСТИКА -->
@@ -3086,6 +3266,25 @@
       <div style="display:flex; gap:8px;">
         <button class="secondary-btn" style="flex:1;" onclick="closeAdminConfirm()">Отмена</button>
         <button class="primary-btn" style="flex:1; margin-top:0;" id="adminConfirmOkBtn" onclick="executeAdminConfirm()">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО РАСЧЁТА РАНГА И ТАБЛИЦЫ РАНГОВ -->
+  <div class="modal-backdrop" id="rankCalcModal" onclick="onRankModalBackdropClick(event)">
+    <div class="modal" style="max-width:460px;max-height:88vh;overflow-y:auto;">
+      <div class="card-title">
+        <span id="rankCalcModalTitle">📊 Ежедневный план к рангу</span>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="closeRankCalculationModal()">✕</button>
+      </div>
+      <div id="rankCalcModalContent"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="primary-btn" style="margin-top:0;flex:2;" onclick="shareAndSaveRankCalculationImage()">
+          📤 Поделиться / Сохранить
+        </button>
+        <button type="button" class="secondary-btn" style="flex:1;" onclick="closeRankCalculationModal()">
+          Закрыть
+        </button>
       </div>
     </div>
   </div>
@@ -3852,6 +4051,7 @@
 
       renderProfileAvatarUi(p);
       renderProfileRoleBadge(p);
+      syncRankCalculatorUi(p);
       renderProfilePartnerDm(p);
 
       document.getElementById('profileKpis').innerHTML = `
@@ -7860,6 +8060,514 @@
         runAutoSyncTick();
       }
     });
+
+
+    // ==================== РАСЧЁТ РАНГА В ЛИЧНОМ КАБИНЕТЕ ====================
+    const CAREER_RANKS = [
+      { id: 'silver', name: 'Silver', teamPerLeg: 3, dailyIncome: '$4', monthlyIncome: '$120', bg: '#f5e6cc', fg: '#7c4a03', border: '#e2c28d' },
+      { id: 'gold', name: 'Gold', teamPerLeg: 12, dailyIncome: '$10', monthlyIncome: '$300', bg: '#fef3c7', fg: '#92400e', border: '#fcd34d' },
+      { id: 'platinum', name: 'Platinum', teamPerLeg: 30, dailyIncome: '$15', monthlyIncome: '$450', bg: '#fde8cf', fg: '#7c2d12', border: '#fdba74' },
+      { id: 'titanium', name: 'Titanium', teamPerLeg: 30, dailyIncome: '$25', monthlyIncome: '$750', bg: '#fef0c7', fg: '#78350f', border: '#f59e0b' },
+      { id: 'jade', name: 'Jade', teamPerLeg: 59, dailyIncome: '$40', monthlyIncome: '$1,200', bg: '#d1fae5', fg: '#065f46', border: '#34d399' },
+      { id: 'pearl', name: 'Pearl', teamPerLeg: 125, dailyIncome: '$80', monthlyIncome: '$2,400', bg: '#dcfce7', fg: '#166534', border: '#4ade80' },
+      { id: 'emerald', name: 'Emerald', teamPerLeg: 250, dailyIncome: '$150', monthlyIncome: '$4,500', bg: '#bbf7d0', fg: '#14532d', border: '#22c55e' },
+      { id: 'ruby', name: 'Ruby', teamPerLeg: 500, dailyIncome: '$300', monthlyIncome: '$9,000', bg: '#d8f3dc', fg: '#1b4332', border: '#40916c' },
+      { id: 'sapphire', name: 'Sapphire', teamPerLeg: 834, dailyIncome: '$500', monthlyIncome: '$15,000', bg: '#c7f9cc', fg: '#0f5132', border: '#2ec4b6' },
+      { id: 'diamond', name: 'Diamond', teamPerLeg: 1250, dailyIncome: '$750', monthlyIncome: '$22,500', bg: '#e0f2fe', fg: '#075985', border: '#38bdf8' },
+      { id: 'double_diamond', name: 'Double Diamond', teamPerLeg: 1667, dailyIncome: '$1,000', monthlyIncome: '$30,000', bg: '#bae6fd', fg: '#0369a1', border: '#0ea5e9' },
+      { id: 'triple_diamond', name: 'Triple Diamond', teamPerLeg: 2500, dailyIncome: '$1,500', monthlyIncome: '$45,000', bg: '#dbeafe', fg: '#1e40af', border: '#60a5fa' },
+      { id: 'blue_diamond', name: 'Blue Diamond', teamPerLeg: 5000, dailyIncome: '$2,000', monthlyIncome: '$60,000', bg: '#bfdbfe', fg: '#1d4ed8', border: '#3b82f6' },
+      { id: 'black_diamond', name: 'Black Diamond', teamPerLeg: 10000, dailyIncome: '$3,000', monthlyIncome: '$90,000', bg: '#e2e8f0', fg: '#0f172a', border: '#64748b' },
+      { id: 'royal', name: 'Royal', teamPerLeg: 16667, dailyIncome: '$4,000', monthlyIncome: '$120,000', bg: '#ede9fe', fg: '#5b21b6', border: '#a78bfa' },
+      { id: 'double_royal', name: 'Double Royal', teamPerLeg: 25000, dailyIncome: '$5,000', monthlyIncome: '$150,000', bg: '#f3e8ff', fg: '#6b21a8', border: '#c084fc' },
+      { id: 'triple_royal', name: 'Triple Royal', teamPerLeg: 33334, dailyIncome: '$7,500', monthlyIncome: '$225,000', bg: '#fae8ff', fg: '#86198f', border: '#e879f9' },
+      { id: 'blue_royal', name: 'Blue Royal', teamPerLeg: 41667, dailyIncome: '$10,000', monthlyIncome: '$300,000', bg: '#e0e7ff', fg: '#3730a3', border: '#818cf8' },
+      { id: 'black_royal', name: 'Black Royal', teamPerLeg: 58334, dailyIncome: '$15,000', monthlyIncome: '$450,000', bg: '#f1f5f9', fg: '#1e293b', border: '#475569' }
+    ];
+
+    const RANK_CALC_STATE_KEY = 'rakety_rank_calc_v1';
+    const RANK_CALC_EXPANDED_KEY = 'rakety_rank_calc_expanded_v1';
+
+    function loadRankCalcState() {
+      const defaults = {
+        currentRankId: 'silver',
+        desiredRankId: 'jade',
+        repliesPerDay: 15,
+        meetingsPerDay: 5,
+        regsPerDay: 1
+      };
+      try {
+        const raw = localStorage.getItem(RANK_CALC_STATE_KEY);
+        if (!raw) return defaults;
+        const p = JSON.parse(raw);
+        if (!p || typeof p !== 'object') return defaults;
+        const curExists = CAREER_RANKS.some(r => r.id === p.currentRankId);
+        const curId = curExists ? p.currentRankId : defaults.currentRankId;
+        const curIdx = CAREER_RANKS.findIndex(r => r.id === curId);
+        const higherRanks = CAREER_RANKS.slice(curIdx + 1);
+        const desExists = higherRanks.some(r => r.id === p.desiredRankId);
+        const desId = desExists ? p.desiredRankId : (higherRanks[0] ? higherRanks[0].id : '');
+        const rep = Math.max(0.1, Number(String(p.repliesPerDay ?? defaults.repliesPerDay).replace(',', '.')) || defaults.repliesPerDay);
+        const meet = Math.max(0.1, Number(String(p.meetingsPerDay ?? defaults.meetingsPerDay).replace(',', '.')) || defaults.meetingsPerDay);
+        const reg = Math.max(0.1, Number(String(p.regsPerDay ?? defaults.regsPerDay).replace(',', '.')) || defaults.regsPerDay);
+        return {
+          currentRankId: curId,
+          desiredRankId: desId,
+          repliesPerDay: rep,
+          meetingsPerDay: meet,
+          regsPerDay: reg
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveRankCalcState(obj) {
+      try {
+        localStorage.setItem(RANK_CALC_STATE_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    function toggleRankCalculatorSection() {
+      const card = document.getElementById('rankCalculatorSection');
+      if (!card) return;
+      const expanded = !card.classList.contains('is-expanded');
+      card.classList.toggle('is-expanded', expanded);
+      try {
+        sessionStorage.setItem(RANK_CALC_EXPANDED_KEY, expanded ? '1' : '0');
+      } catch (e) {}
+    }
+
+    function applyRankSelectColor(selectEl, rankObj) {
+      if (!selectEl) return;
+      if (!rankObj) {
+        selectEl.style.background = '#f3faf6';
+        selectEl.style.color = '#0f291e';
+        selectEl.style.borderColor = 'rgba(22, 163, 74, 0.22)';
+        return;
+      }
+      selectEl.style.background = rankObj.bg;
+      selectEl.style.color = rankObj.fg;
+      selectEl.style.borderColor = rankObj.border;
+    }
+
+    function renderRankMetaBox(boxEl, rankObj, roleLabel) {
+      if (!boxEl) return;
+      if (!rankObj) {
+        boxEl.style.display = 'none';
+        boxEl.innerHTML = '';
+        return;
+      }
+      boxEl.style.display = 'block';
+      boxEl.style.background = rankObj.bg;
+      boxEl.style.color = rankObj.fg;
+      boxEl.style.borderColor = rankObj.border;
+      boxEl.innerHTML = `
+        <div style="font-weight:800;">${escapeHtml(roleLabel)}: ${escapeHtml(rankObj.name)}</div>
+        <div style="margin-top:3px;">
+          Пассивная прибыль за месяц: <strong>${escapeHtml(rankObj.monthlyIncome)}</strong> (в день: <strong>${escapeHtml(rankObj.dailyIncome)}</strong>)
+        </div>
+        <div style="margin-top:2px;font-size:11px;opacity:0.92;">
+          В двух плечах: <strong>${rankObj.teamPerLeg}</strong> человек от тебя + <strong>столько же (${rankObj.teamPerLeg}) от наставника</strong> (можно поставить своих людей)
+        </div>
+      `;
+    }
+
+    function syncRankCalculatorUi(partner) {
+      const sectionEl = document.getElementById('rankCalculatorSection');
+      if (!sectionEl) return;
+
+      const myName = getMyParticipantName();
+      const actor = getCurrentTgActor();
+      const bound = getBoundTg(partner);
+      const isMyOwnProfile = Boolean(partner) && (
+        (Boolean(myName) && partner.name === myName) ||
+        (Boolean(bound) && ((actor.username && bound === actor.username) || (actor.id && bound === actor.id))) ||
+        (!myName && !bound && state.selectedPartner === partner.name)
+      );
+
+      if (!isMyOwnProfile) {
+        sectionEl.style.display = 'none';
+        return;
+      }
+
+      sectionEl.style.display = 'block';
+      try {
+        if (sessionStorage.getItem(RANK_CALC_EXPANDED_KEY) === '1') {
+          sectionEl.classList.add('is-expanded');
+        }
+      } catch (e) {}
+
+      const calcState = loadRankCalcState();
+      const curSel = document.getElementById('calcCurrentRankSelect');
+      const desSel = document.getElementById('calcDesiredRankSelect');
+      const repInp = document.getElementById('calcRepliesPerDay');
+      const meetInp = document.getElementById('calcMeetingsPerDay');
+      const regInp = document.getElementById('calcRegsPerDay');
+
+      if (!curSel || !desSel) return;
+
+      curSel.innerHTML = CAREER_RANKS.map(r => (
+        `<option value="${escapeHtml(r.id)}" style="background:${r.bg};color:${r.fg};font-weight:800;">${escapeHtml(r.name)} (${escapeHtml(r.monthlyIncome)}/мес)</option>`
+      )).join('');
+      curSel.value = calcState.currentRankId;
+
+      const curIdx = CAREER_RANKS.findIndex(r => r.id === calcState.currentRankId);
+      const allowedDesired = CAREER_RANKS.slice(Math.max(0, curIdx + 1));
+
+      if (allowedDesired.length > 0) {
+        desSel.disabled = false;
+        desSel.innerHTML = allowedDesired.map(r => (
+          `<option value="${escapeHtml(r.id)}" style="background:${r.bg};color:${r.fg};font-weight:800;">${escapeHtml(r.name)} (${escapeHtml(r.monthlyIncome)}/мес)</option>`
+        )).join('');
+        const nextDes = allowedDesired.some(r => r.id === calcState.desiredRankId)
+          ? calcState.desiredRankId
+          : allowedDesired[0].id;
+        desSel.value = nextDes;
+        calcState.desiredRankId = nextDes;
+      } else {
+        desSel.disabled = true;
+        desSel.innerHTML = `<option value="">— Высший ранг достигнут —</option>`;
+        calcState.desiredRankId = '';
+      }
+
+      if (repInp && document.activeElement !== repInp) repInp.value = String(calcState.repliesPerDay);
+      if (meetInp && document.activeElement !== meetInp) meetInp.value = String(calcState.meetingsPerDay);
+      if (regInp && document.activeElement !== regInp) regInp.value = String(calcState.regsPerDay);
+
+      saveRankCalcState(calcState);
+
+      const curObj = CAREER_RANKS.find(r => r.id === calcState.currentRankId) || CAREER_RANKS[0];
+      const desObj = CAREER_RANKS.find(r => r.id === calcState.desiredRankId) || null;
+
+      applyRankSelectColor(curSel, curObj);
+      applyRankSelectColor(desSel, desObj);
+      renderRankMetaBox(document.getElementById('calcCurrentRankMeta'), curObj, 'Текущий ранг');
+      renderRankMetaBox(document.getElementById('calcDesiredRankMeta'), desObj, 'Желаемый ранг');
+    }
+
+    function onCalcCurrentRankChange() {
+      const curSel = document.getElementById('calcCurrentRankSelect');
+      if (!curSel) return;
+      const calcState = loadRankCalcState();
+      calcState.currentRankId = curSel.value;
+      const curIdx = CAREER_RANKS.findIndex(r => r.id === calcState.currentRankId);
+      const higher = CAREER_RANKS.slice(Math.max(0, curIdx + 1));
+      calcState.desiredRankId = higher.length > 0 ? higher[0].id : '';
+      saveRankCalcState(calcState);
+      syncRankCalculatorUi(getCurrentProfileParticipant());
+    }
+
+    function onCalcDesiredRankChange() {
+      const desSel = document.getElementById('calcDesiredRankSelect');
+      if (!desSel) return;
+      const calcState = loadRankCalcState();
+      calcState.desiredRankId = desSel.value;
+      saveRankCalcState(calcState);
+      syncRankCalculatorUi(getCurrentProfileParticipant());
+    }
+
+    function onCalcConversionInput() {
+      const repInp = document.getElementById('calcRepliesPerDay');
+      const meetInp = document.getElementById('calcMeetingsPerDay');
+      const regInp = document.getElementById('calcRegsPerDay');
+      const calcState = loadRankCalcState();
+
+      const rep = Number(String(repInp ? repInp.value : '').replace(',', '.').trim());
+      const meet = Number(String(meetInp ? meetInp.value : '').replace(',', '.').trim());
+      const reg = Number(String(regInp ? regInp.value : '').replace(',', '.').trim());
+
+      if (!isNaN(rep) && rep > 0) calcState.repliesPerDay = rep;
+      if (!isNaN(meet) && meet > 0) calcState.meetingsPerDay = meet;
+      if (!isNaN(reg) && reg > 0) calcState.regsPerDay = reg;
+      saveRankCalcState(calcState);
+    }
+
+    function getCurrentProfileParticipant() {
+      if (!state.data || !Array.isArray(state.data.participants)) return null;
+      const profSel = document.getElementById('profileSelect');
+      const val = profSel ? profSel.value : state.selectedPartner;
+      return state.data.participants.find(x => x.name === val) || null;
+    }
+
+    function computeRankPlanDetails() {
+      const calcState = loadRankCalcState();
+      const curObj = CAREER_RANKS.find(r => r.id === calcState.currentRankId) || CAREER_RANKS[0];
+      const desObj = CAREER_RANKS.find(r => r.id === calcState.desiredRankId) || null;
+
+      if (!desObj) {
+        return { error: 'Выбери желаемый ранг выше текущего.' };
+      }
+
+      const replies = Math.max(0.1, Number(calcState.repliesPerDay) || 15);
+      const meetings = Math.max(0.1, Number(calcState.meetingsPerDay) || 5);
+      const regs = Math.max(0.1, Number(calcState.regsPerDay) || 1);
+
+      // Your personal leg target people needed to reach desired rank
+      const myTargetPeople = Number(desObj.teamPerLeg) || 0;
+      const myCurrentPeople = Number(curObj.teamPerLeg) || 0;
+      const additionalPeopleNeeded = Math.max(1, myTargetPeople - myCurrentPeople);
+
+      // Conversion ratios based on user's daily approximate inputs
+      // Example: 15 replies -> 5 meetings -> 1 reg:
+      // To get 1 reg per day: need `meetings` meetings per day, `replies` replies per day.
+      // If outreach is ~3x replies (or proportional to replies/meetings/regs):
+      const regPerMeetingRatio = Math.min(1, regs / meetings);
+      const meetingPerReplyRatio = Math.min(1, meetings / replies);
+
+      // Assume a 30-day sprint or ~10-day / 30-day horizon; show daily actions to hit the target in 30 days
+      // and per 1 new registration per day:
+      const targetDays = 30;
+      const dailyRegistrationsNeeded = Math.max(0.2, Number((additionalPeopleNeeded / targetDays).toFixed(1)));
+      const dailyMeetingsNeeded = Math.max(0.5, Number((dailyRegistrationsNeeded / Math.max(0.05, regPerMeetingRatio)).toFixed(1)));
+      const dailyRepliesNeeded = Math.max(1, Number((dailyMeetingsNeeded / Math.max(0.05, meetingPerReplyRatio)).toFixed(1)));
+      const dailyOutreachNeeded = Math.max(Math.ceil(dailyRepliesNeeded * 2.5), Math.round(dailyRepliesNeeded * 3));
+
+      return {
+        curObj,
+        desObj,
+        replies,
+        meetings,
+        regs,
+        myTargetPeople,
+        additionalPeopleNeeded,
+        targetDays,
+        dailyOutreachNeeded,
+        dailyRepliesNeeded,
+        dailyMeetingsNeeded,
+        dailyRegistrationsNeeded
+      };
+    }
+
+    function openRankCalculationModal() {
+      const plan = computeRankPlanDetails();
+      if (plan.error) {
+        showToast('⚠️ ' + plan.error);
+        return;
+      }
+
+      const titleEl = document.getElementById('rankCalcModalTitle');
+      const contentEl = document.getElementById('rankCalcModalContent');
+      if (titleEl) {
+        titleEl.textContent = `📊 ${plan.curObj.name} → ${plan.desObj.name}`;
+      }
+
+      const tableRowsHtml = CAREER_RANKS.map(r => {
+        const isCur = r.id === plan.curObj.id;
+        const isDes = r.id === plan.desObj.id;
+        const rowHighlight = isDes
+          ? 'outline:2px solid #16a34a;'
+          : (isCur ? 'outline:1.5px dashed rgba(15,23,42,0.45);' : '');
+        return `
+          <tr style="background:${r.bg};color:${r.fg};${rowHighlight}">
+            <td style="padding:7px 8px;font-weight:800;border-bottom:1px solid rgba(0,0,0,0.08);">${escapeHtml(r.name)}</td>
+            <td style="padding:7px 8px;font-weight:800;text-align:center;border-bottom:1px solid rgba(0,0,0,0.08);">${r.teamPerLeg}</td>
+            <td style="padding:7px 8px;font-weight:800;text-align:right;border-bottom:1px solid rgba(0,0,0,0.08);">${escapeHtml(r.monthlyIncome)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      if (contentEl) {
+        contentEl.innerHTML = `
+          <div style="background:${plan.desObj.bg};color:${plan.desObj.fg};border:1.5px solid ${plan.desObj.border};border-radius:16px;padding:12px 14px;margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:800;">
+              Цель: ранг ${escapeHtml(plan.desObj.name)} · Пассивная прибыль за месяц: ${escapeHtml(plan.desObj.monthlyIncome)}
+            </div>
+            <div style="font-size:12px;margin-top:4px;line-height:1.4;">
+              Нужно в твоём плече: <strong>${plan.myTargetPeople}</strong> чел. (прирост: <strong>+${plan.additionalPeopleNeeded}</strong> чел. за ${plan.targetDays} дн.) — <strong>обязательно столько же людей (${plan.myTargetPeople}) должно быть от наставника</strong> (можешь поставить своих людей).
+            </div>
+          </div>
+
+          <div class="admin-note" style="margin-bottom:10px;">
+            <div style="font-weight:800;color:#0f291e;margin-bottom:6px;">⚡ Ежедневные действия (примерный расчёт):</div>
+            <div>• Новых касаний / сообщений в день: <strong>~${plan.dailyOutreachNeeded}</strong></div>
+            <div>• Отвечают в день: <strong>~${plan.dailyRepliesNeeded}</strong></div>
+            <div>• Соглашаются на встречу в день: <strong>~${plan.dailyMeetingsNeeded}</strong></div>
+            <div>• Регистраций в день: <strong>~${plan.dailyRegistrationsNeeded}</strong></div>
+          </div>
+
+          <div class="boss-section-label">
+            <span>Таблица рангов (два плеча и доход/мес)</span>
+          </div>
+          <div style="overflow-x:auto;border-radius:14px;border:1px solid rgba(22,163,74,0.18);">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="background:#0f291e;color:#ffffff;">
+                  <th style="padding:8px;text-align:left;">Ранг</th>
+                  <th style="padding:8px;text-align:center;">Людей (твоё плечо)*</th>
+                  <th style="padding:8px;text-align:right;">Пассив/мес</th>
+                </tr>
+              </thead>
+              <tbody>${tableRowsHtml}</tbody>
+            </table>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.35;">
+            * Указано число людей в твоём плече; в другом плече должно быть столько же людей от наставника (можно поставить своих людей).
+          </div>
+        `;
+      }
+
+      const modal = document.getElementById('rankCalcModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeRankCalculationModal() {
+      const modal = document.getElementById('rankCalcModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function onRankModalBackdropClick(event) {
+      if (event && event.target && event.target.id === 'rankCalcModal') {
+        closeRankCalculationModal();
+      }
+    }
+
+    async function shareAndSaveRankCalculationImage() {
+      const plan = computeRankPlanDetails();
+      if (plan.error) {
+        showToast('⚠️ ' + plan.error);
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = 720;
+      const h = 460;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, '#0f291e');
+      bgGrad.addColorStop(0.55, '#15803d');
+      bgGrad.addColorStop(1, '#16a34a');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      roundRectPath(ctx, 20, 20, w - 40, h - 40, 24);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText(`📐 РАСЧЁТ РАНГА · ${plan.curObj.name} → ${plan.desObj.name}`, 42, 62);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '800 16px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText(`Пассив/мес: ${plan.desObj.monthlyIncome}`, w - 42, 60);
+
+      // Left box: daily actions
+      roundRectPath(ctx, 40, 88, 305, 295, 18);
+      ctx.fillStyle = 'rgba(15, 41, 30, 0.52)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(167, 243, 208, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText('ПЛАН ДЕЙСТВИЙ В ДЕНЬ', 58, 120);
+
+      const lines = [
+        `• Касаний в день: ~${plan.dailyOutreachNeeded}`,
+        `• Отвечают в день: ~${plan.dailyRepliesNeeded}`,
+        `• На встречу в день: ~${plan.dailyMeetingsNeeded}`,
+        `• Регистраций в день: ~${plan.dailyRegistrationsNeeded}`,
+        `• Людей в плече: ${plan.myTargetPeople} чел.`,
+        `• Второе плечо: столько же (${plan.myTargetPeople})`,
+        `  от наставника / своих людей`
+      ];
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 13.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, 58, 152 + idx * 31);
+      });
+
+      // Right box: rank ladder around selected ranks
+      roundRectPath(ctx, 365, 88, 315, 295, 18);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.fill();
+
+      ctx.fillStyle = '#0f291e';
+      ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText('РАНГИ · ПЛЕЧО · ПАССИВ/МЕС', 382, 118);
+
+      const curIdx = CAREER_RANKS.findIndex(r => r.id === plan.curObj.id);
+      const desIdx = CAREER_RANKS.findIndex(r => r.id === plan.desObj.id);
+      const sliceStart = Math.max(0, curIdx);
+      const sliceEnd = Math.min(CAREER_RANKS.length, Math.max(desIdx + 2, curIdx + 6));
+      const previewRanks = CAREER_RANKS.slice(sliceStart, sliceEnd);
+
+      previewRanks.forEach((rk, i) => {
+        const ry = 132 + i * 38;
+        roundRectPath(ctx, 378, ry, 289, 32, 8);
+        ctx.fillStyle = rk.bg;
+        ctx.fill();
+        ctx.strokeStyle = rk.border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = rk.fg;
+        ctx.font = '800 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillText(rk.name, 388, ry + 20);
+
+        ctx.textAlign = 'center';
+        ctx.fillText(`${rk.teamPerLeg} чел.`, 532, ry + 20);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(rk.monthlyIncome, 657, ry + 20);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText('Команда «Ракеты» · Расчёт ранга и пассивного дохода 🚀', w / 2, h - 34);
+
+      const datePart = getTodayDdMmYyyy();
+      const fileName = `Rakety_Rank_${plan.desObj.name}_${datePart}.png`;
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        if (navigator.canShare && navigator.share) {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: `Расчёт ранга ${plan.desObj.name} — Ракеты`,
+                text: `Мой план к рангу ${plan.desObj.name} в команде Ракеты 🚀`
+              });
+              showToast('📤 Картинка готова к отправке / сохранению');
+              return;
+            } catch (e) {
+              if (e && e.name === 'AbortError') return;
+            }
+          }
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('📥 Картинка сохранена: ' + fileName);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+      } catch (err) {
+        showToast('⚠️ Не удалось сохранить картинку');
+      }
+    }
 
     renderTasks();
     loadData(false);
