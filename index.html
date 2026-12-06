@@ -73,6 +73,15 @@
       color: #0f291e;
     }
 
+    .brand-team-sub {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
     .brand-sub {
       font-size: 12px;
       color: var(--text-muted);
@@ -90,6 +99,134 @@
       border-radius: 50%;
       background: #22c55e;
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+
+
+    .sync-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      position: relative;
+    }
+
+    .sync-row .brand-sub {
+      margin-top: 0;
+    }
+
+    .support-inline-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(22, 163, 74, 0.28);
+      background: #ecfdf5;
+      color: #15803d;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      transition: transform 0.12s ease, background 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.12);
+    }
+
+    .support-inline-btn:active {
+      transform: scale(0.9);
+      background: #dcfce7;
+    }
+
+    .support-popover {
+      position: fixed;
+      top: 68px;
+      left: 14px;
+      right: 14px;
+      max-width: 390px;
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 163, 74, 0.28);
+      border-radius: 20px;
+      padding: 15px 16px;
+      z-index: 120;
+      display: none;
+      box-shadow: 0 18px 42px rgba(15, 41, 30, 0.22);
+      animation: supportPopIn 0.16s ease-out;
+    }
+
+    .support-popover.open {
+      display: block;
+    }
+
+    @keyframes supportPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .support-popover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .support-popover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f291e;
+    }
+
+    .support-close-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      border: 1px solid rgba(22, 163, 74, 0.18);
+      background: #f3faf6;
+      color: #163022;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .support-popover-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.48;
+      margin-bottom: 12px;
+    }
+
+    .support-dm-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #34d399 0%, #16a34a 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.26);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .support-dm-btn:active {
+      transform: scale(0.98);
     }
 
     .header-actions {
@@ -2244,6 +2381,19 @@
 
   <div id="toast" class="toast"></div>
 
+  <div class="support-popover" id="supportPopover" role="dialog" aria-label="Поддержка">
+    <div class="support-popover-top">
+      <div class="support-popover-badge">🛟 Поддержка «Ракеты»</div>
+      <button type="button" class="support-close-btn" onclick="closeSupportPopover()" title="Закрыть">✕</button>
+    </div>
+    <div class="support-popover-text">
+      Если возник вопрос или что-то пошло не так в приложении — смело напиши администратору, всё быстро поможем и поправим ✨
+    </div>
+    <button type="button" class="support-dm-btn" onclick="openAdminDirectChat()">
+      💬 Написать администратору
+    </button>
+  </div>
+
   <div id="maintenanceBanner" class="maint-banner" role="status" aria-live="polite">
     <span>Проводим тех.работы — делаем приложение ещё удобнее и быстрее!</span>
     <button type="button" class="maint-close-btn" onclick="dismissMaintenanceBanner()" title="Закрыть">✕</button>
@@ -2254,7 +2404,11 @@
       <div class="brand-logo">🚀</div>
       <div>
         <div class="brand-title">РАКЕТЫ</div>
-        <div class="brand-sub" id="syncStatus">Загрузка данных...</div>
+        <div class="brand-team-sub">Oksana Akimova’s Team</div>
+        <div class="sync-row">
+          <div class="brand-sub" id="syncStatus">Загрузка данных...</div>
+          <button type="button" class="support-inline-btn" id="supportBtn" onclick="toggleSupportPopover(event)" title="Поддержка">🛟</button>
+        </div>
       </div>
     </div>
     <div class="header-actions">
@@ -2924,6 +3078,41 @@
       tg.expand();
     }
 
+
+    function toggleSupportPopover(event) {
+      if (event) event.stopPropagation();
+      const pop = document.getElementById('supportPopover');
+      if (!pop) return;
+      pop.classList.toggle('open');
+    }
+
+    function closeSupportPopover() {
+      const pop = document.getElementById('supportPopover');
+      if (pop) pop.classList.remove('open');
+    }
+
+    function openAdminDirectChat() {
+      const adminUsername = (typeof ADMIN_TG_USERNAME !== 'undefined' && ADMIN_TG_USERNAME)
+        ? String(ADMIN_TG_USERNAME).replace(/^@+/, '').trim()
+        : 'ivan_travel';
+      const prefillText = 'Здравствуйте! Пишу по поводу приложения "Ракеты"! ';
+      const url = `https://t.me/${encodeURIComponent(adminUsername)}?text=${encodeURIComponent(prefillText)}`;
+      closeSupportPopover();
+      if (tg && typeof tg.openTelegramLink === 'function') {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    document.addEventListener('click', function(e) {
+      const pop = document.getElementById('supportPopover');
+      const btn = document.getElementById('supportBtn');
+      if (!pop || !pop.classList.contains('open')) return;
+      if (pop.contains(e.target) || (btn && btn.contains(e.target))) return;
+      pop.classList.remove('open');
+    });
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -3420,7 +3609,7 @@
 
       document.getElementById('profileKpis').innerHTML = `
         <div class="kpi-box">
-          <div class="kpi-val">#${p.rank}</div>
+          <div class="kpi-val">${p.rank}</div>
           <div class="kpi-lbl">Место в рейтинге</div>
         </div>
         <div class="kpi-box">
@@ -3526,7 +3715,7 @@
           ? history.slice().reverse().map(h => `
               <div class="breakdown-row">
                 <span>${escapeHtml(h.label)}</span>
-                <strong>#${h.rank} · ${h.points} б.</strong>
+                <strong>${escapeHtml(String(h.rank))} место · ${escapeHtml(String(h.points))} баллов</strong>
               </div>
             `).join('')
           : '<div style="color:var(--text-muted);font-size:13px;">Пока нет сохранённых сезонов</div>';
@@ -4079,19 +4268,117 @@
       resize();
       window.addEventListener('resize', resize, { passive: true });
 
-      const stars = Array.from({ length: 75 }, (_, idx) => ({
+      const stars = Array.from({ length: 85 }, (_, idx) => ({
         x: Math.random(),
-        y: Math.random() * 0.85,
-        r: idx % 6 === 0 ? 4.5 + Math.random() * 3 : 0.9 + Math.random() * 1.8,
-        isFourPoint: idx % 6 === 0,
+        y: Math.random() * 0.88,
+        r: idx % 5 === 0 ? 4.2 + Math.random() * 3.2 : 0.9 + Math.random() * 1.9,
+        isFourPoint: idx % 5 === 0,
         phase: Math.random() * Math.PI * 2,
-        speed: 1.2 + Math.random() * 2.4,
-        hue: idx % 3 === 0 ? '110, 231, 183' : (idx % 3 === 1 ? '125, 211, 252' : '240, 249, 255')
+        speed: 1.4 + Math.random() * 2.6,
+        hue: idx % 3 === 0 ? '110, 231, 183' : (idx % 3 === 1 ? '125, 211, 252' : '253, 230, 138')
+      }));
+
+      // Dedicated twinkling star glints around the top title block
+      const headerSparkles = Array.from({ length: 18 }, (_, i) => ({
+        ax: -0.52 + (i / 17) * 1.04 + (Math.random() - 0.5) * 0.06,
+        ay: (i % 2 === 0 ? -0.45 : 0.45) + (Math.random() - 0.5) * 0.25,
+        size: i % 3 === 0 ? 5.2 + Math.random() * 2.4 : 2.6 + Math.random() * 2.2,
+        phase: Math.random() * Math.PI * 2,
+        freq: 2.2 + Math.random() * 2.8,
+        isStar: i % 2 === 0,
+        color: i % 3 === 0 ? '253, 230, 138' : (i % 3 === 1 ? '167, 243, 208' : '186, 230, 253')
       }));
 
       const sparks = [];
       const rocketTrail = [];
       const t0 = performance.now();
+
+      function drawHeaderCosmicTitle(now, t) {
+        const centerX = w * 0.5;
+        const baseTopY = Math.max(54, Math.min(92, h * 0.11));
+
+        // Soft cosmic aura behind the title block
+        const titleAura = ctx.createRadialGradient(centerX, baseTopY + 18, 12, centerX, baseTopY + 18, Math.min(w * 0.48, 220));
+        titleAura.addColorStop(0, 'rgba(110, 231, 183, 0.22)');
+        titleAura.addColorStop(0.55, 'rgba(56, 189, 248, 0.10)');
+        titleAura.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = titleAura;
+        ctx.fillRect(0, 0, w, baseTopY + 95);
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Line 1: РАКЕТЫ with shimmering star gradient
+        const titleFontSize = Math.max(26, Math.min(36, Math.round(w * 0.082)));
+        ctx.font = `900 ${titleFontSize}px -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif`;
+        const titleText = 'РАКЕТЫ';
+        const titleMetrics = ctx.measureText(titleText);
+        const titleHalfW = Math.max(64, titleMetrics.width * 0.56);
+
+        const shimmerPhase = (t * 0.65) % 1;
+        const titleGrad = ctx.createLinearGradient(centerX - titleHalfW, baseTopY, centerX + titleHalfW, baseTopY);
+        titleGrad.addColorStop(0, '#a7f3d0');
+        titleGrad.addColorStop(Math.max(0.05, Math.min(0.95, shimmerPhase - 0.16)), '#6ee7b7');
+        titleGrad.addColorStop(Math.max(0.1, Math.min(0.9, shimmerPhase)), '#fef9c3');
+        titleGrad.addColorStop(Math.max(0.15, Math.min(0.95, shimmerPhase + 0.16)), '#7dd3fc');
+        titleGrad.addColorStop(1, '#a7f3d0');
+
+        const twinkleGlow = 0.55 + 0.45 * Math.sin(t * 3.4);
+        ctx.shadowColor = `rgba(110, 231, 183, ${(0.45 + twinkleGlow * 0.35).toFixed(2)})`;
+        ctx.shadowBlur = 18 + twinkleGlow * 8;
+        ctx.fillStyle = titleGrad;
+        ctx.fillText(titleText, centerX, baseTopY);
+
+        // Line 2: Oksana Akimova’s Team right below РАКЕТЫ
+        const subY = baseTopY + titleFontSize * 0.96;
+        const subFontSize = Math.max(13, Math.min(18, Math.round(w * 0.041)));
+        ctx.font = `700 ${subFontSize}px -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif`;
+        const subText = 'Oksana Akimova’s Team';
+        const subHalfW = Math.max(88, ctx.measureText(subText).width * 0.54);
+
+        const subShimmer = ((t * 0.52 + 0.35) % 1);
+        const subGrad = ctx.createLinearGradient(centerX - subHalfW, subY, centerX + subHalfW, subY);
+        subGrad.addColorStop(0, '#bae6fd');
+        subGrad.addColorStop(Math.max(0.05, Math.min(0.95, subShimmer - 0.14)), '#a7f3d0');
+        subGrad.addColorStop(Math.max(0.1, Math.min(0.9, subShimmer)), '#fde68a');
+        subGrad.addColorStop(Math.max(0.15, Math.min(0.95, subShimmer + 0.14)), '#6ee7b7');
+        subGrad.addColorStop(1, '#bae6fd');
+
+        ctx.shadowColor = `rgba(253, 230, 138, ${(0.35 + 0.3 * Math.sin(t * 2.8 + 1.1)).toFixed(2)})`;
+        ctx.shadowBlur = 13;
+        ctx.fillStyle = subGrad;
+        ctx.fillText(subText, centerX, subY);
+
+        // Twinkling stars & glints sparkling across both lines
+        const blockMidY = (baseTopY + subY) * 0.5;
+        const spanX = Math.max(titleHalfW, subHalfW) + 18;
+        const spanY = Math.max(24, (subY - baseTopY) * 0.85 + 14);
+
+        for (let i = 0; i < headerSparkles.length; i++) {
+          const sp = headerSparkles[i];
+          const sx = centerX + sp.ax * spanX;
+          const sy = blockMidY + sp.ay * spanY;
+          const rawWave = 0.5 + 0.5 * Math.sin(t * sp.freq + sp.phase);
+          const alpha = Math.pow(rawWave, 1.6);
+          if (alpha < 0.06) continue;
+
+          const scale = 0.55 + 0.65 * rawWave;
+          ctx.shadowColor = `rgba(${sp.color}, ${alpha.toFixed(2)})`;
+          ctx.shadowBlur = 10 * rawWave;
+          ctx.fillStyle = `rgba(${sp.color}, ${Math.min(1, alpha * 1.15).toFixed(2)})`;
+
+          if (sp.isStar) {
+            drawStarShape(ctx, sx, sy, 4, sp.size * scale, sp.size * 0.32 * scale, t * 1.1 + sp.phase);
+          } else {
+            ctx.beginPath();
+            ctx.arc(sx, sy, Math.max(1.1, sp.size * 0.42 * scale), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
 
       function draw(now) {
         const t = (now - t0) * 0.001;
@@ -4207,13 +4494,13 @@
         ctx.restore();
 
         const rocketX = w * 0.5 + Math.cos(t * 1.45) * Math.min(w, h) * 0.035;
-        const rocketY = h * 0.42 + Math.sin(t * 2.1) * Math.min(w, h) * 0.025;
+        const rocketY = h * 0.45 + Math.sin(t * 2.1) * Math.min(w, h) * 0.025;
         const rocketTilt = -0.58 + Math.sin(t * 1.85) * 0.16;
 
         ctx.save();
         ctx.translate(rocketX, rocketY);
         ctx.rotate(t * 0.55);
-        const logoRingR = Math.min(w, h) * 0.23;
+        const logoRingR = Math.min(w, h) * 0.21;
         const ringGrad = ctx.createLinearGradient(-logoRingR, -logoRingR, logoRingR, logoRingR);
         ringGrad.addColorStop(0, 'rgba(167, 243, 208, 0.92)');
         ringGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)');
@@ -4351,6 +4638,8 @@
 
         ctx.restore();
 
+        drawHeaderCosmicTitle(now, t);
+
         splashRaf = requestAnimationFrame(draw);
       }
 
@@ -4359,7 +4648,6 @@
         window.removeEventListener('resize', resize);
       };
     }
-
 
     // ==================== ЦЕЛЬ КОМАНДЫ НА МЕСЯЦ И НАСТРОЙКА ПЛАШКИ ====================
     const TEAM_ACTION_GOAL_KEY = 'rakety_team_action_goal_v1';
@@ -5515,7 +5803,7 @@
           ctx.stroke();
 
           const midY = rowY + rowH / 2 + 4;
-          const medalPrefix = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${p.rank}`));
+          const medalPrefix = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${p.rank}`));
           const avImg = topAvatars[idx];
           let textStartX = 48;
           if (avImg) {
@@ -5671,12 +5959,12 @@
           ctx.textAlign = 'center';
           ctx.font = '800 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
           ctx.fillStyle = '#fde68a';
-          ctx.fillText('#' + p.rank, leftCenterX, 211);
+          ctx.fillText(String(p.rank), leftCenterX, 211);
         } else {
           ctx.textAlign = 'center';
           ctx.font = '800 36px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
           ctx.fillStyle = '#15803d';
-          ctx.fillText('#' + p.rank, leftCenterX, 161);
+          ctx.fillText(String(p.rank), leftCenterX, 161);
         }
 
         ctx.font = '700 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
