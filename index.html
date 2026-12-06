@@ -750,6 +750,41 @@
       background: #ffffff;
     }
 
+    .bound-partner-locked-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 15px;
+      border: 1.5px solid rgba(22, 163, 74, 0.36);
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.1);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .bound-partner-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bound-partner-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #0f291e;
+      line-height: 1.25;
+    }
+
     .already-submitted-box {
       background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
       border: 1px solid rgba(22, 163, 74, 0.28);
@@ -3003,6 +3038,10 @@
       <select id="partnerSelect" onchange="onPartnerChange()">
         <option value="">Загрузка списка...</option>
       </select>
+      <div id="boundPartnerLockedCard" class="bound-partner-locked-box" style="display:none;">
+        <span class="bound-partner-check">🔒</span>
+        <span class="bound-partner-name" id="boundPartnerLockedName"></span>
+      </div>
     </div>
 
     <div class="card" id="tasksCard">
@@ -4142,6 +4181,18 @@
         }
       }
 
+      const actor = getCurrentTgActor();
+      const myBoundProfiles = (actor.username || actor.id)
+        ? participants.filter(p => {
+            const b = getBoundTg(p);
+            if (!b) return false;
+            return (actor.username && b === actor.username) || (actor.id && b === actor.id);
+          })
+        : [];
+      const lockedBox = document.getElementById('boundPartnerLockedCard');
+      const lockedNameEl = document.getElementById('boundPartnerLockedName');
+      const repLabel = document.querySelector('label[for="partnerSelect"]');
+
       const notSubmittedCount = participants.filter(p => !isSubmittedToday(p)).length;
       if (available.length > 0) {
         repSel.innerHTML = `<option value="">— Выбери себя из списка —</option>` + availableOptionsHtml;
@@ -4153,10 +4204,32 @@
 
       profSel.innerHTML = allOptionsHtml;
 
-      if (state.selectedPartner && available.some(p => p.name === state.selectedPartner)) {
-        repSel.value = state.selectedPartner;
+      if (myBoundProfiles.length > 0) {
+        const boundName = myBoundProfiles[0].name;
+        state.selectedPartner = boundName;
+        localStorage.setItem('rakety_selected_partner', boundName);
+        if (available.some(p => p.name === boundName)) {
+          repSel.value = boundName;
+        } else {
+          repSel.value = '';
+        }
+        repSel.style.display = 'none';
+        repSel.disabled = true;
+        if (repLabel) repLabel.textContent = 'Отчёт сдаёт (привязано к вашему Telegram)';
+        if (lockedBox && lockedNameEl) {
+          lockedNameEl.textContent = boundName;
+          lockedBox.style.display = 'flex';
+        }
       } else {
-        repSel.value = '';
+        repSel.style.display = '';
+        repSel.disabled = false;
+        if (repLabel) repLabel.textContent = 'Кто сдаёт отчёт (показаны только те, кто ещё не отчитался сегодня)';
+        if (lockedBox) lockedBox.style.display = 'none';
+        if (state.selectedPartner && available.some(p => p.name === state.selectedPartner)) {
+          repSel.value = state.selectedPartner;
+        } else {
+          repSel.value = '';
+        }
       }
 
       const preferred = (state.selectedPartner && participants.some(p => p.name === state.selectedPartner))
