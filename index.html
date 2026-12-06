@@ -8532,6 +8532,10 @@
         : [...hiddenIds, blockId];
       saveHiddenProfileSections(nextHidden);
       applyProfileSectionOrder();
+      const meta = DEFAULT_PROFILE_BLOCKS.find(b => b.id === blockId);
+      const title = meta ? meta.title : blockId;
+      showToast(exists ? `👁️ Показан: ${title}` : `🙈 Скрыт: ${title}`);
+    }
 
     // ==================== РЕДАКТИРОВАНИЕ ВСЕХ ЗАГОЛОВКОВ И ТЕКСТОВ ====================
     const CUSTOM_TEXTS_KEY = 'rakety_custom_texts_v1';
@@ -8862,84 +8866,6 @@
       showToast('↩️ Изменение отменено: ' + target.label);
     }
 
-    applyCustomTextsToDom();
-      showToast('✏️ Текст сохранён: ' + entry.label);
-    }
-
-    function adminResetSingleText(textId) {
-      const entry = EDITABLE_TEXT_REGISTRY.find(e => e.id === textId);
-      if (!entry) return;
-      const map = loadCustomTextsMap();
-      delete map[textId];
-      saveCustomTextsMap(map);
-      applyCustomTextsToDom();
-      showToast('↩️ Восстановлен исходный текст: ' + entry.label);
-    }
-
-    function adminResetAllCustomTexts() {
-      openAdminConfirm({
-        title: '↩️ Сбросить все тексты?',
-        text: 'Вернуть все заголовки и тексты в приложении к исходным значениям?',
-        confirmLabel: 'Да, сбросить',
-        danger: false,
-        onConfirm: async () => {
-          saveCustomTextsMap({});
-          applyCustomTextsToDom();
-          showToast('↩️ Все тексты возвращены к исходным');
-        }
-      });
-    }
-
-    function renderAdminTextsEditor() {
-      const listEl = document.getElementById('adminTextsEditorList');
-      if (!listEl) return;
-      captureOriginalTextDefaults();
-      const filterEl = document.getElementById('adminTextsFilterInput');
-      const q = (filterEl ? String(filterEl.value || '') : '').trim().toLowerCase();
-      const customMap = loadCustomTextsMap();
-
-      const filtered = EDITABLE_TEXT_REGISTRY.filter(e => {
-        const curVal = customMap[e.id] !== undefined ? customMap[e.id] : (ORIGINAL_TEXT_DEFAULTS[e.id] || '');
-        return !q ||
-          e.label.toLowerCase().includes(q) ||
-          String(curVal).toLowerCase().includes(q) ||
-          String(ORIGINAL_TEXT_DEFAULTS[e.id] || '').toLowerCase().includes(q);
-      });
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Ничего не найдено</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(e => {
-        const orig = ORIGINAL_TEXT_DEFAULTS[e.id] || '';
-        const val = customMap[e.id] !== undefined ? customMap[e.id] : orig;
-        const isModified = customMap[e.id] !== undefined && String(customMap[e.id]) !== String(orig);
-        return `
-          <div class="custom-text-edit-item">
-            <div class="custom-text-edit-label">
-              <span>${escapeHtml(e.label)}</span>
-              ${isModified ? '<span class="points-pill" style="font-size:10px;padding:2px 7px;">Изменено</span>' : ''}
-            </div>
-            <input type="text" id="custom-text-inp-${escapeHtml(e.id)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(orig)}" />
-            <div class="custom-text-edit-orig">Исходный текст: ${escapeHtml(orig)}</div>
-            <div class="custom-text-edit-actions">
-              <button type="button" class="primary-btn" style="margin-top:0;padding:9px 12px;font-size:12.5px;" onclick="adminSaveSingleText('${escapeJs(e.id)}')">
-                💾 Сохранить
-              </button>
-              ${isModified ? `<button type="button" class="secondary-btn" onclick="adminResetSingleText('${escapeJs(e.id)}')">↩️ Сброс</button>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    applyCustomTextsToDom();
-      const meta = DEFAULT_PROFILE_BLOCKS.find(b => b.id === blockId);
-      const title = meta ? meta.title : blockId;
-      showToast(exists ? `👁️ Показан: ${title}` : `🙈 Скрыт: ${title}`);
-    }
-
     function moveProfileSection(blockId, delta) {
       const orderIds = loadProfileSectionOrder();
       const idx = orderIds.indexOf(blockId);
@@ -9111,8 +9037,6 @@
     }
 
     applyQuestSectionsState();
-    applyAdminSectionsState();
-
     applyAdminSectionsState();
     syncAdminVisibility();
     applyQuestsSectionOrder();
