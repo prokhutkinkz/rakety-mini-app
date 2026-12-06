@@ -2898,33 +2898,33 @@
           <div class="rank-conv-item">
             <div style="flex:1;">
               <div class="rank-conv-label">Отвечают людей из тех, кому пишите (за месяц)</div>
-              <div class="rank-conv-sub">Отвечают <strong>X</strong> из <strong>Y</strong> (сколько всего пишете за месяц)</div>
+              <div class="rank-conv-sub">Например: <strong>10</strong> из <strong>100</strong></div>
             </div>
             <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-              <input type="text" id="calcRepliesMonth" class="rank-conv-input" style="width:62px !important;" value="150" oninput="onCalcConversionInput()" title="Сколько отвечают за месяц" />
+              <input type="text" inputmode="decimal" id="calcRepliesMonth" class="rank-conv-input" style="width:62px !important;" placeholder="10" oninput="onCalcRepliesInput()" title="Сколько отвечают за месяц" />
               <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">из</span>
-              <input type="text" id="calcOutreachMonth" class="rank-conv-input" style="width:68px !important;" value="450" oninput="onCalcConversionInput()" title="Общее сколько пишем за месяц" />
+              <input type="text" inputmode="decimal" id="calcOutreachMonth" class="rank-conv-input" style="width:68px !important;" placeholder="100" oninput="onCalcConversionInput()" title="Общее сколько пишем за месяц" />
             </div>
           </div>
 
           <div class="rank-conv-item">
             <div style="flex:1;">
               <div class="rank-conv-label">Соглашаются на встречу (за месяц)</div>
-              <div class="rank-conv-sub">Соглашаются <strong>X</strong> из <strong>Y</strong> (ответивших за месяц)</div>
+              <div class="rank-conv-sub">Например: <strong>5</strong> из <strong>10</strong> (подставляется из ответивших)</div>
             </div>
             <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-              <input type="text" id="calcMeetingsMonth" class="rank-conv-input" style="width:62px !important;" value="50" oninput="onCalcConversionInput()" title="Сколько соглашаются на встречу за месяц" />
+              <input type="text" inputmode="decimal" id="calcMeetingsMonth" class="rank-conv-input" style="width:62px !important;" placeholder="5" oninput="onCalcConversionInput()" title="Сколько соглашаются на встречу за месяц" />
               <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">из</span>
-              <input type="text" id="calcMeetingBaseMonth" class="rank-conv-input" style="width:68px !important;" value="150" oninput="onCalcConversionInput()" title="Из какого числа за месяц" />
+              <input type="text" inputmode="decimal" id="calcMeetingBaseMonth" class="rank-conv-input" style="width:68px !important;background:#edf8f1 !important;color:#0f291e;" placeholder="10" readonly title="Автоматически берётся из количества ответивших" />
             </div>
           </div>
 
           <div class="rank-conv-item">
             <div>
               <div class="rank-conv-label">Регистрируются за месяц</div>
-              <div class="rank-conv-sub">Итого регистраций за месяц (без «из скольки»)</div>
+              <div class="rank-conv-sub">Минимум 1 (0 ставить нельзя)</div>
             </div>
-            <input type="text" id="calcRegsMonth" class="rank-conv-input" value="10" oninput="onCalcConversionInput()" />
+            <input type="text" inputmode="decimal" id="calcRegsMonth" class="rank-conv-input" placeholder="1" oninput="onCalcRegsInput()" />
           </div>
         </div>
 
@@ -2945,7 +2945,7 @@
               <div class="rank-conv-label">Дней без работы в месяц</div>
               <div class="rank-conv-sub">Эти дни вычитаются — нагрузка в остальные дни растёт</div>
             </div>
-            <input type="text" id="calcDaysOffPerMonth" class="rank-conv-input" value="4" oninput="onCalcConversionInput()" />
+            <input type="text" inputmode="decimal" id="calcDaysOffPerMonth" class="rank-conv-input" placeholder="4" oninput="onCalcConversionInput()" />
           </div>
         </div>
 
@@ -8099,9 +8099,9 @@
         name: 'Lifestyle Ambassador',
         teamPerLeg: 0,
         dailyIncome: '—',
-        monthlyIncome: 'Расход: $120/мес',
+        monthlyIncome: 'Подписка: $120/мес',
         isAmbassador: true,
-        customNote: 'Происходит оплата ежемесячной подписки <strong>$120</strong> — это как расход.',
+        customNote: 'Происходит оплата ежемесячной подписки <strong>$120</strong>.',
         bg: '#f1f5f9',
         fg: '#334155',
         border: '#94a3b8'
@@ -8138,7 +8138,7 @@
       { id: 'black_royal', name: 'Black Royal', teamPerLeg: 58334, dailyIncome: '$15,000', monthlyIncome: '$450,000', bg: '#f1f5f9', fg: '#1e293b', border: '#475569' }
     ];
 
-    const RANK_CALC_STATE_KEY = 'rakety_rank_calc_v2';
+    const RANK_CALC_STATE_KEY = 'rakety_rank_calc_v3';
     const RANK_CALC_EXPANDED_KEY = 'rakety_rank_calc_expanded_v1';
 
     function getDefaultTargetDateIso_() {
@@ -8154,13 +8154,13 @@
       const defaults = {
         currentRankId: 'lifestyle_ambassador',
         desiredRankId: 'silver',
-        repliesMonth: 150,
-        outreachMonth: 450,
-        meetingsMonth: 50,
-        meetingBaseMonth: 150,
-        regsMonth: 10,
+        repliesMonth: '',
+        outreachMonth: '',
+        meetingsMonth: '',
+        meetingBaseMonth: '',
+        regsMonth: '',
         targetDateIso: getDefaultTargetDateIso_(),
-        daysOffPerMonth: 4
+        daysOffPerMonth: ''
       };
       try {
         const raw = localStorage.getItem(RANK_CALC_STATE_KEY);
@@ -8174,25 +8174,20 @@
         const desExists = higherRanks.some(r => r.id === p.desiredRankId);
         const desId = desExists ? p.desiredRankId : (higherRanks[0] ? higherRanks[0].id : '');
 
-        const repM = Math.max(0.1, Number(String(p.repliesMonth ?? defaults.repliesMonth).replace(',', '.')) || defaults.repliesMonth);
-        const outM = Math.max(0.1, Number(String(p.outreachMonth ?? defaults.outreachMonth).replace(',', '.')) || defaults.outreachMonth);
-        const meetM = Math.max(0.1, Number(String(p.meetingsMonth ?? defaults.meetingsMonth).replace(',', '.')) || defaults.meetingsMonth);
-        const meetBaseM = Math.max(0.1, Number(String(p.meetingBaseMonth ?? defaults.meetingBaseMonth).replace(',', '.')) || defaults.meetingBaseMonth);
-        const regM = Math.max(0.1, Number(String(p.regsMonth ?? defaults.regsMonth).replace(',', '.')) || defaults.regsMonth);
-        const rawOff = Number(String(p.daysOffPerMonth ?? defaults.daysOffPerMonth).replace(',', '.'));
-        const daysOff = (!isNaN(rawOff) && rawOff >= 0) ? Math.min(28, rawOff) : defaults.daysOffPerMonth;
-        const tDate = /^\d{4}-\d{2}-\d{2}$/.test(String(p.targetDateIso || '')) ? String(p.targetDateIso) : defaults.targetDateIso;
+        const cleanStr = v => (v === null || v === undefined) ? '' : String(v).trim();
+        const repStr = cleanStr(p.repliesMonth);
+        const tDate = /^\d{4}-\d{2}-\d{2}$/.test(cleanStr(p.targetDateIso)) ? cleanStr(p.targetDateIso) : defaults.targetDateIso;
 
         return {
           currentRankId: curId,
           desiredRankId: desId,
-          repliesMonth: repM,
-          outreachMonth: outM,
-          meetingsMonth: meetM,
-          meetingBaseMonth: meetBaseM,
-          regsMonth: regM,
+          repliesMonth: repStr,
+          outreachMonth: cleanStr(p.outreachMonth),
+          meetingsMonth: cleanStr(p.meetingsMonth),
+          meetingBaseMonth: repStr,
+          regsMonth: cleanStr(p.regsMonth),
           targetDateIso: tDate,
-          daysOffPerMonth: daysOff
+          daysOffPerMonth: cleanStr(p.daysOffPerMonth)
         };
       } catch (e) {
         return defaults;
@@ -8252,9 +8247,6 @@
         boxEl.innerHTML = `
           <div style="font-weight:800;">${escapeHtml(roleLabel)}: ${escapeHtml(rankObj.name)}</div>
           <div style="margin-top:3px;">${rankObj.customNote}</div>
-          <div style="margin-top:4px;font-size:11px;opacity:0.9;">
-            Доход по рангу не начисляется — это стартовая ступень с оплатой подписки $120/мес.
-          </div>
         `;
         return;
       }
@@ -8340,13 +8332,13 @@
         calcState.desiredRankId = '';
       }
 
-      if (repMInp && document.activeElement !== repMInp) repMInp.value = String(calcState.repliesMonth);
-      if (outMInp && document.activeElement !== outMInp) outMInp.value = String(calcState.outreachMonth);
-      if (meetMInp && document.activeElement !== meetMInp) meetMInp.value = String(calcState.meetingsMonth);
-      if (meetBaseMInp && document.activeElement !== meetBaseMInp) meetBaseMInp.value = String(calcState.meetingBaseMonth);
-      if (regMInp && document.activeElement !== regMInp) regMInp.value = String(calcState.regsMonth);
+      if (repMInp && document.activeElement !== repMInp) repMInp.value = calcState.repliesMonth;
+      if (outMInp && document.activeElement !== outMInp) outMInp.value = calcState.outreachMonth;
+      if (meetMInp && document.activeElement !== meetMInp) meetMInp.value = calcState.meetingsMonth;
+      if (meetBaseMInp) meetBaseMInp.value = calcState.repliesMonth;
+      if (regMInp && document.activeElement !== regMInp) regMInp.value = calcState.regsMonth;
       if (dateInp && document.activeElement !== dateInp) dateInp.value = calcState.targetDateIso;
-      if (offInp && document.activeElement !== offInp) offInp.value = String(calcState.daysOffPerMonth);
+      if (offInp && document.activeElement !== offInp) offInp.value = calcState.daysOffPerMonth;
 
       saveRankCalcState(calcState);
 
@@ -8380,6 +8372,30 @@
       syncRankCalculatorUi(getCurrentProfileParticipant());
     }
 
+    function onCalcRepliesInput() {
+      const repMInp = document.getElementById('calcRepliesMonth');
+      const meetBaseMInp = document.getElementById('calcMeetingBaseMonth');
+      const rawVal = repMInp ? String(repMInp.value || '').trim() : '';
+      if (meetBaseMInp) {
+        meetBaseMInp.value = rawVal;
+      }
+      onCalcConversionInput();
+    }
+
+    function onCalcRegsInput() {
+      const regMInp = document.getElementById('calcRegsMonth');
+      if (!regMInp) return;
+      const raw = String(regMInp.value || '').trim();
+      if (raw !== '') {
+        const num = Number(raw.replace(',', '.'));
+        if (!isNaN(num) && num < 1) {
+          regMInp.value = '1';
+          showToast('⚠️ Минимум 1 регистрация за месяц (0 ставить нельзя)');
+        }
+      }
+      onCalcConversionInput();
+    }
+
     function onCalcConversionInput() {
       const repMInp = document.getElementById('calcRepliesMonth');
       const outMInp = document.getElementById('calcOutreachMonth');
@@ -8390,20 +8406,20 @@
       const offInp = document.getElementById('calcDaysOffPerMonth');
       const calcState = loadRankCalcState();
 
-      const repM = Number(String(repMInp ? repMInp.value : '').replace(',', '.').trim());
-      const outM = Number(String(outMInp ? outMInp.value : '').replace(',', '.').trim());
-      const meetM = Number(String(meetMInp ? meetMInp.value : '').replace(',', '.').trim());
-      const meetBaseM = Number(String(meetBaseMInp ? meetBaseMInp.value : '').replace(',', '.').trim());
-      const regM = Number(String(regMInp ? regMInp.value : '').replace(',', '.').trim());
-      const rawOff = Number(String(offInp ? offInp.value : '').replace(',', '.').trim());
+      const repRaw = repMInp ? String(repMInp.value || '').trim() : '';
+      const outRaw = outMInp ? String(outMInp.value || '').trim() : '';
+      const meetRaw = meetMInp ? String(meetMInp.value || '').trim() : '';
+      const regRaw = regMInp ? String(regMInp.value || '').trim() : '';
+      const offRaw = offInp ? String(offInp.value || '').trim() : '';
       const tDate = dateInp ? String(dateInp.value || '').trim() : '';
 
-      if (!isNaN(repM) && repM > 0) calcState.repliesMonth = repM;
-      if (!isNaN(outM) && outM > 0) calcState.outreachMonth = outM;
-      if (!isNaN(meetM) && meetM > 0) calcState.meetingsMonth = meetM;
-      if (!isNaN(meetBaseM) && meetBaseM > 0) calcState.meetingBaseMonth = meetBaseM;
-      if (!isNaN(regM) && regM > 0) calcState.regsMonth = regM;
-      if (!isNaN(rawOff) && rawOff >= 0) calcState.daysOffPerMonth = Math.min(28, rawOff);
+      calcState.repliesMonth = repRaw;
+      calcState.meetingBaseMonth = repRaw;
+      if (meetBaseMInp) meetBaseMInp.value = repRaw;
+      calcState.outreachMonth = outRaw;
+      calcState.meetingsMonth = meetRaw;
+      calcState.regsMonth = regRaw;
+      calcState.daysOffPerMonth = offRaw;
       if (/^\d{4}-\d{2}-\d{2}$/.test(tDate)) calcState.targetDateIso = tDate;
 
       saveRankCalcState(calcState);
@@ -8457,21 +8473,35 @@
         return { error: 'Выбери желаемый ранг выше текущего.' };
       }
 
-      const repliesM = Math.max(0.1, Number(calcState.repliesMonth) || 150);
-      const outreachM = Math.max(0.1, Number(calcState.outreachMonth) || 450);
-      const meetingsM = Math.max(0.1, Number(calcState.meetingsMonth) || 50);
-      const meetingBaseM = Math.max(0.1, Number(calcState.meetingBaseMonth) || 150);
-      const regsM = Math.max(0.1, Number(calcState.regsMonth) || 10);
-      const daysOffPerMonth = Math.max(0, Math.min(28, Number(calcState.daysOffPerMonth) || 0));
+      const repliesM = Number(String(calcState.repliesMonth || '').replace(',', '.'));
+      const outreachM = Number(String(calcState.outreachMonth || '').replace(',', '.'));
+      const meetingsM = Number(String(calcState.meetingsMonth || '').replace(',', '.'));
+      const meetingBaseM = repliesM;
+      const regsM = Number(String(calcState.regsMonth || '').replace(',', '.'));
+      const rawOff = String(calcState.daysOffPerMonth || '').trim();
+      const daysOffPerMonth = rawOff === '' ? 0 : Math.max(0, Math.min(28, Number(rawOff.replace(',', '.')) || 0));
+
+      if (!repliesM || repliesM <= 0 || !outreachM || outreachM <= 0) {
+        return { error: 'Заполни сколько отвечают из общего количества (например, 10 из 100)' };
+      }
+      if (!meetingsM || meetingsM <= 0) {
+        return { error: 'Укажи сколько человек соглашаются на встречу за месяц (например, 5)' };
+      }
+      if (!regsM || regsM < 1) {
+        return { error: 'Укажи сколько человек регистрируется за месяц (минимум 1)' };
+      }
 
       const myTargetPeople = Number(desObj.teamPerLeg) || 0;
       const myCurrentPeople = Number(curObj.teamPerLeg) || 0;
       const additionalPeopleNeeded = Math.max(1, myTargetPeople - myCurrentPeople);
 
-      // Monthly funnel ratios
-      const replyPerOutreach = Math.max(0.02, Math.min(1, repliesM / outreachM));
-      const meetingPerReply = Math.max(0.02, Math.min(1, meetingsM / meetingBaseM));
-      const regPerMeeting = Math.max(0.02, Math.min(1, regsM / meetingsM));
+      // Monthly funnel ratios:
+      // 1) replyPerOutreach = repliesM / outreachM (e.g. 10 / 100 = 0.1)
+      // 2) meetingPerReply = meetingsM / repliesM (e.g. 5 / 10 = 0.5)
+      // 3) regPerMeeting = regsM / meetingsM (e.g. 1 / 5 = 0.2)
+      const replyPerOutreach = Math.max(0.01, Math.min(1, repliesM / outreachM));
+      const meetingPerReply = Math.max(0.01, Math.min(1, meetingsM / Math.max(0.1, meetingBaseM)));
+      const regPerMeeting = Math.max(0.01, Math.min(1, regsM / meetingsM));
 
       // Total funnel required across the period to bring `additionalPeopleNeeded` registrations
       const totalRegsNeeded = additionalPeopleNeeded;
@@ -8487,7 +8517,6 @@
       const dailyMeetingsNeeded = Number((totalMeetingsNeeded / wDays).toFixed(1));
       const dailyRegsNeeded = Number((totalRegsNeeded / wDays).toFixed(1));
 
-      // Also calculate daily load without days off to show how days off increase load
       const dailyOutreachWithoutOff = Number((totalOutreachNeeded / timeInfo.workingDaysNoOff).toFixed(1));
       const loadIncreasePct = dailyOutreachWithoutOff > 0
         ? Math.max(0, Math.round(((dailyOutreachNeeded - dailyOutreachWithoutOff) / dailyOutreachWithoutOff) * 100))
@@ -8549,7 +8578,7 @@
       }).join('');
 
       const desIncomeNote = plan.desObj.isAmbassador
-        ? 'Оплата ежемесячной подписки $120 (расход)'
+        ? 'Оплата ежемесячной подписки $120'
         : `Минимальная пассивная прибыль за месяц: <strong>${escapeHtml(plan.desObj.monthlyIncome)}</strong> (активная прибыль в 2–3 раза больше)`;
 
       const desShoulderNote = plan.desObj.isAmbassador
@@ -8571,7 +8600,7 @@
           </div>
 
           <div class="admin-note" style="margin-bottom:10px;">
-            <div style="font-weight:800;color:#0f291e;margin-bottom:6px;">⚡ Ежедневные действия (до ${escapeHtml(plan.timeInfo.formattedTargetDate)}):</div>
+            <div style="font-weight:800;color:#0f291e;margin-bottom:6px;">⚡ Сколько действий нужно делать ежедневно (до ${escapeHtml(plan.timeInfo.formattedTargetDate)}):</div>
             <div>• Касаний / сообщений в день: <strong>~${plan.dailyOutreachNeeded}</strong></div>
             <div>• Отвечают в день: <strong>~${plan.dailyRepliesNeeded}</strong></div>
             <div>• Соглашаются на встречу в день: <strong>~${plan.dailyMeetingsNeeded}</strong></div>
