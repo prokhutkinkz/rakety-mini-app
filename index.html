@@ -3412,7 +3412,10 @@
         </div>
         <div style="margin-bottom:10px;position:relative;">
           <label for="adminTextsFilterInput">Поиск по первым буквам заголовка или текста</label>
-          <input type="text" id="adminTextsFilterInput" placeholder="Начни вводить буквы, например: кол, бос, отч, каб..." oninput="onAdminTextsSearchInput()" autocomplete="off" />
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="adminTextsFilterInput" placeholder="Начни вводить буквы, например: кол, бос, отч, каб..." oninput="onAdminTextsSearchInput()" onfocus="onAdminTextsSearchInput()" autocomplete="off" style="flex:1;" />
+            <button type="button" class="secondary-btn" onclick="onAdminTextsSearchInput()" title="Найти">🔍 Поиск</button>
+          </div>
           <div id="adminTextsSuggestionsBox" class="text-suggestions-box" style="display:none;"></div>
         </div>
 
@@ -4300,9 +4303,9 @@
         ((actor.username && bound === actor.username) || (actor.id && bound === actor.id))
       );
       const isOwnerAccount = isOwnerAdminUser();
-      const isIvanDevProfile = (
-        pName.includes('прохуткин') ||
-        (pName.startsWith('иван') && (pName.includes('прох') || isSelfByName || isSelfByTg || isOwnerAccount)) ||
+      const isOlga = pName.includes('ольга') || pName.includes('оксана') || pName.includes('акимова');
+      const isIvanDevProfile = !isOlga && (
+        (pName.includes('иван') && (pName.includes('прох') || isSelfByName || isSelfByTg || isOwnerAccount)) ||
         (isSelfByName && isOwnerAccount) ||
         (isSelfByTg && isOwnerAccount)
       );
@@ -8454,6 +8457,12 @@
         ? hiddenIds.filter(x => x !== blockId)
         : [...hiddenIds, blockId];
       saveHiddenQuestsSections(nextHidden);
+      applyQuestsSectionOrder();
+      const meta = DEFAULT_QUESTS_BLOCKS.find(b => b.id === blockId);
+      const title = meta ? meta.title : blockId;
+      showToast(exists ? `👁️ Показан: ${title}` : `🙈 Скрыт: ${title}`);
+    }
+
   
     // ==================== ПОРЯДОК БЛОКОВ НА ЭКРАНЕ «КАБИНЕТ» ====================
     const PROFILE_ORDER_KEY = 'rakety_profile_blocks_order_v1';
@@ -8670,14 +8679,15 @@
     }
 
     function matchesPrefixQuery_(haystack, queryLower) {
-      const words = String(haystack || '')
+      const normText = String(haystack || '')
         .toLowerCase()
-        .replace(/ё/g, 'е')
+        .replace(/ё/g, 'е');
+      const words = normText
         .split(/[\s(),.:;«»"'—–\-/!?]+/)
         .filter(Boolean);
       const qWords = queryLower.split(/\s+/).filter(Boolean);
       if (qWords.length === 0) return true;
-      return qWords.every(qw => words.some(w => w.startsWith(qw)));
+      return qWords.every(qw => words.some(w => w.startsWith(qw)) || normText.includes(qw));
     }
 
     function onAdminTextsSearchInput() {
