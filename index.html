@@ -2876,7 +2876,7 @@
       </div>
       <div class="rank-calc-body">
         <div class="rank-calc-desc">
-          С помощью этой функции ты можешь установить свой начальный ранг и желаемый ранг, указать примерную конверсию в день и посмотреть расчёт нужных действий и доход по рангам.
+          С помощью этой функции ты можешь установить свой начальный ранг и желаемый ранг, указать примерную конверсию за месяц, целевую дату и дни без работы, чтобы получить расчёт ежедневных действий.
         </div>
 
         <div style="margin-bottom:10px;">
@@ -2892,29 +2892,60 @@
         </div>
 
         <div class="boss-section-label" style="margin-top:12px;">
-          <span>3. Примерная конверсия в день</span>
+          <span>3. Примерная конверсия за месяц</span>
+        </div>
+        <div class="rank-conversion-grid">
+          <div class="rank-conv-item">
+            <div style="flex:1;">
+              <div class="rank-conv-label">Отвечают людей из тех, кому пишите (за месяц)</div>
+              <div class="rank-conv-sub">Отвечают <strong>X</strong> из <strong>Y</strong> (сколько всего пишете за месяц)</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              <input type="text" id="calcRepliesMonth" class="rank-conv-input" style="width:62px !important;" value="150" oninput="onCalcConversionInput()" title="Сколько отвечают за месяц" />
+              <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">из</span>
+              <input type="text" id="calcOutreachMonth" class="rank-conv-input" style="width:68px !important;" value="450" oninput="onCalcConversionInput()" title="Общее сколько пишем за месяц" />
+            </div>
+          </div>
+
+          <div class="rank-conv-item">
+            <div style="flex:1;">
+              <div class="rank-conv-label">Соглашаются на встречу (за месяц)</div>
+              <div class="rank-conv-sub">Соглашаются <strong>X</strong> из <strong>Y</strong> (ответивших за месяц)</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              <input type="text" id="calcMeetingsMonth" class="rank-conv-input" style="width:62px !important;" value="50" oninput="onCalcConversionInput()" title="Сколько соглашаются на встречу за месяц" />
+              <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">из</span>
+              <input type="text" id="calcMeetingBaseMonth" class="rank-conv-input" style="width:68px !important;" value="150" oninput="onCalcConversionInput()" title="Из какого числа за месяц" />
+            </div>
+          </div>
+
+          <div class="rank-conv-item">
+            <div>
+              <div class="rank-conv-label">Регистрируются за месяц</div>
+              <div class="rank-conv-sub">Итого регистраций за месяц (без «из скольки»)</div>
+            </div>
+            <input type="text" id="calcRegsMonth" class="rank-conv-input" value="10" oninput="onCalcConversionInput()" />
+          </div>
+        </div>
+
+        <div class="boss-section-label" style="margin-top:12px;">
+          <span>4. Дата достижения цели и дни без работы</span>
         </div>
         <div class="rank-conversion-grid">
           <div class="rank-conv-item">
             <div>
-              <div class="rank-conv-label">Отвечают из тех, кому пишете за день</div>
-              <div class="rank-conv-sub">Примерное число ответивших в день</div>
+              <div class="rank-conv-label">Дата желаемого ранга</div>
+              <div class="rank-conv-sub">К какой дате хочешь выйти на ранг</div>
             </div>
-            <input type="text" id="calcRepliesPerDay" class="rank-conv-input" value="15" oninput="onCalcConversionInput()" />
+            <input type="date" id="calcTargetDateInput" onchange="onCalcConversionInput()" style="width:142px;padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:#ffffff;color:var(--text);font-size:12.5px;font-weight:700;outline:none;flex-shrink:0;" />
           </div>
+
           <div class="rank-conv-item">
             <div>
-              <div class="rank-conv-label">Соглашаются на встречу</div>
-              <div class="rank-conv-sub">Из числа ответивших в день</div>
+              <div class="rank-conv-label">Дней без работы в месяц</div>
+              <div class="rank-conv-sub">Эти дни вычитаются — нагрузка в остальные дни растёт</div>
             </div>
-            <input type="text" id="calcMeetingsPerDay" class="rank-conv-input" value="5" oninput="onCalcConversionInput()" />
-          </div>
-          <div class="rank-conv-item">
-            <div>
-              <div class="rank-conv-label">Регистрируются</div>
-              <div class="rank-conv-sub">Из числа проведённых встреч в день</div>
-            </div>
-            <input type="text" id="calcRegsPerDay" class="rank-conv-input" value="1" oninput="onCalcConversionInput()" />
+            <input type="text" id="calcDaysOffPerMonth" class="rank-conv-input" value="4" oninput="onCalcConversionInput()" />
           </div>
         </div>
 
@@ -2922,8 +2953,7 @@
           📊 Рассчитать ежедневный план действий
         </button>
       </div>
-    </div>
-  </div>
+    </div>  </div>
 
   <!-- ЭКРАН 4: СТАТИСТИКА -->
   <div id="screen-stats" class="screen">
@@ -8064,7 +8094,30 @@
 
     // ==================== РАСЧЁТ РАНГА В ЛИЧНОМ КАБИНЕТЕ ====================
     const CAREER_RANKS = [
-      { id: 'silver', name: 'Silver', teamPerLeg: 3, dailyIncome: '$4', monthlyIncome: '$120', bg: '#f5e6cc', fg: '#7c4a03', border: '#e2c28d' },
+      {
+        id: 'lifestyle_ambassador',
+        name: 'Lifestyle Ambassador',
+        teamPerLeg: 0,
+        dailyIncome: '—',
+        monthlyIncome: 'Расход: $120/мес',
+        isAmbassador: true,
+        customNote: 'Происходит оплата ежемесячной подписки <strong>$120</strong> — это как расход.',
+        bg: '#f1f5f9',
+        fg: '#334155',
+        border: '#94a3b8'
+      },
+      {
+        id: 'silver',
+        name: 'Silver',
+        teamPerLeg: 3,
+        dailyIncome: '$4',
+        monthlyIncome: '$120',
+        isSilverFreeSub: true,
+        customNote: 'Подписку оплачивает клуб.',
+        bg: '#f5e6cc',
+        fg: '#7c4a03',
+        border: '#e2c28d'
+      },
       { id: 'gold', name: 'Gold', teamPerLeg: 12, dailyIncome: '$10', monthlyIncome: '$300', bg: '#fef3c7', fg: '#92400e', border: '#fcd34d' },
       { id: 'platinum', name: 'Platinum', teamPerLeg: 30, dailyIncome: '$15', monthlyIncome: '$450', bg: '#fde8cf', fg: '#7c2d12', border: '#fdba74' },
       { id: 'titanium', name: 'Titanium', teamPerLeg: 30, dailyIncome: '$25', monthlyIncome: '$750', bg: '#fef0c7', fg: '#78350f', border: '#f59e0b' },
@@ -8085,16 +8138,29 @@
       { id: 'black_royal', name: 'Black Royal', teamPerLeg: 58334, dailyIncome: '$15,000', monthlyIncome: '$450,000', bg: '#f1f5f9', fg: '#1e293b', border: '#475569' }
     ];
 
-    const RANK_CALC_STATE_KEY = 'rakety_rank_calc_v1';
+    const RANK_CALC_STATE_KEY = 'rakety_rank_calc_v2';
     const RANK_CALC_EXPANDED_KEY = 'rakety_rank_calc_expanded_v1';
+
+    function getDefaultTargetDateIso_() {
+      const base = new Date();
+      base.setDate(base.getDate() + 30);
+      const yyyy = base.getFullYear();
+      const mm = String(base.getMonth() + 1).padStart(2, '0');
+      const dd = String(base.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
 
     function loadRankCalcState() {
       const defaults = {
-        currentRankId: 'silver',
-        desiredRankId: 'jade',
-        repliesPerDay: 15,
-        meetingsPerDay: 5,
-        regsPerDay: 1
+        currentRankId: 'lifestyle_ambassador',
+        desiredRankId: 'silver',
+        repliesMonth: 150,
+        outreachMonth: 450,
+        meetingsMonth: 50,
+        meetingBaseMonth: 150,
+        regsMonth: 10,
+        targetDateIso: getDefaultTargetDateIso_(),
+        daysOffPerMonth: 4
       };
       try {
         const raw = localStorage.getItem(RANK_CALC_STATE_KEY);
@@ -8107,15 +8173,26 @@
         const higherRanks = CAREER_RANKS.slice(curIdx + 1);
         const desExists = higherRanks.some(r => r.id === p.desiredRankId);
         const desId = desExists ? p.desiredRankId : (higherRanks[0] ? higherRanks[0].id : '');
-        const rep = Math.max(0.1, Number(String(p.repliesPerDay ?? defaults.repliesPerDay).replace(',', '.')) || defaults.repliesPerDay);
-        const meet = Math.max(0.1, Number(String(p.meetingsPerDay ?? defaults.meetingsPerDay).replace(',', '.')) || defaults.meetingsPerDay);
-        const reg = Math.max(0.1, Number(String(p.regsPerDay ?? defaults.regsPerDay).replace(',', '.')) || defaults.regsPerDay);
+
+        const repM = Math.max(0.1, Number(String(p.repliesMonth ?? defaults.repliesMonth).replace(',', '.')) || defaults.repliesMonth);
+        const outM = Math.max(0.1, Number(String(p.outreachMonth ?? defaults.outreachMonth).replace(',', '.')) || defaults.outreachMonth);
+        const meetM = Math.max(0.1, Number(String(p.meetingsMonth ?? defaults.meetingsMonth).replace(',', '.')) || defaults.meetingsMonth);
+        const meetBaseM = Math.max(0.1, Number(String(p.meetingBaseMonth ?? defaults.meetingBaseMonth).replace(',', '.')) || defaults.meetingBaseMonth);
+        const regM = Math.max(0.1, Number(String(p.regsMonth ?? defaults.regsMonth).replace(',', '.')) || defaults.regsMonth);
+        const rawOff = Number(String(p.daysOffPerMonth ?? defaults.daysOffPerMonth).replace(',', '.'));
+        const daysOff = (!isNaN(rawOff) && rawOff >= 0) ? Math.min(28, rawOff) : defaults.daysOffPerMonth;
+        const tDate = /^\d{4}-\d{2}-\d{2}$/.test(String(p.targetDateIso || '')) ? String(p.targetDateIso) : defaults.targetDateIso;
+
         return {
           currentRankId: curId,
           desiredRankId: desId,
-          repliesPerDay: rep,
-          meetingsPerDay: meet,
-          regsPerDay: reg
+          repliesMonth: repM,
+          outreachMonth: outM,
+          meetingsMonth: meetM,
+          meetingBaseMonth: meetBaseM,
+          regsMonth: regM,
+          targetDateIso: tDate,
+          daysOffPerMonth: daysOff
         };
       } catch (e) {
         return defaults;
@@ -8151,6 +8228,14 @@
       selectEl.style.borderColor = rankObj.border;
     }
 
+    function formatRankSummaryLine_(rankObj) {
+      if (!rankObj) return '';
+      if (rankObj.isAmbassador) {
+        return `${rankObj.name} (${rankObj.monthlyIncome})`;
+      }
+      return `${rankObj.name} (${rankObj.monthlyIncome}/мес)`;
+    }
+
     function renderRankMetaBox(boxEl, rankObj, roleLabel) {
       if (!boxEl) return;
       if (!rankObj) {
@@ -8162,13 +8247,33 @@
       boxEl.style.background = rankObj.bg;
       boxEl.style.color = rankObj.fg;
       boxEl.style.borderColor = rankObj.border;
+
+      if (rankObj.isAmbassador) {
+        boxEl.innerHTML = `
+          <div style="font-weight:800;">${escapeHtml(roleLabel)}: ${escapeHtml(rankObj.name)}</div>
+          <div style="margin-top:3px;">${rankObj.customNote}</div>
+          <div style="margin-top:4px;font-size:11px;opacity:0.9;">
+            Доход по рангу не начисляется — это стартовая ступень с оплатой подписки $120/мес.
+          </div>
+        `;
+        return;
+      }
+
+      const clubNoteHtml = rankObj.isSilverFreeSub
+        ? `<div style="margin-top:2px;font-weight:700;">✨ ${rankObj.customNote}</div>`
+        : '';
+
       boxEl.innerHTML = `
         <div style="font-weight:800;">${escapeHtml(roleLabel)}: ${escapeHtml(rankObj.name)}</div>
+        ${clubNoteHtml}
         <div style="margin-top:3px;">
-          Пассивная прибыль за месяц: <strong>${escapeHtml(rankObj.monthlyIncome)}</strong> (в день: <strong>${escapeHtml(rankObj.dailyIncome)}</strong>)
+          Минимальная пассивная прибыль за месяц: <strong>${escapeHtml(rankObj.monthlyIncome)}</strong> (в день: <strong>${escapeHtml(rankObj.dailyIncome)}</strong>)
         </div>
         <div style="margin-top:2px;font-size:11px;opacity:0.92;">
-          В двух плечах: <strong>${rankObj.teamPerLeg}</strong> человек от тебя + <strong>столько же (${rankObj.teamPerLeg}) от наставника</strong> (можно поставить своих людей)
+          В двух плечах: <strong>${rankObj.teamPerLeg}</strong> человек от тебя + <strong>столько же (${rankObj.teamPerLeg}) от наставника</strong> (можешь поставить своих людей)
+        </div>
+        <div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(0,0,0,0.1);font-size:11px;font-weight:700;">
+          Это минимальная пассивная прибыль, активная прибыль в 2–3 раза больше.
         </div>
       `;
     }
@@ -8201,14 +8306,18 @@
       const calcState = loadRankCalcState();
       const curSel = document.getElementById('calcCurrentRankSelect');
       const desSel = document.getElementById('calcDesiredRankSelect');
-      const repInp = document.getElementById('calcRepliesPerDay');
-      const meetInp = document.getElementById('calcMeetingsPerDay');
-      const regInp = document.getElementById('calcRegsPerDay');
+      const repMInp = document.getElementById('calcRepliesMonth');
+      const outMInp = document.getElementById('calcOutreachMonth');
+      const meetMInp = document.getElementById('calcMeetingsMonth');
+      const meetBaseMInp = document.getElementById('calcMeetingBaseMonth');
+      const regMInp = document.getElementById('calcRegsMonth');
+      const dateInp = document.getElementById('calcTargetDateInput');
+      const offInp = document.getElementById('calcDaysOffPerMonth');
 
       if (!curSel || !desSel) return;
 
       curSel.innerHTML = CAREER_RANKS.map(r => (
-        `<option value="${escapeHtml(r.id)}" style="background:${r.bg};color:${r.fg};font-weight:800;">${escapeHtml(r.name)} (${escapeHtml(r.monthlyIncome)}/мес)</option>`
+        `<option value="${escapeHtml(r.id)}" style="background:${r.bg};color:${r.fg};font-weight:800;">${escapeHtml(formatRankSummaryLine_(r))}</option>`
       )).join('');
       curSel.value = calcState.currentRankId;
 
@@ -8218,7 +8327,7 @@
       if (allowedDesired.length > 0) {
         desSel.disabled = false;
         desSel.innerHTML = allowedDesired.map(r => (
-          `<option value="${escapeHtml(r.id)}" style="background:${r.bg};color:${r.fg};font-weight:800;">${escapeHtml(r.name)} (${escapeHtml(r.monthlyIncome)}/мес)</option>`
+          `<option value="${escapeHtml(r.id)}" style="background:${r.bg};color:${r.fg};font-weight:800;">${escapeHtml(formatRankSummaryLine_(r))}</option>`
         )).join('');
         const nextDes = allowedDesired.some(r => r.id === calcState.desiredRankId)
           ? calcState.desiredRankId
@@ -8231,9 +8340,13 @@
         calcState.desiredRankId = '';
       }
 
-      if (repInp && document.activeElement !== repInp) repInp.value = String(calcState.repliesPerDay);
-      if (meetInp && document.activeElement !== meetInp) meetInp.value = String(calcState.meetingsPerDay);
-      if (regInp && document.activeElement !== regInp) regInp.value = String(calcState.regsPerDay);
+      if (repMInp && document.activeElement !== repMInp) repMInp.value = String(calcState.repliesMonth);
+      if (outMInp && document.activeElement !== outMInp) outMInp.value = String(calcState.outreachMonth);
+      if (meetMInp && document.activeElement !== meetMInp) meetMInp.value = String(calcState.meetingsMonth);
+      if (meetBaseMInp && document.activeElement !== meetBaseMInp) meetBaseMInp.value = String(calcState.meetingBaseMonth);
+      if (regMInp && document.activeElement !== regMInp) regMInp.value = String(calcState.regsMonth);
+      if (dateInp && document.activeElement !== dateInp) dateInp.value = calcState.targetDateIso;
+      if (offInp && document.activeElement !== offInp) offInp.value = String(calcState.daysOffPerMonth);
 
       saveRankCalcState(calcState);
 
@@ -8268,18 +8381,31 @@
     }
 
     function onCalcConversionInput() {
-      const repInp = document.getElementById('calcRepliesPerDay');
-      const meetInp = document.getElementById('calcMeetingsPerDay');
-      const regInp = document.getElementById('calcRegsPerDay');
+      const repMInp = document.getElementById('calcRepliesMonth');
+      const outMInp = document.getElementById('calcOutreachMonth');
+      const meetMInp = document.getElementById('calcMeetingsMonth');
+      const meetBaseMInp = document.getElementById('calcMeetingBaseMonth');
+      const regMInp = document.getElementById('calcRegsMonth');
+      const dateInp = document.getElementById('calcTargetDateInput');
+      const offInp = document.getElementById('calcDaysOffPerMonth');
       const calcState = loadRankCalcState();
 
-      const rep = Number(String(repInp ? repInp.value : '').replace(',', '.').trim());
-      const meet = Number(String(meetInp ? meetInp.value : '').replace(',', '.').trim());
-      const reg = Number(String(regInp ? regInp.value : '').replace(',', '.').trim());
+      const repM = Number(String(repMInp ? repMInp.value : '').replace(',', '.').trim());
+      const outM = Number(String(outMInp ? outMInp.value : '').replace(',', '.').trim());
+      const meetM = Number(String(meetMInp ? meetMInp.value : '').replace(',', '.').trim());
+      const meetBaseM = Number(String(meetBaseMInp ? meetBaseMInp.value : '').replace(',', '.').trim());
+      const regM = Number(String(regMInp ? regMInp.value : '').replace(',', '.').trim());
+      const rawOff = Number(String(offInp ? offInp.value : '').replace(',', '.').trim());
+      const tDate = dateInp ? String(dateInp.value || '').trim() : '';
 
-      if (!isNaN(rep) && rep > 0) calcState.repliesPerDay = rep;
-      if (!isNaN(meet) && meet > 0) calcState.meetingsPerDay = meet;
-      if (!isNaN(reg) && reg > 0) calcState.regsPerDay = reg;
+      if (!isNaN(repM) && repM > 0) calcState.repliesMonth = repM;
+      if (!isNaN(outM) && outM > 0) calcState.outreachMonth = outM;
+      if (!isNaN(meetM) && meetM > 0) calcState.meetingsMonth = meetM;
+      if (!isNaN(meetBaseM) && meetBaseM > 0) calcState.meetingBaseMonth = meetBaseM;
+      if (!isNaN(regM) && regM > 0) calcState.regsMonth = regM;
+      if (!isNaN(rawOff) && rawOff >= 0) calcState.daysOffPerMonth = Math.min(28, rawOff);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(tDate)) calcState.targetDateIso = tDate;
+
       saveRankCalcState(calcState);
     }
 
@@ -8288,6 +8414,38 @@
       const profSel = document.getElementById('profileSelect');
       const val = profSel ? profSel.value : state.selectedPartner;
       return state.data.participants.find(x => x.name === val) || null;
+    }
+
+    function getWorkingDaysUntilDate_(targetDateIso, daysOffPerMonth) {
+      const now = new Date();
+      const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let endDay = new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate() + 30);
+
+      const m = String(targetDateIso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) {
+        const parsed = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        if (!isNaN(parsed.getTime())) {
+          endDay = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+        }
+      }
+
+      const calendarDays = Math.max(1, Math.round((endDay.getTime() - startDay.getTime()) / 86400000));
+      const offRate = Math.min(0.85, Math.max(0, (Number(daysOffPerMonth) || 0) / 30));
+      const offDaysInPeriod = calendarDays * offRate;
+      const workingDays = Math.max(1, Number((calendarDays - offDaysInPeriod).toFixed(1)));
+      const workingDaysNoOff = Math.max(1, calendarDays);
+
+      const dd = String(endDay.getDate()).padStart(2, '0');
+      const mm = String(endDay.getMonth() + 1).padStart(2, '0');
+      const yyyy = endDay.getFullYear();
+
+      return {
+        calendarDays,
+        offDaysInPeriod: Number(offDaysInPeriod.toFixed(1)),
+        workingDays,
+        workingDaysNoOff,
+        formattedTargetDate: `${dd}.${mm}.${yyyy}`
+      };
     }
 
     function computeRankPlanDetails() {
@@ -8299,43 +8457,64 @@
         return { error: 'Выбери желаемый ранг выше текущего.' };
       }
 
-      const replies = Math.max(0.1, Number(calcState.repliesPerDay) || 15);
-      const meetings = Math.max(0.1, Number(calcState.meetingsPerDay) || 5);
-      const regs = Math.max(0.1, Number(calcState.regsPerDay) || 1);
+      const repliesM = Math.max(0.1, Number(calcState.repliesMonth) || 150);
+      const outreachM = Math.max(0.1, Number(calcState.outreachMonth) || 450);
+      const meetingsM = Math.max(0.1, Number(calcState.meetingsMonth) || 50);
+      const meetingBaseM = Math.max(0.1, Number(calcState.meetingBaseMonth) || 150);
+      const regsM = Math.max(0.1, Number(calcState.regsMonth) || 10);
+      const daysOffPerMonth = Math.max(0, Math.min(28, Number(calcState.daysOffPerMonth) || 0));
 
-      // Your personal leg target people needed to reach desired rank
       const myTargetPeople = Number(desObj.teamPerLeg) || 0;
       const myCurrentPeople = Number(curObj.teamPerLeg) || 0;
       const additionalPeopleNeeded = Math.max(1, myTargetPeople - myCurrentPeople);
 
-      // Conversion ratios based on user's daily approximate inputs
-      // Example: 15 replies -> 5 meetings -> 1 reg:
-      // To get 1 reg per day: need `meetings` meetings per day, `replies` replies per day.
-      // If outreach is ~3x replies (or proportional to replies/meetings/regs):
-      const regPerMeetingRatio = Math.min(1, regs / meetings);
-      const meetingPerReplyRatio = Math.min(1, meetings / replies);
+      // Monthly funnel ratios
+      const replyPerOutreach = Math.max(0.02, Math.min(1, repliesM / outreachM));
+      const meetingPerReply = Math.max(0.02, Math.min(1, meetingsM / meetingBaseM));
+      const regPerMeeting = Math.max(0.02, Math.min(1, regsM / meetingsM));
 
-      // Assume a 30-day sprint or ~10-day / 30-day horizon; show daily actions to hit the target in 30 days
-      // and per 1 new registration per day:
-      const targetDays = 30;
-      const dailyRegistrationsNeeded = Math.max(0.2, Number((additionalPeopleNeeded / targetDays).toFixed(1)));
-      const dailyMeetingsNeeded = Math.max(0.5, Number((dailyRegistrationsNeeded / Math.max(0.05, regPerMeetingRatio)).toFixed(1)));
-      const dailyRepliesNeeded = Math.max(1, Number((dailyMeetingsNeeded / Math.max(0.05, meetingPerReplyRatio)).toFixed(1)));
-      const dailyOutreachNeeded = Math.max(Math.ceil(dailyRepliesNeeded * 2.5), Math.round(dailyRepliesNeeded * 3));
+      // Total funnel required across the period to bring `additionalPeopleNeeded` registrations
+      const totalRegsNeeded = additionalPeopleNeeded;
+      const totalMeetingsNeeded = totalRegsNeeded / regPerMeeting;
+      const totalRepliesNeeded = totalMeetingsNeeded / meetingPerReply;
+      const totalOutreachNeeded = totalRepliesNeeded / replyPerOutreach;
+
+      const timeInfo = getWorkingDaysUntilDate_(calcState.targetDateIso, daysOffPerMonth);
+      const wDays = timeInfo.workingDays;
+
+      const dailyOutreachNeeded = Number((totalOutreachNeeded / wDays).toFixed(1));
+      const dailyRepliesNeeded = Number((totalRepliesNeeded / wDays).toFixed(1));
+      const dailyMeetingsNeeded = Number((totalMeetingsNeeded / wDays).toFixed(1));
+      const dailyRegsNeeded = Number((totalRegsNeeded / wDays).toFixed(1));
+
+      // Also calculate daily load without days off to show how days off increase load
+      const dailyOutreachWithoutOff = Number((totalOutreachNeeded / timeInfo.workingDaysNoOff).toFixed(1));
+      const loadIncreasePct = dailyOutreachWithoutOff > 0
+        ? Math.max(0, Math.round(((dailyOutreachNeeded - dailyOutreachWithoutOff) / dailyOutreachWithoutOff) * 100))
+        : 0;
 
       return {
         curObj,
         desObj,
-        replies,
-        meetings,
-        regs,
+        repliesM,
+        outreachM,
+        meetingsM,
+        meetingBaseM,
+        regsM,
+        daysOffPerMonth,
         myTargetPeople,
         additionalPeopleNeeded,
-        targetDays,
+        timeInfo,
+        totalOutreachNeeded: Math.ceil(totalOutreachNeeded),
+        totalRepliesNeeded: Math.ceil(totalRepliesNeeded),
+        totalMeetingsNeeded: Math.ceil(totalMeetingsNeeded),
+        totalRegsNeeded: Math.ceil(totalRegsNeeded),
         dailyOutreachNeeded,
         dailyRepliesNeeded,
         dailyMeetingsNeeded,
-        dailyRegistrationsNeeded
+        dailyRegsNeeded,
+        dailyOutreachWithoutOff,
+        loadIncreasePct
       };
     }
 
@@ -8358,36 +8537,52 @@
         const rowHighlight = isDes
           ? 'outline:2px solid #16a34a;'
           : (isCur ? 'outline:1.5px dashed rgba(15,23,42,0.45);' : '');
+        const legCell = r.isAmbassador ? '—' : String(r.teamPerLeg);
+        const incomeCell = r.isAmbassador ? r.monthlyIncome : `${r.monthlyIncome}/мес`;
         return `
           <tr style="background:${r.bg};color:${r.fg};${rowHighlight}">
             <td style="padding:7px 8px;font-weight:800;border-bottom:1px solid rgba(0,0,0,0.08);">${escapeHtml(r.name)}</td>
-            <td style="padding:7px 8px;font-weight:800;text-align:center;border-bottom:1px solid rgba(0,0,0,0.08);">${r.teamPerLeg}</td>
-            <td style="padding:7px 8px;font-weight:800;text-align:right;border-bottom:1px solid rgba(0,0,0,0.08);">${escapeHtml(r.monthlyIncome)}</td>
+            <td style="padding:7px 8px;font-weight:800;text-align:center;border-bottom:1px solid rgba(0,0,0,0.08);">${escapeHtml(legCell)}</td>
+            <td style="padding:7px 8px;font-weight:800;text-align:right;border-bottom:1px solid rgba(0,0,0,0.08);">${escapeHtml(incomeCell)}</td>
           </tr>
         `;
       }).join('');
+
+      const desIncomeNote = plan.desObj.isAmbassador
+        ? 'Оплата ежемесячной подписки $120 (расход)'
+        : `Минимальная пассивная прибыль за месяц: <strong>${escapeHtml(plan.desObj.monthlyIncome)}</strong> (активная прибыль в 2–3 раза больше)`;
+
+      const desShoulderNote = plan.desObj.isAmbassador
+        ? 'Стартовый уровень перед рангом Silver.'
+        : `Нужно в твоём плече: <strong>${plan.myTargetPeople}</strong> чел. (прирост: <strong>+${plan.additionalPeopleNeeded}</strong> чел.) — <strong>обязательно столько же людей (${plan.myTargetPeople}) должно быть от наставника</strong> (можешь поставить своих людей).`;
 
       if (contentEl) {
         contentEl.innerHTML = `
           <div style="background:${plan.desObj.bg};color:${plan.desObj.fg};border:1.5px solid ${plan.desObj.border};border-radius:16px;padding:12px 14px;margin-bottom:12px;">
             <div style="font-size:14px;font-weight:800;">
-              Цель: ранг ${escapeHtml(plan.desObj.name)} · Пассивная прибыль за месяц: ${escapeHtml(plan.desObj.monthlyIncome)}
+              Цель: ранг ${escapeHtml(plan.desObj.name)} к <strong>${escapeHtml(plan.timeInfo.formattedTargetDate)}</strong>
             </div>
             <div style="font-size:12px;margin-top:4px;line-height:1.4;">
-              Нужно в твоём плече: <strong>${plan.myTargetPeople}</strong> чел. (прирост: <strong>+${plan.additionalPeopleNeeded}</strong> чел. за ${plan.targetDays} дн.) — <strong>обязательно столько же людей (${plan.myTargetPeople}) должно быть от наставника</strong> (можешь поставить своих людей).
+              ${desIncomeNote}
+            </div>
+            <div style="font-size:12px;margin-top:4px;line-height:1.4;">
+              ${desShoulderNote}
             </div>
           </div>
 
           <div class="admin-note" style="margin-bottom:10px;">
-            <div style="font-weight:800;color:#0f291e;margin-bottom:6px;">⚡ Ежедневные действия (примерный расчёт):</div>
-            <div>• Новых касаний / сообщений в день: <strong>~${plan.dailyOutreachNeeded}</strong></div>
+            <div style="font-weight:800;color:#0f291e;margin-bottom:6px;">⚡ Ежедневные действия (до ${escapeHtml(plan.timeInfo.formattedTargetDate)}):</div>
+            <div>• Касаний / сообщений в день: <strong>~${plan.dailyOutreachNeeded}</strong></div>
             <div>• Отвечают в день: <strong>~${plan.dailyRepliesNeeded}</strong></div>
             <div>• Соглашаются на встречу в день: <strong>~${plan.dailyMeetingsNeeded}</strong></div>
-            <div>• Регистраций в день: <strong>~${plan.dailyRegistrationsNeeded}</strong></div>
+            <div>• Регистраций в день: <strong>~${plan.dailyRegsNeeded}</strong></div>
+            <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(22,163,74,0.14);font-size:11px;color:var(--text-muted);">
+              Рабочих дней до цели: <strong>${plan.timeInfo.workingDays}</strong> из ${plan.timeInfo.calendarDays} дн. (вычтено ~${plan.timeInfo.offDaysInPeriod} дн. без работы при норме ${plan.daysOffPerMonth} дн./мес · рост нагрузки на рабочий день: <strong>+${plan.loadIncreasePct}%</strong>).
+            </div>
           </div>
 
           <div class="boss-section-label">
-            <span>Таблица рангов (два плеча и доход/мес)</span>
+            <span>Таблица рангов (два плеча и пассив/мес)</span>
           </div>
           <div style="overflow-x:auto;border-radius:14px;border:1px solid rgba(22,163,74,0.18);">
             <table style="width:100%;border-collapse:collapse;font-size:12px;">
@@ -8402,7 +8597,7 @@
             </table>
           </div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.35;">
-            * Указано число людей в твоём плече; в другом плече должно быть столько же людей от наставника (можно поставить своих людей).
+            * Указано число людей в твоём плече; в другом плече должно быть столько же людей от наставника (можешь поставить своих людей). Минимальная пассивная прибыль указана без учёта активного дохода (активная прибыль в 2–3 раза больше).
           </div>
         `;
       }
@@ -8431,8 +8626,8 @@
 
       const canvas = document.createElement('canvas');
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = 720;
-      const h = 460;
+      const w = 740;
+      const h = 470;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       const ctx = canvas.getContext('2d');
@@ -8454,17 +8649,17 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText(`📐 РАСЧЁТ РАНГА · ${plan.curObj.name} → ${plan.desObj.name}`, 42, 62);
+      ctx.font = '800 20px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText(`📐 РАСЧЁТ РАНГА · ${plan.curObj.name} → ${plan.desObj.name}`, 40, 58);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#fde68a';
-      ctx.font = '800 16px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText(`Пассив/мес: ${plan.desObj.monthlyIncome}`, w - 42, 60);
+      ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText(`Цель: ${plan.timeInfo.formattedTargetDate} · ${plan.desObj.monthlyIncome}`, w - 40, 57);
 
       // Left box: daily actions
-      roundRectPath(ctx, 40, 88, 305, 295, 18);
-      ctx.fillStyle = 'rgba(15, 41, 30, 0.52)';
+      roundRectPath(ctx, 38, 84, 325, 315, 18);
+      ctx.fillStyle = 'rgba(15, 41, 30, 0.54)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(167, 243, 208, 0.35)';
       ctx.lineWidth = 1.2;
@@ -8472,32 +8667,33 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#a7f3d0';
-      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText('ПЛАН ДЕЙСТВИЙ В ДЕНЬ', 58, 120);
+      ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText('ПЛАН ДЕЙСТВИЙ В ДЕНЬ', 54, 114);
 
       const lines = [
         `• Касаний в день: ~${plan.dailyOutreachNeeded}`,
         `• Отвечают в день: ~${plan.dailyRepliesNeeded}`,
         `• На встречу в день: ~${plan.dailyMeetingsNeeded}`,
-        `• Регистраций в день: ~${plan.dailyRegistrationsNeeded}`,
+        `• Регистраций в день: ~${plan.dailyRegsNeeded}`,
         `• Людей в плече: ${plan.myTargetPeople} чел.`,
         `• Второе плечо: столько же (${plan.myTargetPeople})`,
-        `  от наставника / своих людей`
+        `  от наставника / своих людей`,
+        `• Дней без работы/мес: ${plan.daysOffPerMonth} (+${plan.loadIncreasePct}% нагрузки)`
       ];
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 13.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.font = '700 12.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       lines.forEach((ln, idx) => {
-        ctx.fillText(ln, 58, 152 + idx * 31);
+        ctx.fillText(ln, 54, 144 + idx * 29);
       });
 
       // Right box: rank ladder around selected ranks
-      roundRectPath(ctx, 365, 88, 315, 295, 18);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      roundRectPath(ctx, 378, 84, 324, 315, 18);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
       ctx.fill();
 
       ctx.fillStyle = '#0f291e';
-      ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText('РАНГИ · ПЛЕЧО · ПАССИВ/МЕС', 382, 118);
+      ctx.font = '800 13.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText('РАНГИ · ПЛЕЧО · ПАССИВ/МЕС', 394, 113);
 
       const curIdx = CAREER_RANKS.findIndex(r => r.id === plan.curObj.id);
       const desIdx = CAREER_RANKS.findIndex(r => r.id === plan.desObj.id);
@@ -8506,8 +8702,8 @@
       const previewRanks = CAREER_RANKS.slice(sliceStart, sliceEnd);
 
       previewRanks.forEach((rk, i) => {
-        const ry = 132 + i * 38;
-        roundRectPath(ctx, 378, ry, 289, 32, 8);
+        const ry = 126 + i * 41;
+        roundRectPath(ctx, 390, ry, 300, 35, 8);
         ctx.fillStyle = rk.bg;
         ctx.fill();
         ctx.strokeStyle = rk.border;
@@ -8516,23 +8712,23 @@
 
         ctx.textAlign = 'left';
         ctx.fillStyle = rk.fg;
-        ctx.font = '800 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillText(rk.name, 388, ry + 20);
+        ctx.font = '800 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillText(rk.name, 399, ry + 21);
 
         ctx.textAlign = 'center';
-        ctx.fillText(`${rk.teamPerLeg} чел.`, 532, ry + 20);
+        ctx.fillText(rk.isAmbassador ? '—' : `${rk.teamPerLeg} чел.`, 544, ry + 21);
 
         ctx.textAlign = 'right';
-        ctx.fillText(rk.monthlyIncome, 657, ry + 20);
+        ctx.fillText(rk.monthlyIncome, 681, ry + 21);
       });
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ecfdf5';
-      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText('Команда «Ракеты» · Расчёт ранга и пассивного дохода 🚀', w / 2, h - 34);
+      ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+      ctx.fillText('Минимальная пассивная прибыль · Активная прибыль в 2–3 раза больше 🚀', w / 2, h - 34);
 
       const datePart = getTodayDdMmYyyy();
-      const fileName = `Rakety_Rank_${plan.desObj.name}_${datePart}.png`;
+      const fileName = `Rakety_Rank_${plan.desObj.name.replace(/\s+/g, '_')}_${datePart}.png`;
       try {
         const dataUrl = canvas.toDataURL('image/png');
         const res = await fetch(dataUrl);
