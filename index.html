@@ -729,7 +729,7 @@
     }
 
     input, textarea, select, [contenteditable], .rank-conv-input, .selected-text-editor-box input, .text-suggestion-item {
-      caret-color: #94a3b8;
+      caret-color: #163022;
     }
 
     select, input[type="text"], input[type="url"] {
@@ -3548,17 +3548,24 @@
       </div>
       <div id="adminQuestsOrderList"></div>
 
-        <div class="boss-section-label" style="margin-top:16px;">
-          <span>↕️ Порядок блоков на экране «Кабинет»</span>
-        </div>
-        <div class="admin-note">
-        Перемещай блоки вверх и вниз или скрывай/показывай нужные разделы на экране «Кабинет» так же, как на экране «Задания».
-      </div>
-      <div id="adminProfileOrderList"></div>
+
       </div>
     </div>
 
     
+
+    <div class="card admin-card" id="adminProfileOrderCard" data-admin-sec="admin-sec-profile-order">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-profile-order')">
+        <span>↕️ Порядок блоков на экране «Кабинет»</span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
+        <div class="admin-note">
+          Перемещай блоки вверх и вниз или скрывай/показывай нужные разделы на экране «Кабинет» так же, как на экране «Задания».
+        </div>
+        <div id="adminProfileOrderList"></div>
+      </div>
+    </div>
 
     <div class="card admin-card" id="adminTextsEditorCard" data-admin-sec="admin-sec-texts">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-texts')">
@@ -6765,6 +6772,11 @@
     function applyAdminSectionPermissionsToCards() {
       const isOwner = isOwnerAdminUser();
       const allowedPerms = new Set(getEffectiveAdminPermissions());
+
+      const profOrderCard = document.querySelector('#screen-admin .admin-card[data-admin-sec="admin-sec-profile-order"]');
+      if (profOrderCard) {
+        profOrderCard.style.display = isAdminUser() ? '' : 'none';
+      }
 
       ADMIN_PERMISSION_OPTIONS.forEach(opt => {
         const card = document.querySelector(`#screen-admin .admin-card[data-admin-sec="${opt.sectionId}"]`);
