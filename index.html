@@ -1704,6 +1704,177 @@
       overflow: hidden;
     }
 
+
+    .custom-quests-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .custom-quest-item {
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.16);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .custom-quest-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .custom-quest-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .custom-quest-author {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f291e;
+      line-height: 1.3;
+    }
+
+    .custom-quest-pts-badge {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .custom-quest-steps {
+      list-style: none;
+      margin: 0 0 8px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .custom-quest-step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: #163022;
+      line-height: 1.38;
+    }
+
+    .custom-quest-step-bullet {
+      color: var(--accent);
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .custom-quest-friday-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #eaf8ef;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .admin-quest-card {
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.16);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .admin-quest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .admin-quest-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f291e;
+    }
+
+    .admin-quest-pts {
+      font-size: 12px;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .admin-quest-actions-list {
+      margin: 0 0 8px 16px;
+      padding: 0;
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .admin-quest-btns {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .quest-edit-btn {
+      border: 1px solid rgba(22, 163, 74, 0.28);
+      background: #dcfce7;
+      color: #15803d;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quest-edit-btn:active {
+      background: #bbf7d0;
+    }
+
+    .quest-move-btn {
+      border: 1px solid rgba(22, 163, 74, 0.24);
+      background: #ffffff;
+      color: #0f291e;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .quest-move-btn:active:not(:disabled) {
+      transform: scale(0.92);
+      background: #dcfce7;
+    }
+
+    .quest-move-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+      background: #bbf7d0;
+    }
+
     .splash-progress-bar {
       height: 100%;
       width: 20%;
@@ -1729,7 +1900,7 @@
   <div id="toast" class="toast"></div>
 
   <div id="maintenanceBanner" class="maint-banner" role="status" aria-live="polite">
-    <span>В приложении ведутся тех.работы, возможно временные перебои в работе!</span>
+    <span>Проводим тех.работы — делаем приложение ещё удобнее и быстрее!</span>
     <button type="button" class="maint-close-btn" onclick="dismissMaintenanceBanner()" title="Закрыть">✕</button>
   </div>
 
@@ -1845,6 +2016,17 @@
         <div class="wheel-result-reward" id="wheelResultReward">—</div>
         <div class="wheel-result-meta" id="wheelResultMeta">—</div>
       </div>
+    </div>
+
+    <div class="custom-quests-card" id="customQuestsCard">
+      <div class="card-title">
+        <span>📋 Задания от команды</span>
+        <span class="points-pill" id="customQuestsCountPill">0</span>
+      </div>
+      <div class="admin-note" style="margin-bottom:10px;">
+        Проверяем выполнение заданий на <strong>пятничном созвоне</strong>. Баллы суммируются в колонке <strong>«Задания»</strong> вместе с колесом фортуны.
+      </div>
+      <div id="customQuestsList"></div>
     </div>
 
     <div class="boss-mode-tabs">
@@ -1985,6 +2167,50 @@
       <div id="adminBossesList"></div>
     </div>
 
+
+    <div class="card" id="adminCustomQuestsCard">
+      <div class="card-title">
+        <span>📋 Задания (список действий)</span>
+        <span class="points-pill" id="adminQuestsCountPill">0 шт.</span>
+      </div>
+      <div class="admin-note">
+        Создавай, меняй или удаляй задания. Каждое действие пиши с новой строки — оно отобразится списком. Баллы настраиваются здесь и зачисляются по итогам проверки на <strong>пятничном созвоне</strong> в колонку <strong>«Задания»</strong> (вместе с колесом фортуны).
+      </div>
+      <input type="hidden" id="adminEditingQuestId" value="" />
+      <div style="display:grid;grid-template-columns:1.6fr 0.9fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label for="adminQuestAuthorInput">Заголовок / от кого задание</label>
+          <input type="text" id="adminQuestAuthorInput" placeholder="Например: Задание от Оксаны Акимовой:" />
+        </div>
+        <div>
+          <label for="adminQuestPointsInput">Баллы за задание</label>
+          <input type="text" id="adminQuestPointsInput" placeholder="Например: 25" value="15" />
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label for="adminQuestStepsInput">Список действий (каждое действие с новой строки)</label>
+        <textarea id="adminQuestStepsInput" rows="4" style="width:100%;padding:12px 13px;border-radius:14px;border:1px solid var(--border);background:#f3faf6;color:var(--text);font-size:13px;font-weight:500;outline:none;resize:vertical;font-family:inherit;" placeholder="Прочитать 20 страниц в день.&#10;Посмотреть 3 фильма (....).&#10;Выучить скороговорку."></textarea>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="adminQuestAssigneeSelect">Кому начислить баллы (на пятничном созвоне)</label>
+        <select id="adminQuestAssigneeSelect"></select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button type="button" class="primary-btn" style="margin-top:0;" id="adminSaveCustomQuestBtn" onclick="adminSaveCustomQuest()">
+          ➕ Сохранить задание
+        </button>
+        <button type="button" class="secondary-btn" style="width:100%;" id="adminCancelEditQuestBtn" onclick="adminResetQuestForm()">
+          ↩️ Очистить форму
+        </button>
+      </div>
+      <button type="button" class="primary-btn" style="margin-top:0;margin-bottom:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0284c7 100%);box-shadow:0 10px 22px rgba(2,132,199,0.24);" id="adminAwardQuestBtn" onclick="adminAwardCustomQuestPoints()">
+        🏁 Засчитать баллы за задание (пятничный созвон)
+      </button>
+      <div class="boss-section-label">
+        <span>Активные задания</span>
+      </div>
+      <div id="adminCustomQuestsList"></div>
+    </div>
 
     <div class="card" id="adminWheelCard">
       <div class="card-title">
@@ -2470,6 +2696,14 @@
       const prevAdminVal = adminSel ? adminSel.value : '';
       if (statsSel) statsSel.innerHTML = allOptionsHtml;
       if (adminSel) adminSel.innerHTML = allOptionsHtml;
+      const questAssSel = document.getElementById('adminQuestAssigneeSelect');
+      if (questAssSel) {
+        const prevQuestAss = questAssSel.value;
+        questAssSel.innerHTML = allOptionsHtml;
+        if (prevQuestAss && participants.some(p => p.name === prevQuestAss)) {
+          questAssSel.value = prevQuestAss;
+        }
+      }
 
       const notSubmittedCount = participants.filter(p => !isSubmittedToday(p)).length;
       if (available.length > 0) {
@@ -2720,7 +2954,7 @@
           <div class="kpi-lbl">Место в рейтинге</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-val">${Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1))} б.</div>
+          <div class="kpi-val">${Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0) + getPartnerCustomQuestPoints(p.name)).toFixed(1))} б.</div>
           <div class="kpi-lbl">Всего баллов (${p.progressPct}%)</div>
         </div>
         <div class="kpi-box">
@@ -2774,15 +3008,15 @@
 
       Object.keys(rawActions).forEach(k => {
         const trimmedKey = String(k || '').trim();
-        const isWheelCol = /^[🎡]?\s*колесо\s*фортуны$/i.test(trimmedKey);
-        const isReserve = /^резерв(\s*\d*)?(\b|\s*\()/i.test(trimmedKey);
+        const isWheelCol = /^(?:[🎡🎯]?\s*(?:колесо\s*фортуны|задания))$/i.test(trimmedKey);
+        const isReserve = /^резерв(\s*\d*)?(|\s*\()/i.test(trimmedKey);
 
         if (isWheelCol || isReserve) {
           const valNum = Number(rawActions[k]) || 0;
           wheelSheetMaxVal = Math.max(wheelSheetMaxVal, valNum);
           if (wheelRowIndex === -1) {
             wheelRowIndex = displayRows.length;
-            displayRows.push({ label: '🎡 Колесо фортуны', value: '0', isWheel: true });
+            displayRows.push({ label: '🎯 Задания', value: '0', isWheel: true });
           }
         } else {
           const cleanTitle = trimmedKey.replace(/\s*\([^)]*\)\s*$/g, '').trim() || trimmedKey;
@@ -2794,11 +3028,12 @@
         }
       });
 
-      const finalWheelVal = isMyProf ? Math.max(wheelSheetMaxVal, myWheelBonus) : wheelSheetMaxVal;
+      const customAwardedPts = getPartnerCustomQuestPoints(p.name);
+      const finalWheelVal = Number((Math.max(wheelSheetMaxVal, isMyProf ? myWheelBonus : 0) + customAwardedPts).toFixed(1));
       if (wheelRowIndex !== -1) {
         displayRows[wheelRowIndex].value = `${finalWheelVal}`;
-      } else if (isMyProf) {
-        displayRows.push({ label: '🎡 Колесо фортуны', value: `${finalWheelVal}`, isWheel: true });
+      } else {
+        displayRows.push({ label: '🎯 Задания', value: `${finalWheelVal}`, isWheel: true });
       }
 
       document.getElementById('profileBreakdown').innerHTML = displayRows.length
@@ -3155,6 +3390,7 @@
       }
 
       renderAdminBossManager();
+      renderCustomQuests();
     }
 
     function renderAdminBossManager() {
@@ -3741,29 +3977,29 @@
     const MAINT_ENABLED_KEY = 'rakety_maintenance_enabled_v1';
     const MAINT_DISMISSED_KEY = 'rakety_maintenance_dismissed_v1';
     const MAINT_SERVER_STATE_KEY = 'rakety_maintenance_server_flag_v1';
+    const MAINT_SEEN_NONCE_KEY = 'rakety_maintenance_seen_nonce_v1';
 
     function getMaintenanceEnabled() {
-      const localFlag = localStorage.getItem(MAINT_ENABLED_KEY);
-      if (localFlag === '1' || localFlag === '0') {
-        if (state.data && typeof state.data.maintenanceMode === 'boolean') {
-          return state.data.maintenanceMode;
-        }
-        return localFlag === '1';
-      }
       if (state.data && typeof state.data.maintenanceMode === 'boolean') {
         return state.data.maintenanceMode;
       }
-      return localStorage.getItem(MAINT_SERVER_STATE_KEY) === '1';
+      if (localStorage.getItem(MAINT_SERVER_STATE_KEY) === '1') {
+        return true;
+      }
+      return localStorage.getItem(MAINT_ENABLED_KEY) === '1';
     }
 
     function syncMaintenanceFromServerData(json) {
       if (!json || typeof json.maintenanceMode !== 'boolean') return;
       const serverFlag = Boolean(json.maintenanceMode);
+      const serverNonce = String(json.maintenanceUpdatedAt || (serverFlag ? 'on' : 'off'));
       try {
         localStorage.setItem(MAINT_SERVER_STATE_KEY, serverFlag ? '1' : '0');
         localStorage.setItem(MAINT_ENABLED_KEY, serverFlag ? '1' : '0');
-        if (serverFlag) {
+        const prevNonce = localStorage.getItem(MAINT_SEEN_NONCE_KEY) || '';
+        if (serverFlag && serverNonce !== prevNonce) {
           localStorage.removeItem(MAINT_DISMISSED_KEY);
+          localStorage.setItem(MAINT_SEEN_NONCE_KEY, serverNonce);
         }
       } catch (e) {}
     }
@@ -3797,16 +4033,19 @@
 
     async function onAdminMaintenanceToggle(checked) {
       const isOn = Boolean(checked);
+      const nonce = String(Date.now());
       try {
         localStorage.setItem(MAINT_ENABLED_KEY, isOn ? '1' : '0');
         localStorage.setItem(MAINT_SERVER_STATE_KEY, isOn ? '1' : '0');
         if (isOn) {
           localStorage.removeItem(MAINT_DISMISSED_KEY);
+          localStorage.setItem(MAINT_SEEN_NONCE_KEY, nonce);
         }
       } catch (e) {}
 
       if (state.data) {
         state.data.maintenanceMode = isOn;
+        state.data.maintenanceUpdatedAt = nonce;
       }
       renderMaintenanceBanner();
 
@@ -3819,6 +4058,7 @@
             body: JSON.stringify({
               action: 'admin_set_maintenance',
               enabled: isOn,
+              updatedAt: nonce,
               adminTgId: actor.id,
               adminTgUsername: actor.username
             })
@@ -5374,7 +5614,314 @@
       });
     }
 
+
+    // ==================== ЗАДАНИЯ СО СПИСКОМ ДЕЙСТВИЙ (ПЯТНИЧНЫЙ СОЗВОН) ====================
+    const CUSTOM_QUESTS_KEY = 'rakety_custom_quests_v1';
+    const CUSTOM_QUEST_AWARDS_KEY = 'rakety_custom_quest_awards_v1';
+
+    function loadCustomQuests() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_QUESTS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomQuests(list) {
+      try {
+        localStorage.setItem(CUSTOM_QUESTS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function loadCustomQuestAwards() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_QUEST_AWARDS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCustomQuestAwards(map) {
+      try {
+        localStorage.setItem(CUSTOM_QUEST_AWARDS_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getPartnerCustomQuestPoints(partnerName) {
+      const clean = String(partnerName || '').trim().toLowerCase();
+      if (!clean) return 0;
+      const map = loadCustomQuestAwards();
+      return Number(map[clean]) || 0;
+    }
+
+    function addPartnerCustomQuestPoints(partnerName, pts) {
+      const clean = String(partnerName || '').trim().toLowerCase();
+      const addVal = Number(pts) || 0;
+      if (!clean || addVal <= 0) return 0;
+      const map = loadCustomQuestAwards();
+      const next = Number(((Number(map[clean]) || 0) + addVal).toFixed(1));
+      map[clean] = next;
+      saveCustomQuestAwards(map);
+      return next;
+    }
+
+    function renderCustomQuests() {
+      const listEl = document.getElementById('customQuestsList');
+      const pillEl = document.getElementById('customQuestsCountPill');
+      const quests = loadCustomQuests();
+      if (pillEl) pillEl.textContent = String(quests.length);
+      if (!listEl) return;
+
+      if (quests.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Пока нет добавленных заданий. Лидер может добавить их в админ-панели.</div>`;
+      } else {
+        listEl.innerHTML = quests.map(q => {
+          const stepsHtml = (q.steps || []).map(st => `
+            <li class="custom-quest-step-row">
+              <span class="custom-quest-step-bullet">•</span>
+              <span>${escapeHtml(st)}</span>
+            </li>
+          `).join('');
+          const ptsNum = Number(q.points) || 0;
+          return `
+            <div class="custom-quest-item">
+              <div class="custom-quest-top">
+                <div class="custom-quest-author">${escapeHtml(q.author || 'Задание команды:')}</div>
+                <span class="custom-quest-pts-badge">+${ptsNum} б.</span>
+              </div>
+              <ul class="custom-quest-steps">${stepsHtml}</ul>
+              <div class="custom-quest-friday-note">🗓️ Проверка на пятничном созвоне · Награда идёт в колонку «Задания»</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderAdminCustomQuests();
+    }
+
+    function renderAdminCustomQuests() {
+      const listEl = document.getElementById('adminCustomQuestsList');
+      const pillEl = document.getElementById('adminQuestsCountPill');
+      const quests = loadCustomQuests();
+      if (pillEl) pillEl.textContent = `${quests.length} шт.`;
+      if (!listEl) return;
+
+      if (quests.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Заданий пока нет</div>`;
+        return;
+      }
+
+      listEl.innerHTML = quests.map((q, idx) => {
+        const stepsLi = (q.steps || []).map(st => `<li>${escapeHtml(st)}</li>`).join('');
+        const isFirst = idx === 0;
+        const isLast = idx === quests.length - 1;
+        return `
+          <div class="admin-quest-card">
+            <div class="admin-quest-header">
+              <div class="admin-quest-title">${idx + 1}. ${escapeHtml(q.author || 'Задание:')}</div>
+              <span class="admin-quest-pts">+${Number(q.points) || 0} б.</span>
+            </div>
+            <ul class="admin-quest-actions-list">${stepsLi}</ul>
+            <div class="admin-quest-btns">
+              <button type="button" class="quest-move-btn" ${isFirst ? 'disabled' : ''} onclick="adminMoveCustomQuest('${escapeJs(q.id)}', -1)" title="Выше">↑ Вверх</button>
+              <button type="button" class="quest-move-btn" ${isLast ? 'disabled' : ''} onclick="adminMoveCustomQuest('${escapeJs(q.id)}', 1)" title="Ниже">↓ Вниз</button>
+              <button type="button" class="quest-edit-btn" onclick="adminStartEditCustomQuest('${escapeJs(q.id)}')">✏️ Изменить</button>
+              <button type="button" class="boss-del-btn" onclick="adminDeleteCustomQuest('${escapeJs(q.id)}')">🗑️ Удалить</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adminMoveCustomQuest(questId, delta) {
+      const quests = loadCustomQuests();
+      const idx = quests.findIndex(q => q.id === questId);
+      if (idx === -1) return;
+      const targetIdx = idx + Number(delta || 0);
+      if (targetIdx < 0 || targetIdx >= quests.length) return;
+
+      const temp = quests[idx];
+      quests[idx] = quests[targetIdx];
+      quests[targetIdx] = temp;
+
+      saveCustomQuests(quests);
+      renderCustomQuests();
+      const customListEl = document.getElementById('customQuestsList');
+      if (customListEl) {
+        customListEl.innerHTML = quests.length === 0
+          ? `<div style="color:var(--text-muted);font-size:13px;">Пока нет добавленных заданий. Лидер может добавить их в админ-панели.</div>`
+          : quests.map(q => {
+              const stepsHtml = (q.steps || []).map(st => `
+                <li class="custom-quest-step-row">
+                  <span class="custom-quest-step-bullet">•</span>
+                  <span>${escapeHtml(st)}</span>
+                </li>
+              `).join('');
+              const ptsNum = Number(q.points) || 0;
+              return `
+                <div class="custom-quest-item">
+                  <div class="custom-quest-top">
+                    <div class="custom-quest-author">${escapeHtml(q.author || 'Задание команды:')}</div>
+                    <span class="custom-quest-pts-badge">+${ptsNum} б.</span>
+                  </div>
+                  <ul class="custom-quest-steps">${stepsHtml}</ul>
+                  <div class="custom-quest-friday-note">🗓️ Проверка на пятничном созвоне · Награда идёт в колонку «Задания»</div>
+                </div>
+              `;
+            }).join('');
+      }
+      showToast(delta < 0 ? '⬆️ Задание поднято выше' : '⬇️ Задание опущено ниже');
+    }
+
+    function adminStartEditCustomQuest(questId) {
+      const quests = loadCustomQuests();
+      const target = quests.find(q => q.id === questId);
+      if (!target) return;
+
+      const idEl = document.getElementById('adminEditingQuestId');
+      const authorEl = document.getElementById('adminQuestAuthorInput');
+      const ptsEl = document.getElementById('adminQuestPointsInput');
+      const stepsEl = document.getElementById('adminQuestStepsInput');
+      const saveBtn = document.getElementById('adminSaveCustomQuestBtn');
+
+      if (idEl) idEl.value = target.id;
+      if (authorEl) authorEl.value = target.author || '';
+      if (ptsEl) ptsEl.value = String(Number(target.points) || 0);
+      if (stepsEl) stepsEl.value = (target.steps || []).join('\n');
+      if (saveBtn) saveBtn.textContent = '💾 Обновить задание';
+      showToast('✏️ Редактирование задания');
+    }
+
+    function adminResetQuestForm() {
+      const idEl = document.getElementById('adminEditingQuestId');
+      const authorEl = document.getElementById('adminQuestAuthorInput');
+      const ptsEl = document.getElementById('adminQuestPointsInput');
+      const stepsEl = document.getElementById('adminQuestStepsInput');
+      const saveBtn = document.getElementById('adminSaveCustomQuestBtn');
+
+      if (idEl) idEl.value = '';
+      if (authorEl) authorEl.value = '';
+      if (ptsEl) ptsEl.value = '15';
+      if (stepsEl) stepsEl.value = '';
+      if (saveBtn) saveBtn.textContent = '➕ Сохранить задание';
+    }
+
+    function adminSaveCustomQuest() {
+      const idEl = document.getElementById('adminEditingQuestId');
+      const authorEl = document.getElementById('adminQuestAuthorInput');
+      const ptsEl = document.getElementById('adminQuestPointsInput');
+      const stepsEl = document.getElementById('adminQuestStepsInput');
+
+      const author = String(authorEl ? authorEl.value : '').trim() || 'Задание команды:';
+      const ptsRaw = String(ptsEl ? ptsEl.value : '0').replace(',', '.').trim();
+      const points = Number(ptsRaw);
+      const steps = String(stepsEl ? stepsEl.value : '')
+        .split('\n')
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+
+      if (steps.length === 0) {
+        showToast('⚠️ Добавь хотя бы одно действие в список');
+        return;
+      }
+      if (isNaN(points) || points <= 0) {
+        showToast('⚠️ Укажи количество баллов больше 0');
+        return;
+      }
+
+      const quests = loadCustomQuests();
+      const editId = idEl ? String(idEl.value || '').trim() : '';
+
+      if (editId) {
+        const idx = quests.findIndex(q => q.id === editId);
+        if (idx !== -1) {
+          quests[idx] = Object.assign({}, quests[idx], { author, points, steps });
+        }
+      } else {
+        quests.unshift({
+          id: `cq-${Date.now()}`,
+          author,
+          points,
+          steps,
+          createdAt: getTodayDdMmYyyy()
+        });
+      }
+
+      saveCustomQuests(quests);
+      adminResetQuestForm();
+      renderCustomQuests();
+      showToast(editId ? '💾 Задание обновлено' : '✅ Новое задание добавлено в список');
+    }
+
+    function adminDeleteCustomQuest(questId) {
+      const quests = loadCustomQuests();
+      const target = quests.find(q => q.id === questId);
+      if (!target) return;
+
+      openAdminConfirm({
+        title: '🗑️ Удалить задание?',
+        text: `Удалить задание <strong>${escapeHtml(target.author)}</strong> (${Number(target.points) || 0} б.)?`,
+        confirmLabel: 'Да, удалить',
+        danger: true,
+        onConfirm: async () => {
+          const filtered = quests.filter(q => q.id !== questId);
+          saveCustomQuests(filtered);
+          const idEl = document.getElementById('adminEditingQuestId');
+          if (idEl && idEl.value === questId) adminResetQuestForm();
+          renderCustomQuests();
+          showToast('🗑️ Задание удалено');
+        }
+      });
+    }
+
+    async function adminAwardCustomQuestPoints() {
+      const selEl = document.getElementById('adminQuestAssigneeSelect');
+      const ptsEl = document.getElementById('adminQuestPointsInput');
+      const assigneeName = selEl ? String(selEl.value || '').trim() : '';
+      const ptsRaw = String(ptsEl ? ptsEl.value : '0').replace(',', '.').trim();
+      const awardPts = Number(ptsRaw);
+
+      if (!assigneeName) {
+        showToast('⚠️ Выбери участника для начисления баллов');
+        return;
+      }
+      if (isNaN(awardPts) || awardPts <= 0) {
+        showToast('⚠️ Укажи количество баллов для начисления');
+        return;
+      }
+
+      openAdminConfirm({
+        title: '🏁 Засчитать баллы за задание?',
+        text: `Начислить <strong>+${awardPts} б.</strong> участнику <strong>${escapeHtml(assigneeName)}</strong> в колонку <strong>«Задания»</strong> (по итогам пятничного созвона)?`,
+        confirmLabel: 'Засчитать баллы',
+        danger: false,
+        onConfirm: async () => {
+          addPartnerCustomQuestPoints(assigneeName, awardPts);
+          try {
+            if (state.apiUrl && isAdminUser()) {
+              await callAdminAction('sync_wheel_bonus', {
+                name: assigneeName,
+                weekKey: getMondayWeekKey(),
+                task: 'Пятничный созвон: Задания',
+                bonusPoints: awardPts,
+                additive: true
+              });
+            }
+          } catch (e) {}
+          renderProfile();
+          showToast(`🏁 Начислено +${awardPts} б. для ${assigneeName} в «Задания»`);
+        }
+      });
+    }
+
     syncAdminVisibility();
+    renderCustomQuests();
     renderMaintenanceBanner();
     renderAdminWheelManager();
     updateWheelUiState();
