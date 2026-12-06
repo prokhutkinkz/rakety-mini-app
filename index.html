@@ -746,6 +746,45 @@
       box-shadow: 0 4px 12px rgba(146, 64, 14, 0.24);
     }
 
+
+    .rank-avatar-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #34d399 0%, #16a34a 100%);
+      border: 1.5px solid rgba(22, 163, 74, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.14);
+    }
+
+    .rank-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .rank-tg-handle {
+      display: inline-flex;
+      align-items: center;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(3, 105, 161, 0.2);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
     .rank-main {
       flex: 1;
       min-width: 0;
@@ -800,6 +839,65 @@
       font-weight: 700;
       color: var(--green);
       margin-top: 2px;
+    }
+
+
+    .profile-header-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .profile-avatar-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #34d399 0%, #16a34a 100%);
+      border: 2px solid rgba(22, 163, 74, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(22, 163, 74, 0.18);
+    }
+
+    .profile-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-header-select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .avatar-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-mini-btn {
+      border: 1px solid rgba(22, 163, 74, 0.26);
+      background: #f3faf6;
+      color: #0f291e;
+      padding: 6px 10px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .avatar-mini-btn:active {
+      background: #dcfce7;
     }
 
     .kpi-grid {
@@ -2048,6 +2146,9 @@
       <button type="button" class="jump-me-btn" id="jumpToMeBtn" onclick="scrollToMyRatingCard()" style="display:none;">📍 Моё место</button>
     </div>
     <div id="ratingList"></div>
+    <button type="button" id="ratingShareTopBtn" class="primary-btn secondary-btn share-result-btn" onclick="prepareAndShareTopRating()">
+      📤 Поделиться топом
+    </button>
   </div>
 
   <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОССЫ -->
@@ -2117,8 +2218,20 @@
   <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
   <div id="screen-profile" class="screen">
     <div class="card">
-      <label for="profileSelect">Партнёр</label>
-      <select id="profileSelect" onchange="renderProfile()"></select>
+      <div class="profile-header-row">
+        <div class="profile-avatar-wrap" id="profileAvatarBox">👤</div>
+        <div class="profile-header-select">
+          <label for="profileSelect">Партнёр</label>
+          <select id="profileSelect" onchange="renderProfile()"></select>
+        </div>
+      </div>
+
+      <div class="avatar-actions-row" id="profileAvatarControls">
+        <button type="button" class="avatar-mini-btn" onclick="triggerProfileAvatarUpload()">📷 Загрузить фото</button>
+        <button type="button" class="avatar-mini-btn" onclick="fetchTgAvatarForCurrentProfile()">✈️ Фото из TG</button>
+        <button type="button" class="avatar-mini-btn" id="clearProfileAvatarBtn" style="display:none;" onclick="clearCurrentProfileAvatar()">🗑️ Убрать</button>
+        <input type="file" id="profileAvatarFileInput" accept="image/*" style="display:none;" onchange="handleProfileAvatarFile(event)" />
+      </div>
 
       <div class="kpi-grid" id="profileKpis"></div>
     </div>
@@ -2874,11 +2987,20 @@
         const todayBadge = isSubmittedToday(p) ? '<span>✅ Сегодня сдан</span>' : '';
         const isMine = Boolean(myName) && p.name === myName;
         const myTag = isMine ? '<span class="my-card-tag">ВЫ</span>' : '';
+        const boundRaw = getBoundTg(p);
+        const tgDisplay = boundRaw ? (/^\d+$/.test(boundRaw) ? `id:${boundRaw}` : `@${boundRaw}`) : '';
+        const tgTag = tgDisplay ? `<span class="rank-tg-handle">${escapeHtml(tgDisplay)}</span>` : '';
+        const avatarSrc = getProfileAvatarSrc(p);
+        const initials = getInitialsBadge(p.name);
+        const avatarHtml = avatarSrc
+          ? `<div class="rank-avatar-wrap"><img src="${escapeAttrOrUrl(avatarSrc)}" alt="${escapeHtml(p.name)}" onerror="this.parentElement.textContent='${escapeJs(initials)}';" /></div>`
+          : `<div class="rank-avatar-wrap">${escapeHtml(initials)}</div>`;
         return `
           <div class="rank-item ${isMine ? 'is-my-card' : ''}" onclick="openPartnerProfile('${escapeJs(p.name)}')">
             <div class="rank-pos ${rankClass}">#${p.rank}</div>
+            ${avatarHtml}
             <div class="rank-main">
-              <div class="rank-name"><span class="status-dot ${dotClass}"></span>${escapeHtml(p.name)}${myTag}</div>
+              <div class="rank-name"><span class="status-dot ${dotClass}"></span>${escapeHtml(p.name)}${tgTag}${myTag}</div>
               <div class="rank-meta">
                 <span>🔥 ${p.streak} дн.</span>
                 <span>🛡️ ${p.shields}</span>
@@ -3026,6 +3148,8 @@
       const name = document.getElementById('profileSelect').value;
       const p = state.data.participants.find(x => x.name === name);
       if (!p) return;
+
+      renderProfileAvatarUi(p);
 
       document.getElementById('profileKpis').innerHTML = `
         <div class="kpi-box">
@@ -3595,15 +3719,49 @@
       document.getElementById('statsComparisonList').innerHTML = rowsHtml;
     }
 
-    let splashPct = 20;
+    let splashPct = 15;
+    let splashTargetPct = 15;
+    let splashBarRaf = null;
     let splashInterval = null;
     let splashRaf = null;
     let splashCleanup = null;
 
-    function updateSplashBar(pct) {
-      splashPct = Math.max(0, Math.min(100, pct));
+    function applySplashBarWidth(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
       const bar = document.getElementById('splashProgressBar');
-      if (bar) bar.style.width = splashPct + '%';
+      if (bar) {
+        bar.style.transition = 'none';
+        bar.style.width = clamped.toFixed(2) + '%';
+      }
+    }
+
+    function startSplashBarAnimation() {
+      if (splashBarRaf) cancelAnimationFrame(splashBarRaf);
+      let lastT = performance.now();
+      function step(now) {
+        const dt = Math.min(0.08, (now - lastT) / 1000);
+        lastT = now;
+        if (splashPct < splashTargetPct) {
+          const diff = splashTargetPct - splashPct;
+          const speed = Math.max(18, diff * 4.5);
+          splashPct = Math.min(splashTargetPct, splashPct + speed * dt);
+          applySplashBarWidth(splashPct);
+        }
+        splashBarRaf = requestAnimationFrame(step);
+      }
+      splashBarRaf = requestAnimationFrame(step);
+    }
+
+    function stopSplashBarAnimation() {
+      if (splashBarRaf) {
+        cancelAnimationFrame(splashBarRaf);
+        splashBarRaf = null;
+      }
+    }
+
+    function updateSplashBar(pct) {
+      splashTargetPct = Math.max(splashTargetPct, Math.min(100, pct));
+      startSplashBarAnimation();
     }
 
     function setSplashVisible(visible, text) {
@@ -3614,19 +3772,25 @@
 
       if (visible) {
         splash.classList.remove('hidden');
-        updateSplashBar(22);
+        splashPct = 14;
+        splashTargetPct = 35;
+        applySplashBarWidth(splashPct);
+        startSplashBarAnimation();
         startSplashCanvas();
         clearInterval(splashInterval);
         splashInterval = setInterval(() => {
-          if (splashPct < 86) {
-            updateSplashBar(splashPct + 8);
+          if (splashTargetPct < 90) {
+            splashTargetPct = Math.min(90, splashTargetPct + 9);
           }
-        }, 250);
+        }, 220);
       } else {
         clearInterval(splashInterval);
         splashInterval = null;
-        updateSplashBar(100);
+        splashTargetPct = 100;
+        splashPct = 100;
+        applySplashBarWidth(100);
         setTimeout(() => {
+          stopSplashBarAnimation();
           splash.classList.add('hidden');
           if (splashRaf) {
             cancelAnimationFrame(splashRaf);
@@ -4625,6 +4789,7 @@
       const name = document.getElementById('profileSelect').value;
       const p = state.data.participants.find(x => x.name === name);
       if (!p) return;
+      lastShareFilePrefix = 'Rakety_Result';
 
       const overlay = document.getElementById('screenshotOverlay');
       overlay.classList.add('open');
@@ -4647,11 +4812,13 @@
       }
     }
 
+    let lastShareFilePrefix = 'Rakety_Result';
+
     async function downloadScreenshot() {
       const canvas = document.getElementById('screenshotCanvas');
       if (!canvas) return;
       const datePart = (state.data && state.data.todayDate) ? state.data.todayDate : getTodayDdMmYyyy();
-      const fileName = `Rakety_Result_${datePart}.png`;
+      const fileName = `${lastShareFilePrefix}_${datePart}.png`;
       const hintEl = document.getElementById('screenshotSaveHint');
 
       try {
@@ -4718,8 +4885,302 @@
       ctx.closePath();
     }
 
-    function drawResultImage(p) {
+
+    // ==================== АВАТАРКА УЧАСТНИКА (TG / ФОТО / КАРТИНКА ШЕРИНГА) ====================
+    const PROFILE_AVATARS_KEY = 'rakety_profile_avatars_v1';
+
+    function loadProfileAvatarsMap() {
+      try {
+        const raw = localStorage.getItem(PROFILE_AVATARS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProfileAvatarUrl(partnerName, dataOrUrl) {
+      const clean = String(partnerName || '').trim().toLowerCase();
+      if (!clean) return;
+      const map = loadProfileAvatarsMap();
+      if (dataOrUrl) {
+        map[clean] = dataOrUrl;
+      } else {
+        delete map[clean];
+      }
+      try {
+        localStorage.setItem(PROFILE_AVATARS_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getProfileAvatarSrc(partner) {
+      if (!partner) return '';
+      const cleanName = String(partner.name || '').trim().toLowerCase();
+      const map = loadProfileAvatarsMap();
+      if (cleanName && map[cleanName]) return map[cleanName];
+      const directUrl = String(partner.photoUrl || partner.avatarUrl || partner.tgPhoto || '').trim();
+      if (directUrl) return directUrl;
+      const actor = getCurrentTgActor();
+      const bound = getBoundTg(partner);
+      const isMe = (actor.username && bound && actor.username === bound) ||
+                   (actor.id && bound && actor.id === bound) ||
+                   (partner.name === getMyParticipantName());
+      if (isMe && tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url) {
+        return String(tg.initDataUnsafe.user.photo_url).trim();
+      }
+      return '';
+    }
+
+    function renderProfileAvatarUi(partner) {
+      const box = document.getElementById('profileAvatarBox');
+      const clearBtn = document.getElementById('clearProfileAvatarBtn');
+      if (!box || !partner) return;
+      const srcUrl = getProfileAvatarSrc(partner);
+      if (srcUrl) {
+        box.innerHTML = `<img src="${escapeAttrOrUrl(srcUrl)}" alt="${escapeHtml(partner.name)}" onerror="this.parentElement.textContent='${escapeJs(getInitialsBadge(partner.name))}';" />`;
+        if (clearBtn) clearBtn.style.display = 'inline-block';
+      } else {
+        box.textContent = getInitialsBadge(partner.name);
+        if (clearBtn) clearBtn.style.display = 'none';
+      }
+    }
+
+    function getInitialsBadge(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '👤';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function escapeAttrOrUrl(u) {
+      return String(u || '').replace(/"/g, '&quot;');
+    }
+
+    function triggerProfileAvatarUpload() {
+      const inp = document.getElementById('profileAvatarFileInput');
+      if (inp) inp.click();
+    }
+
+    function handleProfileAvatarFile(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const name = document.getElementById('profileSelect').value;
+      if (!name) return;
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const rawDataUrl = ev && ev.target ? ev.target.result : '';
+        if (!rawDataUrl) return;
+        const img = new Image();
+        img.onload = function() {
+          const c = document.createElement('canvas');
+          const maxDim = 240;
+          let w = img.width || maxDim;
+          let h = img.height || maxDim;
+          if (w > h) {
+            if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+          } else {
+            if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = c.toDataURL('image/jpeg', 0.85);
+          saveProfileAvatarUrl(name, compressed);
+          renderProfile();
+          showToast('📷 Фото привязано к кабинету');
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function fetchTgAvatarForCurrentProfile() {
+      const name = document.getElementById('profileSelect').value;
+      const p = state.data && state.data.participants ? state.data.participants.find(x => x.name === name) : null;
+      if (!p) return;
+
+      const direct = getProfileAvatarSrc(p);
+      if (direct) {
+        saveProfileAvatarUrl(p.name, direct);
+        renderProfile();
+        showToast('✈️ Фото аккаунта Telegram загружено');
+        return;
+      }
+
+      const boundTg = getBoundTg(p);
+      if (boundTg) {
+        const tgPublicPhoto = `https://t.me/i/userpic/320/${encodeURIComponent(boundTg)}.jpg`;
+        saveProfileAvatarUrl(p.name, tgPublicPhoto);
+        renderProfile();
+        showToast(`✈️ Подключено фото @${boundTg} из Telegram`);
+        return;
+      }
+
+      showToast('ℹ️ У участника не указан @username Telegram — загрузи фото кнопкой «📷 Загрузить фото»');
+    }
+
+    function clearCurrentProfileAvatar() {
+      const name = document.getElementById('profileSelect').value;
+      if (!name) return;
+      saveProfileAvatarUrl(name, '');
+      renderProfile();
+      showToast('🗑️ Фото удалено из кабинета');
+    }
+
+    function loadCanvasImage(url) {
       return new Promise((resolve) => {
+        if (!url) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          const fallbackImg = new Image();
+          fallbackImg.onload = () => resolve(fallbackImg);
+          fallbackImg.onerror = () => resolve(null);
+          fallbackImg.src = url;
+        };
+        img.src = url;
+      });
+    }
+
+
+    async function prepareAndShareTopRating() {
+      if (!state.data || !Array.isArray(state.data.participants) || state.data.participants.length === 0) {
+        showToast('⚠️ Нет данных рейтинга для выгрузки');
+        return;
+      }
+      lastShareFilePrefix = 'Rakety_Top_Rating';
+      const overlay = document.getElementById('screenshotOverlay');
+      overlay.classList.add('open');
+      await drawTopRatingImage(state.data.participants);
+    }
+
+    function drawTopRatingImage(participantsList) {
+      return new Promise((resolve) => {
+        const canvas = document.getElementById('screenshotCanvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const topList = (participantsList || []).slice(0, 6);
+        const w = 780;
+        const h = Math.max(440, 136 + topList.length * 56 + 44);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#0f291e');
+        bg.addColorStop(0.5, '#15803d');
+        bg.addColorStop(1, '#16a34a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const glow = ctx.createRadialGradient(w * 0.88, h * 0.14, 10, w * 0.88, h * 0.14, 240);
+        glow.addColorStop(0, 'rgba(110, 231, 183, 0.28)');
+        glow.addColorStop(1, 'rgba(110, 231, 183, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        const pad = 20;
+        roundRectPath(ctx, pad, pad, w - pad * 2, h - pad * 2, 24);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.font = '800 21px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('🏆 ТОП РЕЙТИНГ · РАКЕТЫ', 38, 56);
+
+        ctx.textAlign = 'right';
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = '#a7f3d0';
+        ctx.fillText(`ДАТА: ${getTodayDdMmYyyy()}`, w - 38, 54);
+
+        // Column headers for full action breakdown
+        const headerY = 88;
+        ctx.font = '700 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = 'rgba(236, 253, 245, 0.78)';
+        ctx.textAlign = 'left';
+        ctx.fillText('УЧАСТНИК', 40, headerY);
+
+        const cols = [
+          { key: 'Обучение', label: 'ОБУЧ', x: 325 },
+          { key: 'Контент', label: 'КОНТ', x: 377 },
+          { key: 'Касание', label: 'КАС', x: 429 },
+          { key: 'Предложения', label: 'ПРЕДЛ', x: 481 },
+          { key: 'Встреча / Зум', label: 'ВСТР', x: 533 },
+          { key: 'Трёшка', label: 'ТРЁШ', x: 585 },
+          { key: 'Регистрация', label: 'РЕГ', x: 637 }
+        ];
+
+        ctx.textAlign = 'center';
+        cols.forEach(c => ctx.fillText(c.label, c.x, headerY));
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText('БАЛЛЫ', w - 40, headerY);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(38, 98);
+        ctx.lineTo(w - 38, 98);
+        ctx.stroke();
+
+        topList.forEach((p, idx) => {
+          const rowY = 108 + idx * 54;
+          const rowH = 46;
+          roundRectPath(ctx, 36, rowY, w - 72, rowH, 13);
+          ctx.fillStyle = idx === 0 ? 'rgba(251, 191, 36, 0.18)' : 'rgba(255, 255, 255, 0.1)';
+          ctx.fill();
+          ctx.strokeStyle = idx === 0 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          const midY = rowY + rowH / 2 + 4;
+          const medalPrefix = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${p.rank}`));
+          const nameLabel = `${medalPrefix} ${String(p.name || '').trim()}`;
+
+          ctx.textAlign = 'left';
+          ctx.font = '700 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          let clippedName = nameLabel;
+          while (ctx.measureText(clippedName).width > 256 && clippedName.length > 2) {
+            clippedName = clippedName.slice(0, -2) + '…';
+          }
+          ctx.fillText(clippedName, 48, midY);
+
+          ctx.textAlign = 'center';
+          ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          cols.forEach(c => {
+            const val = getActionValue(p.actions, c.key);
+            ctx.fillStyle = val > 0 ? '#ecfdf5' : 'rgba(255, 255, 255, 0.45)';
+            ctx.fillText(String(val), c.x, midY);
+          });
+
+          ctx.textAlign = 'right';
+          ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillStyle = idx === 0 ? '#fde68a' : '#a7f3d0';
+          ctx.fillText(`${Number(p.totalPoints || 0)} б.`, w - 48, midY);
+        });
+
+        ctx.textAlign = 'center';
+        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = 'rgba(236, 253, 245, 0.82)';
+        ctx.fillText('Полная статистика действий топ-участников · Команда «Ракеты» 🚀', w / 2, h - 18);
+
+        resolve();
+      });
+    }
+
+    function drawResultImage(p) {
+      return new Promise(async (resolve) => {
         const canvas = document.getElementById('screenshotCanvas');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = 640;
@@ -4779,8 +5240,9 @@
         ctx.lineTo(w - 44, 78);
         ctx.stroke();
 
-        // LEFT COLUMN: Rank number + Full Name + Points pill
+        // LEFT COLUMN: Avatar + Rank number + Full Name + Points pill
         const leftCenterX = 175;
+        const avatarImg = await loadCanvasImage(getProfileAvatarSrc(p));
 
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
@@ -4788,14 +5250,40 @@
         ctx.shadowOffsetY = 8;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(leftCenterX, 154, 48, 0, Math.PI * 2);
+        ctx.arc(leftCenterX, 148, 46, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        ctx.textAlign = 'center';
-        ctx.font = '800 38px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#15803d';
-        ctx.fillText('#' + p.rank, leftCenterX, 167);
+        if (avatarImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(leftCenterX, 148, 43, 0, Math.PI * 2);
+          ctx.clip();
+          const iw = avatarImg.naturalWidth || avatarImg.width || 1;
+          const ih = avatarImg.naturalHeight || avatarImg.height || 1;
+          const side = Math.max(iw, ih);
+          const scale = 86 / Math.min(iw, ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          ctx.drawImage(avatarImg, leftCenterX - dw / 2, 148 - dh / 2, dw, dh);
+          ctx.restore();
+
+          ctx.strokeStyle = '#a7f3d0';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(leftCenterX, 148, 43, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.font = '800 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText('#' + p.rank, leftCenterX, 211);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.font = '800 36px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillStyle = '#15803d';
+          ctx.fillText('#' + p.rank, leftCenterX, 161);
+        }
 
         ctx.font = '700 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
