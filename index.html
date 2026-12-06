@@ -4382,6 +4382,11 @@
     }
 
     function switchTab(tab) {
+      if (tab !== 'profile') {
+        oksanaAscensionState.lastShownName = '';
+        stopOksanaAscensionSound_();
+        stopDevProfileSound_();
+      }
       if (tab === 'admin' && !isAdminUser()) {
         tab = 'report';
       }
@@ -5954,11 +5959,251 @@
       }
     }
 
+    const oksanaAscensionState = {
+      activeTimer: null,
+      nodes: [],
+      gainNode: null,
+      lastShownName: ''
+    };
+
+    function stopOksanaAscensionSound_() {
+      if (oksanaAscensionState.activeTimer) {
+        clearTimeout(oksanaAscensionState.activeTimer);
+        oksanaAscensionState.activeTimer = null;
+      }
+      const ctx = wheelAudioState.ctx;
+      const now = ctx ? ctx.currentTime : 0;
+      if (oksanaAscensionState.gainNode && ctx) {
+        try {
+          oksanaAscensionState.gainNode.gain.cancelScheduledValues(now);
+          oksanaAscensionState.gainNode.gain.setTargetAtTime(0.0001, now, 0.12);
+        } catch (e) {}
+      }
+      const toStop = oksanaAscensionState.nodes || [];
+      oksanaAscensionState.nodes = [];
+      setTimeout(() => {
+        toStop.forEach(n => {
+          try { if (n && typeof n.stop === 'function') n.stop(); } catch (e) {}
+          try { if (n && typeof n.disconnect === 'function') n.disconnect(); } catch (e) {}
+        });
+        oksanaAscensionState.gainNode = null;
+      }, 300);
+    }
+
+    // ~2.8s angelic / "Hallelujah" ascending choir swell when opening Oksana Akimova's profile
+    function playOksanaHallelujahAscensionSound_() {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      stopOksanaAscensionSound_();
+      try {
+        const dur = 2.8;
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.042, now + 0.65);
+        master.gain.setValueAtTime(0.038, now + 1.85);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        master.connect(ctx.destination);
+
+        const airyFilter = ctx.createBiquadFilter();
+        airyFilter.type = 'lowpass';
+        airyFilter.frequency.setValueAtTime(950, now);
+        airyFilter.frequency.exponentialRampToValueAtTime(2800, now + 1.9);
+        airyFilter.frequency.exponentialRampToValueAtTime(1400, now + dur);
+        airyFilter.Q.setValueAtTime(1.1, now);
+        airyFilter.connect(master);
+
+        const created = [master, airyFilter];
+
+        // Warm ascending major chord & "Hallelujah" vocal-like "aaa-le-lu-ya" glide
+        const voices = [
+          { f0: 261.63, f1: 392.00, gain: 0.30, delay: 0.00 }, // C4 -> G4
+          { f0: 329.63, f1: 493.88, gain: 0.26, delay: 0.14 }, // E4 -> B4
+          { f0: 392.00, f1: 587.33, gain: 0.25, delay: 0.28 }, // G4 -> D5
+          { f0: 523.25, f1: 783.99, gain: 0.22, delay: 0.45 }, // C5 -> G5
+          { f0: 659.25, f1: 1046.50, gain: 0.15, delay: 0.72 } // E5 -> C6 celestial lift
+        ];
+
+        voices.forEach((v, idx) => {
+          const tStart = now + v.delay;
+          const osc = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const g = ctx.createGain();
+
+          osc.type = 'sine';
+          osc2.type = 'triangle';
+
+          osc.frequency.setValueAtTime(v.f0, tStart);
+          osc.frequency.exponentialRampToValueAtTime(v.f1, tStart + Math.max(0.8, dur - v.delay - 0.35));
+
+          // Slight choir shimmer detune
+          osc2.frequency.setValueAtTime(v.f0 * 1.003, tStart);
+          osc2.frequency.exponentialRampToValueAtTime(v.f1 * 1.004, tStart + Math.max(0.8, dur - v.delay - 0.35));
+
+          g.gain.setValueAtTime(0.0001, tStart);
+          g.gain.linearRampToValueAtTime(v.gain, tStart + 0.45);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(g);
+          osc2.connect(g);
+          g.connect(airyFilter);
+
+          osc.start(tStart);
+          osc2.start(tStart);
+          osc.stop(now + dur + 0.05);
+          osc2.stop(now + dur + 0.05);
+
+          created.push(osc, osc2, g);
+        });
+
+        oksanaAscensionState.nodes = created;
+        oksanaAscensionState.gainNode = master;
+        oksanaAscensionState.activeTimer = setTimeout(() => {
+          oksanaAscensionState.nodes = [];
+          oksanaAscensionState.gainNode = null;
+          oksanaAscensionState.activeTimer = null;
+        }, (dur + 0.25) * 1000);
+      } catch (e) {}
+    }
+
+    const devProfileSoundState = {
+      activeTimer: null,
+      nodes: [],
+      gainNode: null
+    };
+
+    function stopDevProfileSound_() {
+      if (devProfileSoundState.activeTimer) {
+        clearTimeout(devProfileSoundState.activeTimer);
+        devProfileSoundState.activeTimer = null;
+      }
+      const ctx = wheelAudioState.ctx;
+      const now = ctx ? ctx.currentTime : 0;
+      if (devProfileSoundState.gainNode && ctx) {
+        try {
+          devProfileSoundState.gainNode.gain.cancelScheduledValues(now);
+          devProfileSoundState.gainNode.gain.setTargetAtTime(0.0001, now, 0.08);
+        } catch (e) {}
+      }
+      const toStop = devProfileSoundState.nodes || [];
+      devProfileSoundState.nodes = [];
+      setTimeout(() => {
+        toStop.forEach(n => {
+          try { if (n && typeof n.stop === 'function') n.stop(); } catch (e) {}
+          try { if (n && typeof n.disconnect === 'function') n.disconnect(); } catch (e) {}
+        });
+        devProfileSoundState.gainNode = null;
+      }, 240);
+    }
+
+    // ~2.3s clean futuristic synth-dev signature arpeggio + subtle warm pad when opening the developer's profile
+    function playDeveloperProfileSound_() {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      stopDevProfileSound_();
+      try {
+        const dur = 2.3;
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.036, now + 0.18);
+        master.gain.setValueAtTime(0.032, now + 1.55);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        master.connect(ctx.destination);
+
+        const created = [master];
+
+        // Warm synth pad (Fmaj9 / C-E-G-B-D feel)
+        const padFilter = ctx.createBiquadFilter();
+        padFilter.type = 'lowpass';
+        padFilter.frequency.setValueAtTime(620, now);
+        padFilter.frequency.exponentialRampToValueAtTime(1650, now + 1.4);
+        padFilter.frequency.exponentialRampToValueAtTime(700, now + dur);
+        padFilter.connect(master);
+        created.push(padFilter);
+
+        [261.63, 392.00].forEach(f => {
+          const padOsc = ctx.createOscillator();
+          const pg = ctx.createGain();
+          padOsc.type = 'sine';
+          padOsc.frequency.setValueAtTime(f, now);
+          pg.gain.setValueAtTime(0.18, now);
+          padOsc.connect(pg);
+          pg.connect(padFilter);
+          padOsc.start(now);
+          padOsc.stop(now + dur + 0.05);
+          created.push(padOsc, pg);
+        });
+
+        // Crisp 6-note developer code/build arpeggio across ~1.9s
+        const arpNotes = [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51];
+        arpNotes.forEach((freq, idx) => {
+          const tStart = now + idx * 0.24;
+          const noteDur = 0.34;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, tStart);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.008, tStart + noteDur);
+
+          g.gain.setValueAtTime(0.0001, tStart);
+          g.gain.linearRampToValueAtTime(0.24, tStart + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, tStart + noteDur);
+
+          osc.connect(g);
+          g.connect(padFilter);
+          osc.start(tStart);
+          osc.stop(tStart + noteDur + 0.03);
+          created.push(osc, g);
+        });
+
+        devProfileSoundState.nodes = created;
+        devProfileSoundState.gainNode = master;
+        devProfileSoundState.activeTimer = setTimeout(() => {
+          devProfileSoundState.nodes = [];
+          devProfileSoundState.gainNode = null;
+          devProfileSoundState.activeTimer = null;
+        }, (dur + 0.25) * 1000);
+      } catch (e) {}
+    }
+
+    function isOksanaAkimovaProfile_(partnerName) {
+      const norm = String(partnerName || '').trim().toLowerCase().replace(/ё/g, 'е');
+      return norm.includes('оксана') && norm.includes('акимова');
+    }
+
+    function isDeveloperProfile_(partner) {
+      if (!partner) return false;
+      const normName = String(partner.name || '').trim().toLowerCase().replace(/ё/g, 'е');
+      const badges = getAssignedBadgeIdsForPartner(partner) || [];
+      if (badges.includes('badge_dev')) return true;
+      if (normName.includes('иван прохуткин') || normName.startsWith('иван прох')) return true;
+      const myName = getMyParticipantName();
+      if (isOwnerAdminUser() && myName && partner.name === myName) return true;
+      return false;
+    }
+
     function renderProfile() {
       if (!state.data) return;
       const name = document.getElementById('profileSelect').value;
       const p = state.data.participants.find(x => x.name === name);
       if (!p) return;
+
+      const isOksana = isOksanaAkimovaProfile_(p.name);
+      const isDev = !isOksana && isDeveloperProfile_(p);
+
+      if (oksanaAscensionState.lastShownName !== p.name) {
+        stopOksanaAscensionSound_();
+        stopDevProfileSound_();
+        if (isOksana) {
+          playOksanaHallelujahAscensionSound_();
+        } else if (isDev) {
+          playDeveloperProfileSound_();
+        }
+      }
+      oksanaAscensionState.lastShownName = p.name;
 
       renderProfileAvatarUi(p);
       renderProfileSelfPhotoUi(p);
@@ -6104,6 +6349,178 @@
       return state.bossStore;
     }
 
+    const bossSoundState = {
+      activeTimer: null,
+      nodes: [],
+      gainNode: null
+    };
+
+    function stopBossTabSound_() {
+      if (bossSoundState.activeTimer) {
+        clearTimeout(bossSoundState.activeTimer);
+        bossSoundState.activeTimer = null;
+      }
+      const ctx = wheelAudioState.ctx;
+      const now = ctx ? ctx.currentTime : 0;
+      if (bossSoundState.gainNode && ctx) {
+        try {
+          bossSoundState.gainNode.gain.cancelScheduledValues(now);
+          bossSoundState.gainNode.gain.setTargetAtTime(0.0001, now, 0.08);
+        } catch (e) {}
+      }
+      const toStop = bossSoundState.nodes || [];
+      bossSoundState.nodes = [];
+      setTimeout(() => {
+        toStop.forEach(n => {
+          try { if (n && typeof n.stop === 'function') n.stop(); } catch (e) {}
+          try { if (n && typeof n.disconnect === 'function') n.disconnect(); } catch (e) {}
+        });
+        bossSoundState.gainNode = null;
+      }, 240);
+    }
+
+    // Quiet, ~2.2s low growl & snarl when opening "Боссы месяца"
+    function playMonthBossGrowlSound_() {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      stopBossTabSound_();
+      try {
+        const dur = 2.2;
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.032, now + 0.35);
+        master.gain.setValueAtTime(0.030, now + 1.35);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        master.connect(ctx.destination);
+
+        // Low growl oscillator + formant lowpass
+        const growlOsc = ctx.createOscillator();
+        growlOsc.type = 'sawtooth';
+        growlOsc.frequency.setValueAtTime(58, now);
+        growlOsc.frequency.linearRampToValueAtTime(48, now + 0.9);
+        growlOsc.frequency.linearRampToValueAtTime(64, now + 1.55);
+        growlOsc.frequency.exponentialRampToValueAtTime(38, now + dur);
+
+        const growlFilter = ctx.createBiquadFilter();
+        growlFilter.type = 'lowpass';
+        growlFilter.frequency.setValueAtTime(175, now);
+        growlFilter.frequency.linearRampToValueAtTime(240, now + 1.2);
+        growlFilter.frequency.exponentialRampToValueAtTime(110, now + dur);
+        growlFilter.Q.setValueAtTime(3.2, now);
+
+        const growlGain = ctx.createGain();
+        growlGain.gain.setValueAtTime(0.65, now);
+
+        growlOsc.connect(growlFilter);
+        growlFilter.connect(growlGain);
+        growlGain.connect(master);
+
+        // Soft snarl breath texture (bandpass noise)
+        const bufLen = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          ch[i] = Math.random() * 2 - 1;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+
+        const snarlFilter = ctx.createBiquadFilter();
+        snarlFilter.type = 'bandpass';
+        snarlFilter.frequency.setValueAtTime(420, now);
+        snarlFilter.frequency.linearRampToValueAtTime(620, now + 1.1);
+        snarlFilter.frequency.linearRampToValueAtTime(360, now + dur);
+        snarlFilter.Q.setValueAtTime(2.4, now);
+
+        const snarlGain = ctx.createGain();
+        snarlGain.gain.setValueAtTime(0.28, now);
+
+        noise.connect(snarlFilter);
+        snarlFilter.connect(snarlGain);
+        snarlGain.connect(master);
+
+        growlOsc.start(now);
+        noise.start(now);
+        growlOsc.stop(now + dur + 0.05);
+        noise.stop(now + dur + 0.05);
+
+        bossSoundState.nodes = [growlOsc, noise, growlFilter, snarlFilter, growlGain, snarlGain, master];
+        bossSoundState.gainNode = master;
+        bossSoundState.activeTimer = setTimeout(() => {
+          bossSoundState.nodes = [];
+          bossSoundState.gainNode = null;
+          bossSoundState.activeTimer = null;
+        }, (dur + 0.25) * 1000);
+      } catch (e) {}
+    }
+
+    // Quiet, gentle crackle of lightning when opening "Недельные боссы"
+    function playWeekBossLightningSound_() {
+      if (!isGlobalSoundEnabled_()) return;
+      const ctx = ensureWheelAudioContext_();
+      if (!ctx) return;
+      stopBossTabSound_();
+      try {
+        const dur = 1.6;
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.024, now);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        master.connect(ctx.destination);
+
+        const sparkOffsets = [0.02, 0.24, 0.56, 0.92, 1.24];
+        const createdNodes = [master];
+
+        sparkOffsets.forEach((off, idx) => {
+          const t0 = now + off;
+          const sparkDur = 0.14 + (idx % 2) * 0.06;
+
+          const bLen = Math.max(1, Math.floor(ctx.sampleRate * sparkDur));
+          const b = ctx.createBuffer(1, bLen, ctx.sampleRate);
+          const data = b.getChannelData(0);
+          for (let i = 0; i < bLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bLen * 0.45));
+          }
+
+          const src = ctx.createBufferSource();
+          src.buffer = b;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(1400 + idx * 220, t0);
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(2400 + idx * 350, t0);
+          bp.Q.setValueAtTime(1.5, t0);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.45 / (1 + idx * 0.12), t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + sparkDur);
+
+          src.connect(hp);
+          hp.connect(bp);
+          bp.connect(g);
+          g.connect(master);
+
+          src.start(t0);
+          src.stop(t0 + sparkDur + 0.02);
+          createdNodes.push(src, hp, bp, g);
+        });
+
+        bossSoundState.nodes = createdNodes;
+        bossSoundState.gainNode = master;
+        bossSoundState.activeTimer = setTimeout(() => {
+          bossSoundState.nodes = [];
+          bossSoundState.gainNode = null;
+          bossSoundState.activeTimer = null;
+        }, (dur + 0.25) * 1000);
+      } catch (e) {}
+    }
+
     function setBossViewType(type) {
       const store = ensureBossStore();
       store.viewType = type === 'week' ? 'week' : 'month';
@@ -6112,6 +6529,11 @@
       const wBtn = document.getElementById('bossTab-week');
       if (mBtn) mBtn.classList.toggle('active', store.viewType === 'month');
       if (wBtn) wBtn.classList.toggle('active', store.viewType === 'week');
+      if (store.viewType === 'week') {
+        playWeekBossLightningSound_();
+      } else {
+        playMonthBossGrowlSound_();
+      }
       renderQuests();
     }
 
@@ -9643,31 +10065,7 @@
     }
 
     function playWheelBoostSound_(boostIndex) {
-      if (!isGlobalSoundEnabled_()) return;
-      const ctx = ensureWheelAudioContext_();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        const startFreq = 260 + (Number(boostIndex) || 1) * 90;
-        const endFreq = startFreq * 2.45;
-
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(startFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.24);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.16, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.27);
-      } catch (e) {}
+      // High-pitched boost/start sweep removed; wheel spin sound stays active
     }
 
     function playWheelWinSound_() {
