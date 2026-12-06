@@ -120,6 +120,46 @@
     }
 
 
+
+    .admin-card-header {
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0;
+    }
+
+    .admin-card.is-expanded .admin-card-header {
+      margin-bottom: 12px;
+    }
+
+    .admin-collapse-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid rgba(22, 163, 74, 0.24);
+      background: #f3faf6;
+      color: #15803d;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.14s ease;
+    }
+
+    .admin-card.is-expanded .admin-collapse-toggle {
+      background: #dcfce7;
+      transform: rotate(180deg);
+    }
+
+    .admin-card-body {
+      display: none;
+    }
+
+    .admin-card.is-expanded .admin-card-body {
+      display: block;
+    }
+
     .maint-banner {
       display: none;
       align-items: center;
@@ -227,6 +267,44 @@
 
     .switch-toggle input:checked + .switch-slider:before {
       transform: translateX(22px);
+    }
+
+
+    .banner-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .banner-metric-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f4fbf7;
+      border: 1px solid rgba(22, 163, 74, 0.2);
+      border-radius: 13px;
+      padding: 9px 11px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f291e;
+      user-select: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .banner-metric-chip.is-selected {
+      background: #dcfce7;
+      border-color: rgba(22, 163, 74, 0.5);
+      color: #15803d;
+    }
+
+    .banner-metric-chip input[type="checkbox"] {
+      accent-color: #16a34a;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
     }
 
     .team-banner {
@@ -1975,12 +2053,14 @@
       background: #f4fbf7;
       border: 1px solid rgba(22, 163, 74, 0.16);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 10px 10px;
       margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .section-order-item:last-child {
@@ -1988,22 +2068,28 @@
     }
 
     .section-order-label {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #0f291e;
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
     }
-
 
     .section-vis-btn {
       border: 1px solid rgba(22, 163, 74, 0.28);
       background: #dcfce7;
       color: #15803d;
-      padding: 6px 9px;
+      padding: 6px 8px;
       border-radius: 10px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       line-height: 1;
+      white-space: nowrap;
+      min-width: 82px;
+      text-align: center;
       transition: transform 0.1s ease, background 0.14s ease;
     }
 
@@ -2024,8 +2110,15 @@
 
     .section-order-btns {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
+      align-items: center;
+    }
+
+    .section-order-btns .quest-move-btn {
+      padding: 6px 6px;
+      font-size: 10.5px;
+      white-space: nowrap;
     }
 
       opacity: 0.35;
@@ -2284,10 +2377,12 @@
 
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
   <div id="screen-admin" class="screen">
-    <div class="card" id="adminMaintenanceCard">
-      <div class="card-title">
-        <span>🛠️ Технические работы</span>
+    <div class="card admin-card" id="adminMaintenanceCard" data-admin-sec="admin-sec-0">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-0')">
+        <span><span>🛠️ Технические работы</span></span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
+      <div class="admin-card-body">
       <div class="maint-switch-row">
         <div>
           <div class="maint-switch-title">Включить тех.работы</div>
@@ -2299,12 +2394,15 @@
         </label>
       </div>
     </div>
+    </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>🛡️ Админ-панель</span>
-        <span id="adminTgBadge" class="points-pill">ID: —</span>
+    <div class="card admin-card" data-admin-sec="admin-sec-1">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-1')">
+        <span><span>🛡️ Админ-панель</span>
+        <span id="adminTgBadge" class="points-pill">ID: —</span></span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
+      <div class="admin-card-body">
       <div class="admin-note">
         Управление доступно только твоему Telegram-аккаунту. Все действия записываются в «Журнал действий».
       </div>
@@ -2312,31 +2410,42 @@
       <select id="adminPartnerSelect" onchange="onAdminPartnerChange()"></select>
       <div id="adminPartnerInfo" class="admin-note" style="margin-top:10px;margin-bottom:0;">—</div>
     </div>
+    </div>
 
-    <div class="card">
-      <div class="card-title">➕ Добавить нового участника</div>
+    <div class="card admin-card" data-admin-sec="admin-sec-2">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-2')">
+        <span>➕ Добавить нового участника</span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
       <label for="adminNewParticipantInput">Имя и фамилия</label>
       <input type="text" id="adminNewParticipantInput" placeholder="Например: Алексей Смирнов" />
       <button class="primary-btn" id="adminAddParticipantBtn" onclick="adminAddParticipant()">
         ➕ Добавить в команду
       </button>
     </div>
+    </div>
 
-    <div class="card" id="adminQuestsOrderCard">
-      <div class="card-title">
-        <span>↕️ Порядок блоков на экране «Задания»</span>
+    <div class="card admin-card" id="adminQuestsOrderCard" data-admin-sec="admin-sec-3">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-3')">
+        <span><span>↕️ Порядок блоков на экране «Задания»</span></span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
+      <div class="admin-card-body">
       <div class="admin-note">
         Перемещай блоки вверх и вниз: например, опусти Колесо фортуны ниже, а сражения с боссами или задания от команды подними выше.
       </div>
       <div id="adminQuestsOrderList"></div>
     </div>
+    </div>
 
-    <div class="card" id="adminBossCard">
-      <div class="card-title">
-        <span>👹 Боссы месяца и недели</span>
-        <span class="points-pill" id="adminBossCurrentPill">1000 б.</span>
+    <div class="card admin-card" id="adminBossCard" data-admin-sec="admin-sec-4">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-4')">
+        <span><span>👹 Боссы месяца и недели</span>
+        <span class="points-pill" id="adminBossCurrentPill">1000 б.</span></span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
+      <div class="admin-card-body">
       <div class="admin-note">
         Добавляй боссов (по умолчанию <strong>1000</strong> баллов), обновляй их показатели и убирай побеждённых или лишних боссов.
       </div>
@@ -2370,12 +2479,15 @@
       </div>
       <div id="adminBossesList"></div>
     </div>
+    </div>
 
-    <div class="card" id="adminTeamActionGoalCard">
-      <div class="card-title">
-        <span>🎯 Цель команды на месяц (по действию)</span>
-        <span class="points-pill" id="adminTeamGoalActionPill">Предложения</span>
+    <div class="card admin-card" id="adminTeamActionGoalCard" data-admin-sec="admin-sec-5">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-5')">
+        <span><span>🎯 Цель команды на месяц (по действию)</span>
+        <span class="points-pill" id="adminTeamGoalActionPill">Предложения</span></span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
+      <div class="admin-card-body">
       <div class="admin-note">
         Выбери конкретное действие из списка и задай командную цель на месяц. В баннере сверху будут считаться именно выполненные действия всей команды по этому пункту.
       </div>
@@ -2389,17 +2501,24 @@
           <input type="text" id="adminTeamGoalTargetInput" placeholder="Например: 500" />
         </div>
       </div>
+      <div class="boss-section-label" style="margin-top:12px;">
+        <span>Показатели в плашке сверху (выбери нужные)</span>
+      </div>
+      <div class="banner-metrics-grid" id="adminBannerMetricsGrid"></div>
+
       <button type="button" class="primary-btn" style="margin-top:0;" id="adminSaveTeamActionGoalBtn" onclick="adminSaveTeamActionGoal()">
-        💾 Сохранить цель команды
+        💾 Сохранить плашку и цель
       </button>
     </div>
+    </div>
 
-
-    <div class="card" id="adminCustomQuestsCard">
-      <div class="card-title">
-        <span>📋 Задания (список действий)</span>
-        <span class="points-pill" id="adminQuestsCountPill">0 шт.</span>
+    <div class="card admin-card" id="adminCustomQuestsCard" data-admin-sec="admin-sec-6">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-6')">
+        <span><span>📋 Задания (список действий)</span>
+        <span class="points-pill" id="adminQuestsCountPill">0 шт.</span></span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
+      <div class="admin-card-body">
       <div class="admin-note">
         Создавай, меняй или удаляй задания. Каждое действие пиши с новой строки — оно отобразится списком. Баллы настраиваются здесь и зачисляются по итогам проверки на <strong>пятничном созвоне</strong> в колонку <strong>«Задания»</strong> (вместе с колесом фортуны).
       </div>
@@ -2438,12 +2557,15 @@
       </div>
       <div id="adminCustomQuestsList"></div>
     </div>
+    </div>
 
-    <div class="card" id="adminWheelCard">
-      <div class="card-title">
-        <span>🎡 Колесо заданий (настройка)</span>
-        <span class="points-pill" id="adminWheelCountPill">6 сект.</span>
+    <div class="card admin-card" id="adminWheelCard" data-admin-sec="admin-sec-7">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-7')">
+        <span><span>🎡 Колесо заданий (настройка)</span>
+        <span class="points-pill" id="adminWheelCountPill">6 сект.</span></span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
+      <div class="admin-card-body">
       <div class="admin-note">
         Управляй секторами Колеса заданий: вписывай задание и повышенную оценку баллов (например, <strong>+15 б.</strong> или <strong>×2 за встречи</strong>).
       </div>
@@ -2468,9 +2590,14 @@
       </div>
       <div id="adminWheelSectorsList"></div>
     </div>
+    </div>
 
-    <div class="card">
-      <div class="card-title">🧪 Отмена отчёта и привязка Telegram</div>
+    <div class="card admin-card" data-admin-sec="admin-sec-8">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-8')">
+        <span>🧪 Отмена отчёта и привязка Telegram</span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
       <button class="primary-btn" style="margin-top:0;" id="adminUndoBtn" onclick="adminUndoLastReport()">
         ↩️ Отменить последний отчёт участника
       </button>
@@ -2478,9 +2605,14 @@
         🔓 Сбросить привязку Telegram (столбец T)
       </button>
     </div>
+    </div>
 
-    <div class="card">
-      <div class="card-title">🛡️ Щиты и стрик участника</div>
+    <div class="card admin-card" data-admin-sec="admin-sec-9">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-9')">
+        <span>🛡️ Щиты и стрик участника</span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
           <label for="adminShieldsInput">Щиты</label>
@@ -2494,6 +2626,7 @@
       <button class="primary-btn" id="adminSaveStatsBtn" onclick="adminSaveShieldsStreak()">
         💾 Сохранить щиты и стрик
       </button>
+    </div>
     </div>
   </div>
 
@@ -2600,13 +2733,13 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwiu4pC-3g19SQeBlngVwteCXcQ5M5D7K-L_xrzFPaKiHDpNCdYcrAtS3iX4I-5JO1f7A/exec';
 
     const TASKS = [
-      { key: 'Обучение', label: 'Обучение', points: 2 },
-      { key: 'Контент', label: 'Контент', points: 1 },
-      { key: 'Касание', label: 'Касание', points: 0.5 },
-      { key: 'Предложения', label: 'Предложения', points: 1 },
-      { key: 'Встреча / Зум', label: 'Встреча / Зум', points: 8 },
-      { key: 'Трёшка', label: 'Трёшка', points: 10 },
-      { key: 'Регистрация', label: 'Регистрация', points: 100 }
+      { key: 'Обучение', label: 'Обучение', points: 2, maxPerDay: 3 },
+      { key: 'Контент', label: 'Контент', points: 1, maxPerDay: 3 },
+      { key: 'Касание', label: 'Касание', points: 0.5, maxPerDay: 200 },
+      { key: 'Предложения', label: 'Предложения', points: 1, maxPerDay: 200 },
+      { key: 'Встреча / Зум', label: 'Встреча / Зум', points: 8, maxPerDay: 49 },
+      { key: 'Трёшка', label: 'Трёшка', points: 10, maxPerDay: 49 },
+      { key: 'Регистрация', label: 'Регистрация', points: 100, maxPerDay: 8 }
     ];
 
     const DRAFT_STORAGE_KEY = 'rakety_report_draft_v1';
@@ -2621,8 +2754,10 @@
         const cleanCounts = {};
         Object.keys(parsed.counts).forEach(k => {
           const val = Number(parsed.counts[k]);
+          const taskObj = TASKS.find(t => t.key === k);
+          const cap = (taskObj && Number(taskObj.maxPerDay) > 0) ? Number(taskObj.maxPerDay) : Infinity;
           if (validKeys.has(k) && !isNaN(val) && val > 0) {
-            cleanCounts[k] = Math.floor(val);
+            cleanCounts[k] = Math.min(cap, Math.floor(val));
           }
         });
         return cleanCounts;
@@ -2776,16 +2911,17 @@
       const container = document.getElementById('taskList');
       container.innerHTML = TASKS.map(t => {
         const val = state.counts[t.key] || 0;
+        const limitText = t.maxPerDay ? ` · макс. ${t.maxPerDay}/день` : '';
         return `
           <div class="task-item ${val > 0 ? 'has-val' : ''}" id="row-${t.key}">
             <div class="task-info">
               <div class="task-name">${t.label}</div>
-              <div class="task-pts">+${t.points} б. за действие</div>
+              <div class="task-pts">+${t.points} б. за действие${limitText}</div>
             </div>
             <div class="stepper">
               <button class="step-btn" onclick="changeCount('${t.key}', -1)">−</button>
               <div class="step-val" id="cnt-${t.key}">${val}</div>
-              <button class="step-btn plus" onclick="changeCount('${t.key}', 1)">+</button>
+              <button class="step-btn plus" id="plus-${t.key}" onclick="changeCount('${t.key}', 1)">+</button>
             </div>
           </div>
         `;
@@ -2794,8 +2930,16 @@
     }
 
     function changeCount(key, delta) {
+      const taskObj = TASKS.find(t => t.key === key);
+      const maxCap = (taskObj && Number(taskObj.maxPerDay) > 0) ? Number(taskObj.maxPerDay) : Infinity;
       const cur = state.counts[key] || 0;
-      const next = Math.max(0, cur + delta);
+
+      if (delta > 0 && cur >= maxCap) {
+        showToast(`⚠️ Лимит за день для «${taskObj ? taskObj.label : key}»: максимум ${maxCap} шт.`);
+        return;
+      }
+
+      const next = Math.max(0, Math.min(maxCap, cur + delta));
       if (next > 0) {
         state.counts[key] = next;
       } else {
@@ -4129,8 +4273,43 @@
     }
 
 
-    // ==================== ЦЕЛЬ КОМАНДЫ НА МЕСЯЦ ПО КОНКРЕТНОМУ ДЕЙСТВИЮ ====================
+    // ==================== ЦЕЛЬ КОМАНДЫ НА МЕСЯЦ И НАСТРОЙКА ПЛАШКИ ====================
     const TEAM_ACTION_GOAL_KEY = 'rakety_team_action_goal_v1';
+    const BANNER_METRICS_KEY = 'rakety_banner_metrics_v1';
+
+    const BANNER_METRIC_OPTIONS = [
+      { id: 'action_done', label: 'Выполнено по действию' },
+      { id: 'active_count', label: 'Активных участников' },
+      { id: 'action_goal', label: 'Цель на месяц' },
+      { id: 'team_points', label: 'Баллы команды' },
+      { id: 'progress_bar', label: 'Шкала прогресса' }
+    ];
+
+    function getDefaultBannerMetrics() {
+      return ['action_done', 'active_count', 'action_goal', 'progress_bar'];
+    }
+
+    function loadSelectedBannerMetrics() {
+      try {
+        const raw = localStorage.getItem(BANNER_METRICS_KEY);
+        if (!raw) return getDefaultBannerMetrics();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return getDefaultBannerMetrics();
+        const validIds = new Set(BANNER_METRIC_OPTIONS.map(m => m.id));
+        const clean = parsed.filter(id => validIds.has(id));
+        return clean.length > 0 ? clean : getDefaultBannerMetrics();
+      } catch (e) {
+        return getDefaultBannerMetrics();
+      }
+    }
+
+    function saveSelectedBannerMetrics(metricIds) {
+      try {
+        const validIds = new Set(BANNER_METRIC_OPTIONS.map(m => m.id));
+        const clean = Array.from(new Set((metricIds || []).filter(id => validIds.has(id))));
+        localStorage.setItem(BANNER_METRICS_KEY, JSON.stringify(clean.length > 0 ? clean : getDefaultBannerMetrics()));
+      } catch (e) {}
+    }
 
     function getDefaultTeamActionGoal() {
       return {
@@ -4169,6 +4348,36 @@
       return Number(sum.toFixed(1));
     }
 
+    function renderAdminBannerMetricsSelector() {
+      const grid = document.getElementById('adminBannerMetricsGrid');
+      if (!grid) return;
+      const selected = loadSelectedBannerMetrics();
+      grid.innerHTML = BANNER_METRIC_OPTIONS.map(opt => {
+        const checked = selected.includes(opt.id);
+        return `
+          <label class="banner-metric-chip ${checked ? 'is-selected' : ''}" style="margin-bottom:0;">
+            <span>${escapeHtml(opt.label)}</span>
+            <input type="checkbox" value="${escapeHtml(opt.id)}" ${checked ? 'checked' : ''} onchange="onBannerMetricCheckboxChange()" />
+          </label>
+        `;
+      }).join('');
+    }
+
+    function onBannerMetricCheckboxChange() {
+      const grid = document.getElementById('adminBannerMetricsGrid');
+      if (!grid) return;
+      const checkedBoxes = Array.from(grid.querySelectorAll('input[type="checkbox"]:checked'));
+      const ids = checkedBoxes.map(cb => cb.value);
+      if (ids.length === 0) {
+        showToast('⚠️ Выбери хотя бы один показатель для плашки');
+        renderAdminBannerMetricsSelector();
+        return;
+      }
+      saveSelectedBannerMetrics(ids);
+      renderAdminBannerMetricsSelector();
+      renderTeamActionGoalBanner();
+    }
+
     function populateTeamGoalActionSelect() {
       const sel = document.getElementById('adminTeamGoalActionSelect');
       if (!sel) return;
@@ -4178,6 +4387,7 @@
       )).join('');
       sel.value = goal.actionKey;
       renderAdminTeamActionGoalUi();
+      renderAdminBannerMetricsSelector();
     }
 
     function renderAdminTeamActionGoalUi() {
@@ -4205,29 +4415,41 @@
         return;
       }
 
+      const grid = document.getElementById('adminBannerMetricsGrid');
+      if (grid) {
+        const ids = Array.from(grid.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+        if (ids.length > 0) saveSelectedBannerMetrics(ids);
+      }
+
       saveTeamActionGoal({ actionKey, targetCount });
       if (state.data) {
         state.data.teamGoalAction = actionKey;
         state.data.teamGoalTarget = targetCount;
+        state.data.bannerMetrics = loadSelectedBannerMetrics();
       }
       renderTeamActionGoalBanner();
       renderAdminTeamActionGoalUi();
+      renderAdminBannerMetricsSelector();
 
       try {
         if (state.apiUrl && isAdminUser()) {
           await callAdminAction('admin_set_team_action_goal', {
             actionKey,
-            targetCount
+            targetCount,
+            bannerMetrics: loadSelectedBannerMetrics()
           });
         }
       } catch (e) {}
 
       const taskObj = TASKS.find(t => t.key === actionKey);
-      showToast(`🎯 Цель команды: ${taskObj ? taskObj.label : actionKey} — ${targetCount}`);
+      showToast(`🎯 Сохранено: ${taskObj ? taskObj.label : actionKey} (${targetCount})`);
     }
 
     function renderTeamActionGoalBanner() {
       if (!state.data) return;
+      const bannerEl = document.querySelector('.team-banner');
+      if (!bannerEl) return;
+
       const serverAction = String(state.data.teamGoalAction || '').trim();
       const serverTarget = Number(state.data.teamGoalTarget);
       let goal = loadTeamActionGoal();
@@ -4237,30 +4459,55 @@
         saveTeamActionGoal(goal);
       }
 
+      if (Array.isArray(state.data.bannerMetrics) && state.data.bannerMetrics.length > 0) {
+        saveSelectedBannerMetrics(state.data.bannerMetrics);
+      }
+
+      const selectedMetrics = loadSelectedBannerMetrics();
       const taskObj = TASKS.find(t => t.key === goal.actionKey) || { key: goal.actionKey, label: goal.actionKey };
       const rawLabel = String(taskObj.label || goal.actionKey).trim();
       const lowerLabel = rawLabel.toLowerCase();
       const doneCount = getTeamTotalForAction(goal.actionKey, state.data.participants || []);
       const targetCount = Math.max(1, Number(goal.targetCount) || 100);
       const pct = Math.max(0, Math.min(100, Math.round((doneCount / targetCount) * 100)));
+      const totalPts = Number(state.data.teamTotalPoints || 0);
 
-      const ptsEl = document.getElementById('teamPoints');
-      const doneLblEl = document.getElementById('teamActionDoneLabel');
-      const activeEl = document.getElementById('teamActive');
-      const goalValEl = document.getElementById('teamGoal');
-      const goalLblEl = document.getElementById('teamGoalLabel');
-      const progTitleEl = document.getElementById('teamGoalProgressTitle');
-      const pctEl = document.getElementById('teamGoalPct');
-      const fillEl = document.getElementById('teamGoalFill');
+      const statBlocks = [];
+      if (selectedMetrics.includes('action_done')) {
+        statBlocks.push({ val: String(doneCount), lbl: `${lowerLabel} команды` });
+      }
+      if (selectedMetrics.includes('active_count')) {
+        statBlocks.push({ val: `${state.data.activeCount}/${state.data.totalCount}`, lbl: 'Активных' });
+      }
+      if (selectedMetrics.includes('action_goal')) {
+        statBlocks.push({ val: String(targetCount), lbl: `${lowerLabel} команды цель на месяц` });
+      }
+      if (selectedMetrics.includes('team_points')) {
+        statBlocks.push({ val: String(totalPts), lbl: 'Баллы команды' });
+      }
 
-      if (ptsEl) ptsEl.textContent = String(doneCount);
-      if (doneLblEl) doneLblEl.textContent = `${lowerLabel} команды`;
-      if (activeEl) activeEl.textContent = `${state.data.activeCount}/${state.data.totalCount}`;
-      if (goalValEl) goalValEl.textContent = String(targetCount);
-      if (goalLblEl) goalLblEl.textContent = `${lowerLabel} команды цель на месяц`;
-      if (progTitleEl) progTitleEl.textContent = `${doneCount} из ${targetCount} · ${lowerLabel} команды`;
-      if (pctEl) pctEl.textContent = `${pct}%`;
-      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (statBlocks.length === 0) {
+        statBlocks.push({ val: String(doneCount), lbl: `${lowerLabel} команды` });
+      }
+
+      const topHtml = statBlocks.map((b, i) => (
+        `${i > 0 ? '<div class="divider-v"></div>' : ''}<div class="team-stat"><div class="team-stat-val">${escapeHtml(b.val)}</div><div class="team-stat-lbl">${escapeHtml(b.lbl)}</div></div>`
+      )).join('');
+
+      const hasProgressBar = selectedMetrics.includes('progress_bar');
+      const progressHtml = hasProgressBar ? `
+        <div class="team-progress-wrap">
+          <div class="team-progress-meta">
+            <span id="teamGoalProgressTitle">${escapeHtml(`${doneCount} из ${targetCount} · ${lowerLabel} команды`)}</span>
+            <span id="teamGoalPct">${pct}%</span>
+          </div>
+          <div class="team-progress-track">
+            <div class="team-progress-fill" id="teamGoalFill" style="width:${pct}%"></div>
+          </div>
+        </div>
+      ` : '';
+
+      bannerEl.innerHTML = `<div class="team-banner-top">${topHtml}</div>${progressHtml}`;
     }
 
     async function loadData(notify) {
@@ -4478,6 +4725,14 @@
       if (selectedTasks.length === 0) {
         showToast('⚠️ Отметь хотя бы одно действие');
         return null;
+      }
+
+      for (const t of selectedTasks) {
+        const cnt = state.counts[t.key] || 0;
+        if (t.maxPerDay && cnt > t.maxPerDay) {
+          showToast(`⚠️ «${t.label}»: максимум ${t.maxPerDay} шт. в день`);
+          return null;
+        }
       }
 
       return { name, selectedTasks };
@@ -6682,6 +6937,49 @@
       }).join('');
     }
 
+
+    // ==================== СВОРАЧИВАНИЕ РАЗДЕЛОВ АДМИНКИ (НА СЕССИЮ) ====================
+    const ADMIN_SESSION_OPEN_KEY = 'rakety_admin_session_open_v1';
+
+    function loadSessionExpandedAdminSections() {
+      try {
+        const raw = sessionStorage.getItem(ADMIN_SESSION_OPEN_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSessionExpandedAdminSections(ids) {
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_OPEN_KEY, JSON.stringify(Array.from(new Set(ids))));
+      } catch (e) {}
+    }
+
+    function applyAdminSectionsState() {
+      const expanded = new Set(loadSessionExpandedAdminSections());
+      const cards = document.querySelectorAll('#screen-admin .admin-card[data-admin-sec]');
+      cards.forEach(card => {
+        const secId = card.getAttribute('data-admin-sec') || '';
+        card.classList.toggle('is-expanded', expanded.has(secId));
+      });
+    }
+
+    function toggleAdminSection(secId) {
+      if (!secId) return;
+      const expanded = new Set(loadSessionExpandedAdminSections());
+      if (expanded.has(secId)) {
+        expanded.delete(secId);
+      } else {
+        expanded.add(secId);
+      }
+      saveSessionExpandedAdminSections(Array.from(expanded));
+      applyAdminSectionsState();
+    }
+
+    applyAdminSectionsState();
     syncAdminVisibility();
     applyQuestsSectionOrder();
     renderCustomQuests();
