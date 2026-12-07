@@ -7963,6 +7963,28 @@
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
 
+        // Сектора колеса едины для всех устройств: используем серверный список.
+        try {
+          const serverWheelSectors = Array.isArray(json.wheelSectors) ? json.wheelSectors : [];
+          const wheelMigrationKey = 'rakety_wheel_sectors_server_migrated_v1';
+          if (serverWheelSectors.length >= 2) {
+            wheelState.sectors = serverWheelSectors;
+            saveWheelSectorsLocal_(serverWheelSectors);
+          } else if (isAdminUser() && localStorage.getItem(wheelMigrationKey) !== '1') {
+            const legacyWheelSectors = loadWheelSectors();
+            if (legacyWheelSectors.length >= 2) {
+              const savedWheel = await callAdminAction('admin_save_wheel_sectors', { sectors: legacyWheelSectors });
+              wheelState.sectors = Array.isArray(savedWheel.wheelSectors) ? savedWheel.wheelSectors : legacyWheelSectors;
+              saveWheelSectorsLocal_(wheelState.sectors);
+            }
+            localStorage.setItem(wheelMigrationKey, '1');
+          }
+          updateWheelUiState();
+          renderAdminWheelManager();
+        } catch (wheelSyncError) {
+          console.warn('Не удалось синхронизировать сектора колеса:', wheelSyncError);
+        }
+
         // Однократно переносим старые локальные задания каждого устройства
         // в общий серверный список. Задания с одинаковым id не дублируются.
         try {
@@ -10632,10 +10654,19 @@
       }
     }
 
-    function saveWheelSectors(sectors) {
+    function saveWheelSectorsLocal_(sectors) {
       try {
         localStorage.setItem(WHEEL_SECTORS_KEY, JSON.stringify(sectors));
       } catch (e) {}
+    }
+
+    async function saveWheelSectors(sectors) {
+      const result = await callAdminAction('admin_save_wheel_sectors', { sectors });
+      const saved = Array.isArray(result.wheelSectors) ? result.wheelSectors : sectors;
+      wheelState.sectors = saved;
+      saveWheelSectorsLocal_(saved);
+      updateWheelUiState();
+      return saved;
     }
 
     function getMondayWeekKey() {
@@ -11614,50 +11645,71 @@
       const sectors = wheelState.sectors || [];
       if (pillEl) pillEl.textContent = `${sectors.length} сект.`;
       if (!listEl) return;
-
       if (sectors.length === 0) {
         listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Секторов пока нет</div>`;
         return;
       }
-
-      listEl.innerHTML = sectors.map((s, idx) => `
-        <div class="boss-list-item is-active">
-          <div>
-            <div class="boss-list-title">${idx + 1}. ${escapeHtml(s.task)}</div>
-            <div class="boss-list-sub">Награда: ${escapeHtml(s.reward)}</div>
+      listEl.innerHTML = sectors.map((sector, idx) => `
+        <div class="boss-list-item is-active" style="align-items:flex-start;gap:10px;">
+          <div style="flex:1;min-width:0;">
+            <div class="boss-list-title">${idx + 1}. ${escapeHtml(sector.task)}</div>
+            <div class="boss-list-sub">Награда: ${escapeHtml(sector.reward)}</div>
+            <input type="text" id="adminWheelSectorName${idx}" value="${escapeHtml(sector.task)}" maxlength="180" aria-label="Название сектора ${idx + 1}" style="width:100%;margin-top:8px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="secondary-btn" style="padding:5px 9px;min-height:30px;" onclick="adminMoveWheelSector('${escapeJs(sector.id)}',-1)" ${idx === 0 ? 'disabled' : ''}>⬆️ Вверх</button>
+              <button type="button" class="secondary-btn" style="padding:5px 9px;min-height:30px;" onclick="adminMoveWheelSector('${escapeJs(sector.id)}',1)" ${idx === sectors.length - 1 ? 'disabled' : ''}>⬇️ Вниз</button>
+              <button type="button" class="primary-btn" style="padding:5px 9px;min-height:30px;margin-top:0;" onclick="adminRenameWheelSector('${escapeJs(sector.id)}',${idx})">💾 Сохранить название</button>
+            </div>
           </div>
           <div class="boss-action-row">
-            <button type="button" class="boss-del-btn" onclick="adminRemoveWheelSector('${escapeJs(s.id)}')">
-              🗑️ Убрать
-            </button>
+            <button type="button" class="boss-del-btn" onclick="adminRemoveWheelSector('${escapeJs(sector.id)}')">🗑️ Убрать</button>
           </div>
         </div>
       `).join('');
     }
 
-    function adminAddWheelSector() {
+    async function adminAddWheelSector() {
       const taskInp = document.getElementById('adminWheelTaskInput');
       const rewardInp = document.getElementById('adminWheelRewardInput');
       const taskText = String(taskInp ? taskInp.value : '').trim();
       const rewardText = String(rewardInp ? rewardInp.value : '').trim();
-      if (!taskText) {
-        showToast('⚠️ Впиши текст задания для колеса');
-        return;
-      }
-      if (!rewardText) {
-        showToast('⚠️ Впиши повышенную оценку баллов (награду)');
-        return;
-      }
-      wheelState.sectors.push({
-        id: `ws-${Date.now()}`,
-        task: taskText,
-        reward: rewardText
-      });
-      saveWheelSectors(wheelState.sectors);
-      if (taskInp) taskInp.value = '';
-      if (rewardInp) rewardInp.value = '';
-      renderAdminWheelManager();
-      showToast('🎡 Сектор добавлен в Колесо заданий');
+      if (!taskText) { showToast('⚠️ Впиши текст задания для колеса'); return; }
+      if (!rewardText) { showToast('⚠️ Впиши повышенную оценку баллов (награду)'); return; }
+      const next = [...wheelState.sectors, { id: `ws-${Date.now()}`, task: taskText, reward: rewardText }];
+      try {
+        await saveWheelSectors(next);
+        if (taskInp) taskInp.value = '';
+        if (rewardInp) rewardInp.value = '';
+        renderAdminWheelManager();
+        showToast('🎡 Сектор добавлен и сохранён для всех участников');
+      } catch (err) { showToast('⚠️ Не удалось сохранить сектор: ' + err.message); }
+    }
+
+    async function adminRenameWheelSector(sectorId, index) {
+      const target = wheelState.sectors.find(sector => sector.id === sectorId);
+      if (!target) return;
+      const nameInput = document.getElementById(`adminWheelSectorName${index}`);
+      const cleanName = String(nameInput ? nameInput.value : '').trim();
+      if (!cleanName) { showToast('⚠️ Название не может быть пустым'); return; }
+      const next = wheelState.sectors.map(sector => sector.id === sectorId ? { ...sector, task: cleanName } : sector);
+      try {
+        await saveWheelSectors(next);
+        renderAdminWheelManager();
+        showToast('✏️ Название сектора обновлено для всех участников');
+      } catch (err) { showToast('⚠️ Не удалось сохранить название: ' + err.message); }
+    }
+
+    async function adminMoveWheelSector(sectorId, direction) {
+      const next = [...wheelState.sectors];
+      const from = next.findIndex(sector => sector.id === sectorId);
+      const to = from + Number(direction);
+      if (from < 0 || to < 0 || to >= next.length) return;
+      [next[from], next[to]] = [next[to], next[from]];
+      try {
+        await saveWheelSectors(next);
+        renderAdminWheelManager();
+        showToast('↕️ Порядок секторов сохранён для всех участников');
+      } catch (err) { showToast('⚠️ Не удалось изменить порядок: ' + err.message); }
     }
 
     function adminRemoveWheelSector(sectorId) {
@@ -11665,18 +11717,18 @@
         showToast('⚠️ В колесе должно оставаться минимум 2 задания');
         return;
       }
-      const target = wheelState.sectors.find(s => s.id === sectorId);
+      const target = wheelState.sectors.find(sector => sector.id === sectorId);
       if (!target) return;
       openAdminConfirm({
         title: '🗑️ Удалить задание из колеса?',
         text: `Убрать сектор <strong>${escapeHtml(target.task)}</strong> (${escapeHtml(target.reward)})?`,
-        confirmLabel: 'Да, убрать',
-        danger: true,
+        confirmLabel: 'Да, убрать', danger: true,
         onConfirm: async () => {
-          wheelState.sectors = wheelState.sectors.filter(s => s.id !== sectorId);
-          saveWheelSectors(wheelState.sectors);
-          renderAdminWheelManager();
-          showToast('🗑️ Задание убрано из колеса');
+          try {
+            await saveWheelSectors(wheelState.sectors.filter(sector => sector.id !== sectorId));
+            renderAdminWheelManager();
+            showToast('🗑️ Сектор удалён у всех участников');
+          } catch (err) { showToast('⚠️ Не удалось удалить сектор: ' + err.message); }
         }
       });
     }
