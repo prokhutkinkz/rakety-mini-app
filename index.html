@@ -7962,6 +7962,29 @@
 
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
+
+        // Однократно переносим старые локальные задания администратора в общий серверный список.
+        try {
+          const migrationKey = 'rakety_custom_quests_server_migrated_v1';
+          if (isAdminUser() && localStorage.getItem(migrationKey) !== '1') {
+            const legacyQuests = (() => {
+              try {
+                const parsed = JSON.parse(localStorage.getItem(CUSTOM_QUESTS_KEY) || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+              } catch (e) {
+                return [];
+              }
+            })();
+            if ((!Array.isArray(json.customQuests) || json.customQuests.length === 0) && legacyQuests.length > 0) {
+              await saveCustomQuests(legacyQuests);
+              json.customQuests = state.data.customQuests;
+            }
+            localStorage.setItem(migrationKey, '1');
+          }
+        } catch (migrationError) {
+          console.warn('Не удалось перенести старые задания на сервер:', migrationError);
+        }
+
         syncCurrentUserTgPhotoAutomatically_(json.participants);
         syncMaintenanceFromServerData(json);
         syncMonthlySeasonLifecycle(json);
@@ -11669,6 +11692,9 @@
     const CUSTOM_QUEST_AWARDS_KEY = 'rakety_custom_quest_awards_v1';
 
     function loadCustomQuests() {
+      if (state.data && Array.isArray(state.data.customQuests)) {
+        return state.data.customQuests;
+      }
       try {
         const raw = localStorage.getItem(CUSTOM_QUESTS_KEY);
         if (!raw) return [];
@@ -11679,10 +11705,18 @@
       }
     }
 
-    function saveCustomQuests(list) {
+    async function saveCustomQuests(list) {
+      if (!state.apiUrl || !isAdminUser()) {
+        throw new Error('Сохранять задания может только администратор');
+      }
+      const result = await callAdminAction('admin_save_custom_quests', { quests: list });
+      const saved = Array.isArray(result.customQuests) ? result.customQuests : list;
+      if (!state.data) state.data = {};
+      state.data.customQuests = saved;
       try {
-        localStorage.setItem(CUSTOM_QUESTS_KEY, JSON.stringify(list));
+        localStorage.setItem(CUSTOM_QUESTS_KEY, JSON.stringify(saved));
       } catch (e) {}
+      return saved;
     }
 
     function loadCustomQuestAwards() {
@@ -11789,7 +11823,7 @@
       }).join('');
     }
 
-    function adminMoveCustomQuest(questId, delta) {
+    async function adminMoveCustomQuest(questId, delta) {
       const quests = loadCustomQuests();
       const idx = quests.findIndex(q => q.id === questId);
       if (idx === -1) return;
@@ -11800,7 +11834,12 @@
       quests[idx] = quests[targetIdx];
       quests[targetIdx] = temp;
 
-      saveCustomQuests(quests);
+      try {
+        await saveCustomQuests(quests);
+      } catch (e) {
+        showToast('⚠️ Не удалось сохранить порядок заданий: ' + (e.message || 'ошибка'));
+        return;
+      }
       renderCustomQuests();
       const customListEl = document.getElementById('customQuestsList');
       if (customListEl) {
@@ -11862,7 +11901,7 @@
       if (saveBtn) saveBtn.textContent = '➕ Сохранить задание';
     }
 
-    function adminSaveCustomQuest() {
+    async function adminSaveCustomQuest() {
       const idEl = document.getElementById('adminEditingQuestId');
       const authorEl = document.getElementById('adminQuestAuthorInput');
       const ptsEl = document.getElementById('adminQuestPointsInput');
@@ -11903,10 +11942,15 @@
         });
       }
 
-      saveCustomQuests(quests);
+      try {
+        await saveCustomQuests(quests);
+      } catch (e) {
+        showToast('⚠️ Не удалось сохранить задание: ' + (e.message || 'ошибка'));
+        return;
+      }
       adminResetQuestForm();
       renderCustomQuests();
-      showToast(editId ? '💾 Задание обновлено' : '✅ Новое задание добавлено в список');
+      showToast(editId ? '💾 Задание обновлено для всей команды' : '✅ Задание добавлено для всей команды');
     }
 
     function adminDeleteCustomQuest(questId) {
@@ -11921,7 +11965,12 @@
         danger: true,
         onConfirm: async () => {
           const filtered = quests.filter(q => q.id !== questId);
-          saveCustomQuests(filtered);
+          try {
+            await saveCustomQuests(filtered);
+          } catch (e) {
+            showToast('⚠️ Не удалось удалить задание: ' + (e.message || 'ошибка'));
+            return;
+          }
           const idEl = document.getElementById('adminEditingQuestId');
           if (idEl && idEl.value === questId) adminResetQuestForm();
           renderCustomQuests();
