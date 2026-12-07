@@ -3339,9 +3339,12 @@
           </div>
           <div class="quest-sec-body">
             <div class="admin-note" style="margin-bottom:10px;">
-              Проверяем выполнение заданий на <strong>пятничном созвоне</strong>. Баллы суммируются в колонке <strong>«Задания»</strong> вместе с колесом фортуны.
+              Проверяем выполнение заданий на <strong>пятничном созвоне</strong>.
             </div>
             <div id="customQuestsList"></div>
+            <button type="button" class="primary-btn" style="margin-top:12px;" id="openQuestReviewModalBtn" onclick="openQuestReviewModal()">
+              ✍️ Написать отзыв
+            </button>
           </div>
         </div>
       </div>
@@ -3733,13 +3736,19 @@
           </select>
         </div>
         <div>
-          <label for="adminBossHpInput">Баллы Босса (HP)</label>
+          <label for="adminBossHpInput">Начальные баллы (HP)</label>
           <input type="text" id="adminBossHpInput" placeholder="1000" value="1000" />
         </div>
       </div>
-      <div style="margin-bottom:8px;">
-        <label for="adminBossNameInput">Название босса</label>
-        <input type="text" id="adminBossNameInput" placeholder="Например: Босс месяца / Недельный рейд" />
+      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label for="adminBossNameInput">Название босса</label>
+          <input type="text" id="adminBossNameInput" placeholder="Например: Босс месяца / Недельный рейд" />
+        </div>
+        <div>
+          <label for="adminBossRemainingHpInput">Осталось HP (необязательно)</label>
+          <input type="text" id="adminBossRemainingHpInput" placeholder="Например: 825" />
+        </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
         <button class="secondary-btn" style="width:100%;" id="adminSaveBossBtn" onclick="adminSaveBossSettings()">
@@ -3787,9 +3796,22 @@
           ↩️ Очистить форму
         </button>
       </div>
-      <button type="button" class="primary-btn" style="margin-top:0;margin-bottom:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0284c7 100%);box-shadow:0 10px 22px rgba(2,132,199,0.24);" id="adminAwardQuestBtn" onclick="adminAwardCustomQuestPoints()">
+      <button type="button" class="primary-btn" style="margin-top:0;margin-bottom:12px;background:linear-gradient(135deg,#0ea5e9 0%,#0284c7 100%);box-shadow:0 10px 22px rgba(2,132,199,0.24);" id="adminAwardQuestBtn" onclick="adminAwardCustomQuestPoints()">
         🏁 Засчитать баллы за задание (пятничный созвон)
       </button>
+
+      <div class="boss-section-label" style="margin-top:12px;">
+        <span>💬 Ссылка на чат для отзывов по заданиям</span>
+      </div>
+      <div class="partner-perm-hint">
+        Укажи ник в Telegram (например, <code>@ivan_travel</code> или <code>t.me/...</code>), номер в WhatsApp (например, <code>+79991234567</code> или <code>wa.me/...</code>) либо любую ссылку на чат.
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+        <input type="text" id="adminQuestReviewChatInput" placeholder="@username, +79991234567 или ссылка на чат" style="flex:1;" oninput="onAdminQuestReviewChatInput()" />
+        <button type="button" class="secondary-btn" id="adminSaveQuestReviewChatBtn" onclick="adminSaveQuestReviewChatTarget()">
+          💾 Сохранить
+        </button>
+      </div>
       <div class="boss-section-label">
         <span>Активные задания</span>
       </div>
@@ -4072,6 +4094,28 @@
     </div>
   </div>
 
+
+  <!-- МОДАЛЬНОЕ ОКНО ОТЗЫВА ПО ЗАДАНИЯМ КОМАНДЫ -->
+  <div class="modal-backdrop" id="questReviewModal" onclick="onQuestReviewModalBackdropClick(event)">
+    <div class="modal" style="max-width:440px;">
+      <div class="card-title">
+        <span>✍️ Написать отзыв</span>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="closeQuestReviewModal()" title="Закрыть">✕</button>
+      </div>
+      <div class="admin-note" style="margin-bottom:10px;">
+        Напиши свой отзыв о выполнении заданий (до <strong>1000</strong> символов) — при нажатии «Отправить отзыв» текст скопируется и откроется чат.
+      </div>
+      <label for="questReviewTextarea">Текст отзыва</label>
+      <textarea id="questReviewTextarea" rows="6" maxlength="1000" oninput="updateQuestReviewCharCounter()" placeholder="Поделись впечатлениями и результатами по заданиям..." style="width:100%;padding:12px 13px;border-radius:14px;border:1px solid var(--border);background:#f3faf6;color:var(--text);font-size:13.5px;font-weight:500;outline:none;resize:vertical;font-family:inherit;"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--text-muted);font-weight:700;">
+        <span id="questReviewChatHint">Чат не настроен</span>
+        <span id="questReviewCharCount">0 / 1000</span>
+      </div>
+      <button type="button" class="primary-btn" id="submitQuestReviewBtn" onclick="submitQuestReviewAndOpenChat()">
+        🚀 Отправить отзыв
+      </button>
+    </div>
+  </div>
 
   <!-- МОДАЛЬНОЕ ОКНО НАСТРОЙКИ ЗВУКА ПРИЛОЖЕНИЯ -->
   <div class="modal-backdrop" id="soundControlModal" onclick="onSoundModalBackdropClick(event)">
@@ -6386,7 +6430,16 @@
         state.bossStore.monthBosses = [{ id: 'month-1', name: nm, hp: hp, createdAt: getTodayDdMmYyyy() }];
       }
       if (!Array.isArray(state.bossStore.weekBosses)) {
-        state.bossStore.weekBosses = [{ id: 'week-1', name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy() }];
+        const wKey = getMondayWeekKey();
+        const curPts = Number((state.data && state.data.teamTotalPoints) || 0);
+        state.bossStore.weekBosses = [{
+          id: `week-${wKey}`,
+          weekKey: wKey,
+          weekBaseDamage: curPts,
+          name: 'Недельный босс',
+          hp: 1000,
+          createdAt: getTodayDdMmYyyy()
+        }];
       }
       return state.bossStore;
     }
@@ -6637,9 +6690,58 @@
       return Math.floor((t1 - t2) / 86400000);
     }
 
+    function getBossInflictedDamage_(boss, bossType, teamPoints) {
+      const totalPts = Math.max(0, Number(teamPoints) || 0);
+      if (!boss) return totalPts;
+
+      if (typeof boss.customDamage === 'number' && !isNaN(boss.customDamage) && boss.customDamage >= 0) {
+        return Math.max(0, Number(boss.customDamage));
+      }
+
+      if (typeof boss.baseTeamPoints === 'number' && !isNaN(boss.baseTeamPoints)) {
+        return Math.max(0, Number((totalPts - Number(boss.baseTeamPoints)).toFixed(1)));
+      }
+
+      if (bossType === 'week') {
+        const curWeekKey = getMondayWeekKey();
+        const weekKey = boss.weekKey || (String(boss.id || '').startsWith('week-') && String(boss.id || '').length === 15 ? String(boss.id).slice(5) : '');
+        if (weekKey && weekKey !== curWeekKey) {
+          return 0;
+        }
+        if (typeof boss.weekBaseDamage === 'number' && !isNaN(boss.weekBaseDamage)) {
+          return Math.max(0, Number((totalPts - Number(boss.weekBaseDamage)).toFixed(1)));
+        }
+      }
+
+      return totalPts;
+    }
+
+    function getBossRemainingHp_(boss, bossType, teamPoints) {
+      const bossMax = Math.max(0, Number(boss && boss.hp) || 1000);
+      const dmg = Math.min(bossMax, Math.max(0, getBossInflictedDamage_(boss, bossType, teamPoints)));
+      return Math.max(0, Number((bossMax - dmg).toFixed(1)));
+    }
+
+    function applyRemainingHpOverrideToBoss_(boss, bossType, remainingHpVal, teamPoints) {
+      if (!boss) return;
+      const bossMax = Math.max(1, Number(boss.hp) || 1000);
+      const clampedRem = Math.max(0, Math.min(bossMax, Number(remainingHpVal) || 0));
+      const targetDmg = Math.max(0, Number((bossMax - clampedRem).toFixed(1)));
+      const totalPts = Math.max(0, Number(teamPoints) || 0);
+      boss.customDamage = targetDmg;
+      boss.baseTeamPoints = Math.max(0, Number((totalPts - targetDmg).toFixed(1)));
+      if (clampedRem > 0) {
+        delete boss.defeatedAt;
+      } else if (!boss.defeatedAt) {
+        boss.defeatedAt = getTodayDdMmYyyy();
+      }
+    }
+
     function isBossDefeated(boss, teamPoints) {
       const hp = Number(boss && boss.hp) || 1000;
-      const defeated = hp > 0 && Number(teamPoints || 0) >= hp;
+      const bossType = (boss && boss.type) ? boss.type : (String(boss && boss.id || '').startsWith('week-') ? 'week' : 'month');
+      const dmg = getBossInflictedDamage_(boss, bossType, teamPoints);
+      const defeated = hp > 0 && dmg >= hp;
       if (defeated && boss && !boss.defeatedAt) {
         boss.defeatedAt = getTodayDdMmYyyy();
         if (state.bossStore) saveLocalBosses(state.bossStore);
@@ -6713,7 +6815,7 @@
     function checkAndQueueBossVictories() {
       if (!state.data) return;
       const store = ensureBossStore();
-      const damage = Number(state.data.teamTotalPoints || 0);
+      const totalTeamPts = Number(state.data.teamTotalPoints || 0);
       const seen = getSeenBossVictories();
       const myName = getMyParticipantName();
       const allParticipants = state.data.participants || [];
@@ -6729,7 +6831,8 @@
 
       allEntries.forEach(({ boss, type }) => {
         if (!boss || !boss.id) return;
-        if (!isBossDefeated(boss, damage)) return;
+        const damage = getBossInflictedDamage_(boss, type, totalTeamPts);
+        if (!isBossDefeated(boss, totalTeamPts)) return;
 
         const hpVal = Number(boss.hp) || 1000;
 
@@ -6896,8 +6999,9 @@
         } else {
           activeContainer.innerHTML = activeBosses.map(b => {
             const bossMax = Math.max(0, Number(b.hp) || 1000);
-            const effectiveDamage = Math.min(bossMax, Math.max(0, Number(damage) || 0));
-            const remainingHp = Math.max(0, Number((bossMax - effectiveDamage).toFixed(1)));
+            const bossDamage = getBossInflictedDamage_(b, mode, damage);
+            const effectiveDamage = Math.min(bossMax, Math.max(0, bossDamage));
+            const remainingHp = getBossRemainingHp_(b, mode, damage);
             const hpPctLeft = bossMax > 0 ? Math.max(0, Math.min(100, Math.round((remainingHp / bossMax) * 100))) : 0;
             const badgeText = mode === 'week' ? '⚡ Недельный босс' : '⚔️ Босс месяца';
             const avatarEmoji = mode === 'week' ? '⚡' : '👹';
@@ -6938,8 +7042,8 @@
       }
 
       const combinedDefeated = [
-        ...(store.monthBosses || []).filter(b => isBossDefeated(b, damage)).map(b => ({ boss: b, kindLabel: '🗓️ Босс месяца' })),
-        ...(store.weekBosses || []).filter(b => isBossDefeated(b, damage)).map(b => ({ boss: b, kindLabel: '⚡ Недельный босс' }))
+        ...(store.monthBosses || []).filter(b => isBossDefeated(b, damage)).map(b => ({ boss: Object.assign({}, b, { type: 'month' }), kindLabel: '🗓️ Босс месяца' })),
+        ...(store.weekBosses || []).filter(b => isBossDefeated(b, damage)).map(b => ({ boss: Object.assign({}, b, { type: 'week' }), kindLabel: '⚡ Недельный босс' }))
       ];
       const archive = loadSeasonArchive();
       const curMKey = getCurrentSeasonMonthKey();
@@ -7011,7 +7115,7 @@
           <div class="boss-list-item ${defeated ? 'is-defeated' : 'is-active'}">
             <div>
               <div class="boss-list-title">${escapeHtml(b.name)} ${defeated ? '🏆' : '⚔️'}</div>
-              <div class="boss-list-sub">${Number(b.hp) || 1000} б. · ${defeated ? 'Побеждён' : 'Активен'}</div>
+              <div class="boss-list-sub">HP: ${getBossRemainingHp_(b, bossType, damage)} / ${Number(b.hp) || 1000} б. · ${defeated ? 'Побеждён' : 'Активен'}</div>
             </div>
             <div class="boss-action-row">
               <button type="button" class="boss-del-btn" onclick="adminRemoveBoss('${bossType}', '${escapeJs(b.id)}')">
@@ -7867,12 +7971,18 @@
         const sheetBossName = String(json.bossName || '').trim() || 'Босс месяца';
         if (!state.bossStore) {
           state.bossStore = getDefaultBossStore(sheetHp, sheetBossName);
+          if (state.bossStore.monthBosses && state.bossStore.monthBosses[0]) {
+            state.bossStore.monthBosses[0].baseTeamPoints = Number(json.teamTotalPoints || 0);
+          }
+          if (state.bossStore.weekBosses && state.bossStore.weekBosses[0]) {
+            state.bossStore.weekBosses[0].weekBaseDamage = Number(json.teamTotalPoints || 0);
+          }
         } else {
           if (!Array.isArray(state.bossStore.monthBosses) || state.bossStore.monthBosses.length === 0) {
-            state.bossStore.monthBosses = [{ id: 'month-1', name: sheetBossName, hp: sheetHp, createdAt: json.todayDate || getTodayDdMmYyyy() }];
+            state.bossStore.monthBosses = [{ id: 'month-1', name: sheetBossName, hp: sheetHp, baseTeamPoints: Number(json.teamTotalPoints || 0), createdAt: json.todayDate || getTodayDdMmYyyy() }];
           } else {
             const activeM = state.bossStore.monthBosses.find(b => b.id === state.bossStore.activeMonthId) || state.bossStore.monthBosses[0];
-            if (activeM && json.bossHp !== undefined) {
+            if (activeM && json.bossHp !== undefined && typeof activeM.customDamage !== 'number') {
               activeM.hp = sheetHp;
               if (json.bossName) activeM.name = sheetBossName;
             }
@@ -8786,6 +8896,11 @@
     async function adminSaveBossSettings() {
       const hpRaw = String(document.getElementById('adminBossHpInput').value || '').replace(',', '.').trim();
       const hpVal = Number(hpRaw);
+      const remEl = document.getElementById('adminBossRemainingHpInput');
+      const remRaw = String(remEl ? remEl.value : '').replace(',', '.').trim();
+      const hasRemOverride = remRaw !== '';
+      const remVal = hasRemOverride ? Number(remRaw) : null;
+
       const bossType = (document.getElementById('adminBossTypeSelect') && document.getElementById('adminBossTypeSelect').value) || 'month';
       const defaultTitle = bossType === 'week' ? 'Недельный босс' : 'Босс месяца';
       const bossName = String(document.getElementById('adminBossNameInput').value || '').trim() || defaultTitle;
@@ -8793,9 +8908,15 @@
         showToast('⚠️ Введи корректное количество баллов Босса (больше 0)');
         return;
       }
+      if (hasRemOverride && (isNaN(remVal) || remVal < 0 || remVal > hpVal)) {
+        showToast(`⚠️ Остаток HP должен быть от 0 до ${hpVal}`);
+        return;
+      }
+
+      const remText = hasRemOverride ? `, осталось HP: <strong>${remVal}</strong>` : '';
       openAdminConfirm({
         title: '💾 Обновить босса?',
-        text: `Обновить босса <strong>${escapeHtml(bossName)}</strong> (${bossType === 'week' ? 'недельный' : 'месяца'}) на <strong>${hpVal} баллов</strong>?`,
+        text: `Обновить босса <strong>${escapeHtml(bossName)}</strong> (${bossType === 'week' ? 'недельный' : 'месяца'}) на <strong>${hpVal} баллов</strong>${remText}?`,
         confirmLabel: 'Сохранить',
         danger: false,
         onConfirm: async () => {
@@ -8804,11 +8925,24 @@
           try {
             const store = ensureBossStore();
             const list = bossType === 'week' ? store.weekBosses : store.monthBosses;
-            if (list.length > 0) {
-              list[0].name = bossName;
-              list[0].hp = hpVal;
+            const totalTeamPts = Number((state.data && state.data.teamTotalPoints) || 0);
+            let targetBoss = list[0];
+            if (!targetBoss) {
+              targetBoss = {
+                id: `${bossType}-${Date.now()}`,
+                weekKey: bossType === 'week' ? getMondayWeekKey() : '',
+                name: bossName,
+                hp: hpVal,
+                baseTeamPoints: totalTeamPts,
+                createdAt: getTodayDdMmYyyy()
+              };
+              list.push(targetBoss);
             } else {
-              list.push({ id: `${bossType}-${Date.now()}`, name: bossName, hp: hpVal, createdAt: getTodayDdMmYyyy() });
+              targetBoss.name = bossName;
+              targetBoss.hp = hpVal;
+            }
+            if (hasRemOverride) {
+              applyRemainingHpOverrideToBoss_(targetBoss, bossType, remVal, totalTeamPts);
             }
             store.viewType = bossType;
             saveLocalBosses(store);
@@ -8816,10 +8950,12 @@
             if (bossType === 'month') {
               await callAdminAction('admin_set_boss', {
                 bossHp: hpVal,
-                bossName: bossName
+                bossName: bossName,
+                remainingHp: hasRemOverride ? remVal : undefined
               });
             }
-            showToast('💾 Босс обновлён: ' + bossName + ' (' + hpVal + ' б.)');
+            if (remEl) remEl.value = '';
+            showToast('💾 Босс обновлён: ' + bossName + (hasRemOverride ? ` (${remVal}/${hpVal} HP)` : ` (${hpVal} б.)`));
             await loadData(false);
           } catch (err) {
             showToast('⚠️ ' + err.message);
@@ -8833,6 +8969,11 @@
     async function adminAddNewBoss() {
       const hpRaw = String(document.getElementById('adminBossHpInput').value || '').replace(',', '.').trim();
       const hpVal = Number(hpRaw) || 1000;
+      const remEl = document.getElementById('adminBossRemainingHpInput');
+      const remRaw = String(remEl ? remEl.value : '').replace(',', '.').trim();
+      const hasRemOverride = remRaw !== '';
+      const remVal = hasRemOverride ? Number(remRaw) : null;
+
       const bossType = (document.getElementById('adminBossTypeSelect') && document.getElementById('adminBossTypeSelect').value) || 'month';
       const baseTitle = bossType === 'week' ? 'Недельный босс' : 'Босс месяца';
       const bossName = String(document.getElementById('adminBossNameInput').value || '').trim() || baseTitle;
@@ -8840,9 +8981,15 @@
         showToast('⚠️ Введи корректное количество баллов (больше 0)');
         return;
       }
+      if (hasRemOverride && (isNaN(remVal) || remVal < 0 || remVal > hpVal)) {
+        showToast(`⚠️ Остаток HP должен быть от 0 до ${hpVal}`);
+        return;
+      }
+
+      const startHpLabel = hasRemOverride ? `${remVal} из ${hpVal} HP` : `полные ${hpVal} HP`;
       openAdminConfirm({
         title: '➕ Добавить нового босса?',
-        text: `Добавить босса <strong>${escapeHtml(bossName)}</strong> (${bossType === 'week' ? 'недельный' : 'месяца'}) на <strong>${hpVal} баллов</strong>? Он появится в списке активных боссов.`,
+        text: `Добавить босса <strong>${escapeHtml(bossName)}</strong> (${bossType === 'week' ? 'недельный' : 'месяца'}) на <strong>${startHpLabel}</strong>? Урон будет засчитываться с этого момента.`,
         confirmLabel: 'Добавить',
         danger: false,
         onConfirm: async () => {
@@ -8851,12 +8998,18 @@
           try {
             const store = ensureBossStore();
             const newId = `${bossType}-${Date.now()}`;
+            const totalTeamPts = Number((state.data && state.data.teamTotalPoints) || 0);
             const newBoss = {
               id: newId,
+              weekKey: bossType === 'week' ? getMondayWeekKey() : '',
               name: bossName,
               hp: hpVal,
+              baseTeamPoints: totalTeamPts,
               createdAt: getTodayDdMmYyyy()
             };
+            if (hasRemOverride) {
+              applyRemainingHpOverrideToBoss_(newBoss, bossType, remVal, totalTeamPts);
+            }
             if (bossType === 'week') {
               store.weekBosses.unshift(newBoss);
             } else {
@@ -8868,9 +9021,11 @@
             if (bossType === 'month') {
               await callAdminAction('admin_set_boss', {
                 bossHp: hpVal,
-                bossName: bossName
+                bossName: bossName,
+                remainingHp: hasRemOverride ? remVal : undefined
               });
             }
+            if (remEl) remEl.value = '';
             showToast('➕ Добавлен босс: ' + bossName);
             await loadData(false);
           } catch (err) {
@@ -10318,6 +10473,8 @@
 
         const nextWeekBoss = {
           id: `week-${currentWeekKey}`,
+          weekKey: currentWeekKey,
+          weekBaseDamage: teamPts,
           name: 'Недельный босс',
           hp: hpVal || 1000,
           createdAt: json.todayDate || getTodayDdMmYyyy()
@@ -11588,13 +11745,14 @@
                 <span class="custom-quest-pts-badge">+${ptsNum} б.</span>
               </div>
               <ul class="custom-quest-steps">${stepsHtml}</ul>
-              <div class="custom-quest-friday-note">🗓️ Проверка на пятничном созвоне · Награда идёт в колонку «Задания»</div>
+              <div class="custom-quest-friday-note">🗓️ Проверка на пятничном созвоне</div>
             </div>
           `;
         }).join('');
       }
 
       renderAdminCustomQuests();
+      syncAdminQuestReviewChatInput_();
     }
 
     function renderAdminCustomQuests() {
@@ -11663,7 +11821,7 @@
                     <span class="custom-quest-pts-badge">+${ptsNum} б.</span>
                   </div>
                   <ul class="custom-quest-steps">${stepsHtml}</ul>
-                  <div class="custom-quest-friday-note">🗓️ Проверка на пятничном созвоне · Награда идёт в колонку «Задания»</div>
+                  <div class="custom-quest-friday-note">🗓️ Проверка на пятничном созвоне</div>
                 </div>
               `;
             }).join('');
@@ -11812,6 +11970,208 @@
       });
     }
 
+
+
+    // ==================== ОТЗЫВ ПО ЗАДАНИЯМ КОМАНДЫ И ССЫЛКА НА ЧАТ ====================
+    const QUEST_REVIEW_CHAT_KEY = 'rakety_quest_review_chat_v1';
+    const QUEST_REVIEW_MAX_CHARS = 1000;
+
+    function loadQuestReviewChatRaw_() {
+      try {
+        const raw = localStorage.getItem(QUEST_REVIEW_CHAT_KEY);
+        if (raw !== null && String(raw).trim() !== '') {
+          return String(raw).trim();
+        }
+      } catch (e) {}
+      if (state.data && state.data.questReviewChat) {
+        return String(state.data.questReviewChat).trim();
+      }
+      return '';
+    }
+
+    function saveQuestReviewChatRaw_(val) {
+      const clean = String(val || '').trim();
+      try {
+        if (clean) {
+          localStorage.setItem(QUEST_REVIEW_CHAT_KEY, clean);
+        } else {
+          localStorage.removeItem(QUEST_REVIEW_CHAT_KEY);
+        }
+      } catch (e) {}
+      if (state.data) {
+        state.data.questReviewChat = clean;
+      }
+    }
+
+    function buildQuestReviewChatUrl_(rawTarget, messageText) {
+      const s = String(rawTarget || '').trim();
+      if (!s) return { url: '', isTelegram: false, label: '' };
+
+      const text = String(messageText || '').trim();
+
+      if (/^https?:\/\//i.test(s)) {
+        let finalUrl = s;
+        const isTg = /(?:^|\/\/)(?:t\.me|telegram\.me)\//i.test(finalUrl);
+        const isWa = /(?:^|\/\/)(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(finalUrl);
+        if (isWa && text && finalUrl.indexOf('text=') === -1) {
+          finalUrl += (finalUrl.indexOf('?') === -1 ? '?' : '&') + 'text=' + encodeURIComponent(text);
+        }
+        return { url: finalUrl, isTelegram: isTg, label: finalUrl };
+      }
+
+      if (/^wa\.me\//i.test(s)) {
+        let waUrl = 'https://' + s;
+        if (text && waUrl.indexOf('text=') === -1) {
+          waUrl += (waUrl.indexOf('?') === -1 ? '?' : '&') + 'text=' + encodeURIComponent(text);
+        }
+        return { url: waUrl, isTelegram: false, label: waUrl };
+      }
+
+      if (/^(?:t\.me|telegram\.me)\//i.test(s)) {
+        const tgUrl = 'https://' + s;
+        return { url: tgUrl, isTelegram: true, label: tgUrl };
+      }
+
+      if (/^@?[a-zA-Z][a-zA-Z0-9_]{2,}$/.test(s)) {
+        const cleanUser = s.replace(/^@+/, '');
+        const tgUrl = `https://t.me/${encodeURIComponent(cleanUser)}`;
+        return { url: tgUrl, isTelegram: true, label: `@${cleanUser}` };
+      }
+
+      const digits = s.replace(/\D+/g, '');
+      if (digits.length >= 7) {
+        const waUrl = `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+        return { url: waUrl, isTelegram: false, label: `WhatsApp +${digits}` };
+      }
+
+      return { url: '', isTelegram: false, label: '' };
+    }
+
+    function syncAdminQuestReviewChatInput_() {
+      const inp = document.getElementById('adminQuestReviewChatInput');
+      if (!inp) return;
+      if (document.activeElement === inp) return;
+      inp.value = loadQuestReviewChatRaw_();
+    }
+
+    function onAdminQuestReviewChatInput() {
+      const inp = document.getElementById('adminQuestReviewChatInput');
+      if (!inp) return;
+      saveQuestReviewChatRaw_(inp.value);
+    }
+
+    function adminSaveQuestReviewChatTarget() {
+      const inp = document.getElementById('adminQuestReviewChatInput');
+      const val = String(inp ? inp.value : '').trim();
+      saveQuestReviewChatRaw_(val);
+      if (!val) {
+        showToast('🗑️ Ссылка на чат для отзывов очищена');
+        return;
+      }
+      const resolved = buildQuestReviewChatUrl_(val, '');
+      if (!resolved.url) {
+        showToast('⚠️ Укажи корректный @ник в TG, номер WhatsApp или ссылку на чат');
+        return;
+      }
+      showToast(`✅ Ссылка на чат сохранена (${resolved.label})`);
+    }
+
+    function updateQuestReviewCharCounter() {
+      const ta = document.getElementById('questReviewTextarea');
+      const cntEl = document.getElementById('questReviewCharCount');
+      const hintEl = document.getElementById('questReviewChatHint');
+      if (!ta) return;
+
+      if (ta.value.length > QUEST_REVIEW_MAX_CHARS) {
+        ta.value = ta.value.slice(0, QUEST_REVIEW_MAX_CHARS);
+      }
+      const len = ta.value.length;
+      if (cntEl) {
+        cntEl.textContent = `${len} / ${QUEST_REVIEW_MAX_CHARS}`;
+        cntEl.style.color = len >= QUEST_REVIEW_MAX_CHARS ? '#dc2626' : 'var(--text-muted)';
+      }
+      if (hintEl) {
+        const rawChat = loadQuestReviewChatRaw_();
+        const resolved = buildQuestReviewChatUrl_(rawChat, '');
+        hintEl.textContent = resolved.url ? `Чат: ${resolved.label}` : 'Чат не настроен';
+      }
+    }
+
+    function openQuestReviewModal() {
+      const modal = document.getElementById('questReviewModal');
+      const ta = document.getElementById('questReviewTextarea');
+      if (!modal) return;
+      if (ta) {
+        ta.value = '';
+      }
+      updateQuestReviewCharCounter();
+      modal.classList.add('open');
+      if (ta) {
+        setTimeout(() => ta.focus(), 60);
+      }
+    }
+
+    function closeQuestReviewModal() {
+      const modal = document.getElementById('questReviewModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function onQuestReviewModalBackdropClick(event) {
+      if (event && event.target && event.target.id === 'questReviewModal') {
+        closeQuestReviewModal();
+      }
+    }
+
+    function copyReviewTextToClipboard_(text) {
+      const str = String(text || '');
+      if (!str) return;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(str).catch(() => {});
+        }
+      } catch (e) {}
+      try {
+        const tmp = document.createElement('textarea');
+        tmp.value = str;
+        tmp.setAttribute('readonly', '');
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      } catch (e) {}
+    }
+
+    function submitQuestReviewAndOpenChat() {
+      const ta = document.getElementById('questReviewTextarea');
+      const rawText = String(ta ? ta.value : '').trim();
+      if (!rawText) {
+        showToast('⚠️ Сначала напиши текст отзыва');
+        if (ta) ta.focus();
+        return;
+      }
+      const reviewText = rawText.slice(0, QUEST_REVIEW_MAX_CHARS);
+      const rawChat = loadQuestReviewChatRaw_();
+      const resolved = buildQuestReviewChatUrl_(rawChat, reviewText);
+
+      if (!resolved.url) {
+        showToast('⚠️ Ссылка на чат ещё не задана в админ-панели');
+        return;
+      }
+
+      copyReviewTextToClipboard_(reviewText);
+      closeQuestReviewModal();
+      showToast('📋 Отзыв скопирован — открываем чат...');
+
+      if (resolved.isTelegram && tg && typeof tg.openTelegramLink === 'function') {
+        tg.openTelegramLink(resolved.url);
+      } else if (!resolved.isTelegram && tg && typeof tg.openLink === 'function') {
+        tg.openLink(resolved.url);
+      } else {
+        window.open(resolved.url, '_blank', 'noopener,noreferrer');
+      }
+    }
 
     // ==================== ПОРЯДОК БЛОКОВ НА ЭКРАНЕ «ЗАДАНИЯ» ====================
     const QUESTS_ORDER_KEY = 'rakety_quests_blocks_order_v1';
