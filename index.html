@@ -6716,7 +6716,9 @@
       const damage = Number(state.data.teamTotalPoints || 0);
       const seen = getSeenBossVictories();
       const myName = getMyParticipantName();
-      const myObj = myName ? (state.data.participants || []).find(p => p.name === myName) : null;
+      const allParticipants = state.data.participants || [];
+      const myObj = myName ? allParticipants.find(p => p.name === myName) : null;
+      const curMonthKey = getCurrentSeasonMonthKey();
 
       const allEntries = [
         ...(store.monthBosses || []).map(b => ({ boss: b, type: 'month' })),
@@ -6729,15 +6731,38 @@
         if (!boss || !boss.id) return;
         if (!isBossDefeated(boss, damage)) return;
 
+        const hpVal = Number(boss.hp) || 1000;
+
+        // Immediately grant deserved boss medals to every partner who earned >=20% or >50% damage
+        allParticipants.forEach(part => {
+          const m = getBossMedalForPartner(boss, type, part);
+          if (m && typeof recordAwardInLedger_ === 'function') {
+            recordAwardInLedger_(part.name, {
+              key: `${type}_${m.icon === '👑' || m.icon === '⚡' ? 'destroyer' : 'helper'}`,
+              title: m.title,
+              subtitle: m.detail,
+              icon: m.icon,
+              isDestroyer: m.icon === '👑' || m.icon === '⚡',
+              count: 1,
+              monthKey: curMonthKey,
+              awardedDate: boss.defeatedAt || getTodayDdMmYyyy(),
+              actionsDone: typeof getPartnerTotalActionsCount_ === 'function' ? getPartnerTotalActionsCount_(part) : 0
+            });
+          }
+        });
+
         const defeatedDate = boss.defeatedAt || getTodayDdMmYyyy();
         const daysPassed = getDaysSinceDate(defeatedDate);
         if (daysPassed < 0 || daysPassed > 2) return;
         if (seen[boss.id]) return;
 
-        const hpVal = Number(boss.hp) || 1000;
+        const myPts = Number(myObj && myObj.totalPoints) || 0;
+        const participated = myPts > 0 || Boolean(myObj && isSubmittedToday(myObj));
+        if (!participated) return;
+
         const cappedDamage = Math.min(hpVal, Math.max(0, damage));
         const totalDamagePct = hpVal > 0 ? ((cappedDamage / hpVal) * 100).toFixed(1) : '100.0';
-        const sortedByDamage = [...((state.data && state.data.participants) || [])]
+        const sortedByDamage = [...allParticipants]
           .sort((a, b) => (Number(b.totalPoints) || 0) - (Number(a.totalPoints) || 0));
         const topHeroObj = sortedByDamage.length > 0 ? sortedByDamage[0] : null;
         const topHeroName = topHeroObj && (Number(topHeroObj.totalPoints) || 0) > 0
@@ -6760,6 +6785,8 @@
       if (newlyQualified.length > 0) {
         victoryQueue = newlyQualified;
         showNextBossVictoryModal();
+      } else if (bossFailedNoticeQueue.length > 0) {
+        showNextBossFailedNoticeModal_();
       }
     }
 
@@ -6768,6 +6795,10 @@
       if (!modal) return;
       if (!victoryQueue || victoryQueue.length === 0) {
         currentVictoryBossId = '';
+        if (bossFailedNoticeQueue && bossFailedNoticeQueue.length > 0) {
+          showNextBossFailedNoticeModal_();
+          return;
+        }
         modal.classList.remove('open');
         return;
       }
@@ -6783,7 +6814,7 @@
       if (titleEl) titleEl.textContent = item.name;
       if (phraseEl) {
         const labelType = item.type === 'week' ? 'недельный босс' : 'босс месяца';
-        phraseEl.textContent = `🏆 Победа! Команда одолела босса «${item.name}» (${labelType} на ${item.hp} б., набранный урон команды: ${item.damage} б.)!`;
+        phraseEl.textContent = `🏆 Босс побеждён общими баллами! Команда одолела «${item.name}» (${labelType} на ${item.hp} б., урон команды: ${item.damage} б.). Но на новой неделе босс придёт снова!`;
       }
       if (statsEl) {
         statsEl.innerHTML = `
@@ -6820,6 +6851,15 @@
     }
 
     function dismissBossVictoryModal() {
+      if (currentBossFailedNoticeKey) {
+        markBossFailedNoticeSeen_(currentBossFailedNoticeKey);
+        currentBossFailedNoticeKey = '';
+        if (bossFailedNoticeQueue && bossFailedNoticeQueue.length > 0) {
+          bossFailedNoticeQueue.shift();
+        }
+        showNextBossFailedNoticeModal_();
+        return;
+      }
       if (currentVictoryBossId) {
         markBossVictorySeen(currentVictoryBossId);
       }
@@ -6897,22 +6937,51 @@
         }
       }
 
+      const combinedDefeated = [
+        ...(store.monthBosses || []).filter(b => isBossDefeated(b, damage)).map(b => ({ boss: b, kindLabel: '🗓️ Босс месяца' })),
+        ...(store.weekBosses || []).filter(b => isBossDefeated(b, damage)).map(b => ({ boss: b, kindLabel: '⚡ Недельный босс' }))
+      ];
+      const archive = loadSeasonArchive();
+      const curMKey = getCurrentSeasonMonthKey();
+      Object.keys(archive).forEach(mk => {
+        if (mk >= curMKey) return;
+        const snap = archive[mk];
+        if (!snap || !Array.isArray(snap.entries)) return;
+        const prevPts = snap.entries.reduce((acc, item) => acc + (Number(item.points) || 0), 0);
+        const mHp = Number((state.data && (state.data.bossHp || state.data.goalPoints)) || 1000) || 1000;
+        if (mHp > 0 && prevPts >= mHp) {
+          const mName = String((state.data && state.data.bossName) || 'Босс месяца').trim() || 'Босс месяца';
+          combinedDefeated.push({
+            boss: {
+              id: `arch-${mk}`,
+              name: `${mName} (${snap.label || mk})`,
+              hp: mHp,
+              defeatedAt: snap.savedAt || ''
+            },
+            kindLabel: '🗓️ Босс месяца'
+          });
+        }
+      });
+
       const defeatedCountEl = document.getElementById('defeatedBossCount');
       const defeatedListEl = document.getElementById('defeatedBossesList');
-      if (defeatedCountEl) defeatedCountEl.textContent = String(defeatedBosses.length);
+      if (defeatedCountEl) defeatedCountEl.textContent = String(combinedDefeated.length);
       if (defeatedListEl) {
-        if (defeatedBosses.length === 0) {
+        if (combinedDefeated.length === 0) {
           defeatedListEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Пока нет побеждённых боссов</div>`;
         } else {
-          defeatedListEl.innerHTML = defeatedBosses.map(b => `
-            <div class="boss-list-item is-defeated">
-              <div>
-                <div class="boss-list-title">🏆 ${escapeHtml(b.name)}</div>
-                <div class="boss-list-sub">Побеждён · Цель была: ${Number(b.hp) || 1000} б.</div>
+          defeatedListEl.innerHTML = combinedDefeated.map(({ boss: b, kindLabel }) => {
+            const dDate = b.defeatedAt ? ` · Побеждён ${b.defeatedAt}` : ' · Побеждён';
+            return `
+              <div class="boss-list-item is-defeated">
+                <div>
+                  <div class="boss-list-title">🏆 ${escapeHtml(b.name)}</div>
+                  <div class="boss-list-sub">${escapeHtml(kindLabel)}${escapeHtml(dDate)} · Цель: ${Number(b.hp) || 1000} б.</div>
+                </div>
+                <span class="points-pill">Победа</span>
               </div>
-              <span class="points-pill">Победа</span>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         }
       }
 
@@ -7787,10 +7856,12 @@
           });
         }
 
+        applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
         syncCurrentUserTgPhotoAutomatically_(json.participants);
         syncMaintenanceFromServerData(json);
         syncMonthlySeasonLifecycle(json);
+        syncWeeklyBossLifecycle(json);
     
         const sheetHp = Number(json.bossHp || json.goalPoints) || 1000;
         const sheetBossName = String(json.bossName || '').trim() || 'Босс месяца';
@@ -8200,6 +8271,7 @@
         }
       }
 
+      ensureWheelAudioContext_();
       showToast(isOn ? '🛠️ Тех.работы включены на 2 часа' : '✅ Тех.работы выключены');
     }
 
@@ -8922,6 +8994,80 @@
       });
     }
 
+    const ADMIN_STREAK_OVERRIDE_KEY = 'rakety_admin_streak_override_v1';
+
+    function loadAdminStreakOverrideMap_() {
+      try {
+        const raw = localStorage.getItem(ADMIN_STREAK_OVERRIDE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAdminStreakOverrideMap_(map) {
+      try {
+        localStorage.setItem(ADMIN_STREAK_OVERRIDE_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function setAdminStreakOverride_(partnerName, streakVal, shieldsVal, todayDateStr) {
+      const key = String(partnerName || '').trim().toLowerCase().replace(/ё/g, 'е');
+      if (!key) return;
+      const map = loadAdminStreakOverrideMap_();
+      map[key] = {
+        streak: Math.max(0, Number(streakVal) || 0),
+        shields: Math.max(0, Number(shieldsVal) || 0),
+        dateStr: String(todayDateStr || getTodayDdMmYyyy() || '').trim(),
+        savedAt: Date.now()
+      };
+      saveAdminStreakOverrideMap_(map);
+    }
+
+    function applyAdminStreakOverridesToParticipants_(json) {
+      if (!json || !Array.isArray(json.participants)) return;
+      const map = loadAdminStreakOverrideMap_();
+      const curDate = String(json.todayDate || getTodayDdMmYyyy() || '').trim();
+      let changed = false;
+
+      json.participants.forEach(p => {
+        if (!p || !p.name) return;
+        const key = String(p.name).trim().toLowerCase().replace(/ё/g, 'е');
+        const ov = map[key];
+        if (!ov) return;
+
+        // If the date changed to a new day, clear stale override so normal daily rules apply
+        if (ov.dateStr && curDate && ov.dateStr !== curDate) {
+          delete map[key];
+          changed = true;
+          return;
+        }
+
+        const serverStreak = Number(p.streak) || 0;
+        const desiredStreak = Number(ov.streak) || 0;
+        const desiredShields = Number(ov.shields) || 0;
+
+        // If server/sheet already holds the desired streak (or higher), clear the override
+        if (serverStreak >= desiredStreak) {
+          delete map[key];
+          changed = true;
+          return;
+        }
+
+        p.streak = desiredStreak;
+        p.shields = desiredShields;
+        if ((Number(p.bestStreak) || 0) < desiredStreak) {
+          p.bestStreak = desiredStreak;
+        }
+      });
+
+      if (changed) {
+        saveAdminStreakOverrideMap_(map);
+      }
+    }
+
     async function adminSaveShieldsStreak() {
       const name = document.getElementById('adminPartnerSelect').value;
       if (!name) return;
@@ -8945,6 +9091,12 @@
               shields: shieldsVal,
               streak: streakVal
             });
+            setAdminStreakOverride_(
+              name,
+              streakVal,
+              shieldsVal,
+              (state.data && state.data.todayDate) || getTodayDdMmYyyy()
+            );
             showToast('💾 ' + (json.message || 'Сохранено'));
             await loadData(false);
           } catch (err) {
@@ -10060,13 +10212,165 @@
       saveSeasonArchive(archive);
     }
 
+    const BOSS_CYCLE_LAST_WEEK_KEY = 'rakety_boss_last_week_key_v1';
+    const BOSS_FAILED_NOTICES_KEY = 'rakety_boss_failed_notices_v1';
+
+    let bossFailedNoticeQueue = [];
+    let currentBossFailedNoticeKey = '';
+
+    function loadSeenBossFailedNotices_() {
+      try {
+        const raw = localStorage.getItem(BOSS_FAILED_NOTICES_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markBossFailedNoticeSeen_(noticeKey) {
+      if (!noticeKey) return;
+      const map = loadSeenBossFailedNotices_();
+      map[noticeKey] = getTodayDdMmYyyy();
+      try {
+        localStorage.setItem(BOSS_FAILED_NOTICES_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function queueBossFailedNotice_(noticeObj) {
+      if (!noticeObj || !noticeObj.key) return;
+      const seen = loadSeenBossFailedNotices_();
+      if (seen[noticeObj.key]) return;
+      if (bossFailedNoticeQueue.some(x => x.key === noticeObj.key)) return;
+      bossFailedNoticeQueue.push(noticeObj);
+    }
+
+    function showNextBossFailedNoticeModal_() {
+      const modal = document.getElementById('bossVictoryModal');
+      if (!modal) return;
+      if (!bossFailedNoticeQueue || bossFailedNoticeQueue.length === 0) {
+        currentBossFailedNoticeKey = '';
+        modal.classList.remove('open');
+        return;
+      }
+
+      const item = bossFailedNoticeQueue[0];
+      currentBossFailedNoticeKey = item.key;
+
+      const titleEl = document.getElementById('victoryBossTitle');
+      const phraseEl = document.getElementById('victoryBossPhrase');
+      const statsEl = document.getElementById('victoryBattleStats');
+      const medalBoxEl = document.getElementById('victoryMedalBox');
+
+      if (titleEl) titleEl.textContent = item.title;
+      if (phraseEl) phraseEl.textContent = item.message;
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="victory-stat-pill">
+            <div class="victory-stat-lbl">Набрано командой</div>
+            <div class="victory-stat-val">${escapeHtml(String(item.damage))} б.</div>
+          </div>
+          <div class="victory-stat-pill">
+            <div class="victory-stat-lbl">Здоровье босса</div>
+            <div class="victory-stat-val">${escapeHtml(String(item.hp))} б.</div>
+          </div>
+        `;
+      }
+      if (medalBoxEl) {
+        medalBoxEl.style.display = 'block';
+        medalBoxEl.innerHTML = `
+          <div class="victory-medal-header">Новый раунд открыт</div>
+          <div class="victory-medal-title">⚔️ ${escapeHtml(item.nextBossName)}</div>
+          <div class="victory-medal-desc">Объединяйтесь с командой и наносите урон — новый босс уже ждёт!</div>
+        `;
+      }
+
+      modal.classList.add('open');
+    }
+
+    function syncWeeklyBossLifecycle(json) {
+      if (!json || !Array.isArray(json.participants)) return;
+      const currentWeekKey = getMondayWeekKey();
+      let prevWeekKey = '';
+      try {
+        prevWeekKey = localStorage.getItem(BOSS_CYCLE_LAST_WEEK_KEY) || '';
+      } catch (e) {}
+
+      const store = ensureBossStore();
+      const teamPts = Number(json.teamTotalPoints || 0);
+
+      if (prevWeekKey && prevWeekKey !== currentWeekKey) {
+        const currentWeekBoss = (store.weekBosses && store.weekBosses[0]) || { id: 'week-1', name: 'Недельный босс', hp: 1000 };
+        const hpVal = Number(currentWeekBoss.hp) || 1000;
+        const defeated = hpVal > 0 && teamPts >= hpVal;
+
+        if (!defeated) {
+          queueBossFailedNotice_({
+            key: `week_failed_${prevWeekKey}`,
+            title: '⏰ Время недельного босса вышло!',
+            message: `К сожалению, общих баллов не хватило, чтобы добить недельного босса «${currentWeekBoss.name || 'Недельный босс'}» (${teamPts} из ${hpVal} б.). Появился новый недельный босс — бей скорее!`,
+            damage: teamPts,
+            hp: hpVal,
+            nextBossName: 'Новый недельный босс'
+          });
+        }
+
+        const nextWeekBoss = {
+          id: `week-${currentWeekKey}`,
+          name: 'Недельный босс',
+          hp: hpVal || 1000,
+          createdAt: json.todayDate || getTodayDdMmYyyy()
+        };
+        store.weekBosses = [nextWeekBoss];
+        store.activeWeekId = nextWeekBoss.id;
+        saveLocalBosses(store);
+      }
+
+      try {
+        localStorage.setItem(BOSS_CYCLE_LAST_WEEK_KEY, currentWeekKey);
+      } catch (e) {}
+    }
+
     function syncMonthlySeasonLifecycle(json) {
       if (!json || !Array.isArray(json.participants)) return;
       const currentMonthKey = getCurrentSeasonMonthKey();
       const prevMonthKey = localStorage.getItem(SEASON_LAST_MONTH_KEY);
 
       if (prevMonthKey && prevMonthKey !== currentMonthKey) {
+        const store = ensureBossStore();
+        const prevSnap = loadSeasonArchive()[prevMonthKey];
+        const prevTeamPts = prevSnap && Array.isArray(prevSnap.entries)
+          ? prevSnap.entries.reduce((s, e) => s + (Number(e.points) || 0), 0)
+          : Number(json.teamTotalPoints || 0);
+        const monthBoss = (store.monthBosses && store.monthBosses[0]) || {
+          id: 'month-1',
+          name: String((json && json.bossName) || 'Босс месяца').trim() || 'Босс месяца',
+          hp: Number((json && (json.bossHp || json.goalPoints)) || 1000) || 1000
+        };
+        const mHp = Number(monthBoss.hp) || 1000;
+        if (mHp > 0 && prevTeamPts < mHp) {
+          queueBossFailedNotice_({
+            key: `month_failed_${prevMonthKey}`,
+            title: '🗓️ Месячный этап завершён!',
+            message: `К сожалению, общих баллов не хватило, чтобы добить босса месяца «${monthBoss.name || 'Босс месяца'}» (${prevTeamPts} из ${mHp} б.). Наступил новый месяц и появился новый босс месяца — бей скорее!`,
+            damage: prevTeamPts,
+            hp: mHp,
+            nextBossName: 'Новый босс месяца'
+          });
+        }
+
         archiveCurrentSeasonSnapshot(prevMonthKey, json.participants);
+        const nextMonthBoss = {
+          id: `month-${currentMonthKey}`,
+          name: String((json && json.bossName) || 'Босс месяца').trim() || 'Босс месяца',
+          hp: mHp || 1000,
+          createdAt: json.todayDate || getTodayDdMmYyyy()
+        };
+        store.monthBosses = [nextMonthBoss];
+        store.activeMonthId = nextMonthBoss.id;
+        saveLocalBosses(store);
+
         try {
           localStorage.removeItem(DRAFT_STORAGE_KEY);
         } catch (e) {}
@@ -10520,11 +10824,17 @@
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
-        if (!wheelAudioState.ctx) {
+        if (!wheelAudioState.ctx || wheelAudioState.ctx.state === 'closed') {
           wheelAudioState.ctx = new AudioCtx();
         }
-        if (wheelAudioState.ctx.state === 'suspended' && typeof wheelAudioState.ctx.resume === 'function') {
-          wheelAudioState.ctx.resume().catch(() => {});
+        if (wheelAudioState.ctx.state === 'suspended' || wheelAudioState.ctx.state === 'interrupted') {
+          if (typeof wheelAudioState.ctx.resume === 'function') {
+            wheelAudioState.ctx.resume().catch(() => {
+              try {
+                wheelAudioState.ctx = new AudioCtx();
+              } catch (e2) {}
+            });
+          }
         }
         return wheelAudioState.ctx;
       } catch (e) {
@@ -10591,9 +10901,12 @@
 
     function playUiTapSound_() {
       if (!isGlobalSoundEnabled_()) return;
-      const ctx = ensureWheelAudioContext_();
+      let ctx = ensureWheelAudioContext_();
       if (!ctx) return;
       try {
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+          if (typeof ctx.resume === 'function') ctx.resume().catch(() => {});
+        }
         const nowPerf = performance.now();
         if (nowPerf - lastUiTapTime_ < 38) return;
         lastUiTapTime_ = nowPerf;
@@ -10616,7 +10929,28 @@
 
         osc.start(now);
         osc.stop(now + 0.016);
-      } catch (e) {}
+      } catch (e) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            wheelAudioState.ctx = new AudioCtx();
+            ctx = wheelAudioState.ctx;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(920, now);
+            osc.frequency.exponentialRampToValueAtTime(340, now + 0.014);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.032, now + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.016);
+          }
+        } catch (e2) {}
+      }
     }
 
     document.addEventListener('pointerdown', function(e) {
