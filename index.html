@@ -7963,9 +7963,10 @@
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
 
-        // Однократно переносим старые локальные задания администратора в общий серверный список.
+        // Однократно переносим старые локальные задания каждого устройства
+        // в общий серверный список. Задания с одинаковым id не дублируются.
         try {
-          const migrationKey = 'rakety_custom_quests_server_migrated_v1';
+          const migrationKey = 'rakety_custom_quests_server_migrated_v2';
           if (isAdminUser() && localStorage.getItem(migrationKey) !== '1') {
             const legacyQuests = (() => {
               try {
@@ -7975,10 +7976,23 @@
                 return [];
               }
             })();
-            if ((!Array.isArray(json.customQuests) || json.customQuests.length === 0) && legacyQuests.length > 0) {
-              await saveCustomQuests(legacyQuests);
-              json.customQuests = state.data.customQuests;
+            const serverQuests = Array.isArray(json.customQuests) ? json.customQuests : [];
+            if (legacyQuests.length > 0) {
+              const mergedQuests = serverQuests.slice();
+              const knownIds = new Set(mergedQuests.map(q => String(q && q.id || '')));
+              legacyQuests.forEach(q => {
+                const id = String(q && q.id || '');
+                if (id && !knownIds.has(id)) {
+                  mergedQuests.push(q);
+                  knownIds.add(id);
+                }
+              });
+              if (mergedQuests.length !== serverQuests.length) {
+                await saveCustomQuests(mergedQuests);
+                json.customQuests = state.data.customQuests;
+              }
             }
+            // Флаг ставится только после успешной миграции (или если переносить нечего).
             localStorage.setItem(migrationKey, '1');
           }
         } catch (migrationError) {
