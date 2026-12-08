@@ -3426,8 +3426,9 @@
 
   <!-- ЭКРАН КОМАНДА: РАСПИСАНИЕ МЕРОПРИЯТИЙ -->
   <div id="screen-team" class="screen">
-    <div class="card">
-      <div class="card-title">📅 Расписание</div>
+    <div class="card team-collapsible-card" id="teamScheduleCard">
+      <div class="card-title" role="button" tabindex="0" onclick="toggleTeamSection_('schedule')" onkeydown="if(event.key==='Enter'||event.key===' ')toggleTeamSection_('schedule')" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;"><span>📅 Расписание</span><span id="teamScheduleChevron" aria-hidden="true">▼</span></div>
+      <div id="teamScheduleBody">
       <div class="boss-mode-tabs" style="margin-bottom:14px;">
         <button type="button" class="boss-mode-btn active" id="teamScheduleTabShared" onclick="setTeamScheduleView('shared')">Общее расписание</button>
         <button type="button" class="boss-mode-btn" id="teamScheduleTabPersonal" onclick="setTeamScheduleView('personal')">Мой график</button>
@@ -3455,6 +3456,18 @@
           <button type="button" class="primary-btn" id="personalScheduleSaveBtn" style="margin-top:0;" onclick="savePersonalScheduleItem()">＋ Добавить в график</button>
           <button type="button" class="secondary-btn" style="width:100%;" onclick="resetPersonalScheduleForm()">Очистить</button>
         </div>
+      </div>
+      </div>
+    </div>
+    <div class="card team-collapsible-card" id="teamRecordingsCard" style="margin-top:12px;">
+      <div class="card-title" role="button" tabindex="0" onclick="toggleTeamSection_('recordings')" onkeydown="if(event.key==='Enter'||event.key===' ')toggleTeamSection_('recordings')" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;"><span>🎥 Записи созвонов и презентаций</span><span id="teamRecordingsChevron" aria-hidden="true">▶</span></div>
+      <div id="teamRecordingsBody" style="display:none;"><div id="teamRecordingsList"></div><button type="button" id="teamRecordingsMoreBtn" class="secondary-btn" style="width:100%;margin-top:10px;display:none;" onclick="openAllRecordings_()">Показать больше</button></div>
+    </div>
+    <div id="recordingsModalOverlay" class="notification-detail-overlay" style="display:none;" onclick="if(event.target===this)closeAllRecordings_()">
+      <div class="notification-detail-modal" role="dialog" aria-modal="true" aria-labelledby="recordingsModalTitle">
+        <button type="button" class="notification-detail-close" onclick="closeAllRecordings_()" aria-label="Закрыть">×</button>
+        <h3 id="recordingsModalTitle" style="margin:0 32px 14px 0;">Все записи созвонов и презентаций</h3>
+        <div id="allRecordingsList"></div><div id="recordingsPagination" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px;"></div>
       </div>
     </div>
   </div>
@@ -3661,6 +3674,22 @@
         </div>
         <div class="boss-section-label" style="margin-top:16px;"><span>Все мероприятия</span></div>
         <div id="adminScheduleEventsList"><div class="admin-note">Загружаем расписание…</div></div>
+      </div>
+    </div>
+
+    <div class="card admin-card" id="adminRecordingsCard" data-admin-sec="admin-sec-recordings">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-recordings')"><span>🎥 Записи созвонов и презентаций</span><span class="admin-collapse-toggle" aria-hidden="true">▼</span></div>
+      <div class="admin-card-body">
+        <div class="admin-note" style="margin-bottom:10px;">Добавляй запись или презентацию. Новые записи автоматически отображаются сверху списка.</div>
+        <input type="hidden" id="adminRecordingId" value="">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
+          <div><label for="adminRecordingDate">Дата созвона</label><input type="date" id="adminRecordingDate"></div>
+          <div><label for="adminRecordingTime">Время</label><input type="time" id="adminRecordingTime" step="60" onclick="openNativeTimePicker_(this)"></div>
+        </div>
+        <div style="margin-bottom:9px;"><label for="adminRecordingTitle">Название</label><input type="text" id="adminRecordingTitle" maxlength="160" placeholder="Например: Презентация нового проекта"></div>
+        <div style="margin-bottom:10px;"><label for="adminRecordingUrl">Ссылка на страницу с видео</label><input type="url" id="adminRecordingUrl" placeholder="https://..."></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="primary-btn" style="margin-top:0;" onclick="adminSaveRecording_()">💾 Сохранить</button><button type="button" class="secondary-btn" style="width:100%;" onclick="adminResetRecordingForm_()">Очистить</button></div>
+        <div class="boss-section-label" style="margin-top:16px;"><span>Все записи</span></div><div id="adminRecordingsList"><div class="admin-note">Загружаем записи…</div></div>
       </div>
     </div>
 
@@ -4699,7 +4728,30 @@
       events.forEach(ev=>{const instant=eventInstant_(ev); if(!instant)return; const local=formatAtOffset_(instant,userTzOffset_,true); if(buckets[local.date]) buckets[local.date].push(Object.assign({},ev,{localDate:local.date,localTime:local.time}));});
       const container=document.getElementById('teamScheduleWeek');
       if(container) container.innerHTML=dates.week.map((date,i)=>`<section style="margin:0 0 14px;"><div class="boss-section-label"><span>${shortDayLabel_(date,i)}</span></div>${renderScheduleEventList_(buckets[date],'Мероприятий нет.')}</section>`).join('');
+      renderTeamRecordings_();renderAdminRecordings_();
     }
+    let teamRecordingPage_ = 1;
+    const TEAM_RECORDINGS_PAGE_SIZE_ = 30;
+    function teamRecordings_(){return Array.isArray(state.data&&state.data.teamRecordings)?state.data.teamRecordings.slice().sort((a,b)=>(String(b.date)+String(b.time)).localeCompare(String(a.date)+String(a.time))):[];}
+    function toggleTeamSection_(which){
+      const schedule=which==='schedule', body=document.getElementById(schedule?'teamScheduleBody':'teamRecordingsBody'), chev=document.getElementById(schedule?'teamScheduleChevron':'teamRecordingsChevron');
+      if(!body)return;const open=body.style.display==='none';body.style.display=open?'':'none';if(chev)chev.textContent=open?'▼':'▶';
+    }
+    function renderTeamRecordings_(){
+      const items=teamRecordings_(), list=document.getElementById('teamRecordingsList'), more=document.getElementById('teamRecordingsMoreBtn');if(!list)return;
+      if(!items.length){list.innerHTML='<div class="admin-note">Записей пока нет.</div>';if(more)more.style.display='none';return;}
+      list.innerHTML=items.slice(0,6).map(renderRecordingItem_).join('');if(more)more.style.display=items.length>6?'':'none';
+    }
+    function renderRecordingItem_(r){const url=safeScheduleUrl_(r.url);const title=escapeHtml(r.title||'Без названия');return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);"><div style="min-width:94px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;">${escapeHtml(r.date||'')}<br>${escapeHtml(r.time||'')}</div><div style="flex:1;min-width:0;">${url?`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:underline;">${title} ↗</a>`:`<strong>${title}</strong>`}</div></div>`;}
+    function openAllRecordings_(){teamRecordingPage_=1;renderAllRecordingsPage_();const o=document.getElementById('recordingsModalOverlay');if(o)o.style.display='flex';}
+    function closeAllRecordings_(){const o=document.getElementById('recordingsModalOverlay');if(o)o.style.display='none';}
+    function renderAllRecordingsPage_(){const items=teamRecordings_(),totalPages=Math.max(1,Math.ceil(items.length/TEAM_RECORDINGS_PAGE_SIZE_));teamRecordingPage_=Math.min(Math.max(1,teamRecordingPage_),totalPages);const list=document.getElementById('allRecordingsList'),nav=document.getElementById('recordingsPagination');if(list)list.innerHTML=items.slice((teamRecordingPage_-1)*TEAM_RECORDINGS_PAGE_SIZE_,teamRecordingPage_*TEAM_RECORDINGS_PAGE_SIZE_).map(renderRecordingItem_).join('')||'<div class="admin-note">Записей пока нет.</div>';if(nav)nav.innerHTML=totalPages>1?Array.from({length:totalPages},(_,i)=>`<button type="button" class="${i+1===teamRecordingPage_?'primary-btn':'secondary-btn'}" style="min-width:34px;padding:6px 9px;margin:0;" onclick="teamRecordingPage_=${i+1};renderAllRecordingsPage_()">${i+1}</button>`).join(''):'';}
+    function renderAdminRecordings_(){const list=document.getElementById('adminRecordingsList');if(!list)return;const items=teamRecordings_();if(!items.length){list.innerHTML='<div class="admin-note">Записей пока нет.</div>';return;}list.innerHTML=items.map(r=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${escapeHtml(r.date)} · ${escapeHtml(r.time)} — ${escapeHtml(r.title)}</strong><div style="display:flex;gap:8px;margin-top:7px;"><button type="button" class="secondary-btn" style="flex:1;" onclick="adminEditRecording_('${escapeHtml(r.id)}')">✏️ Изменить</button><button type="button" class="danger-btn" style="flex:1;" onclick="adminDeleteRecording_('${escapeHtml(r.id)}')">🗑️ Удалить</button></div></div>`).join('');}
+    function adminResetRecordingForm_(){['adminRecordingId','adminRecordingTitle','adminRecordingUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const now=getPersonalScheduleNow_();const d=document.getElementById('adminRecordingDate'),t=document.getElementById('adminRecordingTime');if(d)d.value=now.date;if(t)t.value=now.time;}
+    function adminEditRecording_(id){const r=teamRecordings_().find(x=>String(x.id)===String(id));if(!r)return;document.getElementById('adminRecordingId').value=r.id;document.getElementById('adminRecordingDate').value=r.date;document.getElementById('adminRecordingTime').value=r.time;document.getElementById('adminRecordingTitle').value=r.title;document.getElementById('adminRecordingUrl').value=r.url||'';document.getElementById('adminRecordingDate').scrollIntoView({behavior:'smooth',block:'center'});}
+    async function adminSaveRecording_(){const id=document.getElementById('adminRecordingId').value||('rec_'+Date.now()),r={id,date:document.getElementById('adminRecordingDate').value,time:document.getElementById('adminRecordingTime').value,title:document.getElementById('adminRecordingTitle').value.trim(),url:document.getElementById('adminRecordingUrl').value.trim()};if(!r.date||!r.time||!r.title||!r.url){showToast('Заполни дату, время, название и ссылку на видео');return;}if(!safeScheduleUrl_(r.url)){showToast('Укажи корректную ссылку, начинающуюся с https:// или http://');return;}try{const result=await callAdminAction('admin_save_team_recordings',{recordings:teamRecordings_().filter(x=>String(x.id)!==String(id)).concat(r)});state.data.teamRecordings=result.teamRecordings||[];renderTeamRecordings_();renderAdminRecordings_();adminResetRecordingForm_();showToast('Запись сохранена');}catch(e){showToast(e.message||'Не удалось сохранить запись');}}
+    async function adminDeleteRecording_(id){if(!confirm('Удалить эту запись?'))return;try{const result=await callAdminAction('admin_save_team_recordings',{recordings:teamRecordings_().filter(x=>String(x.id)!==String(id))});state.data.teamRecordings=result.teamRecordings||[];renderTeamRecordings_();renderAdminRecordings_();showToast('Запись удалена');}catch(e){showToast(e.message||'Не удалось удалить запись');}}
+
     function setTeamScheduleView(view) {
       teamScheduleView_ = view === 'personal' ? 'personal' : 'shared';
       const shared = document.getElementById('teamScheduleSharedPane');
@@ -5001,6 +5053,7 @@
     }
 
     initializePersonalScheduleForm_();
+    const tsb=document.getElementById('teamScheduleBody');if(tsb)tsb.style.display='';const trb=document.getElementById('teamRecordingsBody');if(trb)trb.style.display='none';
     loadHeaderMenuOrder_();
     refreshNotifications_();
     if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(refreshNotifications_,60000);}
@@ -5037,6 +5090,7 @@
       if(!confirm('Удалить это мероприятие из расписания?'))return;
       try{const events=(state.data.scheduleEvents||[]).filter(x=>String(x.id)!==String(id));const result=await callAdminAction('admin_save_schedule_events',{events});state.data.scheduleEvents=result.scheduleEvents||[];renderTeamSchedule();renderPersonalSchedule();renderAdminScheduleEvents();showToast('Мероприятие удалено');}catch(e){showToast(e.message||'Не удалось удалить мероприятие');}
     }
+    adminResetRecordingForm_();
     fillTimezoneSelect_(document.getElementById('adminScheduleTimezone'),5);
     if(!document.getElementById('adminScheduleTime').value){const next=nextScheduleDateTime_();document.getElementById('adminScheduleDate').value=next.date;document.getElementById('adminScheduleTime').value=next.time;}
     const menuTz=document.getElementById('menuTimezoneLabel');if(menuTz)menuTz.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);
