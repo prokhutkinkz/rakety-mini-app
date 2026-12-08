@@ -3792,6 +3792,14 @@
         <div class="partner-perm-hint">
           Отметь, какие разделы админки доступны выбранному партнёру (если ничего не выбрано — права администратора отключены).
         </div>
+        <label for="adminPartnerRolePreset">Уровень доступа</label>
+        <select id="adminPartnerRolePreset" onchange="applyAdminRolePreset_()" style="width:100%;margin:5px 0 10px;">
+          <option value="custom">Индивидуальные права</option>
+          <option value="developer" disabled>Разработчик — максимальный доступ (закреплён)</option>
+          <option value="support">Тех.поддержка</option>
+          <option value="admin2">Администратор 2 lvl</option>
+          <option value="admin1">Администратор 1 lvl</option>
+        </select>
         <div class="partner-perms-grid" id="adminPartnerPermsGrid"></div>
         <button type="button" class="danger-btn" id="adminSavePartnerPermsBtn" onclick="adminSavePartnerPermissions()">
           🚨 Сохранить права партнёра
@@ -4036,6 +4044,9 @@
         <div style="border:1px solid var(--border-color,#ddd);border-radius:12px;padding:12px;margin:12px 0 16px;">
           <div style="font-weight:700;margin-bottom:6px;">⏰ Напоминание о созвоне</div>
           <div class="admin-note" style="margin-bottom:10px;">Настрой время отправки сообщения «Созвон через 30 минут» и дни недели. Время указывается по Уральску.</div>
+          <label for="meetingReminderText">Текст напоминания</label>
+          <textarea id="meetingReminderText" rows="3" maxlength="4096" style="width:100%;margin:5px 0 10px;" placeholder="🚀 Созвон через 30 минут!"></textarea>
+          <label style="display:flex;align-items:center;gap:8px;margin:6px 0 10px;"><input type="checkbox" id="meetingReminderEnabled" checked> Напоминание активно</label>
           <label for="meetingReminderTime">Время отправки</label>
           <input type="time" id="meetingReminderTime" value="19:30" style="width:100%;margin:5px 0 10px;">
           <div style="font-weight:600;margin-bottom:7px;">Дни отправки</div>
@@ -4050,6 +4061,17 @@
           </div>
           <button type="button" class="secondary-btn" style="width:100%;" onclick="saveMeetingReminderSettings_()">💾 Сохранить расписание напоминания</button>
           <div id="meetingReminderSettingsStatus" class="admin-note" style="margin-top:7px;"></div>
+        </div>
+        <div style="border-top:1px solid var(--border-color,#ddd);padding-top:12px;margin-top:14px;">
+          <div style="font-weight:700;margin-bottom:6px;">🗓 Другие запланированные сообщения</div>
+          <label for="scheduledBotMessageText">Текст сообщения</label>
+          <textarea id="scheduledBotMessageText" rows="3" maxlength="4096" placeholder="Текст, который бот будет отправлять по расписанию"></textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;"><div><label for="scheduledBotMessageTime">Время (Уральск)</label><input id="scheduledBotMessageTime" type="time" value="19:30" style="width:100%;"></div><div><label for="scheduledBotMessageAudience">Кому</label><select id="scheduledBotMessageAudience" style="width:100%;"><option value="all">Всем партнёрам</option><option value="partner">Одному партнёру</option></select></div></div>
+          <div id="scheduledBotMessagePartnerWrap" style="display:none;"><label for="scheduledBotMessagePartner">Партнёр</label><select id="scheduledBotMessagePartner"></select></div>
+          <div style="font-weight:600;margin:8px 0;">Дни отправки</div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:10px;"><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="scheduled-bot-day" value="1" checked> Пн</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="scheduled-bot-day" value="2" checked> Вт</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="scheduled-bot-day" value="3" checked> Ср</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="scheduled-bot-day" value="4" > Чт</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="scheduled-bot-day" value="5" checked> Пт</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="scheduled-bot-day" value="6" > Сб</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="scheduled-bot-day" value="7" > Вс</label></div>
+          <button type="button" class="secondary-btn" style="width:100%;" onclick="saveScheduledBotMessage_()">＋ Добавить запланированное сообщение</button>
+          <div id="scheduledBotMessagesList" style="margin-top:10px;"></div>
         </div>
         <label for="adminBotMessageAudience">Кому отправить</label>
         <select id="adminBotMessageAudience" onchange="toggleAdminBotMessagePartner_()"><option value="all">Всем партнёрам</option><option value="partner">Одному партнёру</option></select>
@@ -9329,11 +9351,25 @@
     // ==================== ВЫДАЧА ВЫБОРОЧНЫХ ПРАВ АДМИНА ПАРТНЁРУ ====================
     const PARTNER_PERMS_KEY = 'rakety_partner_admin_perms_v1';
 
+    const ADMIN_ROLE_PRESETS = {
+      developer: { label: 'Разработчик', permissions: ['maintenance','schedule','recordings','edit_partner','badges','add_participant','quests_hub','notifications','bot_messages','menu_order','profile_order','texts','team_goal'] },
+      support: { label: 'Тех.поддержка', permissions: ['maintenance','schedule','recordings','edit_partner','bot_messages','menu_order','profile_order','texts'] },
+      admin2: { label: 'Администратор 2 lvl', permissions: ['edit_partner','badges','add_participant','quests_hub','notifications','bot_messages','schedule','recordings'] },
+      admin1: { label: 'Администратор 1 lvl', permissions: ['quests_hub','notifications','schedule','recordings'] }
+    };
     const ADMIN_PERMISSION_OPTIONS = [
       { id: 'maintenance', label: '🛠️ Технические работы', sectionId: 'admin-sec-0' },
-      { id: 'edit_partner', label: '✏️ Редактирование партнёров', sectionId: 'admin-sec-1' },
+      { id: 'schedule', label: '📅 Расписание мероприятий', sectionId: 'admin-sec-schedule' },
+      { id: 'recordings', label: '🎥 Записи созвонов и презентаций', sectionId: 'admin-sec-recordings' },
+      { id: 'edit_partner', label: '✏️ Редактирование партнёров, отчёты, стрики, награды', sectionId: 'admin-sec-1' },
+      { id: 'badges', label: '🏷️ Плашки и роли партнёров', sectionId: 'admin-sec-badges' },
       { id: 'add_participant', label: '➕ Добавление участников', sectionId: 'admin-sec-2' },
       { id: 'quests_hub', label: '⚔️ Задания, боссы и колесо', sectionId: 'admin-sec-quests-hub' },
+      { id: 'notifications', label: '🔔 Уведомления партнёрам', sectionId: 'admin-sec-notifications' },
+      { id: 'bot_messages', label: '📨 Сообщения и напоминания Telegram-бота', sectionId: 'admin-sec-bot-messages' },
+      { id: 'menu_order', label: '↕️ Порядок пунктов меню', sectionId: 'admin-sec-menu-order' },
+      { id: 'profile_order', label: '↕️ Порядок блоков кабинета', sectionId: 'admin-sec-profile-order' },
+      { id: 'texts', label: '✏️ Редактирование заголовков и текстов', sectionId: 'admin-sec-texts' },
       { id: 'team_goal', label: '🎯 Цель команды и плашка', sectionId: 'admin-sec-5' }
     ];
 
@@ -9355,7 +9391,7 @@
     }
 
     function normalizePartnerPermKey_(name) {
-      return String(name || '').trim().toLowerCase();
+      return String(name || '').trim().toLowerCase().replace(/ё/g, 'е');
     }
 
     function getPartnerGrantedPermissions(partnerName) {
@@ -9455,6 +9491,14 @@
       }
 
       const selected = getPartnerGrantedPermissions(partnerName);
+      const preset = document.getElementById('adminPartnerRolePreset');
+      if (preset) {
+        const matched = Object.keys(ADMIN_ROLE_PRESETS).find(k => {
+          const ids = ADMIN_ROLE_PRESETS[k].permissions.slice().sort().join('|');
+          return ids === selected.slice().sort().join('|');
+        });
+        preset.value = matched || 'custom';
+      }
       grid.innerHTML = ADMIN_PERMISSION_OPTIONS.map(opt => {
         const checked = selected.includes(opt.id);
         return `
@@ -9464,6 +9508,15 @@
           </label>
         `;
       }).join('');
+    }
+
+    function applyAdminRolePreset_() {
+      const preset = document.getElementById('adminPartnerRolePreset');
+      const grid = document.getElementById('adminPartnerPermsGrid');
+      if (!preset || !grid || preset.value === 'custom') return;
+      const ids = (ADMIN_ROLE_PRESETS[preset.value] || {}).permissions || [];
+      grid.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = ids.includes(cb.value); });
+      onPartnerPermCheckboxVisualChange();
     }
 
     function onPartnerPermCheckboxVisualChange() {
@@ -9518,34 +9571,21 @@
           const btn = document.getElementById('adminSavePartnerPermsBtn');
           if (btn) btn.disabled = true;
           try {
+            const rolePreset = document.getElementById('adminPartnerRolePreset');
+            const role = rolePreset ? rolePreset.value : 'custom';
+            await callAdminAction('admin_set_partner_permissions', {
+              name: partnerName,
+              permissions: cleanIds,
+              role: role
+            });
             const key = normalizePartnerPermKey_(partnerName);
             const map = loadPartnerPermissionsMap();
-            if (cleanIds.length > 0) {
-              map[key] = cleanIds;
-            } else {
-              delete map[key];
-            }
+            if (cleanIds.length) map[key] = cleanIds; else delete map[key];
             savePartnerPermissionsMap(map);
-
             if (state.data) {
-              if (!state.data.partnerPermissions || typeof state.data.partnerPermissions !== 'object') {
-                state.data.partnerPermissions = {};
-              }
-              if (cleanIds.length > 0) {
-                state.data.partnerPermissions[key] = cleanIds;
-              } else {
-                delete state.data.partnerPermissions[key];
-              }
+              if (!state.data.partnerPermissions || typeof state.data.partnerPermissions !== 'object') state.data.partnerPermissions = {};
+              if (cleanIds.length) state.data.partnerPermissions[key] = cleanIds; else delete state.data.partnerPermissions[key];
             }
-
-            try {
-              if (state.apiUrl) {
-                await callAdminAction('admin_set_partner_permissions', {
-                  name: partnerName,
-                  permissions: cleanIds
-                });
-              }
-            } catch (e) {}
 
             renderAdminPartnerPermissionsUi(partnerName);
             syncAdminVisibility();
@@ -9657,7 +9697,8 @@
         body: JSON.stringify(Object.assign({
           action,
           adminTgId: actor.id,
-          adminTgUsername: actor.username
+          adminTgUsername: actor.username,
+          initData: (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) ? window.Telegram.WebApp.initData : ''
         }, extraPayload || {}))
       });
       const json = await res.json();
@@ -13670,14 +13711,19 @@
       const p=document.getElementById('adminBotMessagePartner');
       if(p&&state.data&&Array.isArray(state.data.participants))p.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');
       toggleAdminBotMessagePartner_();
+      const sp=document.getElementById('scheduledBotMessagePartner'); if(sp&&state.data&&Array.isArray(state.data.participants)) sp.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');
+      const sa=document.getElementById('scheduledBotMessageAudience'); if(sa)sa.onchange=()=>{const w=document.getElementById('scheduledBotMessagePartnerWrap');if(w)w.style.display=sa.value==='partner'?'':'none';};
       await loadMeetingReminderSettings_();
       await loadAdminBotMessages_();
+      await loadScheduledBotMessages_();
     }
     async function loadMeetingReminderSettings_(){
       try{
         const r=await callAdminAction('admin_get_meeting_reminder_settings',{});
         const settings=r.settings||{time:'19:30',days:[1,2,3,5]};
         const time=document.getElementById('meetingReminderTime');if(time)time.value=settings.time||'19:30';
+        const txt=document.getElementById('meetingReminderText');if(txt)txt.value=settings.text||'🚀 Созвон через 30 минут!';
+        const en=document.getElementById('meetingReminderEnabled');if(en)en.checked=settings.enabled!==false;
         document.querySelectorAll('.meeting-reminder-day').forEach(el=>{el.checked=(settings.days||[]).includes(Number(el.value));});
         const status=document.getElementById('meetingReminderSettingsStatus');if(status)status.textContent='Текущее расписание: '+(settings.time||'19:30')+' · '+(settings.days||[]).map(d=>['','Пн','Вт','Ср','Чт','Пт','Сб','Вс'][d]).join(', ');
       }catch(e){const status=document.getElementById('meetingReminderSettingsStatus');if(status)status.textContent=e.message||'Не удалось загрузить настройки';}
@@ -13687,11 +13733,24 @@
       const days=Array.from(document.querySelectorAll('.meeting-reminder-day:checked')).map(el=>Number(el.value));
       if(!days.length){showToast('Выбери хотя бы один день недели');return;}
       try{
-        const r=await callAdminAction('admin_save_meeting_reminder_settings',{time:time,days:days});
+        const r=await callAdminAction('admin_save_meeting_reminder_settings',{time:time,days:days,text:document.getElementById('meetingReminderText')?.value||'',enabled:!!document.getElementById('meetingReminderEnabled')?.checked});
         const status=document.getElementById('meetingReminderSettingsStatus');if(status)status.textContent=r.message||'Расписание сохранено';
-        showToast(r.message||'Расписание напоминания сохранено');
+        showToast(r.message||'Расписание напоминания сохранено');await loadMeetingReminderSettings_();
       }catch(e){showToast(e.message||'Не удалось сохранить расписание');}
     }
+    async function loadScheduledBotMessages_(){
+      const box=document.getElementById('scheduledBotMessagesList');if(!box)return;
+      try{const r=await callAdminAction('admin_get_scheduled_bot_messages',{});const items=r.messages||[];
+        box.innerHTML=items.length?items.map(m=>`<div style="border:1px solid var(--border-color,#ddd);border-radius:9px;padding:9px;margin:7px 0;"><div style="font-weight:700;">${escapeHtml(m.time)} · ${(m.days||[]).map(d=>['','Пн','Вт','Ср','Чт','Пт','Сб','Вс'][d]).join(', ')} · ${m.active?'Активно':'Отключено'}</div><div style="white-space:pre-wrap;margin:5px 0;">${escapeHtml(m.text||'')}</div><div style="display:flex;gap:7px;"><button class="secondary-btn" type="button" onclick="editScheduledBotMessage_('${escapeHtml(m.id)}')">Изменить</button><button class="secondary-btn" type="button" onclick="toggleScheduledBotMessage_('${escapeHtml(m.id)}',${!m.active})">${m.active?'Отменить':'Включить'}</button></div></div>`).join(''):'<div class="admin-note">Других запланированных сообщений пока нет.</div>';window.scheduledBotMessagesCache_=items;
+      }catch(e){box.textContent=e.message||'Не удалось загрузить сообщения';}
+    }
+    async function saveScheduledBotMessage_(){
+      const text=document.getElementById('scheduledBotMessageText').value.trim(),time=document.getElementById('scheduledBotMessageTime').value,days=Array.from(document.querySelectorAll('.scheduled-bot-day:checked')).map(x=>Number(x.value)),audience=document.getElementById('scheduledBotMessageAudience').value,partnerName=document.getElementById('scheduledBotMessagePartner').value;
+      if(!text||!time||!days.length){showToast('Укажи текст, время и хотя бы один день');return;}
+      try{const r=await callAdminAction('admin_save_scheduled_bot_message',{text,time,days,audience,partnerName});showToast(r.message||'Расписание добавлено');document.getElementById('scheduledBotMessageText').value='';await loadScheduledBotMessages_();}catch(e){showToast(e.message||'Не удалось сохранить');}
+    }
+    async function editScheduledBotMessage_(id){const m=(window.scheduledBotMessagesCache_||[]).find(x=>x.id===id);if(!m)return;const text=prompt('Измени текст сообщения:',m.text);if(text===null)return;const time=prompt('Время отправки (ЧЧ:ММ):',m.time);if(time===null)return;try{if(m.isMeeting){await callAdminAction('admin_save_meeting_reminder_settings',{time,days:m.days,text,enabled:m.active});const tx=document.getElementById('meetingReminderText');if(tx)tx.value=text;const ti=document.getElementById('meetingReminderTime');if(ti)ti.value=time;}else{await callAdminAction('admin_update_scheduled_bot_message',{id,text,time,days:m.days,audience:m.audience,partnerName:m.partnerName});}await loadScheduledBotMessages_();showToast('Сообщение обновлено');}catch(e){showToast(e.message||'Ошибка изменения');}}
+    async function toggleScheduledBotMessage_(id,active){try{await callAdminAction('admin_toggle_scheduled_bot_message',{id,active});await loadScheduledBotMessages_();showToast(active?'Сообщение включено':'Отправка отменена');}catch(e){showToast(e.message||'Ошибка');}}
     async function loadAdminBotMessages_(){
       const sel=document.getElementById('adminBotMessageHistory');if(!sel)return;
       try{
