@@ -3409,7 +3409,8 @@
         <div id="teamScheduleTomorrow"></div>
       </div>
       <div id="teamSchedulePersonalPane" style="display:none;">
-        <div class="admin-note" style="margin-bottom:12px;">Твой личный график. Его видишь только ты и администратор.</div>
+        <div class="admin-note" style="margin-bottom:12px;">Твой личный график: добавляй личные дела и встречи по часам. Его видишь только ты и администратор.</div>
+        <button type="button" class="secondary-btn" style="width:100%;margin-bottom:12px;" onclick="loadPersonalSchedule()">↻ Обновить график</button>
         <input type="hidden" id="personalScheduleId" value="">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
           <div><label for="personalScheduleDate">Дата</label><input type="date" id="personalScheduleDate"></div>
@@ -3417,7 +3418,7 @@
         </div>
         <div style="margin-bottom:9px;"><label for="personalScheduleTitle">Занятие / задача</label><input type="text" id="personalScheduleTitle" maxlength="160" placeholder="Например: Работа с клиентами"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-          <button type="button" class="primary-btn" style="margin-top:0;" onclick="savePersonalScheduleItem()">💾 Сохранить</button>
+          <button type="button" class="primary-btn" id="personalScheduleSaveBtn" style="margin-top:0;" onclick="savePersonalScheduleItem()">＋ Добавить в график</button>
           <button type="button" class="secondary-btn" style="width:100%;" onclick="resetPersonalScheduleForm()">Очистить</button>
         </div>
         <div id="personalScheduleList"><div class="admin-note">Загружаем твой график…</div></div>
@@ -4632,54 +4633,152 @@
       if(te)te.innerHTML=renderScheduleEventList_(today,'На сегодня мероприятий пока нет.'); if(ne)ne.innerHTML=renderScheduleEventList_(tomorrow,'На завтра мероприятий пока нет.');
     }
     function setTeamScheduleView(view) {
-      teamScheduleView_=view==='personal'?'personal':'shared';
-      document.getElementById('teamScheduleSharedPane').style.display=teamScheduleView_==='shared'?'':'none';
-      document.getElementById('teamSchedulePersonalPane').style.display=teamScheduleView_==='personal'?'':'none';
-      document.getElementById('teamScheduleTabShared').classList.toggle('active',teamScheduleView_==='shared');
-      document.getElementById('teamScheduleTabPersonal').classList.toggle('active',teamScheduleView_==='personal');
-      if(teamScheduleView_==='personal') { loadPersonalSchedule(); resetPersonalScheduleForm(); }
+      teamScheduleView_ = view === 'personal' ? 'personal' : 'shared';
+      const shared = document.getElementById('teamScheduleSharedPane');
+      const personal = document.getElementById('teamSchedulePersonalPane');
+      const sharedTab = document.getElementById('teamScheduleTabShared');
+      const personalTab = document.getElementById('teamScheduleTabPersonal');
+      if (shared) shared.style.display = teamScheduleView_ === 'shared' ? '' : 'none';
+      if (personal) personal.style.display = teamScheduleView_ === 'personal' ? '' : 'none';
+      if (sharedTab) sharedTab.classList.toggle('active', teamScheduleView_ === 'shared');
+      if (personalTab) personalTab.classList.toggle('active', teamScheduleView_ === 'personal');
+      if (teamScheduleView_ === 'personal') loadPersonalSchedule();
     }
-    function openNativeTimePicker_(el) { try { if(el && typeof el.showPicker==='function') el.showPicker(); } catch(e){} }
+
+    function openNativeTimePicker_(el) {
+      try { if (el && typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
+    }
+
     function resetPersonalScheduleForm() {
-      ['personalScheduleId','personalScheduleTime','personalScheduleTitle'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-      const d=document.getElementById('personalScheduleDate'); if(d)d.value=teamScheduleDateKeys_().today;
+      const id = document.getElementById('personalScheduleId');
+      const time = document.getElementById('personalScheduleTime');
+      const title = document.getElementById('personalScheduleTitle');
+      const date = document.getElementById('personalScheduleDate');
+      if (id) id.value = '';
+      if (time) time.value = '';
+      if (title) title.value = '';
+      if (date) date.value = teamScheduleDateKeys_().today;
+      const btn = document.getElementById('personalScheduleSaveBtn');
+      if (btn) btn.textContent = '＋ Добавить в график';
     }
+
     async function loadPersonalSchedule() {
-      const list=document.getElementById('personalScheduleList'); if(list)list.innerHTML='<div class="admin-note">Загружаем твой график…</div>';
-      try { const r=await postAppAction_('get_my_personal_schedule',{}); personalScheduleItems_=r.items||[]; if(r.timezoneOffset!==undefined && r.timezoneOffset!==null && Number.isFinite(Number(r.timezoneOffset))) { userTzOffset_=Number(r.timezoneOffset); localStorage.setItem('rakety_tz_offset',String(userTzOffset_)); const tzLabel=document.getElementById('menuTimezoneLabel'); if(tzLabel)tzLabel.textContent=tzLabel_(userTzOffset_); } renderPersonalSchedule(); if(isAdminUser())renderAdminPersonalSchedules(r.adminItems||[]); }
-      catch(e){ if(list)list.innerHTML=`<div class="admin-note">${escapeHtml(e.message||'Не удалось загрузить график. Открой приложение через Telegram.')}</div>`; }
+      const list = document.getElementById('personalScheduleList');
+      if (list) list.innerHTML = '<div class="admin-note">Загружаем личный график…</div>';
+      try {
+        const result = await postAppAction_('get_my_personal_schedule', {});
+        personalScheduleItems_ = Array.isArray(result.items) ? result.items : [];
+        if (result.timezoneOffset !== undefined && result.timezoneOffset !== null && Number.isFinite(Number(result.timezoneOffset))) {
+          userTzOffset_ = Number(result.timezoneOffset);
+          localStorage.setItem('rakety_tz_offset', String(userTzOffset_));
+          const label = document.getElementById('menuTimezoneLabel');
+          if (label) label.textContent = tzLabel_(userTzOffset_);
+        }
+        renderPersonalSchedule();
+        if (isAdminUser()) renderAdminPersonalSchedules(result.adminItems || []);
+      } catch (error) {
+        if (list) list.innerHTML = '<div class="admin-note">' + escapeHtml(error.message || 'Не удалось загрузить личный график') + '</div>';
+      }
     }
+
     function personalConflict_(item) {
-      const own=offsetDateTime_(item.date,item.time,userTzOffset_); if(!own)return false;
-      return (state.data&&state.data.scheduleEvents||[]).some(ev=>{const dt=eventInstant_(ev);return dt&&dt.getTime()===own.getTime();});
+      const own = offsetDateTime_(item.date, item.time, userTzOffset_);
+      if (!own) return false;
+      return (state.data && state.data.scheduleEvents || []).some(function(ev) {
+        const instant = eventInstant_(ev);
+        return instant && instant.getTime() === own.getTime();
+      });
     }
+
+    function formatPersonalDate_(value) {
+      const parts = String(value || '').split('-');
+      return parts.length === 3 ? parts[2] + '.' + parts[1] + '.' + parts[0] : String(value || '');
+    }
+
     function renderPersonalSchedule() {
-      const list=document.getElementById('personalScheduleList'); if(!list)return;
-      if(!personalScheduleItems_.length){list.innerHTML='<div class="admin-note">Личный график пока пуст.</div>';return;}
-      list.innerHTML=personalScheduleItems_.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(item=>{
-        const conflict=personalConflict_(item);
-        return `<div style="padding:11px 0;border-bottom:1px solid var(--border);">
-          <div style="font-weight:800;">${escapeHtml(item.date)} · ${escapeHtml(item.time)} — ${escapeHtml(item.title)}</div>
-          ${conflict?'<div style="color:#e04444;font-size:12px;margin-top:4px;">● Пересечение с общим расписанием</div>':''}
-          <div style="display:flex;gap:8px;margin-top:7px;"><button type="button" class="secondary-btn" style="flex:1;" onclick="editPersonalScheduleItem('${escapeHtml(item.id)}')">✏️ Изменить</button><button type="button" class="danger-btn" style="flex:1;" onclick="deletePersonalScheduleItem('${escapeHtml(item.id)}')">🗑️ Удалить</button></div>
-        </div>`;
+      const list = document.getElementById('personalScheduleList');
+      if (!list) return;
+      if (!personalScheduleItems_.length) {
+        list.innerHTML = '<div class="admin-note">Личный график пока пуст. Добавь первую встречу или задачу выше.</div>';
+        return;
+      }
+      const sorted = personalScheduleItems_.slice().sort(function(a, b) {
+        return (String(a.date) + String(a.time)).localeCompare(String(b.date) + String(b.time));
+      });
+      list.innerHTML = sorted.map(function(item) {
+        const conflict = personalConflict_(item);
+        const safeId = escapeHtml(item.id);
+        return '<div style="padding:12px 0;border-bottom:1px solid var(--border);">' +
+          '<div style="font-weight:800;">' + escapeHtml(formatPersonalDate_(item.date)) + ' · ' + escapeHtml(item.time) + '</div>' +
+          '<div style="margin-top:3px;">' + escapeHtml(item.title) + '</div>' +
+          (conflict ? '<div style="color:#e04444;font-size:12px;margin-top:5px;">● Пересечение с общим расписанием</div>' : '') +
+          '<div style="display:flex;gap:8px;margin-top:9px;">' +
+          '<button type="button" class="secondary-btn" style="flex:1;" onclick="editPersonalScheduleItem(\'' + safeId + '\')">✏️ Изменить</button>' +
+          '<button type="button" class="danger-btn" style="flex:1;" onclick="deletePersonalScheduleItem(\'' + safeId + '\')">🗑️ Удалить</button>' +
+          '</div></div>';
       }).join('');
     }
+
     function editPersonalScheduleItem(id) {
-      const x=personalScheduleItems_.find(v=>String(v.id)===String(id));if(!x)return;
-      document.getElementById('personalScheduleId').value=x.id;document.getElementById('personalScheduleDate').value=x.date;document.getElementById('personalScheduleTime').value=x.time;document.getElementById('personalScheduleTitle').value=x.title;
-      document.getElementById('personalScheduleDate').scrollIntoView({behavior:'smooth',block:'center'});
+      const item = personalScheduleItems_.find(function(x) { return String(x.id) === String(id); });
+      if (!item) return;
+      document.getElementById('personalScheduleId').value = item.id;
+      document.getElementById('personalScheduleDate').value = item.date;
+      document.getElementById('personalScheduleTime').value = item.time;
+      document.getElementById('personalScheduleTitle').value = item.title;
+      const btn = document.getElementById('personalScheduleSaveBtn');
+      if (btn) btn.textContent = '💾 Сохранить изменения';
+      document.getElementById('personalScheduleDate').scrollIntoView({behavior:'smooth', block:'center'});
     }
+
     async function savePersonalScheduleItem() {
-      const item={id:document.getElementById('personalScheduleId').value||('ps_'+Date.now()),date:document.getElementById('personalScheduleDate').value,time:document.getElementById('personalScheduleTime').value,title:document.getElementById('personalScheduleTitle').value.trim()};
-      if(!item.date||!item.time||!item.title){showToast('Заполни дату, время и занятие');return;}
-      item.time=item.time.slice(0,2)+':00';
-      try{const r=await postAppAction_('save_my_personal_schedule',{item});personalScheduleItems_=r.items||[];renderPersonalSchedule();resetPersonalScheduleForm();showToast('Запись сохранена');}
-      catch(e){showToast(e.message||'Не удалось сохранить запись');}
+      const dateEl = document.getElementById('personalScheduleDate');
+      const timeEl = document.getElementById('personalScheduleTime');
+      const titleEl = document.getElementById('personalScheduleTitle');
+      const editingId = document.getElementById('personalScheduleId').value;
+      const timeValue = String(timeEl.value || '').trim();
+      const item = {
+        id: editingId || ('ps_' + Date.now()),
+        date: String(dateEl.value || '').trim(),
+        time: timeValue,
+        title: String(titleEl.value || '').trim()
+      };
+      if (!item.date || !item.time || !item.title) {
+        showToast('Заполни дату, время и занятие');
+        return;
+      }
+      if (!/^([01]\d|2[0-3]):00$/.test(item.time)) {
+        showToast('Выбери время ровно на начало часа: например, 09:00 или 14:00');
+        return;
+      }
+      const btn = document.getElementById('personalScheduleSaveBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Сохраняем…'; }
+      try {
+        const result = await postAppAction_('save_my_personal_schedule', {item:item});
+        personalScheduleItems_ = Array.isArray(result.items) ? result.items : [];
+        renderPersonalSchedule();
+        resetPersonalScheduleForm();
+        showToast(editingId ? 'Изменения сохранены' : 'Запись добавлена');
+      } catch (error) {
+        showToast(error.message || 'Не удалось сохранить запись');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (btn && document.getElementById('personalScheduleId').value) btn.textContent = '💾 Сохранить изменения';
+        else if (btn) btn.textContent = '＋ Добавить в график';
+      }
     }
+
     async function deletePersonalScheduleItem(id) {
-      if(!confirm('Удалить эту запись из личного графика?'))return;
-      try{const r=await postAppAction_('delete_my_personal_schedule',{id});personalScheduleItems_=r.items||[];renderPersonalSchedule();showToast('Запись удалена');}catch(e){showToast(e.message||'Не удалось удалить запись');}
+      if (!confirm('Удалить эту запись из личного графика?')) return;
+      try {
+        const result = await postAppAction_('delete_my_personal_schedule', {id:id});
+        personalScheduleItems_ = Array.isArray(result.items) ? result.items : [];
+        renderPersonalSchedule();
+        if (String(document.getElementById('personalScheduleId').value) === String(id)) resetPersonalScheduleForm();
+        showToast('Запись удалена');
+      } catch (error) {
+        showToast(error.message || 'Не удалось удалить запись');
+      }
     }
     function renderAdminPersonalSchedules(items) {
       const el=document.getElementById('adminPersonalSchedulesList');if(!el)return;
@@ -12703,7 +12802,6 @@
       { id: 'main', domId: 'profile-block-main', title: '👤 Профиль и показатели' },
       { id: 'medals', domId: 'profile-block-medals', title: '🏅 Награды' },
       { id: 'breakdown', domId: 'profile-block-breakdown', title: '📊 Детализация по действиям' },
-      { id: 'average-comparison', domId: 'profile-block-average-comparison', title: '⚖️ Сравнение со средним по активным' },
       { id: 'seasons', domId: 'profile-block-seasons', title: '📅 История по месяцам' },
       { id: 'rank', domId: 'profile-block-rank', title: '📐 Расчёт ранга' }
     ];
