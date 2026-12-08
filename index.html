@@ -3065,6 +3065,12 @@
     .notification-item.unread{border-color:#ef4444;background:rgba(239,68,68,.06);}
     .notification-item-title{font-size:13px;font-weight:800;margin-bottom:4px;}
     .notification-item-body{font-size:12px;line-height:1.45;white-space:pre-wrap;}
+    .notification-detail-overlay{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:18px;}
+    .notification-detail-modal{position:relative;width:min(460px,100%);max-height:82vh;overflow:auto;background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:22px 18px 18px;box-shadow:0 22px 60px rgba(0,0,0,.3);}
+    .notification-detail-close{position:absolute;right:12px;top:8px;border:0;background:transparent;color:var(--text);font-size:28px;line-height:1;cursor:pointer;padding:4px 8px;}
+    .notification-detail-date{font-size:11px;opacity:.65;margin:0 34px 8px 0;}
+    .notification-detail-modal h3{font-size:18px;line-height:1.3;margin:0 30px 12px 0;}
+    #notificationDetailBody{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;}
 
     .hamburger-btn {
       width: 40px;
@@ -3204,6 +3210,15 @@
       <div class="notifications-panel" id="notificationsPanel" style="display:none;">
         <div class="notifications-panel-head"><strong>Уведомления</strong><button type="button" onclick="markAllNotificationsRead_()" class="notifications-mark-btn">Отметить прочитанными</button></div>
         <div id="notificationsList"><div class="admin-note">Загрузка уведомлений…</div></div>
+      </div>
+      <div id="notificationDetailOverlay" class="notification-detail-overlay" style="display:none;" onclick="if(event.target===this)closeNotificationDetail_()">
+        <div class="notification-detail-modal" role="dialog" aria-modal="true" aria-labelledby="notificationDetailTitle">
+          <button type="button" class="notification-detail-close" onclick="closeNotificationDetail_()" aria-label="Закрыть">×</button>
+          <div class="notification-detail-date" id="notificationDetailDate"></div>
+          <h3 id="notificationDetailTitle"></h3>
+          <div id="notificationDetailBody"></div>
+          <button type="button" class="primary-btn" style="width:100%;margin-top:16px;" onclick="closeNotificationDetail_()">Понятно</button>
+        </div>
       </div>
       <div class="header-menu-dropdown" id="headerMenuDropdown" role="menu">
         <button type="button" class="header-menu-item" data-menu-id="timezone" role="menuitem" onclick="openTimezonePicker()">
@@ -3424,18 +3439,18 @@
       <div id="teamSchedulePersonalPane" style="display:none;">
         <div class="admin-note" style="margin-bottom:12px;">Твой личный график: добавляй личные дела и встречи в удобное время. Его видишь только ты.</div>
         <div style="display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px;">
-          <button type="button" class="secondary-btn" id="personalScheduleEditAllBtn" style="width:128px;min-width:128px;box-sizing:border-box;padding:5px 6px;font-size:11px;line-height:1.2;" onclick="togglePersonalScheduleBulkEdit_()">✏️ Изменить график</button>
-          <button type="button" class="danger-btn" id="personalScheduleDeleteAllBtn" style="width:128px;min-width:128px;box-sizing:border-box;padding:5px 6px;font-size:11px;line-height:1.2;" onclick="deletePersonalScheduleAll_()">🗑️ Удалить график</button>
+          <button type="button" class="secondary-btn" id="personalScheduleEditAllBtn" style="width:128px;min-width:128px;height:34px;min-height:34px;box-sizing:border-box;padding:0 6px;font-size:11px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;" onclick="togglePersonalScheduleBulkEdit_()">✏️ Изменить график</button>
+          <button type="button" class="danger-btn" id="personalScheduleDeleteAllBtn" style="width:128px;min-width:128px;height:34px;min-height:34px;box-sizing:border-box;padding:0 6px;font-size:11px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;" onclick="deletePersonalScheduleAll_()">🗑️ Удалить график</button>
         </div>
         <div id="personalScheduleList" style="margin-bottom:12px;"><div class="admin-note">Загружаем твой график…</div></div>
-        <button type="button" class="secondary-btn" style="width:100%;margin-bottom:12px;" onclick="loadPersonalSchedule()">↻ Обновить график</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"><button type="button" class="secondary-btn" style="width:100%;margin:0;" onclick="copyPersonalScheduleDay_()">📋 Скопировать график</button><button type="button" class="secondary-btn" style="width:100%;margin:0;" onclick="loadPersonalSchedule()">↻ Обновить</button></div>
         <input type="hidden" id="personalScheduleId" value="">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
           <div><label for="personalScheduleDate">Дата</label><input type="date" id="personalScheduleDate" onclick="openNativeDatePicker_(this)"></div>
           <div><label for="personalScheduleTime">Время</label><input type="time" id="personalScheduleTime" step="60" onclick="openNativeTimePicker_(this)"></div>
         </div>
         <div style="margin-bottom:9px;"><label for="personalScheduleTitle">Занятие / задача</label><input type="text" id="personalScheduleTitle" maxlength="160" placeholder="Например: Работа с клиентами"></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><label for="personalScheduleColor" style="margin:0;">Цвет</label><input type="color" id="personalScheduleColor" value="#e8edf5" title="Цвет текста в личном графике" style="width:44px;height:34px;padding:3px;"><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;"><input type="checkbox" id="personalScheduleBold"> Жирный</label><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;"><input type="checkbox" id="personalScheduleItalic"> Курсив</label></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><label for="personalScheduleColor" style="margin:0;">Цвет</label><input type="color" id="personalScheduleColor" value="#000000" title="Цвет текста в личном графике" style="width:44px;height:34px;padding:3px;"><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;"><input type="checkbox" id="personalScheduleBold"> Жирный</label><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;"><input type="checkbox" id="personalScheduleItalic"> Курсив</label></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
           <button type="button" class="primary-btn" id="personalScheduleSaveBtn" style="margin-top:0;" onclick="savePersonalScheduleItem()">＋ Добавить в график</button>
           <button type="button" class="secondary-btn" style="width:100%;" onclick="resetPersonalScheduleForm()">Очистить</button>
@@ -4711,7 +4726,7 @@
       if (id) id.value = '';
       if (time) time.value = '';
       if (title) title.value = '';
-      if (color) color.value = '#e8edf5';
+      if (color) color.value = '#000000';
       if (date) date.value = teamScheduleDateKeys_().today;
       const btn = document.getElementById('personalScheduleSaveBtn');
       if (btn) btn.textContent = '＋ Добавить в график';
@@ -4738,6 +4753,32 @@
       } catch (error) {
         if (list) list.innerHTML = '<div class="admin-note">' + escapeHtml(error.message || 'Не удалось загрузить личный график') + '</div>';
       }
+    }
+
+    async function copyPersonalScheduleDay_() {
+      const byHour = new Map();
+      const selectedDate=(document.getElementById('personalScheduleDate')||{}).value || getPersonalScheduleNow_().date;
+      (personalScheduleItems_ || []).forEach(item => {
+        if (!item || item.date !== selectedDate || !item.time || !item.title) return;
+        const h = Number(String(item.time).slice(0,2));
+        if (h >= 8 && h <= 21) {
+          const label = String(item.time).slice(0,5);
+          if (!byHour.has(h)) byHour.set(h, []);
+          byHour.get(h).push(label + ' — ' + item.title);
+        }
+      });
+      const lines = ['МОЙ ГРАФИК'];
+      for (let h=8; h<=21; h++) {
+        const time=String(h).padStart(2,'0')+':00';
+        const entries=byHour.get(h);
+        lines.push(time+' — '+(entries&&entries.length?entries.join('; '):'Свободно'));
+      }
+      const text=lines.join('\n');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+        else { const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove(); }
+        showToast('График с 08:00 до 21:00 скопирован');
+      } catch(e) { showToast('Не удалось скопировать график'); }
     }
 
     function personalConflict_(item) {
@@ -4780,14 +4821,14 @@
         const items = buckets[date].slice().sort((a,b) => String(a.time).localeCompare(String(b.time)));
         const body = items.length ? items.map(item => {
           const conflict = personalConflict_(item);
-          const color = /^#[0-9a-f]{6}$/i.test(item.color||'') ? item.color : 'inherit';
+          const color = /^#[0-9a-f]{6}$/i.test(item.color||'') && String(item.color).toLowerCase() !== '#e8edf5' ? item.color : '#000000';
           const fontStyle = (item.bold ? 'font-weight:800;' : '') + (item.italic ? 'font-style:italic;' : '');
           if (personalScheduleBulkEdit_) {
             return `<div class="personal-bulk-row" data-ps-id="${escapeHtml(item.id)}" style="padding:9px 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:7px;">
               <input data-ps-field="date" type="date" value="${escapeHtml(item.date)}" aria-label="Дата события">
               <input data-ps-field="time" type="time" step="60" value="${escapeHtml(item.time)}" aria-label="Время события">
               <input data-ps-field="title" type="text" maxlength="160" value="${escapeHtml(item.title)}" aria-label="Название события" style="grid-column:1 / -1;">
-              <label style="display:flex;align-items:center;gap:7px;font-size:12px;">Цвет текста <input data-ps-field="color" type="color" value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(item.color||'') ? item.color : '#e8edf5')}" style="width:42px;height:30px;padding:2px;"></label><label style="display:flex;align-items:center;gap:5px;font-size:12px;"><input data-ps-field="bold" type="checkbox" ${item.bold?'checked':''}> Жирный</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;"><input data-ps-field="italic" type="checkbox" ${item.italic?'checked':''}> Курсив</label>
+              <label style="display:flex;align-items:center;gap:7px;font-size:12px;">Цвет текста <input data-ps-field="color" type="color" value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(item.color||'') && String(item.color).toLowerCase() !== '#e8edf5' ? item.color : '#000000')}" style="width:42px;height:30px;padding:2px;"></label><label style="display:flex;align-items:center;gap:5px;font-size:12px;"><input data-ps-field="bold" type="checkbox" ${item.bold?'checked':''}> Жирный</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;"><input data-ps-field="italic" type="checkbox" ${item.italic?'checked':''}> Курсив</label>
               <button type="button" class="danger-btn" style="justify-self:end;width:auto;padding:5px 8px;font-size:11px;" onclick="removePersonalScheduleBulkRow_('${escapeHtml(item.id)}')">Удалить запись</button>
               ${conflict ? '<div style="grid-column:1/-1;color:#e04444;font-size:12px;">● Пересечение с общим расписанием</div>' : ''}
             </div>`;
@@ -4828,7 +4869,7 @@
         date: row.querySelector('[data-ps-field="date"]').value,
         time: row.querySelector('[data-ps-field="time"]').value,
         title: row.querySelector('[data-ps-field="title"]').value.trim(),
-        color: row.querySelector('[data-ps-field="color"]').value || '#e8edf5',
+        color: row.querySelector('[data-ps-field="color"]').value || '#000000',
         bold: row.querySelector('[data-ps-field="bold"]').checked,
         italic: row.querySelector('[data-ps-field="italic"]').checked
       }));
@@ -4883,7 +4924,7 @@
       document.getElementById('personalScheduleDate').value = item.date;
       document.getElementById('personalScheduleTime').value = item.time;
       document.getElementById('personalScheduleTitle').value = item.title;
-      document.getElementById('personalScheduleColor').value = /^#[0-9a-f]{6}$/i.test(item.color||'') ? item.color : '#e8edf5';
+      document.getElementById('personalScheduleColor').value = /^#[0-9a-f]{6}$/i.test(item.color||'') && String(item.color).toLowerCase() !== '#e8edf5' ? item.color : '#000000';
       document.getElementById('personalScheduleBold').checked = Boolean(item.bold);
       document.getElementById('personalScheduleItalic').checked = Boolean(item.italic);
       const btn = document.getElementById('personalScheduleSaveBtn');
@@ -4914,7 +4955,7 @@
         date: String(dateEl.value || '').trim(),
         time: timeValue,
         title: String(titleEl.value || '').trim(),
-        color: String(document.getElementById('personalScheduleColor').value || '#e8edf5'),
+        color: String(document.getElementById('personalScheduleColor').value || '#000000'),
         bold: document.getElementById('personalScheduleBold').checked,
         italic: document.getElementById('personalScheduleItalic').checked
       };
@@ -4965,9 +5006,11 @@
     if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(refreshNotifications_,60000);}
     initAdminNotificationForm_();
     if(!window.__teamScheduleDateRefreshStarted){window.__teamScheduleDateRefreshStarted=true;window.setInterval(()=>{if(document.getElementById('screen-team')){renderTeamSchedule();renderPersonalSchedule();}},60000);}
+    function nextScheduleDateTime_(){const n=getPersonalScheduleNow_(),a=n.date.split('-').map(Number);const d=new Date(Date.UTC(a[0],a[1]-1,a[2],Number(n.time.slice(0,2))+1,0));return {date:d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'),time:String(d.getUTCHours()).padStart(2,'0')+':00'};}
     function adminResetScheduleForm() {
-      ['adminScheduleEventId','adminScheduleTime','adminScheduleTitle','adminScheduleUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-      const d=document.getElementById('adminScheduleDate');if(d)d.value=teamScheduleDateKeys_().today;
+      ['adminScheduleEventId','adminScheduleTitle','adminScheduleUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+      const next=nextScheduleDateTime_();const d=document.getElementById('adminScheduleDate');if(d)d.value=next.date;
+      const t=document.getElementById('adminScheduleTime');if(t)t.value=next.time;
       const tz=document.getElementById('adminScheduleTimezone');if(tz)tz.value='5';
     }
     function renderAdminScheduleEvents() {
@@ -4995,6 +5038,7 @@
       try{const events=(state.data.scheduleEvents||[]).filter(x=>String(x.id)!==String(id));const result=await callAdminAction('admin_save_schedule_events',{events});state.data.scheduleEvents=result.scheduleEvents||[];renderTeamSchedule();renderPersonalSchedule();renderAdminScheduleEvents();showToast('Мероприятие удалено');}catch(e){showToast(e.message||'Не удалось удалить мероприятие');}
     }
     fillTimezoneSelect_(document.getElementById('adminScheduleTimezone'),5);
+    if(!document.getElementById('adminScheduleTime').value){const next=nextScheduleDateTime_();document.getElementById('adminScheduleDate').value=next.date;document.getElementById('adminScheduleTime').value=next.time;}
     const menuTz=document.getElementById('menuTimezoneLabel');if(menuTz)menuTz.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);
 
     function switchTab(tab) {
@@ -13500,7 +13544,8 @@
     async function refreshNotifications_(){try{const r=await postAppAction_('get_notifications',{});currentNotifications_=r.notifications||[];const unread=currentNotifications_.some(x=>!x.read);const dot=document.getElementById('notificationUnreadDot');if(dot)dot.style.display=unread?'':'none';renderNotifications_();}catch(e){const list=document.getElementById('notificationsList');if(list)list.innerHTML='<div class="admin-note">Уведомления пока недоступны.</div>';}}
     function renderNotifications_(){const list=document.getElementById('notificationsList');if(!list)return;if(!currentNotifications_.length){list.innerHTML='<div class="admin-note">Пока уведомлений нет.</div>';return;}list.innerHTML=currentNotifications_.map(n=>`<div class="notification-item ${n.read?'':'unread'}" onclick="openNotificationItem_('${escapeJs(n.id)}')"><div class="notification-item-title">${escapeHtml(n.title)}</div><div class="notification-item-body">${escapeHtml(n.body)}</div></div>`).join('');}
     async function openNotifications_(){const panel=document.getElementById('notificationsPanel');if(!panel)return;panel.style.display=panel.style.display==='none'?'':'none';if(panel.style.display!=='none')await refreshNotifications_();}
-    async function openNotificationItem_(id){const n=currentNotifications_.find(x=>String(x.id)===String(id));if(!n||n.read)return;try{await postAppAction_('mark_notifications_read',{ids:[id]});n.read=true;renderNotifications_();const dot=document.getElementById('notificationUnreadDot');if(dot)dot.style.display=currentNotifications_.some(x=>!x.read)?'':'none';}catch(e){showToast(e.message||'Не удалось отметить уведомление');}}
+    async function openNotificationItem_(id){const n=currentNotifications_.find(x=>String(x.id)===String(id));if(!n)return;const overlay=document.getElementById('notificationDetailOverlay');if(!overlay)return;document.getElementById('notificationDetailTitle').textContent=n.title||'Уведомление';document.getElementById('notificationDetailBody').textContent=n.body||'';document.getElementById('notificationDetailDate').textContent=n.createdAt?new Date(Number(n.createdAt)).toLocaleString('ru-RU'):'Уведомление';overlay.style.display='flex';if(!n.read){try{await postAppAction_('mark_notifications_read',{ids:[id]});n.read=true;renderNotifications_();const dot=document.getElementById('notificationUnreadDot');if(dot)dot.style.display=currentNotifications_.some(x=>!x.read)?'':'none';}catch(e){showToast(e.message||'Не удалось отметить уведомление');}}}
+    function closeNotificationDetail_(){const overlay=document.getElementById('notificationDetailOverlay');if(overlay)overlay.style.display='none';}
     async function markAllNotificationsRead_(){const ids=currentNotifications_.filter(x=>!x.read).map(x=>x.id);if(!ids.length)return;try{await postAppAction_('mark_notifications_read',{ids:ids});currentNotifications_.forEach(x=>x.read=true);renderNotifications_();const dot=document.getElementById('notificationUnreadDot');if(dot)dot.style.display='none';}catch(e){showToast(e.message||'Не удалось отметить уведомления');}}
     document.addEventListener('click',function(e){const panel=document.getElementById('notificationsPanel'),bell=document.getElementById('notificationBellBtn');if(panel&&panel.style.display!=='none'&&!panel.contains(e.target)&&!bell.contains(e.target))panel.style.display='none';});
 
