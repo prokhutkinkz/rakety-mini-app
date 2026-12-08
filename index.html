@@ -3844,6 +3844,13 @@
       </div>
       <div id="adminWheelSectorsList"></div>
 
+      <div class="boss-section-label" style="margin-top:16px;">
+        <span>📜 История вращений колеса</span>
+      </div>
+      <div class="admin-note">Последние 200 вращений всех участников. История доступна только администратору и хранится в Google Таблице.</div>
+      <button type="button" class="secondary-btn" style="width:100%;margin-bottom:10px;" onclick="loadAdminWheelSpinHistory()">🔄 Обновить историю</button>
+      <div id="adminWheelSpinHistoryList"><div class="admin-note">Нажми «Обновить историю», чтобы загрузить записи.</div></div>
+
         <div class="boss-section-label" style="margin-top:16px;">
           <span>↕️ Порядок блоков на экране «Задания»</span>
         </div>
@@ -11550,14 +11557,43 @@
         weekKey: getMondayWeekKey(),
         spunAt: getTodayDdMmYyyy(),
         task: wonSector.task,
-        reward: wonSector.reward
+        reward: wonSector.reward,
+        sectorId: wonSector.id || ''
       };
       saveWheelSpinRecord(record);
+      syncWheelSpinRecordToServer_(record);
       playWheelWinSound_();
       syncWheelBonusToSheetIfCompleted(record);
       updateWheelUiState();
       openWheelSpinPopupModal(record);
       showToast(`🎉 Выпало задание: ${wonSector.task} (${wonSector.reward})`);
+    }
+
+    async function syncWheelSpinRecordToServer_(record) {
+      if (!record || !state.apiUrl) return;
+      const actor = getCurrentTgActor();
+      const name = getMyParticipantName();
+      if (!name) return;
+      try {
+        const response = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'log_wheel_spin',
+            name,
+            weekKey: record.weekKey,
+            task: record.task,
+            reward: record.reward,
+            sectorId: record.sectorId || '',
+            tgUsername: actor.username,
+            tgId: actor.id
+          })
+        });
+        const result = await response.json();
+        if (!result.ok) console.warn('Не удалось записать вращение колеса:', result.error);
+      } catch (error) {
+        console.warn('Ошибка записи вращения колеса:', error);
+      }
     }
 
     async function syncWheelBonusToSheetIfCompleted(record) {
@@ -11666,6 +11702,33 @@
           </div>
         </div>
       `).join('');
+    }
+
+    async function loadAdminWheelSpinHistory() {
+      const listEl = document.getElementById('adminWheelSpinHistoryList');
+      if (!listEl) return;
+      listEl.innerHTML = '<div class="admin-note">Загружаю историю…</div>';
+      try {
+        const result = await callAdminAction('admin_get_wheel_spin_history', {});
+        const spins = Array.isArray(result.spins) ? result.spins : [];
+        if (!spins.length) {
+          listEl.innerHTML = '<div class="admin-note">Пока нет записей о вращениях. Новые вращения появятся здесь автоматически.</div>';
+          return;
+        }
+        listEl.innerHTML = spins.map((spin, index) => `
+          <div class="boss-list-item is-active" style="display:block;margin-bottom:7px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+              <div class="boss-list-title">${spins.length - index}. ${escapeHtml(spin.name || 'Участник')}</div>
+              <div class="boss-list-sub" style="white-space:nowrap;">${escapeHtml(spin.spunAt || '')}</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;margin-top:5px;">🎯 ${escapeHtml(spin.task || '')}</div>
+            <div class="boss-list-sub" style="margin-top:3px;">Награда: ${escapeHtml(spin.reward || '—')}</div>
+            <div class="boss-list-sub" style="margin-top:3px;">Неделя: ${escapeHtml(spin.weekKey || '—')} · ${escapeHtml(spin.tgUsername || (spin.tgId ? 'ID: ' + spin.tgId : 'Telegram не привязан'))}</div>
+          </div>
+        `).join('');
+      } catch (error) {
+        listEl.innerHTML = `<div class="admin-note">Не удалось загрузить историю: ${escapeHtml(error.message || 'ошибка')}</div>`;
+      }
     }
 
     async function adminAddWheelSector() {
