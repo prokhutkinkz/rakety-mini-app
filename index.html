@@ -4029,6 +4029,24 @@
         <button type="button" class="primary-btn" onclick="saveAdminNotification_()">＋ Создать уведомление</button>
       </div>
     </div>
+    <div class="card admin-card" id="adminBotMessagesCard" data-admin-sec="admin-sec-bot-messages">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-bot-messages')"><span>📨 Сообщения от Telegram-бота</span><span class="admin-collapse-toggle" aria-hidden="true">▼</span></div>
+      <div class="admin-card-body">
+        <div class="admin-note">Отправляй сообщения прямо в Telegram всем партнёрам или одному человеку. Здесь же можно изменить ранее отправленное сообщение — бот обновит его у получателей.</div>
+        <label for="adminBotMessageAudience">Кому отправить</label>
+        <select id="adminBotMessageAudience" onchange="toggleAdminBotMessagePartner_()"><option value="all">Всем партнёрам</option><option value="partner">Одному партнёру</option></select>
+        <div id="adminBotMessagePartnerWrap" style="display:none;"><label for="adminBotMessagePartner">Партнёр</label><select id="adminBotMessagePartner"></select></div>
+        <label for="adminBotMessageText">Текст сообщения</label>
+        <textarea id="adminBotMessageText" rows="4" maxlength="4096" placeholder="Напиши сообщение для Telegram..."></textarea>
+        <button type="button" class="primary-btn" style="width:100%;" onclick="sendAdminBotMessage_()">➤ Отправить новое сообщение</button>
+        <div class="admin-note" style="margin-top:14px;">Редактирование ранее отправленного сообщения</div>
+        <label for="adminBotMessageHistory">История сообщений</label>
+        <select id="adminBotMessageHistory" onchange="selectAdminBotMessageForEdit_()"><option value="">Загрузка истории...</option></select>
+        <button type="button" class="secondary-btn" style="width:100%;margin-top:8px;" onclick="editSelectedAdminBotMessage_()">✏️ Сохранить изменения в выбранном сообщении</button>
+        <div id="adminBotMessageStatus" class="admin-note" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
     <div class="card admin-card" id="adminMenuOrderCard" data-admin-sec="admin-sec-menu-order">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-menu-order')"><span>↕️ Порядок пунктов меню (бургер)</span><span class="admin-collapse-toggle" aria-hidden="true">▼</span></div>
       <div class="admin-card-body"><div class="admin-note">Меняй порядок пунктов меню. Настройка применяется для всех партнёров.</div><div id="adminMenuOrderList"></div></div>
@@ -5086,6 +5104,7 @@
     refreshNotifications_();
     if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(refreshNotifications_,60000);}
     initAdminNotificationForm_();
+    initAdminBotMessageForm_();
     if(!window.__teamScheduleDateRefreshStarted){window.__teamScheduleDateRefreshStarted=true;window.setInterval(()=>{if(document.getElementById('screen-team')){renderTeamSchedule();renderPersonalSchedule();}},60000);}
     function nextScheduleDateTime_(){const n=getPersonalScheduleNow_(),a=n.date.split('-').map(Number);const d=new Date(Date.UTC(a[0],a[1]-1,a[2],Number(n.time.slice(0,2))+1,0));return {date:d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'),time:String(d.getUTCHours()).padStart(2,'0')+':00'};}
     function adminResetScheduleForm() {
@@ -8634,6 +8653,7 @@
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
         initAdminNotificationForm_();
+    initAdminBotMessageForm_();
         renderTeamSchedule();
         if (!document.getElementById('adminScheduleDate').value) adminResetScheduleForm();
 
@@ -13623,6 +13643,49 @@
     function toggleNotificationPartner_(){const v=document.getElementById('adminNotificationAudience').value;document.getElementById('adminNotificationPartnerWrap').style.display=v==='partner'?'':'none';}
     function initAdminNotificationForm_(){const now=getPersonalScheduleNow_();const d=document.getElementById('adminNotificationDate'),t=document.getElementById('adminNotificationTime');if(d&&!d.value)d.value=now.date;if(t&&!t.value)t.value=now.time;const p=document.getElementById('adminNotificationPartner');if(p&&state.data&&Array.isArray(state.data.participants)){p.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');}}
     async function saveAdminNotification_(){const payload={title:document.getElementById('adminNotificationTitle').value,body:document.getElementById('adminNotificationBody').value,date:document.getElementById('adminNotificationDate').value,time:document.getElementById('adminNotificationTime').value,audience:document.getElementById('adminNotificationAudience').value,partnerName:document.getElementById('adminNotificationPartner').value,timezoneOffset:userTzOffset_};try{await callAdminAction('admin_save_notification',payload);document.getElementById('adminNotificationTitle').value='';document.getElementById('adminNotificationBody').value='';showToast('Уведомление создано');}catch(e){showToast(e.message||'Не удалось создать уведомление');}}
+    let adminBotMessagesCache_ = [];
+    let selectedAdminBotMessageId_ = '';
+    function toggleAdminBotMessagePartner_(){const el=document.getElementById('adminBotMessagePartnerWrap');if(el)el.style.display=document.getElementById('adminBotMessageAudience').value==='partner'?'':'none';}
+    async function initAdminBotMessageForm_(){
+      if(!isAdminUser())return;
+      const p=document.getElementById('adminBotMessagePartner');
+      if(p&&state.data&&Array.isArray(state.data.participants))p.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');
+      toggleAdminBotMessagePartner_();
+      await loadAdminBotMessages_();
+    }
+    async function loadAdminBotMessages_(){
+      const sel=document.getElementById('adminBotMessageHistory');if(!sel)return;
+      try{
+        const r=await callAdminAction('admin_get_bot_messages',{});adminBotMessagesCache_=r.messages||[];
+        sel.innerHTML='<option value="">Выбери сообщение из истории</option>'+adminBotMessagesCache_.map(m=>{const d=m.createdAt?new Date(m.createdAt).toLocaleString('ru-RU'):'Без даты';const who=m.audience==='partner'?m.partnerName:'Все партнёры';return `<option value="${escapeHtml(m.id)}">${escapeHtml(d+' · '+who+' · доставлено '+m.sentCount)}</option>`;}).join('');
+        selectedAdminBotMessageId_='';
+      }catch(e){sel.innerHTML='<option value="">Не удалось загрузить историю</option>';}
+    }
+    function selectAdminBotMessageForEdit_(){
+      const id=document.getElementById('adminBotMessageHistory').value;selectedAdminBotMessageId_=id;
+      const m=adminBotMessagesCache_.find(x=>x.id===id);if(!m)return;
+      document.getElementById('adminBotMessageText').value=m.text||'';
+      const st=document.getElementById('adminBotMessageStatus');if(st)st.textContent='Выбрано сообщение от '+(m.createdAt?new Date(m.createdAt).toLocaleString('ru-RU'):'без даты')+'. Измени текст выше и нажми «Сохранить изменения».';
+    }
+    async function sendAdminBotMessage_(){
+      const text=document.getElementById('adminBotMessageText').value;
+      const audience=document.getElementById('adminBotMessageAudience').value;
+      const partnerName=document.getElementById('adminBotMessagePartner').value;
+      if(!String(text||'').trim()){showToast('Напиши текст сообщения');return;}
+      const btn=document.querySelector('#adminBotMessagesCard button.primary-btn');if(btn)btn.disabled=true;
+      try{const r=await callAdminAction('admin_send_bot_message',{text:text,audience:audience,partnerName:partnerName});showToast(r.message||'Сообщение отправлено');document.getElementById('adminBotMessageText').value='';const st=document.getElementById('adminBotMessageStatus');if(st)st.textContent=r.message||'';await loadAdminBotMessages_();}
+      catch(e){showToast(e.message||'Не удалось отправить сообщение');}
+      finally{if(btn)btn.disabled=false;}
+    }
+    async function editSelectedAdminBotMessage_(){
+      const id=document.getElementById('adminBotMessageHistory').value;
+      const text=document.getElementById('adminBotMessageText').value;
+      if(!id){showToast('Сначала выбери сообщение из истории');return;}
+      if(!String(text||'').trim()){showToast('Текст сообщения не может быть пустым');return;}
+      try{const r=await callAdminAction('admin_edit_bot_message',{id:id,text:text});showToast(r.message||'Сообщение изменено');const st=document.getElementById('adminBotMessageStatus');if(st)st.textContent=r.message||'';await loadAdminBotMessages_();}
+      catch(e){showToast(e.message||'Не удалось изменить сообщение');}
+    }
+
     async function refreshNotifications_(){try{const r=await postAppAction_('get_notifications',{});currentNotifications_=r.notifications||[];const unread=currentNotifications_.some(x=>!x.read);const dot=document.getElementById('notificationUnreadDot');if(dot)dot.style.display=unread?'':'none';renderNotifications_();}catch(e){const list=document.getElementById('notificationsList');if(list)list.innerHTML='<div class="admin-note">Уведомления пока недоступны.</div>';}}
     function renderNotifications_(){const list=document.getElementById('notificationsList');if(!list)return;if(!currentNotifications_.length){list.innerHTML='<div class="admin-note">Пока уведомлений нет.</div>';return;}list.innerHTML=currentNotifications_.map(n=>`<div class="notification-item ${n.read?'':'unread'}" onclick="openNotificationItem_('${escapeJs(n.id)}')"><div class="notification-item-title">${escapeHtml(n.title)}</div><div class="notification-item-body">${escapeHtml(n.body)}</div></div>`).join('');}
     async function openNotifications_(){const panel=document.getElementById('notificationsPanel');if(!panel)return;panel.style.display=panel.style.display==='none'?'':'none';if(panel.style.display!=='none')await refreshNotifications_();}
