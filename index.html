@@ -3190,6 +3190,12 @@
         <span class="hamburger-line"></span>
       </button>
       <div class="header-menu-dropdown" id="headerMenuDropdown" role="menu">
+        <button type="button" class="header-menu-item" role="menuitem" onclick="openTimezonePicker()">
+          <span>🌐</span>
+          <span>Часовой пояс</span>
+          <span id="menuTimezoneLabel" style="margin-left:auto;opacity:.7;">GMT+5</span>
+        </button>
+        <div class="header-menu-divider"></div>
         <button type="button" class="header-menu-item" role="menuitem" onclick="onMenuRefreshClick()">
           <span>🔄</span>
           <span>Обновить страницу</span>
@@ -3291,6 +3297,10 @@
     <button type="button" id="ratingShareTopBtn" class="primary-btn secondary-btn share-result-btn" onclick="prepareAndShareTopRating()">
       📤 Поделиться топом
     </button>
+    <div class="card" id="teamStatsSummaryCard" style="margin-top:14px;">
+      <div class="card-title">📈 Сводка команды</div>
+      <div class="kpi-grid" id="teamStatsKpis"></div>
+    </div>
   </div>
 
   <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОССЫ -->
@@ -3383,6 +3393,38 @@
     </div>
   </div>
 
+  <!-- ЭКРАН КОМАНДА: РАСПИСАНИЕ МЕРОПРИЯТИЙ -->
+  <div id="screen-team" class="screen">
+    <div class="card">
+      <div class="card-title">📅 Расписание</div>
+      <div class="boss-mode-tabs" style="margin-bottom:14px;">
+        <button type="button" class="boss-mode-btn active" id="teamScheduleTabShared" onclick="setTeamScheduleView('shared')">Общее расписание</button>
+        <button type="button" class="boss-mode-btn" id="teamScheduleTabPersonal" onclick="setTeamScheduleView('personal')">Мой график</button>
+      </div>
+      <div id="teamScheduleSharedPane">
+        <div class="admin-note" style="margin-bottom:14px;">Общие командные встречи и события. Время показано в выбранном тобой часовом поясе.</div>
+        <div class="boss-section-label"><span>Сегодня <span id="teamScheduleTodayDate"></span></span></div>
+        <div id="teamScheduleToday"></div>
+        <div class="boss-section-label" style="margin-top:18px;"><span>Завтра <span id="teamScheduleTomorrowDate"></span></span></div>
+        <div id="teamScheduleTomorrow"></div>
+      </div>
+      <div id="teamSchedulePersonalPane" style="display:none;">
+        <div class="admin-note" style="margin-bottom:12px;">Твой личный график. Его видишь только ты и администратор.</div>
+        <input type="hidden" id="personalScheduleId" value="">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
+          <div><label for="personalScheduleDate">Дата</label><input type="date" id="personalScheduleDate"></div>
+          <div><label for="personalScheduleTime">Время</label><input type="time" id="personalScheduleTime" step="3600" onclick="openNativeTimePicker_(this)"></div>
+        </div>
+        <div style="margin-bottom:9px;"><label for="personalScheduleTitle">Занятие / задача</label><input type="text" id="personalScheduleTitle" maxlength="160" placeholder="Например: Работа с клиентами"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <button type="button" class="primary-btn" style="margin-top:0;" onclick="savePersonalScheduleItem()">💾 Сохранить</button>
+          <button type="button" class="secondary-btn" style="width:100%;" onclick="resetPersonalScheduleForm()">Очистить</button>
+        </div>
+        <div id="personalScheduleList"><div class="admin-note">Загружаем твой график…</div></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
   <div id="screen-profile" class="screen">
     <div id="profileSectionsContainer">
@@ -3421,6 +3463,13 @@
         <div class="card">
           <div class="card-title">📊 Детализация по действиям</div>
           <div id="profileBreakdown"></div>
+        </div>
+      </div>
+      <div id="profile-block-average-comparison" class="profile-section-block">
+        <div class="card">
+          <div class="card-title">⚖️ Сравнение со средним по активным</div>
+          <div class="admin-note" style="margin-bottom:10px;">Сравнение для выбранного выше партнёра в кабинете.</div>
+          <div id="statsComparisonList"></div>
         </div>
       </div>
 
@@ -3521,21 +3570,6 @@
     </div>
   </div>
 
-  <!-- ЭКРАН 4: СТАТИСТИКА -->
-  <div id="screen-stats" class="screen">
-    <div class="card">
-      <div class="card-title">📈 Сводка команды</div>
-      <div class="kpi-grid" id="teamStatsKpis"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">⚖️ Сравнение со средним по активным</div>
-      <label for="statsPartnerSelect">Выбери партнёра для сравнения</label>
-      <select id="statsPartnerSelect" onchange="renderStats()" style="margin-bottom:10px;"></select>
-      <div id="statsComparisonList"></div>
-    </div>
-  </div>
-
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
   <div id="screen-admin" class="screen">
     <div class="card admin-card" id="adminMaintenanceCard" data-admin-sec="admin-sec-0">
@@ -3555,6 +3589,47 @@
         </label>
       </div>
     </div>
+    </div>
+
+    <div class="card admin-card" id="adminScheduleCard" data-admin-sec="admin-sec-schedule">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-schedule')">
+        <span>📅 Расписание мероприятий</span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
+        <div class="admin-note" style="margin-bottom:10px;">Добавляй мероприятия на нужную дату. Ссылка необязательна — если указана, участники смогут открыть Zoom или чат нажатием на мероприятие.</div>
+        <input type="hidden" id="adminScheduleEventId" value="">
+        <div style="margin-bottom:9px;">
+          <label for="adminScheduleDate">Дата</label>
+          <input type="date" id="adminScheduleDate">
+        </div>
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:9px;">
+          <div>
+            <label for="adminScheduleTime">Время</label>
+            <input type="time" id="adminScheduleTime" step="3600" onclick="openNativeTimePicker_(this)">
+          </div>
+          <div>
+            <label for="adminScheduleTitle">Название мероприятия</label>
+            <input type="text" id="adminScheduleTitle" maxlength="160" placeholder='Например: Созвон "Ракеты"'>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="adminScheduleTimezone">Часовой пояс мероприятия</label>
+          <select id="adminScheduleTimezone" class="form-select"></select>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="adminScheduleUrl">Ссылка (необязательно)</label>
+          <input type="url" id="adminScheduleUrl" placeholder="https://zoom.us/j/... или ссылка на чат">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="primary-btn" style="margin-top:0;" onclick="adminSaveScheduleEvent()">💾 Сохранить</button>
+          <button type="button" class="secondary-btn" style="width:100%;" onclick="adminResetScheduleForm()">Очистить</button>
+        </div>
+        <div class="boss-section-label" style="margin-top:16px;"><span>Все мероприятия</span></div>
+        <div id="adminScheduleEventsList"><div class="admin-note">Загружаем расписание…</div></div>
+        <div class="boss-section-label" style="margin-top:18px;"><span>Личные графики партнёров (видны только администратору)</span></div>
+        <div id="adminPersonalSchedulesList"><div class="admin-note">Загружаем личные графики…</div></div>
+      </div>
     </div>
 
     <div class="card admin-card" id="adminPartnerEditCard" data-admin-sec="admin-sec-1">
@@ -3844,12 +3919,14 @@
       </div>
       <div id="adminWheelSectorsList"></div>
 
-      <div class="boss-section-label" style="margin-top:16px;">
-        <span>📜 История вращений колеса</span>
-      </div>
-      <div class="admin-note">Последние 200 вращений всех участников. История доступна только администратору и хранится в Google Таблице.</div>
-      <button type="button" class="secondary-btn" style="width:100%;margin-bottom:10px;" onclick="loadAdminWheelSpinHistory()">🔄 Обновить историю</button>
-      <div id="adminWheelSpinHistoryList"><div class="admin-note">Нажми «Обновить историю», чтобы загрузить записи.</div></div>
+      <details id="adminWheelSpinHistoryDetails" style="margin-top:16px;">
+        <summary class="boss-section-label" style="cursor:pointer;user-select:none;">
+          <span>📜 История вращений колеса</span>
+        </summary>
+        <div class="admin-note">Последние 200 вращений всех участников. История доступна только администратору и хранится в Google Таблице.</div>
+        <button type="button" class="secondary-btn" style="width:100%;margin-bottom:10px;" onclick="loadAdminWheelSpinHistory()">🔄 Обновить историю</button>
+        <div id="adminWheelSpinHistoryList"><div class="admin-note">Нажми «Обновить историю», чтобы загрузить записи.</div></div>
+      </details>
 
         <div class="boss-section-label" style="margin-top:16px;">
           <span>↕️ Порядок блоков на экране «Задания»</span>
@@ -3961,9 +4038,9 @@
         <span class="nav-icon">⚔️</span>
         <span>Задания</span>
       </button>
-      <button type="button" class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
-        <span class="nav-icon">📈</span>
-        <span>Статистика</span>
+      <button type="button" class="nav-btn" id="nav-team" onclick="switchTab('team')">
+        <span class="nav-icon">👥</span>
+        <span>Команда</span>
       </button>
       <button type="button" class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
         <span class="nav-icon">👤</span>
@@ -3975,6 +4052,19 @@
       </button>
     </div>
   </nav>
+
+  <div class="modal-backdrop" id="timezoneModal" onclick="onTimezoneModalBackdropClick(event)">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-title">🌐 Часовой пояс</div>
+      <div class="admin-note" style="margin-bottom:12px;">Время мероприятий и даты будут отображаться в выбранном часовом поясе.</div>
+      <label for="userTimezoneSelect">Мой часовой пояс</label>
+      <select id="userTimezoneSelect" class="form-select"></select>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="primary-btn" style="margin-top:0;flex:1;" onclick="saveUserTimezone()">Сохранить</button>
+        <button type="button" class="secondary-btn" style="width:auto;flex:1;" onclick="closeTimezonePicker()">Отмена</button>
+      </div>
+    </div>
+  </div>
 
   <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
   <div class="modal-backdrop" id="settingsModal">
@@ -4465,6 +4555,170 @@
       if (draftNotice) draftNotice.style.display = hasAny ? 'block' : 'none';
     }
 
+
+    // ==================== РАСПИСАНИЕ И ЧАСОВЫЕ ПОЯСА ====================
+    const DEFAULT_TZ_OFFSET_ = 5;
+    const TZ_OPTIONS_ = Array.from({length:27}, (_,i) => i-12);
+    const savedTzOffset_ = localStorage.getItem('rakety_tz_offset');
+    let userTzOffset_ = savedTzOffset_ === null ? DEFAULT_TZ_OFFSET_ : Number(savedTzOffset_);
+    if (!Number.isFinite(userTzOffset_) || userTzOffset_ < -12 || userTzOffset_ > 14) userTzOffset_ = DEFAULT_TZ_OFFSET_;
+    let personalScheduleItems_ = [];
+    let teamScheduleView_ = 'shared';
+    function tzLabel_(n) { return 'GMT' + (n >= 0 ? '+' : '') + n; }
+    function fillTimezoneSelect_(el, selected) {
+      if (!el) return;
+      el.innerHTML = TZ_OPTIONS_.map(n => `<option value="${n}">${tzLabel_(n)}${n===5?' — Уральск':''}</option>`).join('');
+      el.value = String(selected);
+    }
+    function openTimezonePicker() {
+      closeHeaderMenu();
+      fillTimezoneSelect_(document.getElementById('userTimezoneSelect'), userTzOffset_);
+      const m=document.getElementById('timezoneModal'); if(m) m.classList.add('open');
+    }
+    function closeTimezonePicker() { const m=document.getElementById('timezoneModal'); if(m) m.classList.remove('open'); }
+    function onTimezoneModalBackdropClick(e) { if(e && e.target && e.target.id==='timezoneModal') closeTimezonePicker(); }
+    async function saveUserTimezone() {
+      const v=Number(document.getElementById('userTimezoneSelect').value);
+      if (!Number.isFinite(v)) return;
+      userTzOffset_=v; localStorage.setItem('rakety_tz_offset',String(v));
+      const lab=document.getElementById('menuTimezoneLabel'); if(lab) lab.textContent=tzLabel_(v);
+      closeTimezonePicker(); renderTeamSchedule(); renderPersonalSchedule();
+      try { await postAppAction_('save_user_timezone',{timezoneOffset:v}); await loadData(true); showToast('Часовой пояс сохранён: '+tzLabel_(v)); }
+      catch(e) { showToast(e.message || 'Не удалось сохранить часовой пояс на сервере'); }
+    }
+    function postAppAction_(action, extra) {
+      const actor=getCurrentTgActor();
+      return fetch(state.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,tgUsername:actor.username,tgId:actor.id,adminTgUsername:actor.username,adminTgId:actor.id,initData:tg&&tg.initData?tg.initData:''},extra||{}))}).then(r=>r.json()).then(j=>{if(!j.ok) throw new Error(j.error||'Ошибка запроса'); return j;});
+    }
+    function offsetDateTime_(date,time,offset) {
+      const a=String(date||'').split('-').map(Number), b=String(time||'00:00').split(':').map(Number);
+      if(a.length!==3||!a[0]||!b[0]&&b[0]!==0) return null;
+      return new Date(Date.UTC(a[0],a[1]-1,a[2],b[0]||0,b[1]||0)-Number(offset||0)*60*60000);
+    }
+    function formatAtOffset_(utcDate,offset,withDate) {
+      const d=new Date(utcDate.getTime()+Number(offset||0)*60*60000);
+      const date=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+      const time=String(d.getUTCHours()).padStart(2,'0')+':00';
+      return withDate?{date,time}:time;
+    }
+    function eventInstant_(ev) { return offsetDateTime_(ev.date,ev.time,Number(ev.timezoneOffset==null?5:ev.timezoneOffset)); }
+    function teamScheduleDateKeys_() {
+      const now=new Date();
+      const localNow=new Date(now.getTime()+userTzOffset_*60*60000);
+      const today=localNow.getUTCFullYear()+'-'+String(localNow.getUTCMonth()+1).padStart(2,'0')+'-'+String(localNow.getUTCDate()).padStart(2,'0');
+      const next=new Date(Date.UTC(localNow.getUTCFullYear(),localNow.getUTCMonth(),localNow.getUTCDate()+1));
+      return {today,tomorrow:next.getUTCFullYear()+'-'+String(next.getUTCMonth()+1).padStart(2,'0')+'-'+String(next.getUTCDate()).padStart(2,'0')};
+    }
+    function safeScheduleUrl_(value) {
+      const raw=String(value||'').trim(); if(!raw) return '';
+      try { const u=new URL(raw); return ['http:','https:','tg:'].includes(u.protocol)?u.href:''; } catch(e){return '';}
+    }
+    function renderScheduleEventList_(events,emptyText) {
+      if(!events.length) return `<div class="admin-note" style="padding:8px 0;">${emptyText}</div>`;
+      return events.slice().sort((a,b)=>String(a.localTime||a.time||'').localeCompare(String(b.localTime||b.time||''))).map(ev=>{
+        const time=escapeHtml(ev.localTime||ev.time||''); const title=escapeHtml(ev.title||''); const url=safeScheduleUrl_(ev.url);
+        const titleHtml=url?`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;font-weight:700;">${title} ↗</a>`:`<strong>${title}</strong>`;
+        return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);"><div style="min-width:58px;font-weight:800;font-variant-numeric:tabular-nums;">${time}</div><div style="flex:1;min-width:0;">${titleHtml}</div></div>`;
+      }).join('');
+    }
+    function renderTeamSchedule() {
+      const events=Array.isArray(state.data&&state.data.scheduleEvents)?state.data.scheduleEvents:[];
+      const dates=teamScheduleDateKeys_(); const today=[],tomorrow=[];
+      events.forEach(ev=>{const instant=eventInstant_(ev); if(!instant)return; const local=formatAtOffset_(instant,userTzOffset_,true); const item=Object.assign({},ev,{localDate:local.date,localTime:local.time}); if(local.date===dates.today)today.push(item); else if(local.date===dates.tomorrow)tomorrow.push(item);});
+      const toRu=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:'';};
+      const t=document.getElementById('teamScheduleTodayDate'),n=document.getElementById('teamScheduleTomorrowDate');
+      if(t)t.textContent=toRu(dates.today); if(n)n.textContent=toRu(dates.tomorrow);
+      const te=document.getElementById('teamScheduleToday'),ne=document.getElementById('teamScheduleTomorrow');
+      if(te)te.innerHTML=renderScheduleEventList_(today,'На сегодня мероприятий пока нет.'); if(ne)ne.innerHTML=renderScheduleEventList_(tomorrow,'На завтра мероприятий пока нет.');
+    }
+    function setTeamScheduleView(view) {
+      teamScheduleView_=view==='personal'?'personal':'shared';
+      document.getElementById('teamScheduleSharedPane').style.display=teamScheduleView_==='shared'?'':'none';
+      document.getElementById('teamSchedulePersonalPane').style.display=teamScheduleView_==='personal'?'':'none';
+      document.getElementById('teamScheduleTabShared').classList.toggle('active',teamScheduleView_==='shared');
+      document.getElementById('teamScheduleTabPersonal').classList.toggle('active',teamScheduleView_==='personal');
+      if(teamScheduleView_==='personal') { loadPersonalSchedule(); resetPersonalScheduleForm(); }
+    }
+    function openNativeTimePicker_(el) { try { if(el && typeof el.showPicker==='function') el.showPicker(); } catch(e){} }
+    function resetPersonalScheduleForm() {
+      ['personalScheduleId','personalScheduleTime','personalScheduleTitle'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+      const d=document.getElementById('personalScheduleDate'); if(d)d.value=teamScheduleDateKeys_().today;
+    }
+    async function loadPersonalSchedule() {
+      const list=document.getElementById('personalScheduleList'); if(list)list.innerHTML='<div class="admin-note">Загружаем твой график…</div>';
+      try { const r=await postAppAction_('get_my_personal_schedule',{}); personalScheduleItems_=r.items||[]; if(r.timezoneOffset!==undefined && r.timezoneOffset!==null && Number.isFinite(Number(r.timezoneOffset))) { userTzOffset_=Number(r.timezoneOffset); localStorage.setItem('rakety_tz_offset',String(userTzOffset_)); const tzLabel=document.getElementById('menuTimezoneLabel'); if(tzLabel)tzLabel.textContent=tzLabel_(userTzOffset_); } renderPersonalSchedule(); if(isAdminUser())renderAdminPersonalSchedules(r.adminItems||[]); }
+      catch(e){ if(list)list.innerHTML=`<div class="admin-note">${escapeHtml(e.message||'Не удалось загрузить график. Открой приложение через Telegram.')}</div>`; }
+    }
+    function personalConflict_(item) {
+      const own=offsetDateTime_(item.date,item.time,userTzOffset_); if(!own)return false;
+      return (state.data&&state.data.scheduleEvents||[]).some(ev=>{const dt=eventInstant_(ev);return dt&&dt.getTime()===own.getTime();});
+    }
+    function renderPersonalSchedule() {
+      const list=document.getElementById('personalScheduleList'); if(!list)return;
+      if(!personalScheduleItems_.length){list.innerHTML='<div class="admin-note">Личный график пока пуст.</div>';return;}
+      list.innerHTML=personalScheduleItems_.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(item=>{
+        const conflict=personalConflict_(item);
+        return `<div style="padding:11px 0;border-bottom:1px solid var(--border);">
+          <div style="font-weight:800;">${escapeHtml(item.date)} · ${escapeHtml(item.time)} — ${escapeHtml(item.title)}</div>
+          ${conflict?'<div style="color:#e04444;font-size:12px;margin-top:4px;">● Пересечение с общим расписанием</div>':''}
+          <div style="display:flex;gap:8px;margin-top:7px;"><button type="button" class="secondary-btn" style="flex:1;" onclick="editPersonalScheduleItem('${escapeHtml(item.id)}')">✏️ Изменить</button><button type="button" class="danger-btn" style="flex:1;" onclick="deletePersonalScheduleItem('${escapeHtml(item.id)}')">🗑️ Удалить</button></div>
+        </div>`;
+      }).join('');
+    }
+    function editPersonalScheduleItem(id) {
+      const x=personalScheduleItems_.find(v=>String(v.id)===String(id));if(!x)return;
+      document.getElementById('personalScheduleId').value=x.id;document.getElementById('personalScheduleDate').value=x.date;document.getElementById('personalScheduleTime').value=x.time;document.getElementById('personalScheduleTitle').value=x.title;
+      document.getElementById('personalScheduleDate').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    async function savePersonalScheduleItem() {
+      const item={id:document.getElementById('personalScheduleId').value||('ps_'+Date.now()),date:document.getElementById('personalScheduleDate').value,time:document.getElementById('personalScheduleTime').value,title:document.getElementById('personalScheduleTitle').value.trim()};
+      if(!item.date||!item.time||!item.title){showToast('Заполни дату, время и занятие');return;}
+      item.time=item.time.slice(0,2)+':00';
+      try{const r=await postAppAction_('save_my_personal_schedule',{item});personalScheduleItems_=r.items||[];renderPersonalSchedule();resetPersonalScheduleForm();showToast('Запись сохранена');}
+      catch(e){showToast(e.message||'Не удалось сохранить запись');}
+    }
+    async function deletePersonalScheduleItem(id) {
+      if(!confirm('Удалить эту запись из личного графика?'))return;
+      try{const r=await postAppAction_('delete_my_personal_schedule',{id});personalScheduleItems_=r.items||[];renderPersonalSchedule();showToast('Запись удалена');}catch(e){showToast(e.message||'Не удалось удалить запись');}
+    }
+    function renderAdminPersonalSchedules(items) {
+      const el=document.getElementById('adminPersonalSchedulesList');if(!el)return;
+      if(!items||!items.length){el.innerHTML='<div class="admin-note">Личных записей пока нет.</div>';return;}
+      el.innerHTML=items.map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${escapeHtml(x.partnerName)}</strong><div>${escapeHtml(x.date)} · ${escapeHtml(x.time)} — ${escapeHtml(x.title)}</div></div>`).join('');
+    }
+    if(!window.__teamScheduleDateRefreshStarted){window.__teamScheduleDateRefreshStarted=true;window.setInterval(()=>{if(document.getElementById('screen-team')){renderTeamSchedule();renderPersonalSchedule();}},60000);}
+    function adminResetScheduleForm() {
+      ['adminScheduleEventId','adminScheduleTime','adminScheduleTitle','adminScheduleUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+      const d=document.getElementById('adminScheduleDate');if(d)d.value=teamScheduleDateKeys_().today;
+      const tz=document.getElementById('adminScheduleTimezone');if(tz)tz.value='5';
+    }
+    function renderAdminScheduleEvents() {
+      const list=document.getElementById('adminScheduleEventsList');if(!list)return;
+      const events=Array.isArray(state.data&&state.data.scheduleEvents)?state.data.scheduleEvents:[];
+      if(!events.length){list.innerHTML='<div class="admin-note">Мероприятий пока нет.</div>';return;}
+      list.innerHTML=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(ev=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><div style="font-weight:700;">${escapeHtml(ev.date)} · ${escapeHtml(ev.time)} ${tzLabel_(Number(ev.timezoneOffset==null?5:ev.timezoneOffset))} — ${escapeHtml(ev.title)}</div>${safeScheduleUrl_(ev.url)?`<div class="admin-note" style="word-break:break-all;">${escapeHtml(ev.url)}</div>`:''}<div style="display:flex;gap:8px;margin-top:7px;"><button type="button" class="secondary-btn" style="flex:1;" onclick="adminEditScheduleEvent('${escapeHtml(ev.id)}')">✏️ Изменить</button><button type="button" class="danger-btn" style="flex:1;" onclick="adminDeleteScheduleEvent('${escapeHtml(ev.id)}')">🗑️ Удалить</button></div></div>`).join('');
+    }
+    function adminEditScheduleEvent(id) {
+      const ev=(state.data.scheduleEvents||[]).find(x=>String(x.id)===String(id));if(!ev)return;
+      document.getElementById('adminScheduleEventId').value=ev.id;document.getElementById('adminScheduleDate').value=ev.date;document.getElementById('adminScheduleTime').value=ev.time;document.getElementById('adminScheduleTitle').value=ev.title;document.getElementById('adminScheduleUrl').value=ev.url||'';document.getElementById('adminScheduleTimezone').value=String(ev.timezoneOffset==null?5:ev.timezoneOffset);
+      document.getElementById('adminScheduleDate').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    async function adminSaveScheduleEvent() {
+      const id=document.getElementById('adminScheduleEventId').value||('evt_'+Date.now());
+      const event={id,date:document.getElementById('adminScheduleDate').value,time:document.getElementById('adminScheduleTime').value,title:document.getElementById('adminScheduleTitle').value.trim(),url:document.getElementById('adminScheduleUrl').value.trim(),timezoneOffset:Number(document.getElementById('adminScheduleTimezone').value||5)};
+      if(!event.date||!event.time||!event.title){showToast('Заполни дату, время и название мероприятия');return;}
+      event.time=event.time.slice(0,2)+':00';
+      if(event.url&&!safeScheduleUrl_(event.url)){showToast('Укажи корректную ссылку, начинающуюся с https:// или http://');return;}
+      try{const result=await callAdminAction('admin_save_schedule_events',{events:(state.data.scheduleEvents||[]).filter(x=>String(x.id)!==String(id)).concat(event)});state.data.scheduleEvents=result.scheduleEvents||[];renderTeamSchedule();renderPersonalSchedule();renderAdminScheduleEvents();adminResetScheduleForm();showToast('Мероприятие сохранено');}
+      catch(e){showToast(e.message||'Не удалось сохранить мероприятие');}
+    }
+    async function adminDeleteScheduleEvent(id) {
+      if(!confirm('Удалить это мероприятие из расписания?'))return;
+      try{const events=(state.data.scheduleEvents||[]).filter(x=>String(x.id)!==String(id));const result=await callAdminAction('admin_save_schedule_events',{events});state.data.scheduleEvents=result.scheduleEvents||[];renderTeamSchedule();renderPersonalSchedule();renderAdminScheduleEvents();showToast('Мероприятие удалено');}catch(e){showToast(e.message||'Не удалось удалить мероприятие');}
+    }
+    fillTimezoneSelect_(document.getElementById('adminScheduleTimezone'),5);
+    const menuTz=document.getElementById('menuTimezoneLabel');if(menuTz)menuTz.textContent=tzLabel_(userTzOffset_);
+
     function switchTab(tab) {
       if (tab !== 'profile') {
         oksanaAscensionState.lastShownName = '';
@@ -4474,7 +4728,8 @@
       if (tab === 'admin' && !isAdminUser()) {
         tab = 'report';
       }
-      ['report', 'rating', 'quests', 'stats', 'profile', 'admin'].forEach(t => {
+      if (tab === 'admin') { renderAdminScheduleEvents(); loadPersonalSchedule(); }
+      ['report', 'rating', 'quests', 'team', 'profile', 'admin'].forEach(t => {
         const scr = document.getElementById('screen-' + t);
         const nav = document.getElementById('nav-' + t);
         if (scr) scr.classList.toggle('active', t === tab);
@@ -4563,12 +4818,9 @@
 
       const repSel = document.getElementById('partnerSelect');
       const profSel = document.getElementById('profileSelect');
-      const statsSel = document.getElementById('statsPartnerSelect');
       const adminSel = document.getElementById('adminPartnerSelect');
       syncBadgePartnerSelectOptions();
-      const prevStatsVal = statsSel ? statsSel.value : '';
       const prevAdminVal = adminSel ? adminSel.value : '';
-      if (statsSel) statsSel.innerHTML = allOptionsHtml;
       if (adminSel) adminSel.innerHTML = allOptionsHtml;
       const questAssSel = document.getElementById('adminQuestAssigneeSelect');
       if (questAssSel) {
@@ -4635,9 +4887,6 @@
         : (participants.length > 0 ? participants[0].name : '');
       if (preferred) {
         profSel.value = preferred;
-        if (statsSel) {
-          statsSel.value = (prevStatsVal && participants.some(p => p.name === prevStatsVal)) ? prevStatsVal : preferred;
-        }
         if (adminSel) {
           adminSel.value = (prevAdminVal && participants.some(p => p.name === prevAdminVal)) ? prevAdminVal : preferred;
           onAdminPartnerChange();
@@ -6335,6 +6584,7 @@
       }
 
       renderProfileMedals(p);
+      renderStats();
 
       const rawActions = Object.assign({}, p.actions || {});
       const isMyProf = p.name === getMyParticipantName();
@@ -7193,8 +7443,8 @@
         </div>
       `;
 
-      const statsSel = document.getElementById('statsPartnerSelect');
-      const selectedName = statsSel ? statsSel.value : '';
+      const profileSel = document.getElementById('profileSelect');
+      const selectedName = profileSel ? profileSel.value : '';
       const partner = participants.find(p => p.name === selectedName) || participants[0];
       if (!partner) return;
 
@@ -7928,7 +8178,17 @@
       }, 6000);
 
       try {
-        const res = await fetch(state.apiUrl, { cache: 'no-store' });
+        try {
+          const tzSync = await postAppAction_('get_my_personal_schedule', {});
+          if (tzSync.timezoneOffset !== undefined && tzSync.timezoneOffset !== null) {
+            userTzOffset_ = Number(tzSync.timezoneOffset);
+            localStorage.setItem('rakety_tz_offset', String(userTzOffset_));
+            const tzLabel = document.getElementById('menuTimezoneLabel'); if (tzLabel) tzLabel.textContent = tzLabel_(userTzOffset_);
+          }
+        } catch (tzSyncError) { console.warn('Не удалось загрузить часовой пояс партнёра:', tzSyncError); }
+        const actorForTimezone = getCurrentTgActor();
+        const getUrl = actorForTimezone.username ? state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'tgUsername=' + encodeURIComponent(actorForTimezone.username) : state.apiUrl;
+        const res = await fetch(getUrl, { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
@@ -7969,6 +8229,8 @@
 
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
+        renderTeamSchedule();
+        if (!document.getElementById('adminScheduleDate').value) adminResetScheduleForm();
 
         // Сектора колеса едины для всех устройств: используем серверный список.
         try {
