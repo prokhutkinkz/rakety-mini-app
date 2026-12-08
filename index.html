@@ -4033,6 +4033,24 @@
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-bot-messages')"><span>📨 Сообщения от Telegram-бота</span><span class="admin-collapse-toggle" aria-hidden="true">▼</span></div>
       <div class="admin-card-body">
         <div class="admin-note">Отправляй сообщения прямо в Telegram всем партнёрам или одному человеку. Здесь же можно изменить ранее отправленное сообщение — бот обновит его у получателей.</div>
+        <div style="border:1px solid var(--border-color,#ddd);border-radius:12px;padding:12px;margin:12px 0 16px;">
+          <div style="font-weight:700;margin-bottom:6px;">⏰ Напоминание о созвоне</div>
+          <div class="admin-note" style="margin-bottom:10px;">Настрой время отправки сообщения «Созвон через 30 минут» и дни недели. Время указывается по Уральску.</div>
+          <label for="meetingReminderTime">Время отправки</label>
+          <input type="time" id="meetingReminderTime" value="19:30" style="width:100%;margin:5px 0 10px;">
+          <div style="font-weight:600;margin-bottom:7px;">Дни отправки</div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px;">
+            <label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="meeting-reminder-day" value="1" checked> Пн</label>
+            <label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="meeting-reminder-day" value="2" checked> Вт</label>
+            <label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="meeting-reminder-day" value="3" checked> Ср</label>
+            <label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="meeting-reminder-day" value="4"> Чт</label>
+            <label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="meeting-reminder-day" value="5" checked> Пт</label>
+            <label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="meeting-reminder-day" value="6"> Сб</label>
+            <label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="meeting-reminder-day" value="7"> Вс</label>
+          </div>
+          <button type="button" class="secondary-btn" style="width:100%;" onclick="saveMeetingReminderSettings_()">💾 Сохранить расписание напоминания</button>
+          <div id="meetingReminderSettingsStatus" class="admin-note" style="margin-top:7px;"></div>
+        </div>
         <label for="adminBotMessageAudience">Кому отправить</label>
         <select id="adminBotMessageAudience" onchange="toggleAdminBotMessagePartner_()"><option value="all">Всем партнёрам</option><option value="partner">Одному партнёру</option></select>
         <div id="adminBotMessagePartnerWrap" style="display:none;"><label for="adminBotMessagePartner">Партнёр</label><select id="adminBotMessagePartner"></select></div>
@@ -4868,7 +4886,8 @@
       for (let h=8; h<=21; h++) {
         const time=String(h).padStart(2,'0')+':00';
         const entries=byHour.get(h);
-        lines.push(time+(entries&&entries.length?' — '+entries.join('; '):''));
+        // Если в этом часу есть дела, показываем точное время каждого дела вместо отметки HH:00.
+        lines.push(entries&&entries.length ? entries.join('; ') : time);
       }
       const copiedText=lines.join('\n');
       try {
@@ -13651,7 +13670,27 @@
       const p=document.getElementById('adminBotMessagePartner');
       if(p&&state.data&&Array.isArray(state.data.participants))p.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');
       toggleAdminBotMessagePartner_();
+      await loadMeetingReminderSettings_();
       await loadAdminBotMessages_();
+    }
+    async function loadMeetingReminderSettings_(){
+      try{
+        const r=await callAdminAction('admin_get_meeting_reminder_settings',{});
+        const settings=r.settings||{time:'19:30',days:[1,2,3,5]};
+        const time=document.getElementById('meetingReminderTime');if(time)time.value=settings.time||'19:30';
+        document.querySelectorAll('.meeting-reminder-day').forEach(el=>{el.checked=(settings.days||[]).includes(Number(el.value));});
+        const status=document.getElementById('meetingReminderSettingsStatus');if(status)status.textContent='Текущее расписание: '+(settings.time||'19:30')+' · '+(settings.days||[]).map(d=>['','Пн','Вт','Ср','Чт','Пт','Сб','Вс'][d]).join(', ');
+      }catch(e){const status=document.getElementById('meetingReminderSettingsStatus');if(status)status.textContent=e.message||'Не удалось загрузить настройки';}
+    }
+    async function saveMeetingReminderSettings_(){
+      const time=document.getElementById('meetingReminderTime').value;
+      const days=Array.from(document.querySelectorAll('.meeting-reminder-day:checked')).map(el=>Number(el.value));
+      if(!days.length){showToast('Выбери хотя бы один день недели');return;}
+      try{
+        const r=await callAdminAction('admin_save_meeting_reminder_settings',{time:time,days:days});
+        const status=document.getElementById('meetingReminderSettingsStatus');if(status)status.textContent=r.message||'Расписание сохранено';
+        showToast(r.message||'Расписание напоминания сохранено');
+      }catch(e){showToast(e.message||'Не удалось сохранить расписание');}
     }
     async function loadAdminBotMessages_(){
       const sel=document.getElementById('adminBotMessageHistory');if(!sel)return;
