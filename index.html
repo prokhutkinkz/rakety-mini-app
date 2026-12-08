@@ -3448,6 +3448,15 @@
         </div>
         <div id="personalScheduleList" style="margin-bottom:12px;"><div class="admin-note">Загружаем твой график…</div></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"><button type="button" class="secondary-btn" style="width:100%;margin:0;" onclick="copyPersonalScheduleDay_()">📋 Скопировать график</button><button type="button" class="secondary-btn" style="width:100%;margin:0;" onclick="loadPersonalSchedule()">↻ Обновить</button></div>
+        <div id="copyPersonalScheduleOverlay" class="notification-detail-overlay" style="display:none;" onclick="if(event.target===this)closeCopyPersonalSchedule_()">
+          <div class="notification-detail-modal" role="dialog" aria-modal="true" aria-labelledby="copyPersonalScheduleTitle">
+            <button type="button" class="notification-detail-close" onclick="closeCopyPersonalSchedule_()" aria-label="Закрыть">×</button>
+            <h3 id="copyPersonalScheduleTitle" style="margin:0 30px 14px 0;">Выбери день для копирования</h3>
+            <label for="copyPersonalScheduleDate">Дата графика</label>
+            <input type="date" id="copyPersonalScheduleDate" style="width:100%;margin:5px 0 14px;" onclick="openNativeDatePicker_(this)">
+            <button type="button" class="primary-btn" style="width:100%;" onclick="copySelectedPersonalScheduleDay_()">Скопировать</button>
+          </div>
+        </div>
         <input type="hidden" id="personalScheduleId" value="">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
           <div><label for="personalScheduleDate">Дата</label><input type="date" id="personalScheduleDate" onclick="openNativeDatePicker_(this)"></div>
@@ -4810,9 +4819,19 @@
       }
     }
 
-    async function copyPersonalScheduleDay_() {
+    function copyPersonalScheduleDay_() {
+      const overlay=document.getElementById('copyPersonalScheduleOverlay');
+      const picker=document.getElementById('copyPersonalScheduleDate');
+      if(picker) picker.value=(document.getElementById('personalScheduleDate')||{}).value || getPersonalScheduleNow_().date;
+      if(overlay) overlay.style.display='flex';
+    }
+
+    function closeCopyPersonalSchedule_(){const overlay=document.getElementById('copyPersonalScheduleOverlay');if(overlay)overlay.style.display='none';}
+
+    async function copySelectedPersonalScheduleDay_() {
+      const selectedDate=(document.getElementById('copyPersonalScheduleDate')||{}).value;
+      if(!selectedDate){showToast('Выбери дату графика');return;}
       const byHour = new Map();
-      const selectedDate=(document.getElementById('personalScheduleDate')||{}).value || getPersonalScheduleNow_().date;
       (personalScheduleItems_ || []).forEach(item => {
         if (!item || item.date !== selectedDate || !item.time || !item.title) return;
         const h = Number(String(item.time).slice(0,2));
@@ -4822,17 +4841,23 @@
           byHour.get(h).push(label + ' — ' + item.title);
         }
       });
-      const lines = ['МОЙ ГРАФИК'];
+      const [year,month,day]=selectedDate.split('-').map(Number);
+      const dateObj=new Date(Date.UTC(year,month-1,day));
+      const weekday=dateObj.toLocaleDateString('ru-RU',{weekday:'long',timeZone:'UTC'});
+      const monthName=dateObj.toLocaleDateString('ru-RU',{month:'long',timeZone:'UTC'});
+      const heading=weekday.charAt(0).toLocaleUpperCase('ru-RU')+weekday.slice(1)+' '+day+' '+monthName+':';
+      const lines = [heading];
       for (let h=8; h<=21; h++) {
         const time=String(h).padStart(2,'0')+':00';
         const entries=byHour.get(h);
         lines.push(time+(entries&&entries.length?' — '+entries.join('; '):''));
       }
-      const text=lines.join('\n');
+      const copiedText=lines.join('\n');
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
-        else { const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove(); }
-        showToast('График с 08:00 до 21:00 скопирован');
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(copiedText);
+        else { const ta=document.createElement('textarea');ta.value=copiedText;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove(); }
+        closeCopyPersonalSchedule_();
+        showToast('График за выбранный день скопирован');
       } catch(e) { showToast('Не удалось скопировать график'); }
     }
 
