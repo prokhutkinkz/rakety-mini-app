@@ -4009,6 +4009,9 @@
       </div>
       <div id="adminQuestsOrderList"></div>
 
+      <div class="boss-section-label" style="margin-top:16px;">👁️ Развёрнутость блоков для всех участников</div>
+      <div class="admin-note">Выбери, какие разделы на экране «Задания» будут открыты сразу у всех при первом входе. Участники смогут временно менять вид для себя.</div>
+      <div id="adminQuestSectionsDefaultState"></div>
 
       </div>
     </div>
@@ -5105,8 +5108,19 @@
       );
       if (sameHour.length) {
         const examples = sameHour.map(x => `${x.time} — ${x.title}`).join('\n');
+        // На iPhone сначала закрываем экранную клавиатуру, иначе confirm может оказаться под ней.
+        try {
+          const active = document.activeElement;
+          if (active && typeof active.blur === 'function') active.blur();
+          if (window.tg && typeof window.tg === 'object' && typeof window.tg.MainButton?.hideProgress === 'function') window.tg.MainButton.hideProgress();
+        } catch (e) {}
+        await new Promise(resolve => setTimeout(resolve, 180));
         const accepted = window.confirm(`⚠️ В этот час уже есть задание (${hourKey}:00–${hourKey}:59):\n\n${examples}\n\nТы добавляешь: ${item.time} — ${item.title}\n\nТочно хочешь добавить ещё одно задание в этот час?`);
-        if (!accepted) return;
+        if (!accepted) {
+          // Возвращаем фокус в поле названия, чтобы можно было сразу поправить запись.
+          if (titleEl) setTimeout(() => titleEl.focus(), 100);
+          return;
+        }
       }
       const btn = document.getElementById('personalScheduleSaveBtn');
       if (btn) { btn.disabled = true; btn.textContent = 'Сохраняем…'; }
@@ -10060,14 +10074,24 @@
     }
 
     async function prepareAndShareResult() {
-      const name = document.getElementById('profileSelect').value;
-      const p = state.data.participants.find(x => x.name === name);
-      if (!p) return;
-      lastShareFilePrefix = 'Rakety_Result';
-
-      const overlay = document.getElementById('screenshotOverlay');
-      overlay.classList.add('open');
-      await drawResultImage(p);
+      try {
+        const select = document.getElementById('profileSelect');
+        const name = select ? select.value : getMyParticipantName();
+        const participants = state.data && Array.isArray(state.data.participants) ? state.data.participants : [];
+        const p = participants.find(x => x.name === name) || participants.find(x => x.name === getMyParticipantName());
+        if (!p) {
+          showToast('⚠️ Не удалось найти данные профиля для изображения');
+          return;
+        }
+        lastShareFilePrefix = 'Rakety_Result';
+        const overlay = document.getElementById('screenshotOverlay');
+        if (!overlay) throw new Error('Не найдено окно изображения');
+        overlay.classList.add('open');
+        await drawResultImage(p);
+      } catch (err) {
+        closeScreenshotOverlay();
+        showToast('⚠️ Не удалось подготовить изображение профиля: ' + (err && err.message ? err.message : 'неизвестная ошибка'));
+      }
     }
 
     function closeScreenshotOverlay() {
@@ -10088,30 +10112,83 @@
 
     let lastShareFilePrefix = 'Rakety_Result';
 
-    async function downloadScreenshot() {
+    function downloadScreenshot() {
       const canvas = document.getElementById('screenshotCanvas');
-      if (!canvas || !canvas.width || !canvas.height) { showToast('⚠️ Сначала сформируй изображение рейтинга'); return; }
+      if (!canvas || !canvas.width || !canvas.height) {
+        showToast('⚠️ Сначала сформируй изображение');
+        return;
+      }
       const datePart = (state.data && state.data.todayDate) ? state.data.todayDate : getTodayDdMmYyyy();
       const fileName = `${lastShareFilePrefix}_${datePart}.png`;
-      const hintEl = document.getElementById('screenshotSaveHint');
+      let blob;
       try {
-        const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Не удалось сформировать PNG')), 'image/png'));
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = blobUrl; a.download = fileName; a.rel = 'noopener';
-        a.style.position = 'fixed'; a.style.left = '-9999px';
-        document.body.appendChild(a); a.click(); a.remove();
-        if (hintEl) hintEl.textContent = '✅ Подготовлен файл ' + fileName + '. Если загрузка не началась, открой изображение и сохрани его через меню браузера.';
-        showToast('📥 Скачивание изображения запущено');
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+        // Создаём Blob синхронно: на iPhone вызов navigator.share должен
+        // произойти непосредственно в обработчике нажатия, пока активен жест пользователя.
+        const dataUrl = canvas.toDataURL('image/png');
+        const base64 = dataUrl.split(',')[1] || '';
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        blob = new Blob([bytes], { type: 'image/png' });
       } catch (err) {
-        try {
-          const dataUrl = canvas.toDataURL('image/png');
-          const win = window.open(dataUrl, '_blank');
-          if (!win && tg && typeof tg.openLink === 'function') tg.openLink(dataUrl);
-          showToast('📷 Изображение открыто — сохрани его через меню браузера');
-        } catch (e) { showToast('⚠️ Не удалось сформировать изображение для скачивания'); }
+        showToast('⚠️ Не удалось подготовить PNG: ' + (err && err.message ? err.message : 'ошибка изображения'));
+        return;
       }
+
+      const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isAppleMobile && typeof navigator.share === 'function' && typeof File === 'function') {
+        try {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          const shareData = { files: [file], title: 'Ракеты — изображение', text: 'Сохранить изображение в Фото' };
+          if (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] })) {
+            // Важно: не ставить await до этого вызова — иначе iOS может потерять
+            // пользовательский жест и отклонить открытие системного меню.
+            navigator.share(shareData).then(() => {
+              showToast('✅ Открылось системное меню. Выбери «Сохранить изображение», чтобы добавить фото в галерею.');
+            }).catch(err => {
+              if (err && err.name === 'AbortError') return;
+              openImageSaveFallback_(blob, fileName, true);
+            });
+            return;
+          }
+        } catch (err) {
+          // Ниже используем резервный способ.
+        }
+      }
+
+      openImageSaveFallback_(blob, fileName, isAppleMobile);
+    }
+
+    function openImageSaveFallback_(blob, fileName, isAppleMobile) {
+      const blobUrl = URL.createObjectURL(blob);
+      if (isAppleMobile) {
+        // На старых версиях iOS/встроенных WebView атрибут download не поддерживается.
+        // Открываем готовый PNG отдельно: его можно сохранить долгим нажатием.
+        const opened = window.open(blobUrl, '_blank');
+        if (!opened) {
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        }
+        showToast('📷 Если открылось изображение, нажми на него и выбери «Сохранить в Фото» или «Сохранить изображение».');
+      } else {
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        a.rel = 'noopener';
+        a.style.position = 'fixed';
+        a.style.left = '-9999px';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('📥 Скачивание изображения запущено');
+      }
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 120000);
     }
 
     function roundRectPath(ctx, x, y, width, height, radius) {
@@ -10624,14 +10701,20 @@
     }
 
     async function prepareAndShareTopRating() {
-      if (!state.data || !Array.isArray(state.data.participants) || state.data.participants.length === 0) {
-        showToast('⚠️ Нет данных рейтинга для выгрузки');
-        return;
+      try {
+        if (!state.data || !Array.isArray(state.data.participants) || state.data.participants.length === 0) {
+          showToast('⚠️ Нет данных рейтинга для выгрузки');
+          return;
+        }
+        lastShareFilePrefix = 'Rakety_Top_Rating';
+        const overlay = document.getElementById('screenshotOverlay');
+        if (!overlay) throw new Error('Не найдено окно изображения');
+        overlay.classList.add('open');
+        await drawTopRatingImage(state.data.participants);
+      } catch (err) {
+        closeScreenshotOverlay();
+        showToast('⚠️ Не удалось подготовить изображение рейтинга: ' + (err && err.message ? err.message : 'неизвестная ошибка'));
       }
-      lastShareFilePrefix = 'Rakety_Top_Rating';
-      const overlay = document.getElementById('screenshotOverlay');
-      overlay.classList.add('open');
-      await drawTopRatingImage(state.data.participants);
     }
 
     function drawTopRatingImage(participantsList) {
@@ -13845,7 +13928,7 @@
     }
 
     // ==================== СВОРАЧИВАНИЕ РАЗДЕЛОВ В «ЗАДАНИЯ» (⚔️, НА СЕССИЮ) ====================
-    const QUESTS_SESSION_OPEN_KEY = 'rakety_quests_session_open_v1';
+    const QUESTS_SESSION_OPEN_KEY = 'rakety_quests_session_open_v2';
 
     function loadSessionExpandedQuestSections() {
       try {
@@ -13864,8 +13947,12 @@
       } catch (e) {}
     }
 
+    const DEFAULT_QUESTS_EXPANDED_FALLBACK = ['qsec-custom'];
+    let globalQuestSectionsExpanded_ = [...DEFAULT_QUESTS_EXPANDED_FALLBACK];
+
     function applyQuestSectionsState() {
-      const expanded = new Set(loadSessionExpandedQuestSections());
+      const hasSessionOverride = (() => { try { return sessionStorage.getItem(QUESTS_SESSION_OPEN_KEY) !== null; } catch(e) { return false; } })();
+      const expanded = new Set(hasSessionOverride ? loadSessionExpandedQuestSections() : globalQuestSectionsExpanded_);
       const cards = document.querySelectorAll('#screen-quests .quest-sec-card[data-quest-sec]');
       cards.forEach(card => {
         const secId = card.getAttribute('data-quest-sec') || '';
@@ -13875,17 +13962,61 @@
 
     function toggleQuestSection(secId) {
       if (!secId) return;
+      const card = document.querySelector(`#screen-quests [data-quest-sec="${secId}"]`);
+      const currentlyExpanded = !!(card && card.classList.contains('is-expanded'));
       const expanded = new Set(loadSessionExpandedQuestSections());
-      if (expanded.has(secId)) {
-        expanded.delete(secId);
-      } else {
-        expanded.add(secId);
-      }
+      if (currentlyExpanded) expanded.delete(secId); else expanded.add(secId);
+      // После первого ручного переключения сохраняем полный пользовательский вид на текущую сессию.
+      document.querySelectorAll('#screen-quests .quest-sec-card[data-quest-sec]').forEach(node => {
+        const id = node.getAttribute('data-quest-sec');
+        if (id !== secId && node.classList.contains('is-expanded')) expanded.add(id);
+      });
       saveSessionExpandedQuestSections(Array.from(expanded));
       applyQuestSectionsState();
     }
 
+    async function loadGlobalQuestSectionsState_() {
+      try {
+        const result = await postAppAction_('get_quest_sections_state', {});
+        if (result && Array.isArray(result.expanded)) globalQuestSectionsExpanded_ = result.expanded.map(String);
+        applyQuestSectionsState();
+        renderAdminQuestSectionsDefaultState_();
+      } catch (e) { /* используем безопасное значение по умолчанию */ }
+    }
+
+    function renderAdminQuestSectionsDefaultState_() {
+      const el = document.getElementById('adminQuestSectionsDefaultState');
+      if (!el) return;
+      const blocks = [
+        {id:'qsec-wheel', title:'🎡 Колесо заданий недели'},
+        {id:'qsec-custom', title:'📋 Задания от команды'},
+        {id:'qsec-bosses', title:'⚔️ Боссы'},
+        {id:'qsec-defeated', title:'🏆 Побеждённые боссы'}
+      ];
+      el.innerHTML = blocks.map(b => {
+        const isOpen = globalQuestSectionsExpanded_.includes(b.id);
+        return `<div class="section-order-item"><div class="section-order-label">${b.title}</div><div class="section-order-btns"><button type="button" class="section-vis-btn ${isOpen ? '' : 'is-hidden'}" onclick="setGlobalQuestSectionExpanded_('${b.id}', ${!isOpen})">${isOpen ? '▼ Развёрнут' : '▶ Свёрнут'}</button></div></div>`;
+      }).join('');
+    }
+
+    async function setGlobalQuestSectionExpanded_(id, expanded) {
+      const next = new Set(globalQuestSectionsExpanded_);
+      if (expanded) next.add(id); else next.delete(id);
+      const nextList = Array.from(next);
+      try {
+        const result = await callAdminAction('admin_save_quest_sections_state', {expanded:nextList});
+        if (result && result.ok === false) throw new Error(result.error || 'Не удалось сохранить настройку');
+        globalQuestSectionsExpanded_ = nextList;
+        renderAdminQuestSectionsDefaultState_();
+        // Глобальные настройки не перезаписывают индивидуальное состояние открытой сессии.
+        const hasSessionOverride = (() => { try { return sessionStorage.getItem(QUESTS_SESSION_OPEN_KEY) !== null; } catch(e) { return false; } })();
+        if (!hasSessionOverride) applyQuestSectionsState();
+        showToast('Настройка отображения сохранена для всех участников');
+      } catch (e) { showToast(e.message || 'Не удалось сохранить настройку'); }
+    }
+
     applyQuestSectionsState();
+    loadGlobalQuestSectionsState_();
     applyAdminSectionsState();
     syncAdminVisibility();
     applyQuestsSectionOrder();
@@ -14686,8 +14817,8 @@
       <canvas id="screenshotCanvas"></canvas>
     </div>
     <div class="screenshot-actions">
-      <button class="primary-btn" onclick="downloadScreenshot()">📥 Скачать</button>
-      <button class="secondary-btn" onclick="closeScreenshotOverlay()">Закрыть</button>
+      <button type="button" class="primary-btn" onclick="downloadScreenshot()">📥 Скачать</button>
+      <button type="button" class="secondary-btn" onclick="closeScreenshotOverlay()">Закрыть</button>
     </div>
   </div>
   <!-- МОДАЛЬНОЕ ОКНО УВЕЛИЧЕННОГО ФОТО ПАРТНЁРА -->
