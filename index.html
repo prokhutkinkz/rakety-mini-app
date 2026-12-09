@@ -3792,14 +3792,6 @@
         <div class="partner-perm-hint">
           Отметь, какие разделы админки доступны выбранному партнёру (если ничего не выбрано — права администратора отключены).
         </div>
-        <label for="adminPartnerRolePreset">Уровень доступа</label>
-        <select id="adminPartnerRolePreset" onchange="applyAdminRolePreset_()" style="width:100%;margin:5px 0 10px;">
-          <option value="custom">Индивидуальные права</option>
-          <option value="developer" disabled>Разработчик — максимальный доступ (закреплён)</option>
-          <option value="support">Тех.поддержка</option>
-          <option value="admin2">Администратор 2 lvl</option>
-          <option value="admin1">Администратор 1 lvl</option>
-        </select>
         <div class="partner-perms-grid" id="adminPartnerPermsGrid"></div>
         <button type="button" class="danger-btn" id="adminSavePartnerPermsBtn" onclick="adminSavePartnerPermissions()">
           🚨 Сохранить права партнёра
@@ -5105,6 +5097,16 @@
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time)) {
         showToast('Укажи корректное время, например 09:00 или 14:30');
         return;
+      }
+      const hourKey = item.time.slice(0, 2);
+      const sameHour = (personalScheduleItems_ || []).filter(existing =>
+        String(existing.date) === item.date && String(existing.id) !== String(item.id) &&
+        String(existing.time || '').slice(0, 2) === hourKey
+      );
+      if (sameHour.length) {
+        const examples = sameHour.map(x => `${x.time} — ${x.title}`).join('\n');
+        const accepted = window.confirm(`⚠️ В этот час уже есть задание (${hourKey}:00–${hourKey}:59):\n\n${examples}\n\nТы добавляешь: ${item.time} — ${item.title}\n\nТочно хочешь добавить ещё одно задание в этот час?`);
+        if (!accepted) return;
       }
       const btn = document.getElementById('personalScheduleSaveBtn');
       if (btn) { btn.disabled = true; btn.textContent = 'Сохраняем…'; }
@@ -9351,25 +9353,11 @@
     // ==================== ВЫДАЧА ВЫБОРОЧНЫХ ПРАВ АДМИНА ПАРТНЁРУ ====================
     const PARTNER_PERMS_KEY = 'rakety_partner_admin_perms_v1';
 
-    const ADMIN_ROLE_PRESETS = {
-      developer: { label: 'Разработчик', permissions: ['maintenance','schedule','recordings','edit_partner','badges','add_participant','quests_hub','notifications','bot_messages','menu_order','profile_order','texts','team_goal'] },
-      support: { label: 'Тех.поддержка', permissions: ['maintenance','schedule','recordings','edit_partner','bot_messages','menu_order','profile_order','texts'] },
-      admin2: { label: 'Администратор 2 lvl', permissions: ['edit_partner','badges','add_participant','quests_hub','notifications','bot_messages','schedule','recordings'] },
-      admin1: { label: 'Администратор 1 lvl', permissions: ['quests_hub','notifications','schedule','recordings'] }
-    };
     const ADMIN_PERMISSION_OPTIONS = [
       { id: 'maintenance', label: '🛠️ Технические работы', sectionId: 'admin-sec-0' },
-      { id: 'schedule', label: '📅 Расписание мероприятий', sectionId: 'admin-sec-schedule' },
-      { id: 'recordings', label: '🎥 Записи созвонов и презентаций', sectionId: 'admin-sec-recordings' },
-      { id: 'edit_partner', label: '✏️ Редактирование партнёров, отчёты, стрики, награды', sectionId: 'admin-sec-1' },
-      { id: 'badges', label: '🏷️ Плашки и роли партнёров', sectionId: 'admin-sec-badges' },
+      { id: 'edit_partner', label: '✏️ Редактирование партнёров', sectionId: 'admin-sec-1' },
       { id: 'add_participant', label: '➕ Добавление участников', sectionId: 'admin-sec-2' },
       { id: 'quests_hub', label: '⚔️ Задания, боссы и колесо', sectionId: 'admin-sec-quests-hub' },
-      { id: 'notifications', label: '🔔 Уведомления партнёрам', sectionId: 'admin-sec-notifications' },
-      { id: 'bot_messages', label: '📨 Сообщения и напоминания Telegram-бота', sectionId: 'admin-sec-bot-messages' },
-      { id: 'menu_order', label: '↕️ Порядок пунктов меню', sectionId: 'admin-sec-menu-order' },
-      { id: 'profile_order', label: '↕️ Порядок блоков кабинета', sectionId: 'admin-sec-profile-order' },
-      { id: 'texts', label: '✏️ Редактирование заголовков и текстов', sectionId: 'admin-sec-texts' },
       { id: 'team_goal', label: '🎯 Цель команды и плашка', sectionId: 'admin-sec-5' }
     ];
 
@@ -9391,7 +9379,7 @@
     }
 
     function normalizePartnerPermKey_(name) {
-      return String(name || '').trim().toLowerCase().replace(/ё/g, 'е');
+      return String(name || '').trim().toLowerCase();
     }
 
     function getPartnerGrantedPermissions(partnerName) {
@@ -9491,14 +9479,6 @@
       }
 
       const selected = getPartnerGrantedPermissions(partnerName);
-      const preset = document.getElementById('adminPartnerRolePreset');
-      if (preset) {
-        const matched = Object.keys(ADMIN_ROLE_PRESETS).find(k => {
-          const ids = ADMIN_ROLE_PRESETS[k].permissions.slice().sort().join('|');
-          return ids === selected.slice().sort().join('|');
-        });
-        preset.value = matched || 'custom';
-      }
       grid.innerHTML = ADMIN_PERMISSION_OPTIONS.map(opt => {
         const checked = selected.includes(opt.id);
         return `
@@ -9508,15 +9488,6 @@
           </label>
         `;
       }).join('');
-    }
-
-    function applyAdminRolePreset_() {
-      const preset = document.getElementById('adminPartnerRolePreset');
-      const grid = document.getElementById('adminPartnerPermsGrid');
-      if (!preset || !grid || preset.value === 'custom') return;
-      const ids = (ADMIN_ROLE_PRESETS[preset.value] || {}).permissions || [];
-      grid.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = ids.includes(cb.value); });
-      onPartnerPermCheckboxVisualChange();
     }
 
     function onPartnerPermCheckboxVisualChange() {
@@ -9571,21 +9542,34 @@
           const btn = document.getElementById('adminSavePartnerPermsBtn');
           if (btn) btn.disabled = true;
           try {
-            const rolePreset = document.getElementById('adminPartnerRolePreset');
-            const role = rolePreset ? rolePreset.value : 'custom';
-            await callAdminAction('admin_set_partner_permissions', {
-              name: partnerName,
-              permissions: cleanIds,
-              role: role
-            });
             const key = normalizePartnerPermKey_(partnerName);
             const map = loadPartnerPermissionsMap();
-            if (cleanIds.length) map[key] = cleanIds; else delete map[key];
-            savePartnerPermissionsMap(map);
-            if (state.data) {
-              if (!state.data.partnerPermissions || typeof state.data.partnerPermissions !== 'object') state.data.partnerPermissions = {};
-              if (cleanIds.length) state.data.partnerPermissions[key] = cleanIds; else delete state.data.partnerPermissions[key];
+            if (cleanIds.length > 0) {
+              map[key] = cleanIds;
+            } else {
+              delete map[key];
             }
+            savePartnerPermissionsMap(map);
+
+            if (state.data) {
+              if (!state.data.partnerPermissions || typeof state.data.partnerPermissions !== 'object') {
+                state.data.partnerPermissions = {};
+              }
+              if (cleanIds.length > 0) {
+                state.data.partnerPermissions[key] = cleanIds;
+              } else {
+                delete state.data.partnerPermissions[key];
+              }
+            }
+
+            try {
+              if (state.apiUrl) {
+                await callAdminAction('admin_set_partner_permissions', {
+                  name: partnerName,
+                  permissions: cleanIds
+                });
+              }
+            } catch (e) {}
 
             renderAdminPartnerPermissionsUi(partnerName);
             syncAdminVisibility();
@@ -9697,8 +9681,7 @@
         body: JSON.stringify(Object.assign({
           action,
           adminTgId: actor.id,
-          adminTgUsername: actor.username,
-          initData: (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) ? window.Telegram.WebApp.initData : ''
+          adminTgUsername: actor.username
         }, extraPayload || {}))
       });
       const json = await res.json();
@@ -10107,61 +10090,27 @@
 
     async function downloadScreenshot() {
       const canvas = document.getElementById('screenshotCanvas');
-      if (!canvas) return;
+      if (!canvas || !canvas.width || !canvas.height) { showToast('⚠️ Сначала сформируй изображение рейтинга'); return; }
       const datePart = (state.data && state.data.todayDate) ? state.data.todayDate : getTodayDdMmYyyy();
       const fileName = `${lastShareFilePrefix}_${datePart}.png`;
       const hintEl = document.getElementById('screenshotSaveHint');
-
       try {
-        const dataUrl = canvas.toDataURL('image/png');
-        const res = await fetch(dataUrl);
-        const blob = await res.blob();
-
-        if (navigator.canShare && navigator.share) {
-          const file = new File([blob], fileName, { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                files: [file],
-                title: 'Результат — Ракеты',
-                text: 'Мой результат в команде Ракеты 🚀'
-              });
-              showToast('📤 Картинка готова к отправке / сохранению');
-              return;
-            } catch (shareErr) {
-              if (shareErr && shareErr.name === 'AbortError') return;
-            }
-          }
-        }
-
+        const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Не удалось сформировать PNG')), 'image/png'));
         const blobUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-
-        if (hintEl) {
-          hintEl.textContent = '✅ Файл сформирован (' + fileName + '). Если в Telegram скачивание не открылось автоматически — нажми «В меню».';
-        }
-        showToast('📥 Запущено скачивание: ' + fileName);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        a.href = blobUrl; a.download = fileName; a.rel = 'noopener';
+        a.style.position = 'fixed'; a.style.left = '-9999px';
+        document.body.appendChild(a); a.click(); a.remove();
+        if (hintEl) hintEl.textContent = '✅ Подготовлен файл ' + fileName + '. Если загрузка не началась, открой изображение и сохрани его через меню браузера.';
+        showToast('📥 Скачивание изображения запущено');
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
       } catch (err) {
         try {
           const dataUrl = canvas.toDataURL('image/png');
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          showToast('📥 Картинка сохранена: ' + fileName);
-        } catch (e2) {
-          showToast('⚠️ Не удалось скачать файл в этом окне');
-        }
+          const win = window.open(dataUrl, '_blank');
+          if (!win && tg && typeof tg.openLink === 'function') tg.openLink(dataUrl);
+          showToast('📷 Изображение открыто — сохрани его через меню браузера');
+        } catch (e) { showToast('⚠️ Не удалось сформировать изображение для скачивания'); }
       }
     }
 
@@ -10669,12 +10618,7 @@
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
-        img.onerror = () => {
-          const fallbackImg = new Image();
-          fallbackImg.onload = () => resolve(fallbackImg);
-          fallbackImg.onerror = () => resolve(null);
-          fallbackImg.src = url;
-        };
+        img.onerror = () => resolve(null);
         img.src = url;
       });
     }
@@ -12902,16 +12846,10 @@
     const QUEST_REVIEW_MAX_CHARS = 1000;
 
     function loadQuestReviewChatRaw_() {
-      try {
-        const raw = localStorage.getItem(QUEST_REVIEW_CHAT_KEY);
-        if (raw !== null && String(raw).trim() !== '') {
-          return String(raw).trim();
-        }
-      } catch (e) {}
-      if (state.data && state.data.questReviewChat) {
-        return String(state.data.questReviewChat).trim();
+      if (state.data && Object.prototype.hasOwnProperty.call(state.data, 'questReviewChat')) {
+        return String(state.data.questReviewChat || '').trim();
       }
-      return '';
+      try { return String(localStorage.getItem(QUEST_REVIEW_CHAT_KEY) || '').trim(); } catch (e) { return ''; }
     }
 
     function saveQuestReviewChatRaw_(val) {
@@ -12985,20 +12923,24 @@
       saveQuestReviewChatRaw_(inp.value);
     }
 
-    function adminSaveQuestReviewChatTarget() {
+    async function adminSaveQuestReviewChatTarget() {
       const inp = document.getElementById('adminQuestReviewChatInput');
       const val = String(inp ? inp.value : '').trim();
-      saveQuestReviewChatRaw_(val);
-      if (!val) {
-        showToast('🗑️ Ссылка на чат для отзывов очищена');
-        return;
-      }
-      const resolved = buildQuestReviewChatUrl_(val, '');
-      if (!resolved.url) {
+      if (val && !buildQuestReviewChatUrl_(val, '').url) {
         showToast('⚠️ Укажи корректный @ник в TG, номер WhatsApp или ссылку на чат');
         return;
       }
-      showToast(`✅ Ссылка на чат сохранена (${resolved.label})`);
+      const btn = document.getElementById('adminSaveQuestReviewChatBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Сохраняем…'; }
+      try {
+        await postAppAction_('admin_save_quest_review_chat', { chatTarget: val });
+        saveQuestReviewChatRaw_(val);
+        showToast(val ? `✅ Общая ссылка для отзывов сохранена (${buildQuestReviewChatUrl_(val, '').label})` : '🗑️ Ссылка на чат для отзывов очищена');
+      } catch (e) {
+        showToast('⚠️ Не удалось сохранить ссылку: ' + (e.message || 'ошибка'));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Сохранить'; }
+      }
     }
 
     function updateQuestReviewCharCounter() {
