@@ -5108,19 +5108,35 @@
       );
       if (sameHour.length) {
         const examples = sameHour.map(x => `${x.time} — ${x.title}`).join('\n');
-        // На iPhone сначала закрываем экранную клавиатуру, иначе confirm может оказаться под ней.
+        // Закрываем клавиатуру и используем нативное окно Telegram, которое не перекрывается клавиатурой iOS.
         try {
           const active = document.activeElement;
           if (active && typeof active.blur === 'function') active.blur();
-          if (window.tg && typeof window.tg === 'object' && typeof window.tg.MainButton?.hideProgress === 'function') window.tg.MainButton.hideProgress();
+          if (window.tg && typeof window.tg.MainButton?.hideProgress === 'function') window.tg.MainButton.hideProgress();
+          if (window.tg && typeof window.tg.hideKeyboard === 'function') window.tg.hideKeyboard();
         } catch (e) {}
-        await new Promise(resolve => setTimeout(resolve, 180));
-        const accepted = window.confirm(`⚠️ В этот час уже есть задание (${hourKey}:00–${hourKey}:59):\n\n${examples}\n\nТы добавляешь: ${item.time} — ${item.title}\n\nТочно хочешь добавить ещё одно задание в этот час?`);
-        if (!accepted) {
-          // Возвращаем фокус в поле названия, чтобы можно было сразу поправить запись.
-          if (titleEl) setTimeout(() => titleEl.focus(), 100);
-          return;
+        await new Promise(resolve => setTimeout(resolve, 250));
+        const message = `В этот час уже есть задание (${hourKey}:00–${hourKey}:59):\n\n${examples}\n\nТы добавляешь: ${item.time} — ${item.title}\n\nДобавить ещё одно задание?`;
+        let accepted = false;
+        if (window.tg && typeof window.tg.showPopup === 'function') {
+          accepted = await new Promise(resolve => {
+            let settled = false;
+            const finish = value => { if (!settled) { settled = true; resolve(value); } };
+            try {
+              window.tg.showPopup({
+                title: '⚠️ Совпадение по времени',
+                message,
+                buttons: [
+                  { id: 'add_anyway', type: 'default', text: 'Добавить всё равно' },
+                  { id: 'cancel', type: 'cancel', text: 'Отмена' }
+                ]
+              }, buttonId => finish(buttonId === 'add_anyway'));
+            } catch (e) { finish(window.confirm(message)); }
+          });
+        } else {
+          accepted = window.confirm(message);
         }
+        if (!accepted) return;
       }
       const btn = document.getElementById('personalScheduleSaveBtn');
       if (btn) { btn.disabled = true; btn.textContent = 'Сохраняем…'; }
@@ -10163,19 +10179,30 @@
     function openImageSaveFallback_(blob, fileName, isAppleMobile) {
       const blobUrl = URL.createObjectURL(blob);
       if (isAppleMobile) {
-        // На старых версиях iOS/встроенных WebView атрибут download не поддерживается.
-        // Открываем готовый PNG отдельно: его можно сохранить долгим нажатием.
-        const opened = window.open(blobUrl, '_blank');
-        if (!opened) {
-          const link = document.createElement('a');
-          link.href = blobUrl;
-          link.target = '_blank';
-          link.rel = 'noopener';
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
+        // Telegram iOS WebView часто блокирует blob:-URL в новом окне.
+        // Используем PNG data URL: WebKit отображает его как обычное изображение,
+        // которое можно сохранить долгим нажатием, без ошибки скачивания файла.
+        try {
+          const reader = new FileReader();
+          reader.onload = function() {
+            const dataUrl = String(reader.result || '');
+            const opened = window.open(dataUrl, '_blank');
+            if (!opened) {
+              const link = document.createElement('a');
+              link.href = dataUrl;
+              link.target = '_blank';
+              link.rel = 'noopener';
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+            }
+            showToast('📷 Открой изображение и удерживай палец на нём, затем выбери «Сохранить в Фото».');
+          };
+          reader.onerror = function() { showToast('Не удалось подготовить изображение для сохранения'); };
+          reader.readAsDataURL(blob);
+        } catch (e) {
+          showToast('Не удалось открыть изображение для сохранения');
         }
-        showToast('📷 Если открылось изображение, нажми на него и выбери «Сохранить в Фото» или «Сохранить изображение».');
       } else {
         const a = document.createElement('a');
         a.href = blobUrl;
