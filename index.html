@@ -5671,34 +5671,46 @@
       const startRaw = boss && (boss.createdAt || (bossType === 'week' ? boss.weekKey : ''));
       const startKey = getBossReportDateKey_(startRaw);
       const endKey = getBossReportDateKey_(boss && boss.defeatedAt);
-      const result = { total: 0, byPartner: {}, available: reports.length > 0 };
+      const result = { total: 0, byPartner: {}, available: false };
       if (hp <= 0 || !startKey || !reports.length) return result;
 
       const taskPoints = {};
       (TASKS || []).forEach(t => { taskPoints[t.key] = Number(t.points) || 0; });
-      const ordered = reports.map(r => {
+      const seenReports = new Set();
+      const candidates = reports.map(r => {
         const ts = Number(r && r.timestamp) || parseBossPeriodDateMs_(r && (r.date || r.timestampText));
         const dateKey = getBossReportDateKey_(r && (r.date || r.timestampText || r.timestamp));
-        return { report: r, ts, dateKey };
-      }).filter(x => {
-        const status = String(x.report && x.report.status || '').toLowerCase();
-        const afterBossCreation = Number.isFinite(Number(boss && boss.createdAtMs))
-          ? x.ts >= Number(boss.createdAtMs)
-          : Boolean(x.dateKey && x.dateKey >= startKey);
-        return Number.isFinite(x.ts) && x.dateKey && afterBossCreation &&
-          (!endKey || x.dateKey <= endKey) &&
-          status.includes('засчит') && !status.includes('отмен');
-      }).sort((a, b) => a.ts - b.ts);
-
-      let remaining = hp;
-      ordered.forEach(({ report }) => {
-        if (remaining <= 0) return;
-        const actions = report.actions && typeof report.actions === 'object' ? report.actions : {};
+        const actions = r && r.actions && typeof r.actions === 'object' ? r.actions : {};
+        const identity = [ts, String(r && r.name || '').trim().toLowerCase(), JSON.stringify(actions)].join('|');
+        if (seenReports.has(identity)) return null;
+        seenReports.add(identity);
+        const status = String(r && r.status || '').toLowerCase();
+        if (!Number.isFinite(ts) || !dateKey || !status.includes('засчит') || status.includes('отмен')) return null;
         let rawDamage = 0;
         Object.keys(taskPoints).forEach(k => {
           rawDamage += Math.max(0, Number(actions[k]) || 0) * taskPoints[k];
         });
-        if (rawDamage <= 0) return;
+        if (rawDamage <= 0) return null;
+        return { report: r, ts, dateKey, rawDamage };
+      }).filter(Boolean);
+
+      // Сначала точное время создания босса. У старых боссов createdAtMs мог быть
+      // записан позже отчётов того же календарного дня — тогда используем границу дня.
+      const createdAtMs = Number(boss && boss.createdAtMs);
+      let ordered = candidates.filter(x =>
+        x.dateKey >= startKey && (!endKey || x.dateKey <= endKey) &&
+        (!Number.isFinite(createdAtMs) || createdAtMs <= 0 || x.ts >= createdAtMs)
+      ).sort((a, b) => a.ts - b.ts);
+      if (!ordered.length) {
+        ordered = candidates.filter(x => x.dateKey >= startKey && (!endKey || x.dateKey <= endKey))
+          .sort((a, b) => a.ts - b.ts);
+      }
+      if (!ordered.length) return result;
+      result.available = true;
+
+      let remaining = hp;
+      ordered.forEach(({ report, rawDamage }) => {
+        if (remaining <= 0) return;
         const credited = Math.min(remaining, rawDamage);
         const name = String(report.name || '').trim();
         if (name) {
@@ -5906,10 +5918,19 @@
 
       const existing = ledger[pKey].find(item => item.instanceId === instanceId);
       if (existing) {
-        awardObj.awardedDate = existing.awardedDate || awardObj.awardedDate || getTodayDdMmYyyy();
-        if (existing.actionsDone !== undefined) {
-          awardObj.actionsDone = existing.actionsDone;
-        }
+        // Поддерживаем текст и процент награды в актуальном состоянии.
+        // Ранее ledger сохранял старый subtitle навсегда (например 64% + 46%).
+        existing.key = awardObj.key;
+        existing.title = awardObj.title;
+        existing.subtitle = awardObj.subtitle;
+        existing.icon = awardObj.icon;
+        existing.isDestroyer = Boolean(awardObj.isDestroyer);
+        existing.monthKey = monthKey;
+        existing.awardedDate = existing.awardedDate || awardObj.awardedDate || getTodayDdMmYyyy();
+        if (awardObj.actionsDone !== undefined) existing.actionsDone = awardObj.actionsDone;
+        savePartnerAwardsLedger(ledger);
+        awardObj.awardedDate = existing.awardedDate;
+        awardObj.actionsDone = existing.actionsDone;
         awardObj.instanceId = instanceId;
         return;
       }
@@ -6079,6 +6100,8 @@
       const storedList = Array.isArray(ledger[pKey]) ? ledger[pKey] : [];
       storedList.forEach(st => {
         if (!st || !st.instanceId || awardsMap.has(st.instanceId)) return;
+        const isBossAward = ['month_destroyer','month_helper','week_destroyer','week_helper'].includes(String(st.key || ''));
+        if (isBossAward && String(st.monthKey || '') === curMonthKey) return;
         if (removedList.includes(st.instanceId)) return;
         if (String(st.key || '').startsWith('monthly_cat_') && !isFirstDayOfSeasonMonth_()) return;
         awardsMap.set(st.instanceId, {
@@ -6217,7 +6240,15 @@
       const pillEl = document.getElementById('profileMedalsTotalPill');
       if (!listEl) return;
 
-      const awards = getAllPartnerAwards(partner);
+      const rawAwards = getAllPartnerAwards(partner);
+      const uniqueAwards = new Map();
+      rawAwards.forEach(item => {
+        if (!item) return;
+        const key = item.instanceId || `${String(item.monthKey || getCurrentSeasonMonthKey())}__${String(item.key || item.title || '')}`;
+        const previous = uniqueAwards.get(key);
+        if (!previous || String(item.subtitle || '').length >= String(previous.subtitle || '').length) uniqueAwards.set(key, item);
+      });
+      const awards = Array.from(uniqueAwards.values());
       currentProfileAwardsCache = awards;
       const totalCount = awards.reduce((acc, item) => acc + (Number(item.count) || 1), 0);
       if (pillEl) pillEl.textContent = `×${totalCount}`;
@@ -8885,11 +8916,11 @@
       const progressHtml = hasProgressBar ? `
         <div class="team-progress-wrap">
           <div class="team-progress-meta">
-            <span id="teamGoalProgressTitle">${escapeHtml(`${doneCount} из ${targetCount} · ${rawLabel}`)}</span>
-            <span id="teamGoalPct">${pct}%</span>
+            <span id="teamBannerGoalProgressTitle">${escapeHtml(`${doneCount} из ${targetCount} · ${rawLabel}`)}</span>
+            <span id="teamBannerGoalPct">${pct}%</span>
           </div>
           <div class="team-progress-track">
-            <div class="team-progress-fill" id="teamGoalFill" style="width:${pct}%"></div>
+            <div class="team-progress-fill" id="teamBannerGoalFill" style="width:${pct}%"></div>
           </div>
         </div>
       ` : '';
@@ -11509,14 +11540,32 @@
     }
 
     function loadSeasonArchive() {
+      let localArchive = {};
       try {
         const raw = localStorage.getItem(SEASON_ARCHIVE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        return (parsed && typeof parsed === 'object') ? parsed : {};
-      } catch (e) {
-        return {};
-      }
+        const parsed = raw ? JSON.parse(raw) : {};
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) localArchive = parsed;
+      } catch (e) {}
+      const serverArchive = (typeof state !== 'undefined' && state.data && state.data.seasonArchive &&
+        typeof state.data.seasonArchive === 'object' && !Array.isArray(state.data.seasonArchive))
+        ? state.data.seasonArchive : {};
+      const merged = {};
+      const keys = new Set([...Object.keys(localArchive), ...Object.keys(serverArchive)]);
+      const stamp = snap => {
+        const value = String(snap && snap.savedAt || '').trim();
+        const m = value.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+        if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+        const parsed = Date.parse(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+      };
+      keys.forEach(key => {
+        if (!/^\d{4}-\d{2}$/.test(String(key))) return;
+        const localSnap = localArchive[key], serverSnap = serverArchive[key];
+        const chosen = !localSnap ? serverSnap : (!serverSnap ? localSnap :
+          (stamp(serverSnap) >= stamp(localSnap) ? serverSnap : localSnap));
+        if (chosen && Array.isArray(chosen.entries)) merged[key] = chosen;
+      });
+      return merged;
     }
 
     function saveSeasonArchive(archiveObj) {
@@ -11780,18 +11829,38 @@
         });
     }
 
+    function getMergedSeasonArchive_() {
+      const localArchive = loadSeasonArchive();
+      const serverArchive = state.data && state.data.seasonArchive && typeof state.data.seasonArchive === 'object'
+        ? state.data.seasonArchive : {};
+      const merged = {};
+      const keys = new Set([...Object.keys(localArchive || {}), ...Object.keys(serverArchive || {})]);
+      const snapshotTime = snap => {
+        const value = String(snap && snap.savedAt || '').trim();
+        const m = value.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+        if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+        const parsed = Date.parse(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+      };
+      keys.forEach(key => {
+        if (!/^\d{4}-\d{2}$/.test(String(key))) return;
+        const a = localArchive[key], b = serverArchive[key];
+        const chosen = !a ? b : (!b ? a : (snapshotTime(b) >= snapshotTime(a) ? b : a));
+        if (chosen && Array.isArray(chosen.entries)) merged[key] = chosen;
+      });
+      return merged;
+    }
+
     function getPartnerSeasonHistory(partnerName) {
-      const archive = loadSeasonArchive();
-      const cleanName = String(partnerName || '').trim().toLowerCase();
+      const archive = getMergedSeasonArchive_();
+      const cleanName = String(partnerName || '').trim().toLowerCase().replace(/ё/g, 'е');
       const byMonth = new Map();
-      Object.keys(archive).sort().forEach(k => {
-        const monthKey = String(k || '').trim().match(/^\d{4}-\d{2}$/) ? String(k).trim() : '';
-        if (!monthKey) return;
-        const snap = archive[k];
+      Object.keys(archive).sort().forEach(monthKey => {
+        const snap = archive[monthKey];
         if (!snap || !Array.isArray(snap.entries)) return;
-        const found = snap.entries.find(e => String(e.name || '').trim().toLowerCase() === cleanName);
+        const found = snap.entries.find(e => String(e.name || '').trim().toLowerCase().replace(/ё/g, 'е') === cleanName);
         if (!found) return;
-        const item = {
+        byMonth.set(monthKey, {
           monthKey,
           label: snap.label || formatSeasonMonthLabel(monthKey),
           rank: found.rank,
@@ -11800,15 +11869,7 @@
           actions: found.actions || {},
           categoryCounts: found.categoryCounts || {},
           wheelBonus: Number(found.wheelBonus) || 0
-        };
-        const previous = byMonth.get(monthKey);
-        const dateValue = value => {
-          const m = String(value || '').match(/^(\d{2})\.(\d{2})\.(\d{4})/);
-          if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-          const n = Date.parse(String(value || ''));
-          return Number.isFinite(n) ? n : 0;
-        };
-        if (!previous || dateValue(item.savedAt) >= dateValue(previous.savedAt)) byMonth.set(monthKey, item);
+        });
       });
       return Array.from(byMonth.values()).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
     }
@@ -11819,13 +11880,12 @@
     }
 
     function openMonthStatsModal_(monthKey, partnerName) {
-      const archive = loadSeasonArchive();
+      const archive = getMergedSeasonArchive_();
       const normalizedMonthKey = String(monthKey || '').trim();
-      const snap = archive[normalizedMonthKey] ||
-        (state.data && state.data.seasonArchive && state.data.seasonArchive[normalizedMonthKey]) || null;
-      const cleanName = String(partnerName || '').trim().toLowerCase();
+      const snap = archive[normalizedMonthKey] || null;
+      const cleanName = String(partnerName || '').trim().toLowerCase().replace(/ё/g, 'е');
       const entry = snap && Array.isArray(snap.entries)
-        ? snap.entries.find(e => String(e.name || '').trim().toLowerCase() === cleanName)
+        ? snap.entries.find(e => String(e.name || '').trim().toLowerCase().replace(/ё/g, 'е') === cleanName)
         : null;
       const title = document.getElementById('monthStatsTitle');
       const content = document.getElementById('monthStatsContent');
