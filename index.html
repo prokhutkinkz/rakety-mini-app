@@ -1876,6 +1876,7 @@
     }
 
 
+
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -1937,6 +1938,19 @@
 
     .nav-icon {
       font-size: 18px;
+    }
+
+    .nav-btn.active .nav-icon {
+      background: linear-gradient(145deg, rgba(244, 215, 157, .27), rgba(255,255,255,.12));
+      border-color: rgba(244, 215, 157, .48);
+      box-shadow: 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.20);
+    }
+
+    @media (max-width: 380px) {
+      .bottom-nav { padding-left: 6px; padding-right: 6px; }
+      .bottom-nav-inner { gap: 1px; padding: 5px 4px; }
+      .nav-btn { min-height: 52px; font-size: 9px; gap: 3px; }
+      .nav-icon { width: 27px; height: 27px; font-size: 16px; }
     }
 
     .toast {
@@ -4517,9 +4531,49 @@
       }
     }
 
-    function saveLocalBosses(store) {
+    let bossStoreSyncInFlight_ = false;
+    let bossStoreSyncPending_ = '';
+    let bossStoreLastSynced_ = '';
+
+    function syncBossStoreToServer_() {
+      if (bossStoreSyncInFlight_ || !bossStoreSyncPending_ || !state.data || !isAdminUser()) return;
+      const snapshot = bossStoreSyncPending_;
+      bossStoreSyncPending_ = '';
+      if (snapshot === bossStoreLastSynced_) return;
+      bossStoreSyncInFlight_ = true;
+      const actor = getCurrentTgActor();
+      fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'admin_save_boss_store',
+          adminTgId: actor.id,
+          adminTgUsername: actor.username,
+          bossStore: JSON.parse(snapshot)
+        })
+      }).then(res => res.json()).then(json => {
+        if (json && json.ok) bossStoreLastSynced_ = snapshot;
+        else console.warn('Не удалось синхронизировать состояние боссов:', json && json.error);
+      }).catch(err => {
+        console.warn('Не удалось синхронизировать состояние боссов:', err);
+      }).finally(() => {
+        bossStoreSyncInFlight_ = false;
+        if (bossStoreSyncPending_ && bossStoreSyncPending_ !== bossStoreLastSynced_) syncBossStoreToServer_();
+      });
+    }
+
+    function saveLocalBosses(store, skipServerSync) {
       try {
-        localStorage.setItem(BOSS_STORE_KEY, JSON.stringify(store));
+        const snapshot = JSON.stringify(store || {});
+        localStorage.setItem(BOSS_STORE_KEY, snapshot);
+        if (skipServerSync) {
+          bossStoreLastSynced_ = snapshot;
+          return;
+        }
+        if (state && state.data && isAdminUser()) {
+          bossStoreSyncPending_ = snapshot;
+          syncBossStoreToServer_();
+        }
       } catch (e) {}
     }
 
@@ -4531,10 +4585,10 @@
         activeMonthId: 'month-1',
         activeWeekId: 'week-1',
         monthBosses: [
-          { id: 'month-1', name: bName, hp: hp, createdAt: getTodayDdMmYyyy() }
+          { id: 'month-1', name: bName, hp: hp, createdAt: getTodayDdMmYyyy(), createdAtMs: Date.now() }
         ],
         weekBosses: [
-          { id: 'week-1', name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy() }
+          { id: 'week-1', name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy(), createdAtMs: Date.now() }
         ]
       };
     }
@@ -5586,47 +5640,65 @@
       if (!value) return NaN;
       if (typeof value === 'number' && Number.isFinite(value)) return value;
       const str = String(value).trim();
-      let m = str.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
-      m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+      let m = str.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+      m = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
       const parsed = Date.parse(str);
       return Number.isFinite(parsed) ? parsed : NaN;
     }
 
-    // Распределяем здоровье босса по реальным отчётам в хронологическом порядке.
-    // Последний отчёт получает только остаток HP, даже если его урон больше.
+    function getBossReportDateKey_(value) {
+      if (!value) return '';
+      const str = String(value).trim();
+      let m = str.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+      if (m) return `${m[3]}${m[2]}${m[1]}`;
+      m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[1]}${m[2]}${m[3]}`;
+      const d = new Date(value);
+      if (!Number.isFinite(d.getTime())) return '';
+      return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    // Распределяем HP босса по реальным отчётам в хронологическом порядке.
+    // Последний отчёт получает только остаток здоровья — сумма долей всегда <= 100%.
     function getBossDamageBreakdown_(boss, bossType) {
       const hp = Math.max(0, Number(boss && boss.hp) || 0);
       const reports = state.data && Array.isArray(state.data.bossDamageReports)
         ? state.data.bossDamageReports : [];
       const startRaw = boss && (boss.createdAt || (bossType === 'week' ? boss.weekKey : ''));
-      const startMs = parseBossPeriodDateMs_(startRaw);
-      const endRaw = boss && boss.defeatedAt;
-      const endMs = parseBossPeriodDateMs_(endRaw);
+      const startKey = getBossReportDateKey_(startRaw);
+      const endKey = getBossReportDateKey_(boss && boss.defeatedAt);
       const result = { total: 0, byPartner: {}, available: reports.length > 0 };
-      if (hp <= 0 || !Number.isFinite(startMs) || !reports.length) return result;
+      if (hp <= 0 || !startKey || !reports.length) return result;
 
       const taskPoints = {};
       (TASKS || []).forEach(t => { taskPoints[t.key] = Number(t.points) || 0; });
-      const ordered = reports.filter(r => {
+      const ordered = reports.map(r => {
         const ts = Number(r && r.timestamp) || parseBossPeriodDateMs_(r && (r.date || r.timestampText));
-        return Number.isFinite(ts) && ts >= startMs && (!Number.isFinite(endMs) || ts < endMs + 86400000)
-          && String(r.status || '').toLowerCase().includes('засчит');
-      }).slice().sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+        const dateKey = getBossReportDateKey_(r && (r.date || r.timestampText || r.timestamp));
+        return { report: r, ts, dateKey };
+      }).filter(x => {
+        const status = String(x.report && x.report.status || '').toLowerCase();
+        const afterBossCreation = Number.isFinite(Number(boss && boss.createdAtMs))
+          ? x.ts >= Number(boss.createdAtMs)
+          : Boolean(x.dateKey && x.dateKey >= startKey);
+        return Number.isFinite(x.ts) && x.dateKey && afterBossCreation &&
+          (!endKey || x.dateKey <= endKey) &&
+          status.includes('засчит') && !status.includes('отмен');
+      }).sort((a, b) => a.ts - b.ts);
 
       let remaining = hp;
-      ordered.forEach(r => {
+      ordered.forEach(({ report }) => {
         if (remaining <= 0) return;
-        const actions = r.actions && typeof r.actions === 'object' ? r.actions : {};
+        const actions = report.actions && typeof report.actions === 'object' ? report.actions : {};
         let rawDamage = 0;
         Object.keys(taskPoints).forEach(k => {
-          const count = Number(actions[k]) || 0;
-          rawDamage += Math.max(0, count) * taskPoints[k];
+          rawDamage += Math.max(0, Number(actions[k]) || 0) * taskPoints[k];
         });
         if (rawDamage <= 0) return;
         const credited = Math.min(remaining, rawDamage);
-        const name = String(r.name || '').trim();
+        const name = String(report.name || '').trim();
         if (name) {
           const key = name.toLowerCase().replace(/ё/g, 'е');
           result.byPartner[key] = (result.byPartner[key] || 0) + credited;
@@ -5634,8 +5706,11 @@
         result.total += credited;
         remaining = Math.max(0, remaining - credited);
       });
+
       result.total = Number(result.total.toFixed(1));
-      Object.keys(result.byPartner).forEach(k => { result.byPartner[k] = Number(result.byPartner[k].toFixed(1)); });
+      Object.keys(result.byPartner).forEach(k => {
+        result.byPartner[k] = Number(result.byPartner[k].toFixed(1));
+      });
       return result;
     }
 
@@ -5648,29 +5723,71 @@
     function computePartnerBossAwards(partner) {
       const store = ensureBossStore();
       const awardsMap = new Map();
+
       function registerAward(key, title, subtitle, icon, isDestroyer) {
         const cur = awardsMap.get(key);
-        if (cur) cur.count += 1;
-        else awardsMap.set(key, { key, title, subtitle, icon, isDestroyer: Boolean(isDestroyer), count: 1 });
+        if (cur) {
+          cur.count += 1;
+        } else {
+          awardsMap.set(key, {
+            key,
+            title,
+            subtitle,
+            icon,
+            isDestroyer: Boolean(isDestroyer),
+            count: 1
+          });
+        }
       }
-      [ ...(store.monthBosses || []).map(b => ({ b, type: 'month' })),
-        ...(store.weekBosses || []).map(b => ({ b, type: 'week' })) ].forEach(({b, type}) => {
-        const hp = Number(b && b.hp) || 0;
-        if (hp <= 0 || !isBossDefeated(b, Number((state.data && state.data.teamTotalPoints) || 0))) return;
-        const damage = getPartnerBossDamage_(b, type, partner);
-        const sharePct = Math.min(100, damage / hp * 100);
+
+      (store.monthBosses || []).forEach(b => {
+        const hp = Number(b.hp) || 0;
+        if (hp <= 0 || !isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0)) return;
+        const damage = getPartnerBossDamage_(b, 'month', partner);
+        const sharePct = Math.min(100, (damage / hp) * 100);
         if (sharePct > 50) {
-          registerAward(type === 'week' ? 'week_destroyer' : 'month_destroyer',
-            type === 'week' ? 'Разрушитель босса недели' : 'Разрушитель босса месяца',
+          registerAward(
+            'month_destroyer',
+            'Разрушитель босса месяца',
             `Твой засчитанный урон — ${sharePct.toFixed(1)}% (${damage.toFixed(1)} из ${hp} б.)`,
-            type === 'week' ? '⚡' : '👑', true);
+            '👑',
+            true
+          );
         } else if (sharePct >= 20) {
-          registerAward(type === 'week' ? 'week_helper' : 'month_helper',
-            type === 'week' ? 'За участие в победе над недельным боссом' : 'За участие в победе над боссом месяца',
+          registerAward(
+            'month_helper',
+            'За участие в победе над боссом месяца',
             `Твой засчитанный урон — ${sharePct.toFixed(1)}% (${damage.toFixed(1)} из ${hp} б.)`,
-            type === 'week' ? '🥈' : '🏅', false);
+            '🏅',
+            false
+          );
         }
       });
+
+      (store.weekBosses || []).forEach(b => {
+        const hp = Number(b.hp) || 0;
+        if (hp <= 0 || !isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0)) return;
+        const damage = getPartnerBossDamage_(b, 'week', partner);
+        const sharePct = Math.min(100, (damage / hp) * 100);
+        if (sharePct > 50) {
+          registerAward(
+            'week_destroyer',
+            'Разрушитель босса недели',
+            `Твой засчитанный урон — ${sharePct.toFixed(1)}% (${damage.toFixed(1)} из ${hp} б.)`,
+            '⚡',
+            true
+          );
+        } else if (sharePct >= 20) {
+          registerAward(
+            'week_helper',
+            'За участие в победе над недельным боссом',
+            `Твой засчитанный урон — ${sharePct.toFixed(1)}% (${damage.toFixed(1)} из ${hp} б.)`,
+            '🥈',
+            false
+          );
+        }
+      });
+
       return Array.from(awardsMap.values());
     }
 
@@ -5952,8 +6069,6 @@
       const storedList = Array.isArray(ledger[pKey]) ? ledger[pKey] : [];
       storedList.forEach(st => {
         if (!st || !st.instanceId || awardsMap.has(st.instanceId)) return;
-        // Старые награды боссов были рассчитаны по общему рейтингу, а не по отчётам битвы.
-        if (/^(week|month)_(destroyer|helper)$/.test(String(st.key || '')) && !String(st.subtitle || '').includes('засчитанный урон')) return;
         if (removedList.includes(st.instanceId)) return;
         if (String(st.key || '').startsWith('monthly_cat_') && !isFirstDayOfSeasonMonth_()) return;
         awardsMap.set(st.instanceId, {
@@ -7311,13 +7426,13 @@
       }
       const curPts = Number((state.data && state.data.teamTotalPoints) || 0);
       if (!Array.isArray(state.bossStore.monthBosses)) {
-        state.bossStore.monthBosses = [{ id: 'month-1', name: nm, hp: hp, baseTeamPoints: curPts, createdAt: getTodayDdMmYyyy() }];
+        state.bossStore.monthBosses = [{ id: 'month-1', name: nm, hp: hp, baseTeamPoints: curPts, createdAt: getTodayDdMmYyyy(), createdAtMs: Date.now() }];
       }
       if (!Array.isArray(state.bossStore.weekBosses)) {
         const wKey = getMondayWeekKey();
         state.bossStore.weekBosses = [{
           id: `week-${wKey}`, weekKey: wKey, baseTeamPoints: curPts, weekBaseDamage: curPts,
-          name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy()
+          name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy(), createdAtMs: Date.now()
         }];
       }
       // Миграция старых записей без стартового значения: прежние баллы не считаются уроном.
@@ -7589,14 +7704,18 @@
         return Math.max(0, Number(boss.customDamage));
       }
 
-      // Учитываем только командные баллы, набранные после создания конкретного босса.
+      // Если сервер передал журнал отчётов, здоровье босса считается только по нему.
+      // Это исключает баллы, набранные до появления босса, и не позволяет overkill > HP.
+      if (state.data && Array.isArray(state.data.bossDamageReports) && state.data.bossDamageReports.length) {
+        return getBossDamageBreakdown_(boss, bossType).total;
+      }
+
       if (typeof boss.baseTeamPoints === 'number' && Number.isFinite(boss.baseTeamPoints)) {
         return Math.max(0, Number((totalPts - boss.baseTeamPoints).toFixed(1)));
       }
       if (bossType === 'week' && typeof boss.weekBaseDamage === 'number' && Number.isFinite(boss.weekBaseDamage)) {
         return Math.max(0, Number((totalPts - boss.weekBaseDamage).toFixed(1)));
       }
-      // Старые записи без точки отсчёта заполняются при миграции в ensureBossStore().
       return 0;
     }
 
@@ -7694,10 +7813,11 @@
 
       allEntries.forEach(({ boss, type }) => {
         if (!boss || !boss.id) return;
-        const damage = getBossInflictedDamage_(boss, type, totalTeamPts);
-        if (!isBossDefeated(boss, totalTeamPts)) return;
-
+        const breakdown = getBossDamageBreakdown_(boss, type);
+        const damage = breakdown.total;
         const hpVal = Number(boss.hp) || 1000;
+        const defeatedByReports = breakdown.available && damage >= hpVal;
+        if (breakdown.available ? !defeatedByReports : !isBossDefeated(boss, totalTeamPts)) return;
 
         // Immediately grant deserved boss medals to every partner who earned >=20% or >50% damage
         allParticipants.forEach(part => {
@@ -7729,10 +7849,11 @@
         const cappedDamage = Math.min(hpVal, Math.max(0, damage));
         const totalDamagePct = hpVal > 0 ? ((cappedDamage / hpVal) * 100).toFixed(1) : '100.0';
         const sortedByDamage = [...allParticipants]
-          .sort((a, b) => (Number(b.totalPoints) || 0) - (Number(a.totalPoints) || 0));
+          .map(p => ({ partner: p, damage: Number(breakdown.byPartner[String(p.name || '').trim().toLowerCase().replace(/ё/g, 'е')]) || 0 }))
+          .sort((a, b) => b.damage - a.damage);
         const topHeroObj = sortedByDamage.length > 0 ? sortedByDamage[0] : null;
-        const topHeroName = topHeroObj && (Number(topHeroObj.totalPoints) || 0) > 0
-          ? `${topHeroObj.name} (${topHeroObj.totalPoints} б.)`
+        const topHeroName = topHeroObj && topHeroObj.damage > 0
+          ? `${topHeroObj.partner.name} (${topHeroObj.damage.toFixed(1)} б.)`
           : 'Команда Ракеты';
 
         const medal = myObj ? getBossMedalForPartner(boss, type, myObj) : null;
@@ -8835,6 +8956,11 @@
 
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
+        if (json.bossStore && typeof json.bossStore === 'object' &&
+            Array.isArray(json.bossStore.monthBosses) && Array.isArray(json.bossStore.weekBosses)) {
+          state.bossStore = json.bossStore;
+          saveLocalBosses(state.bossStore, true);
+        }
         initAdminNotificationForm_();
     initAdminBotMessageForm_();
         renderTeamSchedule();
@@ -8915,7 +9041,7 @@
           }
         } else {
           if (!Array.isArray(state.bossStore.monthBosses) || state.bossStore.monthBosses.length === 0) {
-            state.bossStore.monthBosses = [{ id: 'month-1', name: sheetBossName, hp: sheetHp, baseTeamPoints: Number(json.teamTotalPoints || 0), createdAt: json.todayDate || getTodayDdMmYyyy() }];
+            state.bossStore.monthBosses = [{ id: 'month-1', name: sheetBossName, hp: sheetHp, baseTeamPoints: Number(json.teamTotalPoints || 0), createdAt: json.todayDate || getTodayDdMmYyyy(), createdAtMs: Date.now() }];
           } else {
             const activeM = state.bossStore.monthBosses.find(b => b.id === state.bossStore.activeMonthId) || state.bossStore.monthBosses[0];
             if (activeM && json.bossHp !== undefined && typeof activeM.customDamage !== 'number') {
@@ -8924,7 +9050,7 @@
             }
           }
           if (!Array.isArray(state.bossStore.weekBosses) || state.bossStore.weekBosses.length === 0) {
-            state.bossStore.weekBosses = [{ id: 'week-1', name: 'Недельный босс', hp: 1000, createdAt: json.todayDate || getTodayDdMmYyyy() }];
+            state.bossStore.weekBosses = [{ id: 'week-1', name: 'Недельный босс', hp: 1000, createdAt: json.todayDate || getTodayDdMmYyyy(), createdAtMs: Date.now() }];
           }
         }
         saveLocalBosses(state.bossStore);
@@ -9870,7 +9996,8 @@
                 name: bossName,
                 hp: hpVal,
                 baseTeamPoints: totalTeamPts,
-                createdAt: getTodayDdMmYyyy()
+                createdAt: getTodayDdMmYyyy(),
+                createdAtMs: Date.now()
               };
               list.push(targetBoss);
             } else {
@@ -9941,7 +10068,8 @@
               name: bossName,
               hp: hpVal,
               baseTeamPoints: totalTeamPts,
-              createdAt: getTodayDdMmYyyy()
+              createdAt: getTodayDdMmYyyy(),
+              createdAtMs: Date.now()
             };
             if (hasRemOverride) {
               applyRemainingHpOverrideToBoss_(newBoss, bossType, remVal, totalTeamPts);
@@ -11458,7 +11586,8 @@
           baseTeamPoints: teamPts,
           name: 'Недельный босс',
           hp: hpVal || 1000,
-          createdAt: json.todayDate || getTodayDdMmYyyy()
+          createdAt: json.todayDate || getTodayDdMmYyyy(),
+          createdAtMs: Date.now()
         };
         store.weekBosses = [nextWeekBoss];
         store.activeWeekId = nextWeekBoss.id;
@@ -11505,7 +11634,8 @@
           name: String((json && json.bossName) || 'Босс месяца').trim() || 'Босс месяца',
           hp: mHp || 1000,
           baseTeamPoints: Number(json.teamTotalPoints || 0),
-          createdAt: json.todayDate || getTodayDdMmYyyy()
+          createdAt: json.todayDate || getTodayDdMmYyyy(),
+          createdAtMs: Date.now()
         };
         store.monthBosses = [nextMonthBoss];
         store.activeMonthId = nextMonthBoss.id;
@@ -11562,17 +11692,6 @@
     }
 
     function openMonthStatsModal_(monthKey, partnerName) {
-      // Локальный форматтер: прежний formatRowLabelWithEmoji_ был объявлен
-      // внутри renderProfile и поэтому недоступен из этого окна.
-      const formatMonthActionLabel_ = (key) => {
-        const t = String(key || '').replace(/^[🎡📚🎬👋📨🤝🔥🚀✨]+\s*/u, '').trim();
-        const n = t.toLowerCase().replace(/ё/g, 'е');
-        const emoji = n.includes('обуч') ? '📚' : n.includes('контент') ? '🎬' : n.includes('касан') ? '👋'
-          : n.includes('предлож') ? '📨' : (n.includes('встреч') || n.includes('зум')) ? '🤝'
-          : (n.includes('треш') || n.includes('трёш')) ? '🔥' : n.includes('регистр') ? '🚀'
-          : n.includes('колесо') || n.includes('задан') ? '🎯' : '✨';
-        return `${emoji} ${t}`;
-      };
       const archive = loadSeasonArchive();
       const snap = archive[String(monthKey || '')];
       const cleanName = String(partnerName || '').trim().toLowerCase();
@@ -11598,7 +11717,7 @@
           <div style="font-size:12px;color:var(--text-muted);">Все зафиксированные действия за месяц</div>
           <div class="month-stats-list">
             ${rows.length ? rows.map(item => `
-              <div class="month-stats-row"><span>${escapeHtml(formatMonthActionLabel_(item.key))}</span><strong>${escapeHtml(String(item.value))}</strong></div>
+              <div class="month-stats-row"><span>${escapeHtml(formatRowLabelWithEmoji_(item.key))}</span><strong>${escapeHtml(String(item.value))}</strong></div>
             `).join('') : '<div style="color:var(--text-muted);font-size:13px;">Действий за этот месяц нет.</div>'}
           </div>
           <div class="month-stats-total"><span>Всего действий</span><span>${escapeHtml(String(Number(total.toFixed(1))))}</span></div>
