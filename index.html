@@ -1955,19 +1955,6 @@
       font-size: 18px;
     }
 
-    .nav-btn.active .nav-icon {
-      background: linear-gradient(145deg, rgba(244, 215, 157, .27), rgba(255,255,255,.12));
-      border-color: rgba(244, 215, 157, .48);
-      box-shadow: 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.20);
-    }
-
-    @media (max-width: 380px) {
-      .bottom-nav { padding-left: 6px; padding-right: 6px; }
-      .bottom-nav-inner { gap: 1px; padding: 5px 4px; }
-      .nav-btn { min-height: 52px; font-size: 9px; gap: 3px; }
-      .nav-icon { width: 27px; height: 27px; font-size: 16px; }
-    }
-
     .toast {
       position: fixed;
       top: calc(14px + var(--top-safe-offset));
@@ -8979,22 +8966,101 @@
 
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
-        if (json.seasonArchive && typeof json.seasonArchive === 'object') {
-          const localArchive = loadSeasonArchive();
-          const mergedArchive = Object.assign({}, json.seasonArchive, localArchive);
-          Object.keys(json.seasonArchive).forEach(monthKey => {
-            const serverSnap = json.seasonArchive[monthKey];
-            const localSnap = localArchive[monthKey];
-            if (!localSnap || (serverSnap && String(serverSnap.savedAt || '') >= String(localSnap.savedAt || ''))) {
-              mergedArchive[monthKey] = serverSnap;
-            }
-          });
-          saveSeasonArchive(mergedArchive);
-        }
-        if (json.bossStore && typeof json.bossStore === 'object' &&
-            Array.isArray(json.bossStore.monthBosses) && Array.isArray(json.bossStore.weekBosses)) {
-          state.bossStore = json.bossStore;
+
+        // Сводим локальную и серверную историю месяцев. Дату сравниваем как дату,
+        // а не строкой (строковое сравнение dd.MM.yyyy давало неверный приоритет).
+        const localArchiveBeforeMerge = loadSeasonArchive();
+        const serverArchive = (json.seasonArchive && typeof json.seasonArchive === 'object') ? json.seasonArchive : {};
+        const mergedArchive = {};
+        const archiveKeys = new Set([...Object.keys(serverArchive), ...Object.keys(localArchiveBeforeMerge)]);
+        const seasonSnapshotTime_ = (snap) => {
+          const value = String(snap && snap.savedAt || '').trim();
+          let m = value.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+          if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+          const parsed = Date.parse(value);
+          return Number.isFinite(parsed) ? parsed : 0;
+        };
+        archiveKeys.forEach(monthKey => {
+          if (!/^\d{4}-\d{2}$/.test(String(monthKey))) return;
+          const localSnap = localArchiveBeforeMerge[monthKey];
+          const serverSnap = serverArchive[monthKey];
+          const chosen = !localSnap ? serverSnap : (!serverSnap ? localSnap :
+            (seasonSnapshotTime_(serverSnap) >= seasonSnapshotTime_(localSnap) ? serverSnap : localSnap));
+          if (chosen && Array.isArray(chosen.entries)) mergedArchive[monthKey] = chosen;
+        });
+        saveSeasonArchive(mergedArchive);
+        json.seasonArchive = mergedArchive;
+
+        const localBossStoreBeforeMerge = loadLocalBosses();
+        const serverBossStoreValid = json.bossStore && typeof json.bossStore === 'object' &&
+          Array.isArray(json.bossStore.monthBosses) && Array.isArray(json.bossStore.weekBosses);
+        const localBossStoreValid = localBossStoreBeforeMerge &&
+          Array.isArray(localBossStoreBeforeMerge.monthBosses) && Array.isArray(localBossStoreBeforeMerge.weekBosses);
+        if (serverBossStoreValid) {
+          let sharedBossStore = json.bossStore;
+          // На админском устройстве объединяем локальную историю с серверной:
+          // старые версии сохраняли customDamage и даты создания только локально.
+          if (isAdminUser() && localBossStoreValid) {
+            const mergeBossList_ = (serverList, localList) => {
+              const byId = new Map();
+              (serverList || []).forEach(b => { if (b && b.id) byId.set(String(b.id), Object.assign({}, b)); });
+              (localList || []).forEach(b => {
+                if (!b || !b.id) return;
+                const key = String(b.id);
+                const serverItem = byId.get(key) || {};
+                byId.set(key, Object.assign({}, serverItem, b));
+              });
+              return Array.from(byId.values()).sort((a, b) => {
+                const ta = Number(a.createdAtMs) || parseBossPeriodDateMs_(a.createdAt) || 0;
+                const tb = Number(b.createdAtMs) || parseBossPeriodDateMs_(b.createdAt) || 0;
+                return ta - tb;
+              }).slice(-30);
+            };
+            sharedBossStore = {
+              viewType: localBossStoreBeforeMerge.viewType || json.bossStore.viewType || 'month',
+              activeMonthId: localBossStoreBeforeMerge.activeMonthId || json.bossStore.activeMonthId || '',
+              activeWeekId: localBossStoreBeforeMerge.activeWeekId || json.bossStore.activeWeekId || '',
+              monthBosses: mergeBossList_(json.bossStore.monthBosses, localBossStoreBeforeMerge.monthBosses),
+              weekBosses: mergeBossList_(json.bossStore.weekBosses, localBossStoreBeforeMerge.weekBosses)
+            };
+          }
+          state.bossStore = sharedBossStore;
           saveLocalBosses(state.bossStore, true);
+          if (isAdminUser() && JSON.stringify(sharedBossStore) !== JSON.stringify(json.bossStore)) {
+            try {
+              const syncedBossStore = await callAdminAction('admin_save_boss_store', { bossStore: sharedBossStore });
+              if (syncedBossStore && syncedBossStore.bossStore) {
+                state.bossStore = syncedBossStore.bossStore;
+                saveLocalBosses(state.bossStore, true);
+                json.bossStore = syncedBossStore.bossStore;
+              }
+            } catch (bossMergeError) {
+              console.warn('Не удалось синхронизировать объединённую историю боссов:', bossMergeError);
+            }
+          }
+        } else if (isAdminUser() && localBossStoreValid) {
+          // Миграция старого локального состояния, если серверное хранилище ещё пустое.
+          state.bossStore = localBossStoreBeforeMerge;
+          try {
+            const migratedBossStore = await callAdminAction('admin_save_boss_store', { bossStore: localBossStoreBeforeMerge });
+            if (migratedBossStore && migratedBossStore.bossStore) {
+              state.bossStore = migratedBossStore.bossStore;
+              saveLocalBosses(state.bossStore, true);
+              json.bossStore = migratedBossStore.bossStore;
+            }
+          } catch (bossMigrationError) {
+            console.warn('Не удалось перенести состояние боссов на сервер:', bossMigrationError);
+          }
+        }
+
+        // Архив, который раньше существовал только в localStorage администратора,
+        // теперь переносится в общую таблицу даже без смены месяца.
+        if (isAdminUser() && Object.keys(mergedArchive).length) {
+          try {
+            await callAdminAction('admin_save_season_archive', { seasonArchive: mergedArchive });
+          } catch (archiveMigrationError) {
+            console.warn('Не удалось перенести историю месяцев на сервер:', archiveMigrationError);
+          }
         }
         initAdminNotificationForm_();
     initAdminBotMessageForm_();
@@ -11717,26 +11783,34 @@
     function getPartnerSeasonHistory(partnerName) {
       const archive = loadSeasonArchive();
       const cleanName = String(partnerName || '').trim().toLowerCase();
-      const keys = Object.keys(archive).sort();
-      const result = [];
-      keys.forEach(k => {
+      const byMonth = new Map();
+      Object.keys(archive).sort().forEach(k => {
+        const monthKey = String(k || '').trim().match(/^\d{4}-\d{2}$/) ? String(k).trim() : '';
+        if (!monthKey) return;
         const snap = archive[k];
         if (!snap || !Array.isArray(snap.entries)) return;
         const found = snap.entries.find(e => String(e.name || '').trim().toLowerCase() === cleanName);
-        if (found) {
-          result.push({
-            monthKey: snap.monthKey,
-            label: snap.label || formatSeasonMonthLabel(snap.monthKey),
-            rank: found.rank,
-            points: found.points,
-            savedAt: snap.savedAt,
-            actions: found.actions || {},
-            categoryCounts: found.categoryCounts || {},
-            wheelBonus: Number(found.wheelBonus) || 0
-          });
-        }
+        if (!found) return;
+        const item = {
+          monthKey,
+          label: snap.label || formatSeasonMonthLabel(monthKey),
+          rank: found.rank,
+          points: found.points,
+          savedAt: snap.savedAt,
+          actions: found.actions || {},
+          categoryCounts: found.categoryCounts || {},
+          wheelBonus: Number(found.wheelBonus) || 0
+        };
+        const previous = byMonth.get(monthKey);
+        const dateValue = value => {
+          const m = String(value || '').match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+          if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+          const n = Date.parse(String(value || ''));
+          return Number.isFinite(n) ? n : 0;
+        };
+        if (!previous || dateValue(item.savedAt) >= dateValue(previous.savedAt)) byMonth.set(monthKey, item);
       });
-      return result;
+      return Array.from(byMonth.values()).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
     }
 
     function closeMonthStatsModal_() {
@@ -11746,7 +11820,9 @@
 
     function openMonthStatsModal_(monthKey, partnerName) {
       const archive = loadSeasonArchive();
-      const snap = archive[String(monthKey || '')];
+      const normalizedMonthKey = String(monthKey || '').trim();
+      const snap = archive[normalizedMonthKey] ||
+        (state.data && state.data.seasonArchive && state.data.seasonArchive[normalizedMonthKey]) || null;
       const cleanName = String(partnerName || '').trim().toLowerCase();
       const entry = snap && Array.isArray(snap.entries)
         ? snap.entries.find(e => String(e.name || '').trim().toLowerCase() === cleanName)
