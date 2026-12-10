@@ -1876,14 +1876,13 @@
     }
 
 
-    /* Premium travel-inspired bottom navigation */
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       width: 100%;
-      padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       z-index: 50;
       pointer-events: none;
     }
@@ -1891,95 +1890,53 @@
     .bottom-nav-inner {
       pointer-events: auto;
       width: 100%;
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
-      background: linear-gradient(145deg, rgba(10, 31, 53, .97), rgba(13, 55, 72, .97));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(226, 190, 112, .38);
-      border-radius: 23px;
-      box-shadow: 0 12px 34px rgba(5, 23, 39, .30), inset 0 1px 0 rgba(255,255,255,.13);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(22, 163, 74, 0.18);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(20, 83, 45, 0.16);
       display: flex;
       flex-direction: row;
-      align-items: stretch;
+      align-items: center;
       justify-content: space-between;
-      padding: 6px;
-      gap: 3px;
+      padding: 5px 6px;
+      gap: 2px;
     }
 
     .nav-btn {
-      position: relative;
       flex: 1 1 0%;
       min-width: 0;
-      min-height: 55px;
-      border: 1px solid transparent;
+      border: none;
       background: transparent;
-      color: rgba(226, 237, 244, .76);
+      color: var(--text-muted);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 5px 2px;
-      border-radius: 17px;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 15px;
       font-size: 10px;
-      line-height: 1.1;
-      letter-spacing: .01em;
-      font-weight: 650;
+      line-height: 1.15;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
-      -webkit-tap-highlight-color: transparent;
+      transition: background 0.16s ease, color 0.16s ease;
     }
-
-    .nav-btn:active { transform: scale(.94); }
 
     .nav-btn.active {
-      color: #fff8e8;
-      background: linear-gradient(155deg, #1d7180, #12485d 72%);
-      border-color: rgba(238, 204, 133, .72);
-      box-shadow: 0 4px 13px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.22);
-      font-weight: 800;
-    }
-
-    .nav-btn.active::after {
-      content: '';
-      position: absolute;
-      bottom: 3px;
-      left: 34%;
-      right: 34%;
-      height: 2px;
-      border-radius: 4px;
-      background: linear-gradient(90deg, #d6ad61, #fff0c7);
-      box-shadow: 0 0 7px rgba(237, 201, 127, .55);
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 700;
     }
 
     .nav-icon {
-      width: 29px;
-      height: 29px;
-      display: grid;
-      place-items: center;
-      border-radius: 10px;
-      font-size: 17px;
-      line-height: 1;
-      background: linear-gradient(145deg, rgba(255,255,255,.15), rgba(255,255,255,.055));
-      border: 1px solid rgba(255,255,255,.11);
-      filter: saturate(.92);
-    }
-
-    .nav-btn.active .nav-icon {
-      background: linear-gradient(145deg, rgba(244, 215, 157, .27), rgba(255,255,255,.12));
-      border-color: rgba(244, 215, 157, .48);
-      box-shadow: 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.20);
-    }
-
-    @media (max-width: 380px) {
-      .bottom-nav { padding-left: 6px; padding-right: 6px; }
-      .bottom-nav-inner { gap: 1px; padding: 5px 4px; }
-      .nav-btn { min-height: 52px; font-size: 9px; gap: 3px; }
-      .nav-icon { width: 27px; height: 27px; font-size: 16px; }
+      font-size: 18px;
     }
 
     .toast {
@@ -4275,23 +4232,23 @@
   <nav class="bottom-nav" aria-label="Навигация">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-btn active" id="nav-report" onclick="switchTab('report')">
-        <span class="nav-icon">✈️</span>
+        <span class="nav-icon">📝</span>
         <span>Отчёт</span>
       </button>
       <button type="button" class="nav-btn" id="nav-rating" onclick="switchTab('rating')">
-        <span class="nav-icon">🧭</span>
+        <span class="nav-icon">🏆</span>
         <span>Рейтинг</span>
       </button>
       <button type="button" class="nav-btn" id="nav-quests" onclick="switchTab('quests')">
-        <span class="nav-icon">🗺️</span>
+        <span class="nav-icon">⚔️</span>
         <span>Задания</span>
       </button>
       <button type="button" class="nav-btn" id="nav-team" onclick="switchTab('team')">
-        <span class="nav-icon">🧳</span>
+        <span class="nav-icon">👥</span>
         <span>Команда</span>
       </button>
       <button type="button" class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
-        <span class="nav-icon">🌍</span>
+        <span class="nav-icon">👤</span>
         <span>Кабинет</span>
       </button>
       <button type="button" class="nav-btn" id="nav-admin" style="display:none;" onclick="switchTab('admin')">
@@ -5625,73 +5582,95 @@
       return 0;
     }
 
+    function parseBossPeriodDateMs_(value) {
+      if (!value) return NaN;
+      if (typeof value === 'number' && Number.isFinite(value)) return value;
+      const str = String(value).trim();
+      let m = str.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+      m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+      const parsed = Date.parse(str);
+      return Number.isFinite(parsed) ? parsed : NaN;
+    }
+
+    // Распределяем здоровье босса по реальным отчётам в хронологическом порядке.
+    // Последний отчёт получает только остаток HP, даже если его урон больше.
+    function getBossDamageBreakdown_(boss, bossType) {
+      const hp = Math.max(0, Number(boss && boss.hp) || 0);
+      const reports = state.data && Array.isArray(state.data.bossDamageReports)
+        ? state.data.bossDamageReports : [];
+      const startRaw = boss && (boss.createdAt || (bossType === 'week' ? boss.weekKey : ''));
+      const startMs = parseBossPeriodDateMs_(startRaw);
+      const endRaw = boss && boss.defeatedAt;
+      const endMs = parseBossPeriodDateMs_(endRaw);
+      const result = { total: 0, byPartner: {}, available: reports.length > 0 };
+      if (hp <= 0 || !Number.isFinite(startMs) || !reports.length) return result;
+
+      const taskPoints = {};
+      (TASKS || []).forEach(t => { taskPoints[t.key] = Number(t.points) || 0; });
+      const ordered = reports.filter(r => {
+        const ts = Number(r && r.timestamp) || parseBossPeriodDateMs_(r && (r.date || r.timestampText));
+        return Number.isFinite(ts) && ts >= startMs && (!Number.isFinite(endMs) || ts < endMs + 86400000)
+          && String(r.status || '').toLowerCase().includes('засчит');
+      }).slice().sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+
+      let remaining = hp;
+      ordered.forEach(r => {
+        if (remaining <= 0) return;
+        const actions = r.actions && typeof r.actions === 'object' ? r.actions : {};
+        let rawDamage = 0;
+        Object.keys(taskPoints).forEach(k => {
+          const count = Number(actions[k]) || 0;
+          rawDamage += Math.max(0, count) * taskPoints[k];
+        });
+        if (rawDamage <= 0) return;
+        const credited = Math.min(remaining, rawDamage);
+        const name = String(r.name || '').trim();
+        if (name) {
+          const key = name.toLowerCase().replace(/ё/g, 'е');
+          result.byPartner[key] = (result.byPartner[key] || 0) + credited;
+        }
+        result.total += credited;
+        remaining = Math.max(0, remaining - credited);
+      });
+      result.total = Number(result.total.toFixed(1));
+      Object.keys(result.byPartner).forEach(k => { result.byPartner[k] = Number(result.byPartner[k].toFixed(1)); });
+      return result;
+    }
+
+    function getPartnerBossDamage_(boss, bossType, partner) {
+      const breakdown = getBossDamageBreakdown_(boss, bossType);
+      const key = String(partner && partner.name || '').trim().toLowerCase().replace(/ё/g, 'е');
+      return Number(breakdown.byPartner[key]) || 0;
+    }
+
     function computePartnerBossAwards(partner) {
       const store = ensureBossStore();
-      const partnerPts = Number(partner && partner.totalPoints) || 0;
       const awardsMap = new Map();
-
       function registerAward(key, title, subtitle, icon, isDestroyer) {
         const cur = awardsMap.get(key);
-        if (cur) {
-          cur.count += 1;
-        } else {
-          awardsMap.set(key, {
-            key,
-            title,
-            subtitle,
-            icon,
-            isDestroyer: Boolean(isDestroyer),
-            count: 1
-          });
-        }
+        if (cur) cur.count += 1;
+        else awardsMap.set(key, { key, title, subtitle, icon, isDestroyer: Boolean(isDestroyer), count: 1 });
       }
-
-      (store.monthBosses || []).forEach(b => {
-        const hp = Number(b.hp) || 0;
-        if (hp <= 0 || !isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0)) return;
-        const sharePct = (partnerPts / hp) * 100;
+      [ ...(store.monthBosses || []).map(b => ({ b, type: 'month' })),
+        ...(store.weekBosses || []).map(b => ({ b, type: 'week' })) ].forEach(({b, type}) => {
+        const hp = Number(b && b.hp) || 0;
+        if (hp <= 0 || !isBossDefeated(b, Number((state.data && state.data.teamTotalPoints) || 0))) return;
+        const damage = getPartnerBossDamage_(b, type, partner);
+        const sharePct = Math.min(100, damage / hp * 100);
         if (sharePct > 50) {
-          registerAward(
-            'month_destroyer',
-            'Разрушитель босса месяца',
-            `Более 50% урона боссу «${b.name || 'Босс месяца'}» (${sharePct.toFixed(1)}%)`,
-            '👑',
-            true
-          );
+          registerAward(type === 'week' ? 'week_destroyer' : 'month_destroyer',
+            type === 'week' ? 'Разрушитель босса недели' : 'Разрушитель босса месяца',
+            `Твой засчитанный урон — ${sharePct.toFixed(1)}% (${damage.toFixed(1)} из ${hp} б.)`,
+            type === 'week' ? '⚡' : '👑', true);
         } else if (sharePct >= 20) {
-          registerAward(
-            'month_helper',
-            'За участие в победе над боссом месяца',
-            `От 20% до 50% урона боссу «${b.name || 'Босс месяца'}» (${sharePct.toFixed(1)}%)`,
-            '🏅',
-            false
-          );
+          registerAward(type === 'week' ? 'week_helper' : 'month_helper',
+            type === 'week' ? 'За участие в победе над недельным боссом' : 'За участие в победе над боссом месяца',
+            `Твой засчитанный урон — ${sharePct.toFixed(1)}% (${damage.toFixed(1)} из ${hp} б.)`,
+            type === 'week' ? '🥈' : '🏅', false);
         }
       });
-
-      (store.weekBosses || []).forEach(b => {
-        const hp = Number(b.hp) || 0;
-        if (hp <= 0 || !isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0)) return;
-        const sharePct = (partnerPts / hp) * 100;
-        if (sharePct > 50) {
-          registerAward(
-            'week_destroyer',
-            'Разрушитель босса недели',
-            `Более 50% урона боссу «${b.name || 'Недельный босс'}» (${sharePct.toFixed(1)}%)`,
-            '⚡',
-            true
-          );
-        } else if (sharePct >= 20) {
-          registerAward(
-            'week_helper',
-            'За участие в победе над недельным боссом',
-            `От 20% до 50% урона боссу «${b.name || 'Недельный босс'}» (${sharePct.toFixed(1)}%)`,
-            '🥈',
-            false
-          );
-        }
-      });
-
       return Array.from(awardsMap.values());
     }
 
@@ -5973,6 +5952,8 @@
       const storedList = Array.isArray(ledger[pKey]) ? ledger[pKey] : [];
       storedList.forEach(st => {
         if (!st || !st.instanceId || awardsMap.has(st.instanceId)) return;
+        // Старые награды боссов были рассчитаны по общему рейтингу, а не по отчётам битвы.
+        if (/^(week|month)_(destroyer|helper)$/.test(String(st.key || '')) && !String(st.subtitle || '').includes('засчитанный урон')) return;
         if (removedList.includes(st.instanceId)) return;
         if (String(st.key || '').startsWith('monthly_cat_') && !isFirstDayOfSeasonMonth_()) return;
         awardsMap.set(st.instanceId, {
@@ -7674,42 +7655,21 @@
 
     function getBossMedalForPartner(boss, bossType, partner) {
       const hp = Number(boss && boss.hp) || 0;
-      const pts = Number(partner && partner.totalPoints) || 0;
       if (hp <= 0) return null;
-      const pct = (pts / hp) * 100;
-      if (bossType === 'week') {
-        if (pct > 50) {
-          return {
-            icon: '⚡',
-            title: 'Разрушитель босса недели',
-            detail: `Твой урон составил ${pct.toFixed(1)}% (более 50% от ${hp} б.)`
-          };
-        }
-        if (pct >= 20) {
-          return {
-            icon: '🥈',
-            title: 'За участие в победе над недельным боссом',
-            detail: `Твой урон составил ${pct.toFixed(1)}% (от 20% до 50% от ${hp} б.)`
-          };
-        }
-        return null;
-      } else {
-        if (pct > 50) {
-          return {
-            icon: '👑',
-            title: 'Разрушитель босса месяца',
-            detail: `Твой урон составил ${pct.toFixed(1)}% (более 50% от ${hp} б.)`
-          };
-        }
-        if (pct >= 20) {
-          return {
-            icon: '🏅',
-            title: 'За участие в победе над боссом месяца',
-            detail: `Твой урон составил ${pct.toFixed(1)}% (от 20% до 50% от ${hp} б.)`
-          };
-        }
-        return null;
-      }
+      const pts = getPartnerBossDamage_(boss, bossType, partner);
+      const pct = Math.min(100, (pts / hp) * 100);
+      const isWeek = bossType === 'week';
+      if (pct > 50) return {
+        icon: isWeek ? '⚡' : '👑',
+        title: isWeek ? 'Разрушитель босса недели' : 'Разрушитель босса месяца',
+        detail: `Твой засчитанный урон составил ${pct.toFixed(1)}% (${pts.toFixed(1)} из ${hp} б.)`
+      };
+      if (pct >= 20) return {
+        icon: isWeek ? '🥈' : '🏅',
+        title: isWeek ? 'За участие в победе над недельным боссом' : 'За участие в победе над боссом месяца',
+        detail: `Твой засчитанный урон составил ${pct.toFixed(1)}% (${pts.toFixed(1)} из ${hp} б.)`
+      };
+      return null;
     }
 
     let victoryQueue = [];
@@ -11602,6 +11562,17 @@
     }
 
     function openMonthStatsModal_(monthKey, partnerName) {
+      // Локальный форматтер: прежний formatRowLabelWithEmoji_ был объявлен
+      // внутри renderProfile и поэтому недоступен из этого окна.
+      const formatMonthActionLabel_ = (key) => {
+        const t = String(key || '').replace(/^[🎡📚🎬👋📨🤝🔥🚀✨]+\s*/u, '').trim();
+        const n = t.toLowerCase().replace(/ё/g, 'е');
+        const emoji = n.includes('обуч') ? '📚' : n.includes('контент') ? '🎬' : n.includes('касан') ? '👋'
+          : n.includes('предлож') ? '📨' : (n.includes('встреч') || n.includes('зум')) ? '🤝'
+          : (n.includes('треш') || n.includes('трёш')) ? '🔥' : n.includes('регистр') ? '🚀'
+          : n.includes('колесо') || n.includes('задан') ? '🎯' : '✨';
+        return `${emoji} ${t}`;
+      };
       const archive = loadSeasonArchive();
       const snap = archive[String(monthKey || '')];
       const cleanName = String(partnerName || '').trim().toLowerCase();
@@ -11627,7 +11598,7 @@
           <div style="font-size:12px;color:var(--text-muted);">Все зафиксированные действия за месяц</div>
           <div class="month-stats-list">
             ${rows.length ? rows.map(item => `
-              <div class="month-stats-row"><span>${escapeHtml(formatRowLabelWithEmoji_(item.key))}</span><strong>${escapeHtml(String(item.value))}</strong></div>
+              <div class="month-stats-row"><span>${escapeHtml(formatMonthActionLabel_(item.key))}</span><strong>${escapeHtml(String(item.value))}</strong></div>
             `).join('') : '<div style="color:var(--text-muted);font-size:13px;">Действий за этот месяц нет.</div>'}
           </div>
           <div class="month-stats-total"><span>Всего действий</span><span>${escapeHtml(String(Number(total.toFixed(1))))}</span></div>
