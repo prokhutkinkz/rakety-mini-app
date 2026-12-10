@@ -1730,6 +1730,9 @@
     }
 
     .medal-card {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
       background: linear-gradient(135deg, #f4fbf7 0%, #e8f7ee 100%);
       border: 1px solid rgba(22, 163, 74, 0.22);
       border-radius: 15px;
@@ -1750,6 +1753,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1 1 0;
     }
 
     .medal-icon {
@@ -1777,6 +1781,8 @@
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
+      overflow-wrap: anywhere;
+      word-break: normal;
     }
 
     .medal-count-pill {
@@ -1802,6 +1808,15 @@
     .medal-card.is-clickable:active {
       transform: scale(0.98);
       border-color: rgba(22, 163, 74, 0.48);
+    }
+
+    @media (max-width: 480px) {
+      #profileMedalsList, .medals-grid { width: 100%; min-width: 0; }
+      .medal-card { align-items: flex-start; gap: 7px; padding: 10px; }
+      .medal-left > div:last-child { min-width: 0; }
+      .medal-title { overflow-wrap: anywhere; }
+      .medal-count-pill { padding: 4px 8px; }
+      .month-stats-modal { width: calc(100vw - 24px); max-width: 460px; box-sizing: border-box; }
     }
 
     .award-detail-hero {
@@ -5742,7 +5757,11 @@
 
       (store.monthBosses || []).forEach(b => {
         const hp = Number(b.hp) || 0;
-        if (hp <= 0 || !isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0)) return;
+        const breakdown = getBossDamageBreakdown_(b, 'month');
+        const defeated = breakdown.available
+          ? breakdown.total >= hp
+          : isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0);
+        if (hp <= 0 || !defeated) return;
         const damage = getPartnerBossDamage_(b, 'month', partner);
         const sharePct = Math.min(100, (damage / hp) * 100);
         if (sharePct > 50) {
@@ -5766,7 +5785,11 @@
 
       (store.weekBosses || []).forEach(b => {
         const hp = Number(b.hp) || 0;
-        if (hp <= 0 || !isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0)) return;
+        const breakdown = getBossDamageBreakdown_(b, 'week');
+        const defeated = breakdown.available
+          ? breakdown.total >= hp
+          : isBossDefeated(b, (state.data && state.data.teamTotalPoints) || 0);
+        if (hp <= 0 || !defeated) return;
         const damage = getPartnerBossDamage_(b, 'week', partner);
         const sharePct = Math.min(100, (damage / hp) * 100);
         if (sharePct > 50) {
@@ -8956,6 +8979,18 @@
 
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
+        if (json.seasonArchive && typeof json.seasonArchive === 'object') {
+          const localArchive = loadSeasonArchive();
+          const mergedArchive = Object.assign({}, json.seasonArchive, localArchive);
+          Object.keys(json.seasonArchive).forEach(monthKey => {
+            const serverSnap = json.seasonArchive[monthKey];
+            const localSnap = localArchive[monthKey];
+            if (!localSnap || (serverSnap && String(serverSnap.savedAt || '') >= String(localSnap.savedAt || ''))) {
+              mergedArchive[monthKey] = serverSnap;
+            }
+          });
+          saveSeasonArchive(mergedArchive);
+        }
         if (json.bossStore && typeof json.bossStore === 'object' &&
             Array.isArray(json.bossStore.monthBosses) && Array.isArray(json.bossStore.weekBosses)) {
           state.bossStore = json.bossStore;
@@ -11659,6 +11694,24 @@
         saveSeasonArchive(archive);
       }
       localStorage.setItem(SEASON_LAST_MONTH_KEY, currentMonthKey);
+      syncSeasonArchiveToServer_();
+    }
+
+    let seasonArchiveSyncInFlight_ = false;
+    let seasonArchiveSyncPending_ = false;
+    function syncSeasonArchiveToServer_() {
+      if (!isAdminUser() || !state.data) return;
+      if (seasonArchiveSyncInFlight_) { seasonArchiveSyncPending_ = true; return; }
+      seasonArchiveSyncInFlight_ = true;
+      callAdminAction('admin_save_season_archive', { seasonArchive: loadSeasonArchive() })
+        .catch(err => console.warn('Не удалось синхронизировать историю статистики:', err))
+        .finally(() => {
+          seasonArchiveSyncInFlight_ = false;
+          if (seasonArchiveSyncPending_) {
+            seasonArchiveSyncPending_ = false;
+            syncSeasonArchiveToServer_();
+          }
+        });
     }
 
     function getPartnerSeasonHistory(partnerName) {
@@ -11704,7 +11757,7 @@
       if (!content || !modal) return;
       if (title) title.textContent = `📊 ${snap ? (snap.label || formatSeasonMonthLabel(monthKey)) : 'Статистика месяца'} · ${partnerName}`;
       if (!entry) {
-        content.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Статистика за этот месяц не найдена.</div>';
+        content.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Детальная статистика за этот месяц ещё не синхронизирована. Откройте приложение на устройстве администратора с сохранённой историей, чтобы перенести архив на все устройства.</div>';
       } else {
         const actions = entry.actions && typeof entry.actions === 'object'
           ? entry.actions : (entry.categoryCounts || {});
