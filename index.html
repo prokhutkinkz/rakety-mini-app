@@ -1978,6 +1978,21 @@
       display: flex;
     }
 
+    .month-stats-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: min(78vh, 720px);
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid rgba(22, 163, 74, 0.22);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(15, 41, 30, 0.28);
+    }
+    .month-stats-list { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+    .month-stats-row { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:12px; background:#f2faf5; font-size:13px; }
+    .month-stats-row strong { white-space:nowrap; color:#15803d; }
+    .month-stats-total { margin-top:12px; padding:12px; border-radius:13px; background:#dcfce7; color:#14532d; font-weight:800; display:flex; justify-content:space-between; }
     .boss-victory-modal-box {
       background: linear-gradient(155deg, #0f291e 0%, #16422e 55%, #1d583d 100%);
       border: 1.5px solid rgba(251, 191, 36, 0.55);
@@ -2562,6 +2577,39 @@
     .boss-select-btn.active {
       background: #16a34a;
       color: #ffffff;
+    }
+
+    .admin-compact-action {
+      width:auto !important;
+      min-width:0 !important;
+      flex:0 0 auto !important;
+      padding:5px 8px !important;
+      margin:0 !important;
+      border-radius:8px !important;
+      font-size:11px !important;
+      line-height:1.15 !important;
+      white-space:nowrap;
+    }
+    .admin-list-actions {
+      display:flex;
+      justify-content:flex-end;
+      gap:6px;
+      margin-top:6px;
+    }
+    .admin-list-toggle {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      width:100%;
+      padding:7px 10px;
+      margin:12px 0 6px;
+      border:1px solid var(--border);
+      border-radius:9px;
+      background:var(--surface-2, rgba(127,127,127,.08));
+      color:var(--text);
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
     }
 
     .boss-action-row {
@@ -3695,7 +3743,7 @@
           <button type="button" class="primary-btn" style="margin-top:0;" onclick="adminSaveScheduleEvent()">💾 Сохранить</button>
           <button type="button" class="secondary-btn" style="width:100%;" onclick="adminResetScheduleForm()">Очистить</button>
         </div>
-        <div class="boss-section-label" style="margin-top:16px;"><span>Все мероприятия</span></div>
+        <button type="button" class="admin-list-toggle" onclick="toggleAdminManagedList_('adminScheduleEventsList',this)" aria-expanded="true"><span>Все мероприятия</span><span>▼ Скрыть</span></button>
         <div id="adminScheduleEventsList"><div class="admin-note">Загружаем расписание…</div></div>
       </div>
     </div>
@@ -3712,7 +3760,7 @@
         <div style="margin-bottom:9px;"><label for="adminRecordingTitle">Название</label><input type="text" id="adminRecordingTitle" maxlength="160" placeholder="Например: Презентация нового проекта"></div>
         <div style="margin-bottom:10px;"><label for="adminRecordingUrl">Ссылка на страницу с видео</label><input type="url" id="adminRecordingUrl" placeholder="https://..."></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="primary-btn" style="margin-top:0;" onclick="adminSaveRecording_()">💾 Сохранить</button><button type="button" class="secondary-btn" style="width:100%;" onclick="adminResetRecordingForm_()">Очистить</button></div>
-        <div class="boss-section-label" style="margin-top:16px;"><span>Все записи</span></div><div id="adminRecordingsList"><div class="admin-note">Загружаем записи…</div></div>
+        <button type="button" class="admin-list-toggle" onclick="toggleAdminManagedList_('adminRecordingsList',this)" aria-expanded="true"><span>Все записи</span><span>▼ Скрыть</span></button><div id="adminRecordingsList"><div class="admin-note">Загружаем записи…</div></div>
       </div>
     </div>
 
@@ -4822,7 +4870,7 @@
     function openAllRecordings_(){teamRecordingPage_=1;renderAllRecordingsPage_();const o=document.getElementById('recordingsModalOverlay');if(o)o.style.display='flex';}
     function closeAllRecordings_(){const o=document.getElementById('recordingsModalOverlay');if(o)o.style.display='none';}
     function renderAllRecordingsPage_(){const items=teamRecordings_(),totalPages=Math.max(1,Math.ceil(items.length/TEAM_RECORDINGS_PAGE_SIZE_));teamRecordingPage_=Math.min(Math.max(1,teamRecordingPage_),totalPages);const list=document.getElementById('allRecordingsList'),nav=document.getElementById('recordingsPagination');if(list)list.innerHTML=items.slice((teamRecordingPage_-1)*TEAM_RECORDINGS_PAGE_SIZE_,teamRecordingPage_*TEAM_RECORDINGS_PAGE_SIZE_).map(renderRecordingItem_).join('')||'<div class="admin-note">Записей пока нет.</div>';if(nav)nav.innerHTML=totalPages>1?Array.from({length:totalPages},(_,i)=>`<button type="button" class="${i+1===teamRecordingPage_?'primary-btn':'secondary-btn'}" style="min-width:34px;padding:6px 9px;margin:0;" onclick="teamRecordingPage_=${i+1};renderAllRecordingsPage_()">${i+1}</button>`).join(''):'';}
-    function renderAdminRecordings_(){const list=document.getElementById('adminRecordingsList');if(!list)return;const items=teamRecordings_();if(!items.length){list.innerHTML='<div class="admin-note">Записей пока нет.</div>';return;}list.innerHTML=items.map(r=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${escapeHtml(r.date)} · ${escapeHtml(r.time)} — ${escapeHtml(r.title)}</strong><div style="display:flex;gap:8px;margin-top:7px;"><button type="button" class="secondary-btn" style="flex:1;" onclick="adminEditRecording_('${escapeHtml(r.id)}')">✏️ Изменить</button><button type="button" class="danger-btn" style="flex:1;" onclick="adminDeleteRecording_('${escapeHtml(r.id)}')">🗑️ Удалить</button></div></div>`).join('');}
+    function renderAdminRecordings_(){const list=document.getElementById('adminRecordingsList');if(!list)return;const items=teamRecordings_();if(!items.length){list.innerHTML='<div class="admin-note">Записей пока нет.</div>';return;}list.innerHTML=items.map(r=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${escapeHtml(r.date)} · ${escapeHtml(r.time)} — ${escapeHtml(r.title)}</strong><div class="admin-list-actions"><button type="button" class="secondary-btn admin-compact-action" onclick="adminEditRecording_('${escapeHtml(r.id)}')">✏️ Изменить</button><button type="button" class="danger-btn admin-compact-action" onclick="adminDeleteRecording_('${escapeHtml(r.id)}')">🗑️ Удалить</button></div></div>`).join('');}
     function adminResetRecordingForm_(){['adminRecordingId','adminRecordingTitle','adminRecordingUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const now=getPersonalScheduleNow_();const d=document.getElementById('adminRecordingDate'),t=document.getElementById('adminRecordingTime');if(d)d.value=now.date;if(t)t.value=now.time;}
     function adminEditRecording_(id){const r=teamRecordings_().find(x=>String(x.id)===String(id));if(!r)return;document.getElementById('adminRecordingId').value=r.id;document.getElementById('adminRecordingDate').value=r.date;document.getElementById('adminRecordingTime').value=r.time;document.getElementById('adminRecordingTitle').value=r.title;document.getElementById('adminRecordingUrl').value=r.url||'';document.getElementById('adminRecordingDate').scrollIntoView({behavior:'smooth',block:'center'});}
     async function adminSaveRecording_(){const id=document.getElementById('adminRecordingId').value||('rec_'+Date.now()),r={id,date:document.getElementById('adminRecordingDate').value,time:document.getElementById('adminRecordingTime').value,title:document.getElementById('adminRecordingTitle').value.trim(),url:document.getElementById('adminRecordingUrl').value.trim()};if(!r.date||!r.time||!r.title||!r.url){showToast('Заполни дату, время, название и ссылку на видео');return;}if(!safeScheduleUrl_(r.url)){showToast('Укажи корректную ссылку, начинающуюся с https:// или http://');return;}try{const result=await callAdminAction('admin_save_team_recordings',{recordings:teamRecordings_().filter(x=>String(x.id)!==String(id)).concat(r)});state.data.teamRecordings=result.teamRecordings||[];renderTeamRecordings_();renderAdminRecordings_();adminResetRecordingForm_();showToast('Запись сохранена');}catch(e){showToast(e.message||'Не удалось сохранить запись');}}
@@ -5196,6 +5244,16 @@
     initAdminBotMessageForm_();
     if(!window.__teamScheduleDateRefreshStarted){window.__teamScheduleDateRefreshStarted=true;window.setInterval(()=>{if(document.getElementById('screen-team')){renderTeamSchedule();renderPersonalSchedule();}},60000);}
     function nextScheduleDateTime_(){const n=getPersonalScheduleNow_(),a=n.date.split('-').map(Number);const d=new Date(Date.UTC(a[0],a[1]-1,a[2],Number(n.time.slice(0,2))+1,0));return {date:d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'),time:String(d.getUTCHours()).padStart(2,'0')+':00'};}
+    function toggleAdminManagedList_(listId, button) {
+      const list = document.getElementById(listId);
+      if (!list || !button) return;
+      const hidden = list.style.display !== 'none';
+      list.style.display = hidden ? 'none' : '';
+      button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      const label = button.querySelector('span:last-child');
+      if (label) label.textContent = hidden ? '▶ Показать' : '▼ Скрыть';
+    }
+
     function adminResetScheduleForm() {
       ['adminScheduleEventId','adminScheduleTitle','adminScheduleUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
       const next=nextScheduleDateTime_();const d=document.getElementById('adminScheduleDate');if(d)d.value=next.date;
@@ -5206,7 +5264,7 @@
       const list=document.getElementById('adminScheduleEventsList');if(!list)return;
       const events=Array.isArray(state.data&&state.data.scheduleEvents)?state.data.scheduleEvents:[];
       if(!events.length){list.innerHTML='<div class="admin-note">Мероприятий пока нет.</div>';return;}
-      list.innerHTML=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(ev=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><div style="font-weight:700;">${escapeHtml(ev.date)} · ${escapeHtml(ev.time)} ${tzLabel_(Number(ev.timezoneOffset==null?5:ev.timezoneOffset))} — ${escapeHtml(ev.title)}</div>${safeScheduleUrl_(ev.url)?`<div class="admin-note" style="word-break:break-all;">${escapeHtml(ev.url)}</div>`:''}<div style="display:flex;gap:8px;margin-top:7px;"><button type="button" class="secondary-btn" style="flex:1;" onclick="adminEditScheduleEvent('${escapeHtml(ev.id)}')">✏️ Изменить</button><button type="button" class="danger-btn" style="flex:1;" onclick="adminDeleteScheduleEvent('${escapeHtml(ev.id)}')">🗑️ Удалить</button></div></div>`).join('');
+      list.innerHTML=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(ev=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><div style="font-weight:700;">${escapeHtml(ev.date)} · ${escapeHtml(ev.time)} ${tzLabel_(Number(ev.timezoneOffset==null?5:ev.timezoneOffset))} — ${escapeHtml(ev.title)}</div>${safeScheduleUrl_(ev.url)?`<div class="admin-note" style="word-break:break-all;">${escapeHtml(ev.url)}</div>`:''}<div class="admin-list-actions"><button type="button" class="secondary-btn admin-compact-action" onclick="adminEditScheduleEvent('${escapeHtml(ev.id)}')">✏️ Изменить</button><button type="button" class="danger-btn admin-compact-action" onclick="adminDeleteScheduleEvent('${escapeHtml(ev.id)}')">🗑️ Удалить</button></div></div>`).join('');
     }
     function adminEditScheduleEvent(id) {
       const ev=(state.data.scheduleEvents||[]).find(x=>String(x.id)===String(id));if(!ev)return;
@@ -6444,9 +6502,8 @@
               <div class="boss-list-sub">Цвет: ${escapeHtml(colorLabels[b.color] || '🟢 Зелёная')}</div>
             </div>
             <div class="boss-action-row">
-              <button type="button" class="boss-del-btn" onclick="adminDeleteRoleBadge('${escapeJs(b.id)}')">
-                🗑️ Удалить
-              </button>
+              <button type="button" class="secondary-btn admin-compact-action" onclick="adminEditRoleBadge('${escapeJs(b.id)}')">✏️ Изменить</button>
+              <button type="button" class="boss-del-btn" onclick="adminDeleteRoleBadge('${escapeJs(b.id)}')">🗑️ Удалить</button>
             </div>
           </div>
         `).join('');
@@ -6473,6 +6530,36 @@
       renderAdminRoleBadgesManager();
       renderProfile();
       showToast('🏷️ Создана плашка: ' + title);
+    }
+
+    function adminEditRoleBadge(badgeId) {
+      const catalog = loadRoleBadgesCatalog();
+      const badge = catalog.find(b => String(b.id) === String(badgeId));
+      if (!badge) return;
+      const title = window.prompt('Новое название плашки:', badge.title || '');
+      if (title === null) return;
+      const cleanTitle = String(title).trim();
+      if (!cleanTitle) {
+        showToast('⚠️ Название плашки не может быть пустым');
+        return;
+      }
+      const colorNames = {green:'зелёный',blue:'голубой',amber:'золотой',purple:'фиолетовый',rose:'красный'};
+      const colorChoice = window.prompt(
+        'Цвет плашки: green — зелёный, blue — голубой, amber — золотой, purple — фиолетовый, rose — красный.\nТекущий цвет: ' + (badge.color || 'green'),
+        badge.color || 'green'
+      );
+      if (colorChoice === null) return;
+      const color = String(colorChoice).trim().toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(colorNames, color)) {
+        showToast('⚠️ Выбери цвет: green, blue, amber, purple или rose');
+        return;
+      }
+      badge.title = cleanTitle;
+      badge.color = color;
+      saveRoleBadgesCatalog(catalog);
+      renderAdminRoleBadgesManager();
+      renderProfile();
+      showToast('🏷️ Плашка обновлена');
     }
 
     function adminDeleteRoleBadge(badgeId) {
@@ -7173,9 +7260,12 @@
         const history = getPartnerSeasonHistory(p.name);
         histEl.innerHTML = history.length
           ? history.slice().reverse().map(h => `
-              <div class="breakdown-row">
+              <div class="breakdown-row" style="align-items:center;gap:8px;flex-wrap:wrap;">
                 <span>${escapeHtml(h.label)}</span>
-                <strong>${escapeHtml(String(h.rank))} место · ${escapeHtml(String(h.points))} баллов</strong>
+                <span style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <strong>${escapeHtml(String(h.rank))} место · ${escapeHtml(String(h.points))} баллов</strong>
+                  <button class="secondary-btn" style="padding:7px 9px;font-size:11px;" onclick="openMonthStatsModal_('${escapeHtml(h.monthKey)}','${escapeHtml(p.name)}')">📊 Статистика месяца</button>
+                </span>
               </div>
             `).join('')
           : '<div style="color:var(--text-muted);font-size:13px;">Пока нет сохранённых сезонов</div>';
@@ -7195,21 +7285,29 @@
       if (!state.bossStore) {
         state.bossStore = getDefaultBossStore(hp, nm);
       }
+      const curPts = Number((state.data && state.data.teamTotalPoints) || 0);
       if (!Array.isArray(state.bossStore.monthBosses)) {
-        state.bossStore.monthBosses = [{ id: 'month-1', name: nm, hp: hp, createdAt: getTodayDdMmYyyy() }];
+        state.bossStore.monthBosses = [{ id: 'month-1', name: nm, hp: hp, baseTeamPoints: curPts, createdAt: getTodayDdMmYyyy() }];
       }
       if (!Array.isArray(state.bossStore.weekBosses)) {
         const wKey = getMondayWeekKey();
-        const curPts = Number((state.data && state.data.teamTotalPoints) || 0);
         state.bossStore.weekBosses = [{
-          id: `week-${wKey}`,
-          weekKey: wKey,
-          weekBaseDamage: curPts,
-          name: 'Недельный босс',
-          hp: 1000,
-          createdAt: getTodayDdMmYyyy()
+          id: `week-${wKey}`, weekKey: wKey, baseTeamPoints: curPts, weekBaseDamage: curPts,
+          name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy()
         }];
       }
+      // Миграция старых записей без стартового значения: прежние баллы не считаются уроном.
+      let migrated = false;
+      ['monthBosses', 'weekBosses'].forEach((key) => {
+        (state.bossStore[key] || []).forEach((b) => {
+          if (typeof b.baseTeamPoints !== 'number' || !Number.isFinite(b.baseTeamPoints)) {
+            b.baseTeamPoints = (key === 'weekBosses' && typeof b.weekBaseDamage === 'number')
+              ? Number(b.weekBaseDamage) : curPts;
+            migrated = true;
+          }
+        });
+      });
+      if (migrated) saveLocalBosses(state.bossStore);
       return state.bossStore;
     }
 
@@ -7467,22 +7565,15 @@
         return Math.max(0, Number(boss.customDamage));
       }
 
-      if (typeof boss.baseTeamPoints === 'number' && !isNaN(boss.baseTeamPoints)) {
-        return Math.max(0, Number((totalPts - Number(boss.baseTeamPoints)).toFixed(1)));
+      // Учитываем только командные баллы, набранные после создания конкретного босса.
+      if (typeof boss.baseTeamPoints === 'number' && Number.isFinite(boss.baseTeamPoints)) {
+        return Math.max(0, Number((totalPts - boss.baseTeamPoints).toFixed(1)));
       }
-
-      if (bossType === 'week') {
-        const curWeekKey = getMondayWeekKey();
-        const weekKey = boss.weekKey || (String(boss.id || '').startsWith('week-') && String(boss.id || '').length === 15 ? String(boss.id).slice(5) : '');
-        if (weekKey && weekKey !== curWeekKey) {
-          return 0;
-        }
-        if (typeof boss.weekBaseDamage === 'number' && !isNaN(boss.weekBaseDamage)) {
-          return Math.max(0, Number((totalPts - Number(boss.weekBaseDamage)).toFixed(1)));
-        }
+      if (bossType === 'week' && typeof boss.weekBaseDamage === 'number' && Number.isFinite(boss.weekBaseDamage)) {
+        return Math.max(0, Number((totalPts - boss.weekBaseDamage).toFixed(1)));
       }
-
-      return totalPts;
+      // Старые записи без точки отсчёта заполняются при миграции в ensureBossStore().
+      return 0;
     }
 
     function getBossRemainingHp_(boss, bossType, teamPoints) {
@@ -11212,7 +11303,9 @@
         rank: Number(p.rank) || (idx + 1),
         points: Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1)),
         actionsCount: getPartnerTotalActionsCount_(p),
-        categoryCounts: catCounts
+        categoryCounts: catCounts,
+        actions: Object.fromEntries(Object.entries((p && p.actions) || {}).map(([k, v]) => [String(k), Number(v) || 0])),
+        wheelBonus: Number(p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0) || 0
       };
     }
 
@@ -11341,14 +11434,15 @@
       if (prevWeekKey && prevWeekKey !== currentWeekKey) {
         const currentWeekBoss = (store.weekBosses && store.weekBosses[0]) || { id: 'week-1', name: 'Недельный босс', hp: 1000 };
         const hpVal = Number(currentWeekBoss.hp) || 1000;
-        const defeated = hpVal > 0 && teamPts >= hpVal;
+        const weekDamage = getBossInflictedDamage_(currentWeekBoss, 'week', teamPts);
+        const defeated = hpVal > 0 && weekDamage >= hpVal;
 
         if (!defeated) {
           queueBossFailedNotice_({
             key: `week_failed_${prevWeekKey}`,
             title: '⏰ Время недельного босса вышло!',
-            message: `К сожалению, общих баллов не хватило, чтобы добить недельного босса «${currentWeekBoss.name || 'Недельный босс'}» (${teamPts} из ${hpVal} б.). Появился новый недельный босс — бей скорее!`,
-            damage: teamPts,
+            message: `К сожалению, общих баллов не хватило, чтобы добить недельного босса «${currentWeekBoss.name || 'Недельный босс'}» (${weekDamage} из ${hpVal} б.). Появился новый недельный босс — бей скорее!`,
+            damage: weekDamage,
             hp: hpVal,
             nextBossName: 'Новый недельный босс'
           });
@@ -11358,6 +11452,7 @@
           id: `week-${currentWeekKey}`,
           weekKey: currentWeekKey,
           weekBaseDamage: teamPts,
+          baseTeamPoints: teamPts,
           name: 'Недельный босс',
           hp: hpVal || 1000,
           createdAt: json.todayDate || getTodayDdMmYyyy()
@@ -11389,12 +11484,13 @@
           hp: Number((json && (json.bossHp || json.goalPoints)) || 1000) || 1000
         };
         const mHp = Number(monthBoss.hp) || 1000;
-        if (mHp > 0 && prevTeamPts < mHp) {
+        const monthDamage = getBossInflictedDamage_(monthBoss, 'month', prevTeamPts);
+        if (mHp > 0 && monthDamage < mHp) {
           queueBossFailedNotice_({
             key: `month_failed_${prevMonthKey}`,
             title: '🗓️ Месячный этап завершён!',
-            message: `К сожалению, общих баллов не хватило, чтобы добить босса месяца «${monthBoss.name || 'Босс месяца'}» (${prevTeamPts} из ${mHp} б.). Наступил новый месяц и появился новый босс месяца — бей скорее!`,
-            damage: prevTeamPts,
+            message: `К сожалению, общих баллов не хватило, чтобы добить босса месяца «${monthBoss.name || 'Босс месяца'}» (${monthDamage} из ${mHp} б.). Наступил новый месяц и появился новый босс месяца — бей скорее!`,
+            damage: monthDamage,
             hp: mHp,
             nextBossName: 'Новый босс месяца'
           });
@@ -11405,6 +11501,7 @@
           id: `month-${currentMonthKey}`,
           name: String((json && json.bossName) || 'Босс месяца').trim() || 'Босс месяца',
           hp: mHp || 1000,
+          baseTeamPoints: Number(json.teamTotalPoints || 0),
           createdAt: json.todayDate || getTodayDdMmYyyy()
         };
         store.monthBosses = [nextMonthBoss];
@@ -11446,11 +11543,55 @@
             label: snap.label || formatSeasonMonthLabel(snap.monthKey),
             rank: found.rank,
             points: found.points,
-            savedAt: snap.savedAt
+            savedAt: snap.savedAt,
+            actions: found.actions || {},
+            categoryCounts: found.categoryCounts || {},
+            wheelBonus: Number(found.wheelBonus) || 0
           });
         }
       });
       return result;
+    }
+
+    function closeMonthStatsModal_() {
+      const modal = document.getElementById('monthStatsModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function openMonthStatsModal_(monthKey, partnerName) {
+      const archive = loadSeasonArchive();
+      const snap = archive[String(monthKey || '')];
+      const cleanName = String(partnerName || '').trim().toLowerCase();
+      const entry = snap && Array.isArray(snap.entries)
+        ? snap.entries.find(e => String(e.name || '').trim().toLowerCase() === cleanName)
+        : null;
+      const title = document.getElementById('monthStatsTitle');
+      const content = document.getElementById('monthStatsContent');
+      const modal = document.getElementById('monthStatsModal');
+      if (!content || !modal) return;
+      if (title) title.textContent = `📊 ${snap ? (snap.label || formatSeasonMonthLabel(monthKey)) : 'Статистика месяца'} · ${partnerName}`;
+      if (!entry) {
+        content.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Статистика за этот месяц не найдена.</div>';
+      } else {
+        const actions = entry.actions && typeof entry.actions === 'object'
+          ? entry.actions : (entry.categoryCounts || {});
+        const rows = Object.entries(actions)
+          .map(([key, value]) => ({ key, value: Number(value) || 0 }))
+          .filter(x => x.value !== 0)
+          .sort((a, b) => b.value - a.value || a.key.localeCompare(b.key, 'ru'));
+        const total = rows.reduce((sum, item) => sum + item.value, 0);
+        content.innerHTML = `
+          <div style="font-size:12px;color:var(--text-muted);">Все зафиксированные действия за месяц</div>
+          <div class="month-stats-list">
+            ${rows.length ? rows.map(item => `
+              <div class="month-stats-row"><span>${escapeHtml(formatRowLabelWithEmoji_(item.key))}</span><strong>${escapeHtml(String(item.value))}</strong></div>
+            `).join('') : '<div style="color:var(--text-muted);font-size:13px;">Действий за этот месяц нет.</div>'}
+          </div>
+          <div class="month-stats-total"><span>Всего действий</span><span>${escapeHtml(String(Number(total.toFixed(1))))}</span></div>
+          <div style="margin-top:8px;font-size:11px;color:var(--text-muted);">Баллы за месяц: ${escapeHtml(String(entry.points || 0))} · Место: ${escapeHtml(String(entry.rank || '—'))}</div>
+        `;
+      }
+      modal.classList.add('open');
     }
 
     // ==================== КОСМИЧЕСКОЕ КОЛЕСО ЗАДАНИЙ ====================
@@ -14878,5 +15019,14 @@
   <input type="file" id="adminPartnerPhotoFileInput" accept="image/*" style="display:none;" onchange="onAdminPartnerPhotoFileSelected(event)" />
   <input type="file" id="selfPartnerPhotoFileInput" accept="image/*" style="display:none;" onchange="onSelfPartnerPhotoFileSelected(event)" />
 
+  <div class="modal-backdrop" id="monthStatsModal" onclick="if(event.target===this) closeMonthStatsModal_()">
+    <div class="month-stats-modal">
+      <div class="card-title">
+        <span id="monthStatsTitle">📊 Статистика месяца</span>
+        <button class="icon-btn" type="button" onclick="closeMonthStatsModal_()" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="monthStatsContent"></div>
+    </div>
+  </div>
 </body>
 </html>
