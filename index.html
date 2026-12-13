@@ -1994,7 +1994,15 @@
       display: flex;
     }
 
-    .month-stats-modal {
+    #monthStatsModal {
+      z-index: 99999;
+      pointer-events: auto;
+    }
+
+    #monthStatsModal .month-stats-modal {
+      position: relative;
+      z-index: 100000;
+      pointer-events: auto;
       width: 100%;
       max-width: 520px;
       max-height: min(78vh, 720px);
@@ -7444,7 +7452,7 @@
                 <span>${escapeHtml(h.label)}</span>
                 <span style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <strong>${escapeHtml(String(h.rank))} место · ${escapeHtml(String(h.points))} баллов</strong>
-                  <button class="secondary-btn" style="padding:7px 9px;font-size:11px;" onclick="openMonthStatsModal_('${escapeHtml(h.monthKey)}','${escapeHtml(p.name)}')">📊 Статистика месяца</button>
+                  <button type="button" class="secondary-btn month-stats-open-btn" style="padding:7px 9px;font-size:11px;" data-month="${escapeHtml(h.monthKey)}" data-partner="${escapeHtml(p.name)}" onclick="openMonthStatsModalFromButton_(this)">📊 Статистика месяца</button>
                 </span>
               </div>
             `).join('')
@@ -11876,7 +11884,16 @@
 
     function closeMonthStatsModal_() {
       const modal = document.getElementById('monthStatsModal');
-      if (modal) modal.classList.remove('open');
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    // Читаем параметры из data-атрибутов: имя партнёра больше не вставляется
+    // внутрь inline-JavaScript и не ломает обработчик кавычками/апострофами.
+    function openMonthStatsModalFromButton_(button) {
+      if (!button) return;
+      openMonthStatsModal_(button.getAttribute('data-month') || '', button.getAttribute('data-partner') || '');
     }
 
     function openMonthStatsModal_(monthKey, partnerName) {
@@ -11890,7 +11907,10 @@
       const title = document.getElementById('monthStatsTitle');
       const content = document.getElementById('monthStatsContent');
       const modal = document.getElementById('monthStatsModal');
-      if (!content || !modal) return;
+      if (!content || !modal) {
+        console.error('Не найдены элементы окна статистики месяца', { content: !!content, modal: !!modal });
+        return;
+      }
       if (title) title.textContent = `📊 ${snap ? (snap.label || formatSeasonMonthLabel(monthKey)) : 'Статистика месяца'} · ${partnerName}`;
       if (!entry) {
         content.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Детальная статистика за этот месяц ещё не синхронизирована. Откройте приложение на устройстве администратора с сохранённой историей, чтобы перенести архив на все устройства.</div>';
@@ -11913,6 +11933,7 @@
           <div style="margin-top:8px;font-size:11px;color:var(--text-muted);">Баллы за месяц: ${escapeHtml(String(entry.points || 0))} · Место: ${escapeHtml(String(entry.rank || '—'))}</div>
         `;
       }
+      modal.setAttribute('aria-hidden', 'false');
       modal.classList.add('open');
     }
 
@@ -15341,7 +15362,7 @@
   <input type="file" id="adminPartnerPhotoFileInput" accept="image/*" style="display:none;" onchange="onAdminPartnerPhotoFileSelected(event)" />
   <input type="file" id="selfPartnerPhotoFileInput" accept="image/*" style="display:none;" onchange="onSelfPartnerPhotoFileSelected(event)" />
 
-  <div class="modal-backdrop" id="monthStatsModal" onclick="if(event.target===this) closeMonthStatsModal_()">
+  <div class="modal-backdrop" id="monthStatsModal" role="dialog" aria-modal="true" aria-hidden="true" onclick="if(event.target===this) closeMonthStatsModal_()">
     <div class="month-stats-modal">
       <div class="card-title">
         <span id="monthStatsTitle">📊 Статистика месяца</span>
