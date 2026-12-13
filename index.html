@@ -11881,6 +11881,33 @@
           wheelBonus: Number(found.wheelBonus) || 0
         });
       });
+      // Добавляем текущий месяц из актуальных данных, даже если месячный архив
+      // ещё не создан (он фиксируется только при переходе на следующий месяц).
+      const currentMonthKey = getCurrentSeasonMonthKey();
+      const participants = Array.isArray(state.data && state.data.participants)
+        ? state.data.participants : [];
+      const sortedParticipants = participants.slice().sort((a, b) => {
+        const aPoints = Number(a && a.totalPoints) || 0;
+        const bPoints = Number(b && b.totalPoints) || 0;
+        return bPoints - aPoints || String(a && a.name || '').localeCompare(String(b && b.name || ''), 'ru');
+      });
+      const currentIndex = sortedParticipants.findIndex(p =>
+        String(p && p.name || '').trim().toLowerCase().replace(/ё/g, 'е') === cleanName
+      );
+      if (currentIndex >= 0) {
+        const liveEntry = buildSeasonEntryForPartner_(sortedParticipants[currentIndex], currentIndex);
+        byMonth.set(currentMonthKey, {
+          monthKey: currentMonthKey,
+          label: formatSeasonMonthLabel(currentMonthKey),
+          rank: liveEntry.rank,
+          points: liveEntry.points,
+          savedAt: (state.data && state.data.todayDate) || '',
+          actions: liveEntry.actions || {},
+          categoryCounts: liveEntry.categoryCounts || {},
+          wheelBonus: Number(liveEntry.wheelBonus) || 0,
+          isLiveCurrentMonth: true
+        });
+      }
       return Array.from(byMonth.values()).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
     }
 
@@ -11917,23 +11944,55 @@
     }
 
     function openMonthStatsModal_(monthKey, partnerName) {
-      const archive = getMergedSeasonArchive_();
       const normalizedMonthKey = String(monthKey || '').trim();
-      const snap = archive[normalizedMonthKey] || null;
       const cleanName = String(partnerName || '').trim().toLowerCase().replace(/ё/g, 'е');
-      const entry = snap && Array.isArray(snap.entries)
-        ? snap.entries.find(e => String(e.name || '').trim().toLowerCase().replace(/ё/g, 'е') === cleanName)
-        : null;
       const title = document.getElementById('monthStatsTitle');
       const content = document.getElementById('monthStatsContent');
       const modal = document.getElementById('monthStatsModal');
       if (!content || !modal) {
-        console.error('Не найдены элементы окна статистики месяца', { content: !!content, modal: !!modal });
-        return;
+        throw new Error('Не найдены элементы окна статистики месяца');
       }
-      if (title) title.textContent = `📊 ${snap ? (snap.label || formatSeasonMonthLabel(monthKey)) : 'Статистика месяца'} · ${partnerName}`;
+
+      // Для текущего месяца архив ещё не обязан существовать: берём живые
+      // данные из state.data.participants. Архив используем только для прошлых месяцев.
+      const currentMonthKey = getCurrentSeasonMonthKey();
+      const isCurrentMonth = normalizedMonthKey === currentMonthKey;
+      let snap = null;
+      let entry = null;
+      let isLiveCurrentStats = false;
+
+      if (isCurrentMonth) {
+        const participants = Array.isArray(state.data && state.data.participants)
+          ? state.data.participants : [];
+        const sortedParticipants = participants.slice().sort((a, b) => {
+          const aPoints = Number(a && a.totalPoints) || 0;
+          const bPoints = Number(b && b.totalPoints) || 0;
+          return bPoints - aPoints || String(a && a.name || '').localeCompare(String(b && b.name || ''), 'ru');
+        });
+        const participantIndex = sortedParticipants.findIndex(p =>
+          String(p && p.name || '').trim().toLowerCase().replace(/ё/g, 'е') === cleanName
+        );
+        if (participantIndex >= 0) {
+          entry = buildSeasonEntryForPartner_(sortedParticipants[participantIndex], participantIndex);
+          isLiveCurrentStats = true;
+        }
+        snap = { label: formatSeasonMonthLabel(currentMonthKey) };
+      } else {
+        const archive = getMergedSeasonArchive_();
+        snap = archive[normalizedMonthKey] || null;
+        entry = snap && Array.isArray(snap.entries)
+          ? snap.entries.find(e => String(e.name || '').trim().toLowerCase().replace(/ё/g, 'е') === cleanName)
+          : null;
+      }
+
+      if (title) {
+        title.textContent = `📊 ${snap ? (snap.label || formatSeasonMonthLabel(normalizedMonthKey)) : 'Статистика месяца'} · ${partnerName}`;
+      }
+
       if (!entry) {
-        content.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Детальная статистика за этот месяц ещё не синхронизирована. Откройте приложение на устройстве администратора с сохранённой историей, чтобы перенести архив на все устройства.</div>';
+        content.innerHTML = isCurrentMonth
+          ? '<div style="color:var(--text-muted);font-size:13px;">Не удалось найти участника в текущих данных. Обновите приложение и попробуйте ещё раз.</div>'
+          : '<div style="color:var(--text-muted);font-size:13px;">Архив статистики за этот месяц не найден или ещё не синхронизирован.</div>';
       } else {
         const actions = entry.actions && typeof entry.actions === 'object'
           ? entry.actions : (entry.categoryCounts || {});
@@ -11943,11 +12002,11 @@
           .sort((a, b) => b.value - a.value || a.key.localeCompare(b.key, 'ru'));
         const total = rows.reduce((sum, item) => sum + item.value, 0);
         content.innerHTML = `
-          <div style="font-size:12px;color:var(--text-muted);">Все зафиксированные действия за месяц</div>
+          <div style="font-size:12px;color:var(--text-muted);">${isLiveCurrentStats ? 'Актуальные данные с начала текущего месяца · обновляются вместе с таблицей' : 'Все зафиксированные действия за месяц'}</div>
           <div class="month-stats-list">
             ${rows.length ? rows.map(item => `
               <div class="month-stats-row"><span>${escapeHtml(formatMonthStatsActionLabel_(item.key))}</span><strong>${escapeHtml(String(item.value))}</strong></div>
-            `).join('') : '<div style="color:var(--text-muted);font-size:13px;">Действий за этот месяц нет.</div>'}
+            `).join('') : '<div style="color:var(--text-muted);font-size:13px;">Действий за этот месяц пока нет.</div>'}
           </div>
           <div class="month-stats-total"><span>Всего действий</span><span>${escapeHtml(String(Number(total.toFixed(1))))}</span></div>
           <div style="margin-top:8px;font-size:11px;color:var(--text-muted);">Баллы за месяц: ${escapeHtml(String(entry.points || 0))} · Место: ${escapeHtml(String(entry.rank || '—'))}</div>
