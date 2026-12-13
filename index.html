@@ -1994,6 +1994,8 @@
       display: flex;
     }
 
+    .month-stats-open-btn { cursor: pointer; pointer-events: auto; position: relative; z-index: 1; }
+
     #monthStatsModal {
       z-index: 99999;
       pointer-events: auto;
@@ -7452,7 +7454,7 @@
                 <span>${escapeHtml(h.label)}</span>
                 <span style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <strong>${escapeHtml(String(h.rank))} место · ${escapeHtml(String(h.points))} баллов</strong>
-                  <button type="button" class="secondary-btn month-stats-open-btn" style="padding:7px 9px;font-size:11px;" data-month="${escapeHtml(h.monthKey)}" data-partner="${escapeHtml(p.name)}" onclick="openMonthStatsModalFromButton_(this)">📊 Статистика месяца</button>
+                  <button type="button" class="secondary-btn month-stats-open-btn" style="padding:7px 9px;font-size:11px;" data-month="${escapeHtml(h.monthKey)}" data-partner="${escapeHtml(p.name)}">📊 Статистика месяца</button>
                 </span>
               </div>
             `).join('')
@@ -15336,6 +15338,23 @@
     loadData(false);
     startAutoSyncEvery10Minutes();
     startMaintenanceLiveSync();
+    // Надёжное открытие статистики через делегирование: кнопки истории
+    // создаются динамически через innerHTML, поэтому ловим клик на document.
+    document.addEventListener('click', function(event) {
+      const target = event.target;
+      const button = target && typeof target.closest === 'function'
+        ? target.closest('.month-stats-open-btn') : null;
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        openMonthStatsModal_(button.getAttribute('data-month') || '', button.getAttribute('data-partner') || '');
+      } catch (error) {
+        console.error('Ошибка открытия статистики месяца:', error);
+        if (typeof showToast === 'function') showToast('Не удалось открыть статистику месяца');
+      }
+    }, true);
+
   </script>
 
   <!-- ЭКРАН ШЕРИНГА КАРТИНКИ -->
