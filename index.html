@@ -11884,6 +11884,24 @@
       return Array.from(byMonth.values()).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
     }
 
+    // Глобальный форматтер для окна статистики месяца.
+    // В renderProfile() есть одноимённая локальная функция, но она недоступна
+    // обработчику модального окна за пределами renderProfile().
+    function formatMonthStatsActionLabel_(cleanTitle) {
+      const t = String(cleanTitle || '').replace(/^[🎡📚🎬👋📨🤝🔥🚀✨]+\s*/u, '').trim();
+      const s = t.toLowerCase().replace(/ё/g, 'е');
+      let em = '✨';
+      if (s.includes('колесо')) em = '🎡';
+      else if (s.includes('обуч')) em = '📚';
+      else if (s.includes('контент')) em = '🎬';
+      else if (s.includes('касан')) em = '👋';
+      else if (s.includes('предлож')) em = '📨';
+      else if (s.includes('встреч') || s.includes('зум')) em = '🤝';
+      else if (s.includes('трёш') || s.includes('треш')) em = '🔥';
+      else if (s.includes('регистр')) em = '🚀';
+      return `${em} ${t}`;
+    }
+
     function closeMonthStatsModal_() {
       const modal = document.getElementById('monthStatsModal');
       if (!modal) return;
@@ -11928,7 +11946,7 @@
           <div style="font-size:12px;color:var(--text-muted);">Все зафиксированные действия за месяц</div>
           <div class="month-stats-list">
             ${rows.length ? rows.map(item => `
-              <div class="month-stats-row"><span>${escapeHtml(formatRowLabelWithEmoji_(item.key))}</span><strong>${escapeHtml(String(item.value))}</strong></div>
+              <div class="month-stats-row"><span>${escapeHtml(formatMonthStatsActionLabel_(item.key))}</span><strong>${escapeHtml(String(item.value))}</strong></div>
             `).join('') : '<div style="color:var(--text-muted);font-size:13px;">Действий за этот месяц нет.</div>'}
           </div>
           <div class="month-stats-total"><span>Всего действий</span><span>${escapeHtml(String(Number(total.toFixed(1))))}</span></div>
