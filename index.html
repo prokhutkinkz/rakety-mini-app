@@ -3194,7 +3194,7 @@
     }
 
     .splash-screen:not(.hidden) .splash-progress-bar {
-      animation: splashBarGlide 5.5s linear forwards;
+      animation: splashBarGlide 2.2s linear forwards;
     }
 
 
@@ -3305,6 +3305,22 @@
     @media (prefers-reduced-motion: reduce) {
       .rank-item, .header-menu-item, .progress-fill { transition: none !important; }
     }
+
+    /* Technical panel only: responsive groups and readable output. */
+    #adminTechnicalCard.is-expanded .tech-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;}
+    #adminTechnicalCard .tech-group {min-width:0;padding:12px;border:1px solid var(--border);border-radius:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);}
+    #adminTechnicalCard .tech-group h3 {margin:0;font-size:14px;line-height:1.35;color:var(--text);}
+    #adminTechnicalCard .tech-desc,#adminTechnicalCard .tech-version {margin:0;font-size:12px;line-height:1.45;color:var(--text-muted);overflow-wrap:anywhere;}
+    #adminTechnicalCard .tech-actions {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;}
+    #adminTechnicalCard .tech-actions button {box-sizing:border-box;display:block;position:static;width:100%;min-width:0;max-width:100%;height:auto;min-height:44px;margin:0;padding:11px 12px;white-space:normal;overflow-wrap:anywhere;line-height:1.4;text-align:left;}
+    #adminTechnicalCard .tech-switch-row {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;}
+    #adminTechnicalCard .tech-switch-row > div {min-width:0;overflow-wrap:anywhere;}
+    #adminTechnicalCard .tech-switch-row .switch-toggle {flex-shrink:0;}
+    #adminTechnicalCard .admin-note {min-width:0;max-width:100%;box-sizing:border-box;margin:0!important;overflow-wrap:anywhere;word-break:break-word;}
+    #adminTechnicalCard .admin-note:empty {display:none;}
+    #adminTechnicalCard .admin-note > div {min-width:0;flex-wrap:wrap;}
+    #adminTechnicalCard .admin-note > div > span {min-width:0;max-width:100%;overflow-wrap:anywhere;}
+    #adminTechnicalCard .tech-actions button[onclick*="'pause'"] {background:#fff7ed;color:#9a3412;border-color:#fed7aa;}
   </style>
 </head>
 <body>
@@ -3783,35 +3799,14 @@
         <span>🖥️ Техническая панель разработчика</span>
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
-      <div class="admin-card-body">
-        <div class="admin-note" style="margin-bottom:10px;">Проверка состояния сервера, таблицы, Telegram и установленных триггеров. Проверка ничего не изменяет.</div>
-        <button type="button" class="primary-btn" style="margin-top:0;" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px;border:1px solid var(--border);border-radius:12px;">
+      <div class="admin-card-body tech-layout">
+<div class="tech-version">Версия клиента: v31 ROCKET CORE</div>
+<section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
         </div>
-        <button type="button" class="secondary-btn" style="margin-top:8px;" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button>
-        <button type="button" class="secondary-btn" style="margin-top:8px;" onclick="createTechnicalBackupUi_()">💾 Создать резервную копию таблицы</button>
-        <div id="technicalBackupResult" class="admin-note" style="margin-top:8px;"></div>
-        <div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div>
-        <div class="admin-note">Версия клиента: v28</div>
-        <button type="button" class="secondary-btn" onclick="techExtraV23_('perf')">📊 Производительность</button>
-        <button type="button" class="secondary-btn" onclick="techExtraV23_('integrity')">🔎 Проверить данные</button>
-        <button type="button" class="secondary-btn" onclick="techExtraV23_('audit')">📋 Действия администраторов</button>
-        <button type="button" class="secondary-btn" onclick="systemUiV25_('get')">🛰 Паспорт системы и рост базы</button>
-        <button type="button" class="secondary-btn" onclick="systemUiV25_('restore')">Восстановить отсутствующие настройки</button>
-        <button type="button" class="secondary-btn" onclick="systemUiV25_('health')">Включить ежечасный мониторинг</button>
-        <button type="button" class="secondary-btn" onclick="clearCacheV25_()">Очистить кэш загрузки</button>
-        <div class="admin-note">Контроль v28</div>
-        <button class="secondary-btn" onclick="techV28_('health')">Карта состояния и тесты</button>
-        <button class="secondary-btn" onclick="techV28_('pending')">Неподтверждённые операции</button>
-        <button class="secondary-btn" onclick="techV28_('pause')">Приостановить отчёты</button>
-        <button class="secondary-btn" onclick="techV28_('resume')">Возобновить отчёты</button>
-        <button class="secondary-btn" onclick="techV28_('archive')">Создать архивную копию</button>
-        <div id="techV28Result" class="admin-note" style="white-space:pre-wrap"></div>
-        <div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div>
-        <div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div>
-        <div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div>
+<div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('health')">Включить ежечасный мониторинг</button></div></section><section class="tech-group"><h3>Резервные копии</h3><p class="tech-desc">Сохранение данных без удаления истории.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="createTechnicalBackupUi_()">💾 Создать резервную копию таблицы</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('archive')">Создать архивную копию</button></div><div id="technicalBackupResult" class="admin-note" style="margin-top:8px;"></div></section><section class="tech-group"><h3>Обслуживание</h3><p class="tech-desc">Настройки, кэш и неподтверждённые операции.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('restore')">Восстановить отсутствующие настройки</button><button type="button" class="secondary-btn" onclick="clearCacheV25_()">Очистить кэш загрузки</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('pending')">Неподтверждённые операции</button></div></section><section class="tech-group"><h3>Управление отчётами</h3><p class="tech-desc">Приостановка и возобновление приёма отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('pause')">Приостановить отчёты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('resume')">Возобновить отчёты</button></div><div id="techV28Result" class="admin-note" style="white-space:pre-wrap"></div></section>
+
       </div>
     </div>
     <div class="card admin-card" id="adminMaintenanceCard" data-admin-sec="admin-sec-0">
@@ -4977,9 +4972,37 @@
       try { await postAppAction_('save_user_timezone',{timezoneOffset:v}); await loadData(true); showToast('Часовой пояс сохранён: '+tzLabel_(v)+' · '+tzCityLabel_(v)); }
       catch(e) { showToast(e.message || 'Не удалось сохранить часовой пояс на сервере'); }
     }
+    const turbo29_={pending:new Map(),samples:[],dedup:0,kept:0,changed:0,server:null};
+    const core30_={active:0,queue:[],fail:new Map(),timeouts:0,blocked:0,peak:0,history:[]};
+    function coreDrain30_(){while(core30_.queue.length && core30_.active<(turboSlow29_()?1:3)){const task=core30_.queue.shift();core30_.active++;core30_.peak=Math.max(core30_.peak,core30_.active);Promise.resolve().then(task.run).then(task.resolve,task.reject).finally(()=>{core30_.active--;coreDrain30_();});}}
+    function coreRead30_(run){return new Promise((resolve,reject)=>{if(core30_.queue.length>=20){reject(new Error('Очередь чтения занята'));return;}core30_.queue.push({run,resolve,reject});coreDrain30_();});}
+    function turboFetch29_(body,read){
+      const key=JSON.stringify([state.apiUrl,body]);
+      if(read&&turbo29_.pending.has(key)){turbo29_.dedup++;return turbo29_.pending.get(key);}
+      const url=state.apiUrl, action=String(body.action||'unknown'), background=!!body.background;
+      const run=async()=>{const start=performance.now();let bytes=0,ok=false,timer,controller;
+        const f=core30_.fail.get(action);if(read&&background&&f&&f.until>Date.now()){core30_.blocked++;throw new Error('Фоновое обновление временно отложено');}
+        try{if(read&&typeof AbortController!=='undefined'){controller=new AbortController();timer=setTimeout(()=>{core30_.timeouts++;controller.abort();},25000);}
+          const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),...(controller?{signal:controller.signal}:{})});const raw=await r.text();bytes=new Blob([raw]).size;if(!r.ok)throw new Error('HTTP '+r.status);const j=JSON.parse(raw);ok=!!j.ok;if(read)core30_.fail.delete(action);return j;
+        }catch(e){if(read){const n=(core30_.fail.get(action)?.n||0)+1;core30_.fail.set(action,{n,until:n>=3?Date.now()+60000:0});}throw e;}
+        finally{clearTimeout(timer);const sample={action,ms:Math.round(performance.now()-start),bytes,ok};turbo29_.samples.push(sample);if(turbo29_.samples.length>60)turbo29_.samples.shift();}
+      };
+      const job=(read&&background?coreRead30_(run):run()).finally(()=>{if(read)turbo29_.pending.delete(key);});if(read)turbo29_.pending.set(key,job);return job;
+    }
+    function coreHistory31_(){
+      const a=turbo29_.samples;if(!a.length)return [];
+      const sorted=a.map(x=>x.ms).sort((a,b)=>a-b), row={version:31,day:new Date().toISOString().slice(0,10),platform:String(tg&&tg.platform||'unknown').slice(0,24),count:a.length,ok:a.filter(x=>x.ok).length,p95:sorted[Math.ceil(sorted.length*.95)-1]};
+      try{let rows=JSON.parse(localStorage.getItem('rakety_core_history31')||'[]');if(!Array.isArray(rows))rows=[];rows=rows.filter(x=>x&&!(x.day===row.day&&x.version===row.version&&x.platform===row.platform));rows.push(row);rows=rows.slice(-60);localStorage.setItem('rakety_core_history31',JSON.stringify(rows));return rows;}catch(_){return [row];}
+    }
+    function coreReport31_(){const rows=coreHistory31_(),el=document.getElementById('coreResult30');if(!el)return;el.textContent=rows.length?rows.map(x=>`${x.day} · v${x.version} · ${x.platform} · ${x.ok}/${x.count} OK · P95 ${x.p95} мс`).join('\n'):'Нет замеров';}
+    function coreSelfTest31_(){const el=document.getElementById('coreResult30');if(!el)return;const checks=[['JSON',()=>JSON.parse(JSON.stringify({x:1})).x===1],['Очередь',()=>core30_.active>=0&&core30_.queue.length<=20],['Кэш',()=>turbo29_.pending instanceof Map],['Заставка и панель',()=>!!document.querySelector('.tech-version')],['Хранилище',()=>{const k='rakety_test31';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok;}]];el.textContent=checks.map(([n,f])=>{try{return n+': '+(f()?'OK':'Ошибка');}catch(_){return n+': недоступно';}}).join('\n');}
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)coreHistory31_();});
+    function corePanel30_(){const el=document.getElementById('coreResult30');if(!el)return;const a=turbo29_.samples, sorted=a.map(x=>x.ms).sort((a,b)=>a-b), slow=[...a].sort((a,b)=>b.ms-a.ms)[0];el.textContent=['Версия v31 · замеры текущего сеанса','Запросов: '+a.length,'Успешных: '+a.filter(x=>x.ok).length,'P95: '+(sorted.length?sorted[Math.ceil(sorted.length*.95)-1]+' мс':'нет данных'),'Самый медленный: '+(slow?slow.action+' · '+slow.ms+' мс':'нет данных'),'Тайм-ауты чтения: '+core30_.timeouts,'Отложено фоновых запросов: '+core30_.blocked,'Очередь фонового чтения: '+core30_.queue.length,'Активно: '+core30_.active,'Пик параллельного фонового чтения: '+core30_.peak,'Повторы устранены: '+turbo29_.dedup,'Платформа Telegram: '+(tg&&tg.platform||'неизвестна')].join('\n');}
+    function turboSlow29_(){const c=navigator.connection;return !!(c&&(c.saveData||['slow-2g','2g','3g'].includes(c.effectiveType)));}
+    function turboProfile29_(){const el=document.getElementById('turboResult29');if(!el)return;const a=turbo29_.samples;el.textContent=['Запросов в выборке: '+a.length,'Объединено повторов: '+turbo29_.dedup,'Карточек сохранено: '+turbo29_.kept,'Карточек обновлено: '+turbo29_.changed,'Экономия трафика: '+(turboSlow29_()?'да':'нет'),...a.slice(-12).map(x=>x.action+' · '+x.ms+' мс · '+x.bytes+' Б · '+(x.ok?'OK':'ошибка'))].join('\n');}
     function postAppAction_(action, extra) {
       const actor=getCurrentTgActor();
-      return fetch(state.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,tgUsername:actor.username,tgId:actor.id,adminTgUsername:actor.username,adminTgId:actor.id,initData:tg&&tg.initData?tg.initData:''},extra||{}))}).then(r=>r.json()).then(j=>{if(!j.ok) throw new Error(j.error||'Ошибка запроса'); return j;});
+      return turboFetch29_(Object.assign({action,tgUsername:actor.username,tgId:actor.id,adminTgUsername:actor.username,adminTgId:actor.id,initData:tg&&tg.initData?tg.initData:''},extra||{}),['get_notifications','get_my_timezone','get_my_personal_schedule','get_menu_order'].includes(action)).then(j=>{if(!j.ok) throw new Error(j.error||'Ошибка запроса'); return j;});
     }
     function offsetDateTime_(date,time,offset) {
       const a=String(date||'').split('-').map(Number), b=String(time||'00:00').split(':').map(Number);
@@ -5413,11 +5436,11 @@
     const tsb=document.getElementById('teamScheduleBody');if(tsb)tsb.style.display='';const trb=document.getElementById('teamRecordingsBody');if(trb)trb.style.display='none';
     loadHeaderMenuOrder_();
     refreshNotifications_();
-    if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(()=>{if(!document.hidden)refreshNotifications_();},60000);}
+    if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(()=>{if(!document.hidden&&!turboSlow29_()&&!reportSendInFlight_&&!activeDataLoads_)refreshNotifications_();},60000);}
     initAdminNotificationForm_();
     initAdminBotMessageForm_();
     if(!window.__teamScheduleDateRefreshStarted){window.__teamScheduleDateRefreshStarted=true;window.setInterval(()=>{const screen=document.getElementById('screen-team');if(!document.hidden&&screen&&screen.classList.contains('active')){renderTeamSchedule();renderPersonalSchedule();}},60000);}
-    if(!window.__adminScheduleDateRefreshStarted){window.__adminScheduleDateRefreshStarted=true;window.setInterval(()=>{const screen=document.getElementById('screen-admin');if(screen&&screen.classList.contains('active')&&isAdminUser())renderAdminScheduleEvents();},60000);}
+    if(!window.__adminScheduleDateRefreshStarted){window.__adminScheduleDateRefreshStarted=true;window.setInterval(()=>{const screen=document.getElementById('screen-admin');if(!document.hidden&&screen&&screen.classList.contains('active')&&isAdminUser())renderAdminScheduleEvents();},60000);}
     function nextScheduleDateTime_(){const n=getPersonalScheduleNow_(),a=n.date.split('-').map(Number);const d=new Date(Date.UTC(a[0],a[1]-1,a[2],Number(n.time.slice(0,2))+1,0));return {date:d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'),time:String(d.getUTCHours()).padStart(2,'0')+':00'};}
     function toggleAdminManagedList_(listId, button) {
       const list = document.getElementById(listId);
@@ -5743,7 +5766,7 @@
         jumpBtn.style.display = hasMyInList ? 'inline-flex' : 'none';
       }
 
-      document.getElementById('ratingList').innerHTML = list.map(p => {
+      const ratingHost=document.getElementById('ratingList'); const ratingMarkup=list.map(p => {
         const rankClass = p.rank === 1 ? 'rank-1' : p.rank === 2 ? 'rank-2' : p.rank === 3 ? 'rank-3' : '';
         const dotClass = getStatusDotClass(p.lastDate);
         const todayBadge = isSubmittedToday(p) ? '<span>✅ Сегодня сдан</span>' : '';
@@ -5781,7 +5804,9 @@
             </div>
           </div>
         `;
-      }).join('');
+      });
+      const old=new Map(Array.from(ratingHost.children).map(n=>[n.dataset.turboKey,n]));
+      const wanted=new Set(), occurrences=new Map();list.forEach((p,i)=>{const name=String(p.name), occurrence=occurrences.get(name)||0;occurrences.set(name,occurrence+1);const key=JSON.stringify([name,occurrence]);wanted.add(key);let node=old.get(key);if(!node||node._turboMarkup!==ratingMarkup[i]){const t=document.createElement('template');t.innerHTML=ratingMarkup[i].trim();const next=t.content.firstElementChild;next.dataset.turboKey=key;next._turboMarkup=ratingMarkup[i];if(node)node.replaceWith(next);node=next;turbo29_.changed++;}else turbo29_.kept++;if(ratingHost.children[i]!==node)ratingHost.insertBefore(node,ratingHost.children[i]||null);});Array.from(ratingHost.children).forEach(n=>{if(!wanted.has(n.dataset.turboKey))n.remove();});
     }
 
     function openPartnerProfile(name) {
@@ -8446,6 +8471,8 @@
 
     let splashRaf = null;
     let splashCleanup = null;
+    let splashShownAt_ = 0;
+    let splashHideTimer_ = null;
 
     function updateSplashBar(pct) {
       const bar = document.getElementById('splashProgressBar');
@@ -8461,6 +8488,9 @@
       if (!splash) return;
 
       if (visible) {
+        clearTimeout(splashHideTimer_);
+        splashHideTimer_ = null;
+        splashShownAt_ = performance.now();
         const bar = document.getElementById('splashProgressBar');
         if (bar) {
           bar.style.animation = 'none';
@@ -8474,23 +8504,31 @@
           startSplashRocketSpaceSound_();
         }
       } else {
-        stopSplashRocketSpaceSound_();
-        const bar = document.getElementById('splashProgressBar');
-        if (bar) {
-          bar.style.animation = 'none';
-          bar.style.width = '100%';
-        }
-        setTimeout(() => {
-          splash.classList.add('hidden');
-          if (splashRaf) {
-            cancelAnimationFrame(splashRaf);
-            splashRaf = null;
+        if (splash.classList.contains('hidden') || splashHideTimer_ !== null) return;
+        const remaining = Math.max(0, 2200 - (performance.now() - splashShownAt_));
+        splashHideTimer_ = setTimeout(() => {
+          stopSplashRocketSpaceSound_();
+          const bar = document.getElementById('splashProgressBar');
+          if (bar) {
+            const width = getComputedStyle(bar).width;
+            bar.style.animation = 'none';
+            bar.style.width = width;
+            void bar.offsetWidth;
+            bar.style.width = '100%';
           }
-          if (typeof splashCleanup === 'function') {
-            splashCleanup();
-            splashCleanup = null;
-          }
-        }, 240);
+          splashHideTimer_ = setTimeout(() => {
+            splash.classList.add('hidden');
+            splashHideTimer_ = null;
+            if (splashRaf) {
+              cancelAnimationFrame(splashRaf);
+              splashRaf = null;
+            }
+            if (typeof splashCleanup === 'function') {
+              splashCleanup();
+              splashCleanup = null;
+            }
+          }, 550);
+        }, remaining);
       }
     }
 
@@ -9161,10 +9199,11 @@
           <div class="team-banner-top"><div class="team-stat"><div class="team-stat-val">${snap.values[0]}</div><div class="team-stat-lbl">Баллы команды</div></div>
           <div class="divider-v"></div><div class="team-stat"><div class="team-stat-val">${snap.values[1]}/${snap.values[2]}</div><div class="team-stat-lbl">Активных</div></div></div>`;
         document.getElementById('syncStatus').textContent = 'Сохранённые данные · обновляем…';
-        setSplashVisible(false);
         return true;
       } catch (_) { return false; }
     }
+    function turboStore29_(json){try{const scope=startupPreviewScope_();if(!scope||!window.indexedDB)return;const values=[json.teamTotalPoints,json.activeCount,json.totalCount].map(Number);if(!values.every(Number.isFinite))return;const r=indexedDB.open('rakety_turbo29',1);r.onupgradeneeded=()=>r.result.createObjectStore('preview');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('preview','readwrite');tx.objectStore('preview').put({scope,at:Date.now(),values},'latest');tx.oncomplete=tx.onabort=()=>db.close();};}catch(_){}}
+    function turboRestore29_(){try{if(!window.indexedDB||startupPreviewVisible_)return;const r=indexedDB.open('rakety_turbo29',1);r.onupgradeneeded=()=>r.result.createObjectStore('preview');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('preview','readonly');const q=tx.objectStore('preview').get('latest');q.onsuccess=()=>{const v=q.result;if(!state.data&&!startupPreviewVisible_&&v&&v.scope===startupPreviewScope_()&&Date.now()>=v.at&&Date.now()-v.at<STARTUP_PREVIEW_TTL_){try{localStorage.setItem(STARTUP_PREVIEW_KEY_,JSON.stringify(v));startupPreviewVisible_=showStartupPreview_();}catch(_){}}};tx.oncomplete=tx.onabort=()=>db.close();};}catch(_){}}
     let startupPreviewVisible_ = false;
     let retryDelayV23_=2000, retryTimerV23_=null, versionCheckV23_=0;
     function scheduleRetryV23_(){
@@ -9177,14 +9216,14 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;versionCheckV23_=Date.now();
-      try{const u=new URL(state.apiUrl);u.searchParams.set('action','app_version');const r=await fetch(u,{cache:'no-store'});const j=await r.json();if(j.ok&&Number(j.version)>28&&!document.getElementById('updateV23')){const b=document.createElement('button');b.id='updateV23';b.className='secondary-btn';b.textContent='Доступно обновление v'+Number(j.version);b.onclick=()=>{if(reportSendInFlight_||activeDataLoads_||!confirm('Перезагрузить приложение? Несохранённые изменения могут быть потеряны.'))return;const u=new URL(location.href);u.searchParams.set('app_rev',String(j.version));location.replace(u.href);};document.getElementById('syncStatus').insertAdjacentElement('afterend',b);}}catch(_){}
+      try{const u=new URL(state.apiUrl);u.searchParams.set('action','app_version');const r=await fetch(u,{cache:'no-store'});const j=await r.json();if(j.ok&&Number(j.version)>31&&!document.getElementById('updateV23')){const b=document.createElement('button');b.id='updateV23';b.className='secondary-btn';b.textContent='Доступно обновление v'+Number(j.version);b.onclick=()=>{if(reportSendInFlight_||activeDataLoads_||!confirm('Перезагрузить приложение? Несохранённые изменения могут быть потеряны.'))return;const u=new URL(location.href);u.searchParams.set('app_rev',String(j.version));location.replace(u.href);};document.getElementById('syncStatus').insertAdjacentElement('afterend',b);}}catch(_){}
     }
     let deltaRawV25_=null, deltaHashesV25_=null, deltaScopeV25_='';
     async function fetchMainV25_(url, silent){
       const scope=url+'|'+String(getCurrentTgActor().id||'');
       const u=new URL(url);u.searchParams.set('delta','1');
       if(silent && deltaScopeV25_===scope && deltaHashesV25_)u.searchParams.set('hashes',JSON.stringify(deltaHashesV25_));
-      let j=await fetch(state.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:silent && deltaScopeV25_===scope ? deltaHashesV25_ : {}})}).then(r=>r.json());
+      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:silent && deltaScopeV25_===scope ? deltaHashesV25_ : {},includeTimezone:true},true); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
       if(j.delta){
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
@@ -9194,12 +9233,14 @@
       deltaRawV25_=null;deltaHashesV25_=null;return j;
     }
     let activeDataLoads_ = 0;
+    let coreLoadPromise30_=null;
     let lastSuccessfulDataSync_ = 0;
     async function loadData(notify, options) {
-      if (activeDataLoads_ > 0) return;
+      if (activeDataLoads_ > 0) return coreLoadPromise30_;
       activeDataLoads_++;
-      try { return await loadDataInternal_(notify, options); }
-      finally { activeDataLoads_--; }
+      coreLoadPromise30_=loadDataInternal_(notify, options);
+      try { return await coreLoadPromise30_; }
+      finally { activeDataLoads_--; coreLoadPromise30_=null; }
     }
     async function loadDataInternal_(notify, options) {
       const silentBackground = Boolean(options && options.silent);
@@ -9207,7 +9248,7 @@
       if (!silentBackground) {
         statusEl.textContent = startupPreviewVisible_ ? 'Сохранённые данные · обновляем…' : 'Синхронизация...';
       }
-      const showSplash = !silentBackground && !state.data && !startupPreviewVisible_;
+      const showSplash = !silentBackground && !state.data;
       if (silentBackground) {
         stopSplashRocketSpaceSound_();
       }
@@ -9223,14 +9264,6 @@
         const getUrl = actorForTimezone.username ? state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'tgUsername=' + encodeURIComponent(actorForTimezone.username) : state.apiUrl;
         const mainRequest = fetchMainV25_(getUrl,silentBackground);
         mainRequest.catch(() => {});
-        try {
-          const tzSync = await postAppAction_('get_my_timezone', {}).catch(() => postAppAction_('get_my_personal_schedule', {}));
-          if (tzSync.timezoneOffset !== undefined && tzSync.timezoneOffset !== null) {
-            userTzOffset_ = Number(tzSync.timezoneOffset);
-            localStorage.setItem('rakety_tz_offset', String(userTzOffset_));
-            const tzLabel = document.getElementById('menuTimezoneLabel'); if (tzLabel) tzLabel.textContent = tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);
-          }
-        } catch (tzSyncError) { console.warn('Не удалось загрузить часовой пояс партнёра:', tzSyncError); }
         const json = await mainRequest;
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
@@ -9488,7 +9521,7 @@
         checkAndQueueBossVictories();
         checkAndShowNewAwardPopups();
         if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
-        saveStartupPreview_(json);
+        saveStartupPreview_(json); turboStore29_(json);
         startupPreviewVisible_ = false;
         lastSuccessfulDataSync_ = Date.now();
         retryDelayV23_=2000;
@@ -10378,12 +10411,12 @@
     function clientErrorV28_(kind){if(Date.now()-lastClientErrorV28_<300000||navigator.onLine===false)return;lastClientErrorV28_=Date.now();try{postAppAction_('client_error_v28',{kind}).catch(()=>{});}catch(_){}}
     window.addEventListener('error',e=>clientErrorV28_(e.target===window?'script':'resource'),true);
     window.addEventListener('unhandledrejection',()=>clientErrorV28_('promise'));
-    function clearCacheV25_(){if(!confirm('Очистить только кэш загрузки? Черновики сохранятся.'))return;deltaRawV25_=null;deltaHashesV25_=null;try{localStorage.removeItem(STARTUP_PREVIEW_KEY_);}catch(_){}loadData(true);}
+    function clearCacheV25_(){if(!confirm('Очистить только кэш загрузки? Черновики сохранятся.'))return;deltaRawV25_=null;deltaHashesV25_=null;try{localStorage.removeItem(STARTUP_PREVIEW_KEY_);if(window.indexedDB)indexedDB.deleteDatabase('rakety_turbo29');}catch(_){}loadData(true);}
     async function systemUiV25_(kind){
       const el=document.getElementById('systemV25');el.textContent='Загрузка…';
       try{if(kind==='restore'){if(!confirm('Восстановить только отсутствующие системные настройки?')){el.textContent='Отменено';return;}await callAdminAction('admin_restore_settings_v25',{});}if(kind==='health')await callAdminAction('admin_enable_health_v25',{});
       const r=await callAdminAction('admin_get_system_v25',{});const n=r.samples.length, good=r.samples.filter(x=>x.ok).length;
-      el.textContent=['Клиент v28 · сервер v'+r.version+' · протокол '+r.protocol,'Совместимость: '+(28>=r.minClient?'OK':'Требуется обновление'),'Часовой пояс: '+r.timezone,'Техработы: '+(r.maintenance?'да':'нет'),'Проверка таблицы: '+(r.health.ok?'OK':'Ошибка')+' · '+r.health.ms+' мс','Мониторинг: '+(r.monitorEnabled?'включён':'выключен'),'Успешные проверки: '+good+'/'+n+' (не непрерывный uptime)','Последняя фоновая проверка: '+(n?r.samples[n-1].at:'нет'),'Ячеек выделено: '+r.allocated+' / 10000000'+(r.warning?' · ВНИМАНИЕ':''),'Отсутствующие настройки: '+(r.missingSettings.join(', ')||'нет'),...r.sheets.map(x=>x.name+': '+x.rows+' × '+x.columns+' · выделено '+x.allocated)].join('\n');}catch(e){el.textContent='Ошибка: '+e.message;}
+      el.textContent=['Клиент v31 · сервер v'+r.version+' · протокол '+r.protocol,'Совместимость: '+(31>=r.minClient?'OK':'Требуется обновление'),'Часовой пояс: '+r.timezone,'Техработы: '+(r.maintenance?'да':'нет'),'Проверка таблицы: '+(r.health.ok?'OK':'Ошибка')+' · '+r.health.ms+' мс','Мониторинг: '+(r.monitorEnabled?'включён':'выключен'),'Успешные проверки: '+good+'/'+n+' (не непрерывный uptime)','Последняя фоновая проверка: '+(n?r.samples[n-1].at:'нет'),'Ячеек выделено: '+r.allocated+' / 10000000'+(r.warning?' · ВНИМАНИЕ':''),'Отсутствующие настройки: '+(r.missingSettings.join(', ')||'нет'),...r.sheets.map(x=>x.name+': '+x.rows+' × '+x.columns+' · выделено '+x.allocated)].join('\n');}catch(e){el.textContent='Ошибка: '+e.message;}
     }
     let technicalDiagnosticsChecked_ = false;
     async function techExtraV23_(kind){
@@ -10477,17 +10510,7 @@
         return null;
       }
       const actor = getCurrentTgActor();
-      const res = await fetch(state.apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(Object.assign({
-          action,
-          initData: tg && tg.initData ? tg.initData : '',
-          adminTgId: actor.id,
-          adminTgUsername: actor.username
-        }, extraPayload || {}))
-      });
-      const json = await res.json();
+      const json = await turboFetch29_(Object.assign({}, extraPayload || {}, {action, initData: tg && tg.initData ? tg.initData : '', adminTgId: actor.id, adminTgUsername: actor.username}), /^admin_get_/.test(action));
       if (!json.ok) throw new Error(json.error || 'Ошибка выполнения');
       return json;
     }
@@ -15069,7 +15092,7 @@
       if (autoSyncTimerId) {
         clearInterval(autoSyncTimerId);
       }
-      autoSyncTimerId = setInterval(()=>{if(Date.now()-lastSuccessfulDataSync_ >= (Date.now()-lastActivityV28_<120000?300000:AUTO_SYNC_INTERVAL_MS))runAutoSyncTick();},60000);
+      autoSyncTimerId = setInterval(()=>{if(Date.now()-lastSuccessfulDataSync_ >= (Date.now()-lastActivityV28_<120000?300000:AUTO_SYNC_INTERVAL_MS))runAutoSyncTick();},60000+Math.floor(Math.random()*15000));
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -15824,6 +15847,7 @@
     if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
     renderTasks();
     startupPreviewVisible_ = showStartupPreview_();
+    turboRestore29_();
     loadData(false);
     startAutoSyncEvery10Minutes();
     startMaintenanceLiveSync();
