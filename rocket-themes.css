@@ -19,19 +19,48 @@ body:has(#rocketThemePicker[open]) {overflow:hidden}
 #rocketThemePicker .rt-dot[aria-pressed=true] {outline:2px solid currentColor}
 #rocketThemePicker .rt-apply {background:var(--action); color:var(--on-action); font-family:inherit; font-size:16px; font-weight:600; padding:17px; border-radius:16px}
 #rocketThemeLabel {font-size:12px; white-space:normal; text-align:right; min-width:0}
-html[data-rocket-theme] .rt-banner {
-  display:block; width:100%; height:clamp(100px,28vw,150px); max-width:1100px;
-  margin:0 auto 16px; border-radius:18px; border:0; cursor:pointer;
-  padding:0 4%; text-align:left; color:var(--ink); font:normal clamp(18px,5vw,32px)/1.1 Georgia,serif;
-  background:linear-gradient(90deg,var(--paper) 45%,transparent 62%),var(--cover) right center/55% auto no-repeat,var(--paper);
+/* One fixed wallpaper behind the scrolling screens, including iOS WebView. */
+html[data-rocket-theme] {background:var(--bg-bottom)}
+html[data-rocket-theme] body {background:transparent; isolation:isolate}
+html[data-rocket-theme] body::before {
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:var(--cover) var(--focus,50%) center/cover no-repeat;
 }
-#rt-banner-name {display:block; width:47%; overflow-wrap:anywhere}
-@media(min-width:660px) {
-  html[data-rocket-theme] .rt-banner {
-    background:linear-gradient(90deg,var(--paper) calc(100% - 255px),transparent calc(100% - 200px)),var(--cover) right center/255px auto no-repeat,var(--paper);
-  }
+html[data-rocket-theme=light] {--focus:42%}
+html[data-rocket-theme=black] {--focus:52%}
+html[data-rocket-theme=sky] {--focus:58%}
+html[data-rocket-theme=christmas] {--focus:44%}
+html[data-rocket-theme] .header {
+  background:var(--bg-card); background:color-mix(in srgb,var(--paper) 89%,transparent);
+  padding:10px; border-radius:20px; box-shadow:0 3px 14px #0001;
+  position:relative; z-index:20;
 }
-html[data-rocket-theme=dark] .rt-banner {display:none}
+html[data-rocket-theme] .brand-title {color:var(--text)}
+html[data-rocket-theme] .brand-team-sub {color:var(--text-muted)}
+html[data-rocket-theme] .team-banner {
+  background:linear-gradient(180deg,rgba(8,15,24,.57),rgba(8,15,24,.68));
+  border-color:#ffffff54; text-shadow:0 1px 3px #0008;
+}
+html[data-rocket-theme] .team-banner::after {display:none}
+html[data-rocket-theme] .team-banner :is(.team-stat-val,.team-stat-lbl,.team-progress-meta,.team-banner-heading) {color:white}
+html[data-rocket-theme] .team-progress-track {background:#ffffff42}
+html[data-rocket-theme] .team-progress-fill {background:white}
+html[data-rocket-theme] .screen .card {
+  background:var(--bg-card);
+  background:color-mix(in srgb,var(--bg-card) 85%,transparent);
+  -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
+}
+html[data-rocket-theme] :is(.card-title,.task-name,.step-val){color:var(--text)}
+html[data-rocket-theme] .task-pts {color:var(--text-muted)}
+html[data-rocket-theme] :is(.task-item,.step-btn,#partnerSelect,.bottom-nav-inner) {background:var(--bg-card-2);color:var(--text)}
+html[data-rocket-theme] .stepper {background:var(--bg-card)}
+html[data-rocket-theme] .nav-btn {color:var(--text-muted)}
+html[data-rocket-theme] .nav-btn.active {color:var(--text)}
+@media(max-width:365px) {
+  html[data-rocket-theme] .header {padding:8px}
+  .header .brand {gap:5px;min-width:0}
+  .header .brand-team-sub {font-size:10px}
+}
 html[data-rocket-theme=black] {--accent:#d5b987; --accent-light:#edd3a9}
 html[data-rocket-theme=light] {--bg-top:#e2f8ef; --text:#103f34; --accent:#087657}
 html[data-rocket-theme=gold] {--bg-top:#fff3d4; --text:#532e0b; --accent:#925400}
