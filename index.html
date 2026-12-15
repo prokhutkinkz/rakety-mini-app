@@ -5007,7 +5007,7 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden)coreHistory31_();});
     function corePanel30_(){const el=document.getElementById('coreResult30');if(!el)return;const a=turbo29_.samples, sorted=a.map(x=>x.ms).sort((a,b)=>a-b), slow=[...a].sort((a,b)=>b.ms-a.ms)[0];el.textContent=['Версия v37 · замеры текущего сеанса','Запросов: '+a.length,'Успешных: '+a.filter(x=>x.ok).length,'P95: '+(sorted.length?sorted[Math.ceil(sorted.length*.95)-1]+' мс':'нет данных'),'Самый медленный: '+(slow?slow.action+' · '+slow.ms+' мс':'нет данных'),'Тайм-ауты чтения: '+core30_.timeouts,'Отложено фоновых запросов: '+core30_.blocked,'Очередь фонового чтения: '+core30_.queue.length,'Активно: '+core30_.active,'Пик параллельного фонового чтения: '+core30_.peak,'Повторы устранены: '+turbo29_.dedup,'Платформа Telegram: '+(tg&&tg.platform||'неизвестна')].join('\n');}
     function turboSlow29_(){const c=navigator.connection;return !!(c&&(c.saveData||['slow-2g','2g','3g'].includes(c.effectiveType)));}
-    function turboProfile29_(){const el=document.getElementById('turboResult29');if(!el)return;const a=turbo29_.samples;el.textContent=['Сервер main_data: '+(turbo29_.server?JSON.stringify(turbo29_.server):'нет замера'),'Запросов в выборке: '+a.length,'Объединено повторов: '+turbo29_.dedup,'Карточек сохранено: '+turbo29_.kept,'Карточек обновлено: '+turbo29_.changed,'Экономия трафика: '+(turboSlow29_()?'да':'нет'),...a.slice(-12).map(x=>x.action+' · '+x.ms+' мс · '+x.bytes+' Б · '+(x.ok?'OK':'ошибка'))].join('\n');}
+    function turboProfile29_(){const el=document.getElementById('turboResult29');if(!el)return;const a=turbo29_.samples;el.textContent=['Сервер main_data: '+(turbo29_.server?JSON.stringify(turbo29_.server,null,2):'нет замера'),'Запросов в выборке: '+a.length,'Объединено повторов: '+turbo29_.dedup,'Карточек сохранено: '+turbo29_.kept,'Карточек обновлено: '+turbo29_.changed,'Экономия трафика: '+(turboSlow29_()?'да':'нет'),...a.slice(-12).map(x=>x.action+' · '+x.ms+' мс · '+x.bytes+' Б · '+(x.ok?'OK':'ошибка'))].join('\n');}
     let startupBatchV32_ = null;
     const startupUsedV32_ = new Set();
     function startupReadV32_(action) {
@@ -9414,13 +9414,9 @@
 
         // Архив, который раньше существовал только в localStorage администратора,
         // теперь переносится в общую таблицу даже без смены месяца.
-        if (isAdminUser() && Object.keys(mergedArchive).some(k => JSON.stringify(mergedArchive[k]) !== JSON.stringify(serverArchive[k]))) {
-          try {
-            await callAdminAction('admin_save_season_archive', { seasonArchive: mergedArchive });
-          } catch (archiveMigrationError) {
-            console.warn('Не удалось перенести историю месяцев на сервер:', archiveMigrationError);
-          }
-        }
+        seasonArchiveAck374_ = archiveSignature374_(serverArchive);
+        // A single deferred writer handles migration and current-month snapshots.
+        if (isAdminUser()) syncSeasonArchiveToServer_();
         initAdminNotificationForm_();
     initAdminBotMessageForm_();
         renderTeamSchedule();
@@ -10438,8 +10434,9 @@
       const key=kind+':'+resourceType+':'+errorType;
       if(Date.now()-(lastClientErrorV28_.get(key)||0)<300000)return;
       lastClientErrorV28_.set(key,Date.now());
-      const send=()=>{try{postAppAction_('client_error_v28',{kind,resourceType,errorType,clientVersion:'37.3'}).catch(()=>{});}catch(_){}};
-      setTimeout(send,3000);
+      const send=()=>{try{postAppAction_('client_error_v28',{kind,resourceType,errorType,clientVersion:'37.4'}).catch(()=>{});}catch(_){}};
+      const later=()=>{if(typeof activeDataLoads_!=='undefined' && activeDataLoads_>0){setTimeout(later,2000);return;}send();};
+      setTimeout(later,8000);
     }
     window.addEventListener('error',e=>clientErrorV28_(e.target===window?'script':'resource',e),true);
     window.addEventListener('unhandledrejection',e=>clientErrorV28_('promise',e));
@@ -12275,20 +12272,25 @@
     }
 
     let seasonArchiveSyncInFlight_ = false;
-    let seasonArchiveSyncPending_ = false;
+    let seasonArchiveAck374_ = null;
+    let seasonArchiveTimer374_ = null;
+    function archiveSignature374_(archive) {
+      return JSON.stringify(Object.keys(archive||{}).sort().map(k=>[k,archive[k]]));
+    }
     function syncSeasonArchiveToServer_() {
-      if (!isAdminUser() || !state.data) return;
-      if (seasonArchiveSyncInFlight_) { seasonArchiveSyncPending_ = true; return; }
-      seasonArchiveSyncInFlight_ = true;
-      callAdminAction('admin_save_season_archive', { seasonArchive: loadSeasonArchive() })
-        .catch(err => console.warn('Не удалось синхронизировать историю статистики:', err))
-        .finally(() => {
-          seasonArchiveSyncInFlight_ = false;
-          if (seasonArchiveSyncPending_) {
-            seasonArchiveSyncPending_ = false;
-            syncSeasonArchiveToServer_();
-          }
-        });
+      if (!isAdminUser() || !state.data || seasonArchiveSyncInFlight_ || seasonArchiveTimer374_) return;
+      seasonArchiveTimer374_=setTimeout(async()=>{
+        seasonArchiveTimer374_=null;
+        if(activeDataLoads_>0){syncSeasonArchiveToServer_();return;}
+        if(!isAdminUser()||!state.data)return;
+        const archive=loadSeasonArchive(), signature=archiveSignature374_(archive);
+        if(signature===seasonArchiveAck374_)return;
+        seasonArchiveSyncInFlight_=true;
+        let saved=false;
+        try{const r=await callAdminAction('admin_save_season_archive',{seasonArchive:archive});if(r&&r.ok){seasonArchiveAck374_=signature;saved=true;}}
+        catch(err){console.warn('Не удалось синхронизировать историю статистики:',err);}
+        finally{seasonArchiveSyncInFlight_=false;if(saved&&archiveSignature374_(loadSeasonArchive())!==signature)syncSeasonArchiveToServer_();}
+      },1500);
     }
 
     function getMergedSeasonArchive_() {
