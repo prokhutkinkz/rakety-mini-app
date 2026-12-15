@@ -3190,11 +3190,11 @@
       border-radius: 999px;
       background: linear-gradient(90deg, #34d399, #6ee7b7, #38bdf8);
       box-shadow: 0 0 12px rgba(110, 231, 183, 0.6);
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: none;
     }
 
     .splash-screen:not(.hidden) .splash-progress-bar {
-      animation: splashBarGlide 2.2s linear forwards;
+      animation: none;
     }
 
 
@@ -3321,7 +3321,8 @@
     #adminTechnicalCard .admin-note > div {min-width:0;flex-wrap:wrap;}
     #adminTechnicalCard .admin-note > div > span {min-width:0;max-width:100%;overflow-wrap:anywhere;}
     #adminTechnicalCard .tech-actions button[onclick*="'pause'"] {background:#fff7ed;color:#9a3412;border-color:#fed7aa;}
-  </style>
+      #nextResult37 {white-space:pre-wrap;overflow-wrap:anywhere;}
+</style>
 </head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -4993,7 +4994,7 @@
       const groups=new Map();for(const x of turbo29_.samples){if(!groups.has(x.action))groups.set(x.action,[]);groups.get(x.action).push(x);}
       return Array.from(groups,([action,a])=>{const t=a.map(x=>x.ms).sort((a,b)=>a-b);return {action,count:a.length,errors:a.filter(x=>!x.ok).length,p95:t[Math.ceil(t.length*.95)-1],bytes:a.reduce((n,x)=>n+x.bytes,0)};}).sort((a,b)=>b.p95-a.p95);
     }
-    function nextReport37_(){const el=document.getElementById('nextResult37'),a=nextStats37_();el.textContent=a.length?a.map(x=>`${x.action}: P95 ${x.p95} мс · ${x.count} запросов · ошибок ${x.errors}`).join('\n'):'Нет замеров';}
+    function nextReport37_(){const el=document.getElementById('nextResult37'),a=nextStats37_();el.textContent=a.length?a.map(x=>`${x.action}: P95 ${x.p95} мс · ${x.count} запросов · ошибок ${x.errors}`).join('\n\n'):'Нет замеров';}
     async function nextExport37_(){const el=document.getElementById('nextResult37');const raw=JSON.stringify({version:37,generated:new Date().toISOString(),operations:nextStats37_()},null,2);try{await navigator.clipboard.writeText(raw);el.textContent='Замеры скопированы';}catch(_){el.textContent=raw;}}
     async function nextReceipt37_(){const el=document.getElementById('nextResult37'),id=prompt('ID операции отчёта');if(!id)return;if(!/^[a-zA-Z0-9-]{16,80}$/.test(id)){el.textContent='Некорректный ID';return;}try{const r=await postAppAction_('report_status_v31',{reportRequestId:id});el.textContent=({confirmed:'Подтверждён',rejected:'Отклонён',pending:'Ожидает подтверждения',unknown:'Статус неизвестен — не отправляйте повторно без проверки'})[r.status]||'Статус неизвестен';}catch(e){el.textContent='Не удалось проверить статус';}}
     function coreHistory31_(){
@@ -8499,53 +8500,43 @@
       }
     }
 
+    let splashProgressRaf_ = null;
+    let splashProgressValue_ = 0;
     function setSplashVisible(visible, text) {
       const splash = document.getElementById('splashScreen');
       const sub = document.getElementById('splashStatusText');
       if (text && sub) sub.textContent = text;
       if (!splash) return;
-
       if (visible) {
-        clearTimeout(splashHideTimer_);
-        splashHideTimer_ = null;
-        splashShownAt_ = performance.now();
-        const bar = document.getElementById('splashProgressBar');
-        if (bar) {
-          bar.style.animation = 'none';
-          bar.style.width = '8%';
-          void bar.offsetWidth;
-          bar.style.animation = '';
-        }
-        splash.classList.remove('hidden');
+        clearTimeout(splashHideTimer_); splashHideTimer_ = null;
+        if (splashProgressRaf_ !== null) cancelAnimationFrame(splashProgressRaf_);
+        splashShownAt_ = performance.now(); splashProgressValue_ = 0;
+        updateSplashBar(0); splash.classList.remove('hidden');
+        const tick = now => {
+          const elapsed = Math.max(0, now - splashShownAt_);
+          splashProgressValue_ = elapsed <= 2200 ? 82 * elapsed / 2200 : 82 + 14 * (1 - Math.exp(-(elapsed-2200)/3000));
+          updateSplashBar(splashProgressValue_);
+          splashProgressRaf_ = requestAnimationFrame(tick);
+        };
+        splashProgressRaf_ = requestAnimationFrame(tick);
         startSplashCanvas();
-        if (!splash.classList.contains('hidden') && !state.data) {
-          startSplashRocketSpaceSound_();
-        }
+        if (!state.data) startSplashRocketSpaceSound_();
       } else {
         if (splash.classList.contains('hidden') || splashHideTimer_ !== null) return;
         const remaining = Math.max(0, 2200 - (performance.now() - splashShownAt_));
         splashHideTimer_ = setTimeout(() => {
-          stopSplashRocketSpaceSound_();
-          const bar = document.getElementById('splashProgressBar');
-          if (bar) {
-            const width = getComputedStyle(bar).width;
-            bar.style.animation = 'none';
-            bar.style.width = width;
-            void bar.offsetWidth;
-            bar.style.width = '100%';
-          }
-          splashHideTimer_ = setTimeout(() => {
-            splash.classList.add('hidden');
-            splashHideTimer_ = null;
-            if (splashRaf) {
-              cancelAnimationFrame(splashRaf);
-              splashRaf = null;
-            }
-            if (typeof splashCleanup === 'function') {
-              splashCleanup();
-              splashCleanup = null;
-            }
-          }, 550);
+          if (splashProgressRaf_ !== null) cancelAnimationFrame(splashProgressRaf_);
+          const from = splashProgressValue_, started = performance.now();
+          const finish = now => {
+            const t = Math.min(1, Math.max(0,(now-started)/550));
+            updateSplashBar(from + (100-from)*t);
+            if (t < 1) { splashProgressRaf_ = requestAnimationFrame(finish); return; }
+            splashProgressRaf_ = null; splashHideTimer_ = null;
+            stopSplashRocketSpaceSound_(); splash.classList.add('hidden');
+            if (splashRaf !== null) { cancelAnimationFrame(splashRaf); splashRaf = null; }
+            if (typeof splashCleanup === 'function') { splashCleanup(); splashCleanup = null; }
+          };
+          splashProgressRaf_ = requestAnimationFrame(finish);
         }, remaining);
       }
     }
@@ -9232,9 +9223,21 @@
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
+    const CLIENT_RELEASE_VERSION = 37;
     async function checkVersionV23_(){
-      if(Date.now()-versionCheckV23_<600000)return;versionCheckV23_=Date.now();
-      try{const u=new URL(state.apiUrl);u.searchParams.set('action','app_version');const r=await fetch(u,{cache:'no-store'});const j=await r.json();if(j.ok&&Number(j.version)>32&&!document.getElementById('updateV23')){const b=document.createElement('button');b.id='updateV23';b.className='secondary-btn';b.textContent='Доступно обновление v'+Number(j.version);b.onclick=()=>{if(reportSendInFlight_||activeDataLoads_||!confirm('Перезагрузить приложение? Несохранённые изменения могут быть потеряны.'))return;const u=new URL(location.href);u.searchParams.set('app_rev',String(j.version));location.replace(u.href);};document.getElementById('syncStatus').insertAdjacentElement('afterend',b);}}catch(_){}
+      if(Date.now()-versionCheckV23_<600000)return;
+      versionCheckV23_=Date.now();
+      try {
+        const u=new URL(state.apiUrl);u.searchParams.set('action','app_version');
+        const r=await fetch(u,{cache:'no-store'});const j=await r.json();
+        const latest=Number(j.version);if(!j.ok||!Number.isSafeInteger(latest)||latest<1)return;
+        let button=document.getElementById('updateV23');
+        if(latest<=CLIENT_RELEASE_VERSION){if(button)button.remove();return;}
+        const anchor=document.getElementById('syncStatus');if(!anchor)return;
+        if(!button){button=document.createElement('button');button.id='updateV23';button.className='secondary-btn';anchor.insertAdjacentElement('afterend',button);}
+        button.textContent='Доступно обновление v'+latest;
+        button.onclick=()=>{if(reportSendInFlight_||activeDataLoads_||!confirm('Перезагрузить приложение? Несохранённые изменения могут быть потеряны.'))return;const target=new URL(location.href);target.searchParams.set('app_rev',String(latest));location.replace(target.href);};
+      }catch(_){versionCheckV23_=0;}
     }
     let deltaRawV25_=null, deltaHashesV25_=null, deltaScopeV25_='';
     async function fetchMainV25_(url, silent){
@@ -9274,8 +9277,9 @@
         setSplashVisible(true, 'Выходим на орбиту и загружаем приложение...');
       }
       const safetyTimer = setTimeout(() => {
-        if (showSplash) setSplashVisible(false);
+        if (showSplash) { const el = document.getElementById('splashStatusText'); if (el) el.textContent = 'Сервер отвечает дольше обычного…'; }
       }, 6000);
+      const splashEscapeTimer = setTimeout(() => { if (showSplash) setSplashVisible(false); }, 30000);
 
       try {
         const actorForTimezone = getCurrentTgActor();
@@ -9411,7 +9415,7 @@
 
         // Архив, который раньше существовал только в localStorage администратора,
         // теперь переносится в общую таблицу даже без смены месяца.
-        if (isAdminUser() && Object.keys(mergedArchive).length) {
+        if (isAdminUser() && Object.keys(mergedArchive).some(k => JSON.stringify(mergedArchive[k]) !== JSON.stringify(serverArchive[k]))) {
           try {
             await callAdminAction('admin_save_season_archive', { seasonArchive: mergedArchive });
           } catch (archiveMigrationError) {
@@ -9551,6 +9555,7 @@
         if (!silentBackground || !state.data) showToast('⚠️ Не удалось загрузить данные: ' + err.message);
       } finally {
         clearTimeout(safetyTimer);
+        clearTimeout(splashEscapeTimer);
         if (showSplash) {
           setSplashVisible(false);
         }
