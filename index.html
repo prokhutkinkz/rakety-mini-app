@@ -5011,11 +5011,11 @@
     let startupBatchV32_ = null;
     const startupUsedV32_ = new Set();
     function startupReadV32_(action) {
-      if (!startupBatchV32_) startupBatchV32_ = turboFetch29_({action:'startup_settings_v32',initData:tg&&tg.initData?tg.initData:''},true);
+      if (!startupBatchV32_) startupBatchV32_ = turboFetch29_({action:'startup_settings_v32',settingsOnly:true,initData:tg&&tg.initData?tg.initData:''},true);
       return startupBatchV32_.then(r=>{const x=r.ok&&r.results&&r.results[action];if(!x)throw new Error('Пакет недоступен');return x;});
     }
     function postAppAction_(action, extra) {
-      if (['get_menu_order','get_notifications','get_quest_sections_state'].includes(action) && !startupUsedV32_.has(action) && !Object.keys(extra||{}).length) {
+      if (['get_menu_order','get_quest_sections_state'].includes(action) && !startupUsedV32_.has(action) && !Object.keys(extra||{}).length) {
         startupUsedV32_.add(action);
         return startupReadV32_(action).catch(()=>postAppAction_(action,extra)).then(j=>{if(!j.ok)throw new Error(j.error||'Ошибка запроса');return j;});
       }
@@ -5453,8 +5453,7 @@
 
     initializePersonalScheduleForm_();
     const tsb=document.getElementById('teamScheduleBody');if(tsb)tsb.style.display='';const trb=document.getElementById('teamRecordingsBody');if(trb)trb.style.display='none';
-    loadHeaderMenuOrder_();
-    refreshNotifications_();
+    // Secondary reads are started after the first main load.
     if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(()=>{if(!document.hidden&&!turboSlow29_()&&!reportSendInFlight_&&!activeDataLoads_)refreshNotifications_();},60000);}
     initAdminNotificationForm_();
     initAdminBotMessageForm_();
@@ -10430,10 +10429,20 @@
       r=await callAdminAction(kind==='archive'?'admin_archive_snapshot_v28':'admin_set_pause_v28',{enabled:kind==='pause'});el.textContent=r.name||'Выполнено';}catch(e){el.textContent=e.message;}
     }
     function animateV28_(el){if(!el||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:.4,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],{duration:280,easing:'ease-out'});}catch(_){}}
-    let lastClientErrorV28_=0;
-    function clientErrorV28_(kind){if(Date.now()-lastClientErrorV28_<300000||navigator.onLine===false)return;lastClientErrorV28_=Date.now();try{postAppAction_('client_error_v28',{kind}).catch(()=>{});}catch(_){}}
-    window.addEventListener('error',e=>clientErrorV28_(e.target===window?'script':'resource'),true);
-    window.addEventListener('unhandledrejection',()=>clientErrorV28_('promise'));
+    const lastClientErrorV28_=new Map();
+    function clientErrorV28_(kind,e){
+      if(navigator.onLine===false)return;
+      const resourceType=kind==='resource'?String(e.target&&e.target.tagName||'OTHER').toUpperCase():'';
+      const reason=kind==='promise'?e.reason:e.error;
+      const errorType=String(reason&&reason.name||'unknown');
+      const key=kind+':'+resourceType+':'+errorType;
+      if(Date.now()-(lastClientErrorV28_.get(key)||0)<300000)return;
+      lastClientErrorV28_.set(key,Date.now());
+      const send=()=>{try{postAppAction_('client_error_v28',{kind,resourceType,errorType,clientVersion:'37.3'}).catch(()=>{});}catch(_){}};
+      setTimeout(send,3000);
+    }
+    window.addEventListener('error',e=>clientErrorV28_(e.target===window?'script':'resource',e),true);
+    window.addEventListener('unhandledrejection',e=>clientErrorV28_('promise',e));
     function clearCacheV25_(){if(!confirm('Очистить только кэш загрузки? Черновики сохранятся.'))return;deltaRawV25_=null;deltaHashesV25_=null;try{localStorage.removeItem(STARTUP_PREVIEW_KEY_);if(window.indexedDB)indexedDB.deleteDatabase('rakety_turbo29');}catch(_){}loadData(true);}
     async function systemUiV25_(kind){
       const el=document.getElementById('systemV25');el.textContent='Загрузка…';
@@ -15077,7 +15086,6 @@
     }
 
     applyQuestSectionsState();
-    loadGlobalQuestSectionsState_();
     applyAdminSectionsState();
     syncAdminVisibility();
     applyQuestsSectionOrder();
@@ -15871,7 +15879,11 @@
     renderTasks();
     startupPreviewVisible_ = showStartupPreview_();
     turboRestore29_();
-    loadData(false);
+    loadData(false).finally(()=>{
+      loadHeaderMenuOrder_();
+      loadGlobalQuestSectionsState_();
+      setTimeout(()=>{if(!document.hidden&&!reportSendInFlight_)refreshNotifications_();},1000);
+    }).catch(()=>{});
     startAutoSyncEvery10Minutes();
     startMaintenanceLiveSync();
     // Надёжное открытие статистики через делегирование: кнопки истории
