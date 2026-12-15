@@ -3322,6 +3322,8 @@
     #adminTechnicalCard .admin-note > div > span {min-width:0;max-width:100%;overflow-wrap:anywhere;}
     #adminTechnicalCard .tech-actions button[onclick*="'pause'"] {background:#fff7ed;color:#9a3412;border-color:#fed7aa;}
       #nextResult37 {white-space:pre-wrap;overflow-wrap:anywhere;}
+
+#screen-profile .mot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0} #screen-profile .mot-tile,#screen-profile .mot-award{border:1px solid rgba(100,140,120,.25);border-radius:12px;padding:12px;overflow-wrap:anywhere} #screen-profile .mot-tile strong{font-size:20px;display:block} #screen-profile .mot-award{margin-top:8px} #screen-profile .mot-award progress{width:100%;height:8px;accent-color:#24945e} #screen-profile .mot-tile small{display:block;margin-top:4px}
 </style>
 </head>
 <body>
@@ -3682,6 +3684,9 @@
         </div>
       </div>
 
+<div id="profile-block-records" class="profile-section-block"><div class="card"><div class="card-title">🏆 Личные рекорды</div><div id="mot-records" class="admin-note">Открой кабинет для просмотра.</div></div></div>
+<div id="profile-block-achievements" class="profile-section-block"><div class="card"><div class="card-title">🎖️ Достижения</div><div id="mot-achievements" class="admin-note">Открой кабинет для просмотра.</div></div></div>
+<div id="profile-block-hall" class="profile-section-block"><div class="card"><div class="card-title">🌟 Зал славы</div><div id="mot-hall" class="admin-note">Открой кабинет для просмотра.</div></div></div>
       <div id="profile-block-breakdown" class="profile-section-block">
         <div class="card">
           <div class="card-title">📊 Детализация по действиям</div>
@@ -5572,6 +5577,7 @@
       });
       if (tab === 'admin') initAdminBotMessageForm_();
       if (tab === 'rating' && ratingDirtyV24_) renderRating();
+      if (tab === 'profile') renderMotivation38_();
     }
 
     function updateReportAvailability() {
@@ -7517,6 +7523,25 @@
       return false;
     }
 
+    function renderMotivation38_() {
+      const records=document.getElementById('mot-records'), achievements=document.getElementById('mot-achievements'), hall=document.getElementById('mot-hall');
+      if (!records || !achievements || !hall || !state.data) return;
+      const p=(state.data.participants || []).find(x=>x.name===document.getElementById('profileSelect').value);
+      if (!p) { records.textContent=achievements.textContent=hall.textContent='Нет данных партнёра.'; return; }
+      const n=v=>v==null || v==='' || !Number.isFinite(Number(v)) ? null : Number(v);
+      const fmt=v=>v==null?'—':v.toLocaleString('ru-RU',{maximumFractionDigits:1});
+      const history=getPartnerSeasonHistory(p.name);
+      const best=(rows,key,min=false)=>rows.reduce((a,b)=>{const v=n(b[key]);return v!=null && (!min || v>0) && (!a || (min?v<n(a[key]):v>n(a[key])))?b:a;},null);
+      const peak=best(history,'points'), rank=best(history,'rank',true), streak=n(p.bestStreak);
+      const tile=(label,value,detail)=>`<div class="mot-tile"><strong>${escapeHtml(String(value))}</strong><div>${escapeHtml(label)}</div><small>${escapeHtml(detail||'')}</small></div>`;
+      records.innerHTML='<div class="mot-grid">'+tile('Лучший месяц',peak?fmt(n(peak.points))+' б.':'—',peak?peak.label:'')+tile('Лучшее место',rank?'№ '+fmt(n(rank.rank)):'—',rank?rank.label:'')+tile('Рекорд серии',streak==null?'—':fmt(streak)+' дн.','По данным профиля')+'</div><small>По доступной истории, включая текущий месяц. Баллы — по существующему учёту сезонов.</small>';
+      const wins=history.filter(x=>!x.isLiveCurrentMonth && n(x.rank)===1).length;
+      const goals=[['🌱 Первый шаг','1 балл за месяц',peak&&n(peak.points),1],['🚀 На орбите','100 баллов за месяц',peak&&n(peak.points),100],['🌌 Космический рывок','500 баллов за месяц',peak&&n(peak.points),500],['🔥 Стабильность','Серия 7 дней',streak,7],['💎 Железная воля','Серия 30 дней',streak,30],['👑 Чемпион','Победа в завершённом месяце',wins,1]];
+      achievements.innerHTML='<small>Визуальные награды без дополнительных баллов. Рассчитываются по доступным данным.</small>'+goals.map(([title,desc,val,target])=>{const done=val!=null&&val>=target;return `<div class="mot-award"><strong>${escapeHtml(title)} ${done?'✓':''}</strong><div>${escapeHtml(desc)} · ${done?'Получено':val==null?'Нет данных':fmt(Math.max(0,val))+' / '+target}</div><progress max="${target}" value="${Math.min(target,Math.max(0,val||0))}"></progress></div>`;}).join('');
+      const archive=getMergedSeasonArchive_(), current=getCurrentSeasonMonthKey();
+      const months=Object.keys(archive).filter(k=>k<current).sort().reverse();
+      hall.innerHTML='<small>Победители завершённых месяцев по сохранённому рейтингу.</small>'+(months.map(k=>{const snap=archive[k], winners=snap.entries.filter(e=>n(e.rank)===1);return `<div class="mot-award"><strong>${escapeHtml(String(snap.label||formatSeasonMonthLabel(k)))}</strong><div>${winners.length?winners.map(e=>'🏆 '+escapeHtml(String(e.name||'—'))+' · '+fmt(n(e.points))+' б.').join('<br>'):'Нет данных о победителе'}</div></div>`;}).join('')||'<div>Пока нет завершённых месяцев в архиве.</div>');
+    }
     function renderProfile() {
       if (!state.data) return;
       const name = document.getElementById('profileSelect').value;
@@ -7580,6 +7605,7 @@
         `);
       }
 
+      if (isProfileScreenActive) renderMotivation38_();
       renderProfileMedals(p);
       renderStats();
 
