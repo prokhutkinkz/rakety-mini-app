@@ -3324,39 +3324,6 @@
       #nextResult37 {white-space:pre-wrap;overflow-wrap:anywhere;}
 
 #screen-profile .mot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0} #screen-profile .mot-tile,#screen-profile .mot-award{border:1px solid rgba(100,140,120,.25);border-radius:12px;padding:12px;overflow-wrap:anywhere} #screen-profile .mot-tile strong{font-size:20px;display:block} #screen-profile .mot-award{margin-top:8px} #screen-profile .mot-award progress{width:100%;height:8px;accent-color:#24945e} #screen-profile .mot-tile small{display:block;margin-top:4px}
-
-/* Optional v38 design A — presentation only */
-:root{--bg-top:#edf8f4;--bg-bottom:#dceee8;--bg-card:#f2faf7;--bg-card-2:#e5f3ed;--border:rgba(22,105,78,.13);--text:#12392c;--text-muted:#48695e;--shadow-card:5px 7px 17px rgba(27,83,64,.10),-3px -3px 10px rgba(255,255,255,.75);--radius:23px}
-body{background:radial-gradient(ellipse at 50% 0%,#bcebd9 0%,transparent 42%),linear-gradient(180deg,var(--bg-top),var(--bg-bottom));}
-.header{padding:10px 12px;border-radius:22px;background:#eff9f5;box-shadow:var(--shadow-card);border:1px solid #fff;}
-.brand-title{letter-spacing:.055em;font-weight:850;color:#064c38}
-.screen .card:not(.wheel-cosmic-card){backdrop-filter:none;-webkit-backdrop-filter:none;}
-.screen .card-title{font-size:16px;letter-spacing:-.02em}
-.screen .secondary-btn{border-radius:16px;box-shadow:2px 3px 7px rgba(27,83,64,.08);}
-.screen .secondary-btn:active{box-shadow:inset 2px 2px 5px rgba(27,83,64,.13)}
-.bottom-nav-inner{background:#edf8f4;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid #fff;box-shadow:0 6px 24px rgba(15,70,50,.19);border-radius:24px;padding:6px;}
-.nav-btn{min-height:48px;color:#365f51;gap:4px;}
-.nav-btn.active{background:linear-gradient(145deg,#168765,#07543e);color:#fff;box-shadow:2px 3px 7px #185d4540;}
-.nav-icon{line-height:1;font-size:19px;}
-#screen-profile .neo-hero{position:relative;overflow:hidden;border-radius:25px;padding:23px 18px;margin-bottom:16px;min-height:128px;background:radial-gradient(ellipse at 86% 30%,#258c70,transparent 58%),linear-gradient(145deg,#062e29,#075344);color:#fff;box-shadow:0 8px 18px #104b3c30;}
-.neo-hero strong{display:block;font-size:25px;letter-spacing:-.04em;position:relative;z-index:1;}
-.neo-hero small{display:block;color:#d0f4e5;font-size:12px;margin-top:7px;position:relative;z-index:1;max-width:65%;}
-.neo-hero svg{position:absolute;right:5px;bottom:0;width:125px;height:125px;pointer-events:none;}
-#screen-profile .kpi-box,#screen-profile .mot-tile{background:linear-gradient(145deg,#f8fffc,#e4f2ec);border:1px solid #fff;box-shadow:3px 4px 9px #225b4312,-2px -2px 6px #ffffffb0;border-radius:17px;}
-#screen-profile .mot-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
-#screen-profile .mot-tile{text-align:center;padding:11px 5px;font-size:11px;color:#245747;}
-#screen-profile .mot-tile strong{font-size:clamp(15px,4.7vw,21px);color:#08724f;}
-#screen-profile .mot-tile small{font-size:10px;line-height:1.3;}
-#screen-profile .mot-tile:before{display:block;font-size:21px;margin-bottom:6px;content:'📈';}
-#screen-profile .mot-tile:nth-child(2):before{content:'🏆'}
-#screen-profile .mot-tile:nth-child(3):before{content:'🔥'}
-#screen-profile .mot-award{background:#e8f5ef;border:1px solid #d5e9df;border-radius:15px;padding:12px;}
-#screen-profile .mot-award strong{color:#164c38;}
-#screen-profile .mot-award progress{appearance:none;-webkit-appearance:none;border:0;border-radius:10px;overflow:hidden;background:#d1e6dc;height:7px;}
-#screen-profile .mot-award progress::-webkit-progress-bar{background:#d1e6dc;border-radius:10px;}
-#screen-profile .mot-award progress::-webkit-progress-value{background:linear-gradient(90deg,#0b8d63,#55d9a8);border-radius:10px;}
-#screen-profile .mot-award progress::-moz-progress-bar{background:#15966a;border-radius:10px;}
-
 </style>
 </head>
 <body>
@@ -3685,7 +3652,6 @@ body{background:radial-gradient(ellipse at 50% 0%,#bcebd9 0%,transparent 42%),li
 
   <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
   <div id="screen-profile" class="screen">
-<div class="neo-hero"><strong>Мой кабинет</strong><small>Мой прогресс и достижения</small><svg aria-hidden="true" viewBox="0 0 130 130"><g fill="none" stroke="#9ff4d1" opacity=".55"><circle cx="84" cy="42" r="37"/><path d="M10 105 Q65 80 125 105 M15 114 Q65 90 125 114"/></g><g transform="translate(77 53) rotate(34)"><path d="M-9 24 Q-20 37 0 58 Q20 37 9 24" fill="#6ee7b7"/><path d="M-12 15 L-25 34 L-10 30 M12 15 L25 34 L10 30" fill="#43c99d"/><path d="M0 -43 Q-23 -20 -12 24 L12 24 Q23 -20 0 -43" fill="#d5fff0"/><circle cy="-10" r="8" fill="#08634c" stroke="#65d8b0" stroke-width="3"/></g><g fill="#d8fff1"><circle cx="20" cy="24" r="2"/><circle cx="115" cy="16" r="2"/><circle cx="34" cy="57" r="1.5"/></g></svg></div>
     <div id="profileSectionsContainer">
       <div id="profile-block-main" class="profile-section-block">
         <div class="card">
@@ -3834,6 +3800,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#bcebd9 0%,transparent 42%),li
 
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
   <div id="screen-admin" class="screen">
+<div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center v40 <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Настройки интерфейса и публикаций. Изменения вступают в силу после сохранения.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
         <span>🖥️ Техническая панель разработчика</span>
@@ -9317,7 +9284,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#bcebd9 0%,transparent 42%),li
       const scope=url+'|'+String(getCurrentTgActor().id||'');
       const u=new URL(url);u.searchParams.set('delta','1');
       if(silent && deltaScopeV25_===scope && deltaHashesV25_)u.searchParams.set('hashes',JSON.stringify(deltaHashesV25_));
-      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
+      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
       if(j.delta){
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
@@ -16039,5 +16006,23 @@ body{background:radial-gradient(ellipse at 50% 0%,#bcebd9 0%,transparent 42%),li
       <div id="monthStatsContent"></div>
     </div>
   </div>
+
+<script>
+let control40Live={rules:[],pages:[],notice:'',order:[]},control40Draft=null,control40Picking=false,control40Preview=false;
+function receiveControl40_(c){control40Live=c;if(!control40Preview)applyControl40_(c);}
+function applyControl40_(c){let sheet=document.getElementById('control40css');if(!sheet){sheet=document.createElement('style');sheet.id='control40css';document.head.append(sheet);}sheet.textContent='';const names={fontSize:'font-size',padding:'padding',borderRadius:'border-radius',minHeight:'min-height',lineHeight:'line-height',fontWeight:'font-weight',color:'color',backgroundColor:'background-color',textAlign:'text-align'};for(const r of c.rules||[]){try{if(!/^(#screen-(report|rating|quests|team|profile) |\.bottom-nav |\.brand-title$|\.brand-team-sub$)/.test(r.selector)||!/^[a-zA-Z0-9_#. :>\-()]+$/.test(r.selector))continue;const body=Object.entries(r.style||{}).filter(([k,v])=>names[k]&&/^(#[0-9a-f]{6}|left|center|right|[0-9]+(\.[0-9]+)?)$/i.test(String(v))).map(([k,v])=>names[k]+':'+v+(['fontSize','padding','borderRadius','minHeight'].includes(k)?'px':'')+' !important').join(';');sheet.sheet.insertRule(r.selector+'{'+body+'}');}catch(e){}}
+ const nav=document.querySelector('.bottom-nav-inner');if(nav){const ids=[...new Set([...(c.order||[]),'report','rating','quests','team','profile','admin'])];ids.forEach(x=>{const e=document.getElementById('nav-'+x);if(e)e.style.order=String(ids.indexOf(x));});}
+ let panel=document.getElementById('control40public');if(panel)panel.remove();const active=c.notice&&(!c.start||Date.parse(c.start)<=Date.now());if(active||(c.pages||[]).length){panel=document.createElement('div');panel.id='control40public';panel.className='card';if(active){const n=document.createElement('p');n.textContent=c.notice;panel.append(n);}for(const page of c.pages||[]){const d=document.createElement('details'),t=document.createElement('summary'),b=document.createElement('p');t.textContent=page.title;b.textContent=page.body;b.style.whiteSpace='pre-wrap';d.append(t,b);panel.append(d);}document.getElementById('screen-team').prepend(panel);}}
+function control40Status_(t){document.getElementById('control40status').textContent=t;}
+function renderControl40_(){const c=control40Draft;const box=document.getElementById('control40fields');box.replaceChildren();const field=(label,value,change)=>{const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.value=value??'';i.onchange=()=>change(i.value);box.append(l,i);};for(const [idx,r] of c.rules.entries()){field('Элемент '+(idx+1),r.selector,v=>r.selector=v);for(const [k,l] of Object.entries({fontSize:'Шрифт px',fontWeight:'Жирность',lineHeight:'Межстрочный интервал',color:'Цвет #RRGGBB',backgroundColor:'Фон #RRGGBB',padding:'Отступ px',borderRadius:'Скругление px',minHeight:'Минимальная высота px',textAlign:'Выравнивание left/center/right'}))field(l,r.style[k],v=>{if(v==='')delete r.style[k];else r.style[k]=v;});const b=document.createElement('button');b.textContent='Удалить настройку';b.onclick=()=>{c.rules.splice(idx,1);renderControl40_();};box.append(b);}
+ field('Объявление',c.notice,v=>c.notice=v);field('Публикация с (ISO дата и время с часовым поясом)',c.start,v=>c.start=v);field('Порядок меню через запятую (report,rating,quests,team,profile)',(c.order||[]).join(','),v=>c.order=v.split(',').map(x=>x.trim()));for(const [i,page] of c.pages.entries()){field('Название материала',page.title,v=>page.title=v);field('Текст материала',page.body,v=>page.body=v);const b=document.createElement('button');b.textContent='Удалить материал';b.onclick=()=>{c.pages.splice(i,1);renderControl40_();};box.append(b);}const add=document.createElement('button');add.textContent='Добавить материал базы знаний';add.onclick=()=>{c.pages.push({title:'',body:''});renderControl40_();};box.append(add);}
+async function loadControl40_(){try{const r=await callAdminAction('admin_get_control40',{});control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Настройки загружены');}catch(e){control40Status_(e.message);}}
+function pickControl40_(){if(!isAdminUser())return;if(!control40Draft)control40Draft=JSON.parse(JSON.stringify(control40Live));control40Picking=true;showToast('Перейди в раздел и нажми на элемент');}
+document.addEventListener('click',e=>{if(!control40Picking||!isAdminUser())return;const el=e.target.closest('#screen-report *,#screen-rating *,#screen-quests *,#screen-team *,#screen-profile *, .brand-title,.brand-team-sub');if(!el)return;e.preventDefault();e.stopImmediatePropagation();control40Picking=false;let n=el,parts=[];while(n&&!/^screen-(report|rating|quests|team|profile)$/.test(n.id)){if(n.matches('.brand-title,.brand-team-sub')){parts.unshift(n.matches('.brand-title')?'.brand-title':'.brand-team-sub');n=null;break;}const tag=n.tagName.toLowerCase();if(!n.parentElement)return;parts.unshift(tag+':nth-child('+([...n.parentElement.children].indexOf(n)+1)+')');n=n.parentElement;}if(n)parts.unshift('#'+n.id);const selector=parts.join(' > ').replace(/^((?:#screen-)[a-z]+) > /,'$1 > ');if(!control40Draft.rules.some(r=>r.selector===selector))control40Draft.rules.push({selector,style:{}});switchTab('admin');renderControl40_();document.getElementById('control40').scrollIntoView();},true);
+function previewControl40_(){if(!control40Draft)return;control40Preview=true;applyControl40_(control40Draft);control40Status_('Локальный предпросмотр');}
+async function publishControl40_(){if(!control40Draft||!confirm('Опубликовать настройки для всех?'))return;try{const r=await callAdminAction('admin_save_control40',{config:control40Draft});control40Preview=false;receiveControl40_(r.config);control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Опубликовано');}catch(e){control40Status_(e.message);}}
+async function restoreControl40_(){if(!confirm('Вернуть предыдущие настройки?'))return;try{const r=await callAdminAction('admin_restore_control40',{});control40Preview=false;receiveControl40_(r.config);control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Восстановлено');}catch(e){control40Status_(e.message);}}
+function resetControl40_(){control40Preview=false;applyControl40_(control40Live);control40Draft={rules:[],pages:[],notice:'',order:[]};renderControl40_();control40Status_('Пустой черновик. Для сброса у всех опубликуй.');}
+</script>
 </body>
 </html>
