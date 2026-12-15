@@ -3801,7 +3801,7 @@
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v37 ROCKET NEXT</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v37.6 INSTANT START</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -9181,7 +9181,7 @@
     const STARTUP_PREVIEW_TTL_ = 30 * 60 * 1000;
     function startupPreviewScope_() {
       const actor = getCurrentTgActor();
-      return actor.id && state.apiUrl ? JSON.stringify([actor.id, state.apiUrl]) : '';
+      return actor.id && state.apiUrl && tg && tg.initData ? JSON.stringify([actor.id, state.apiUrl]) : '';
     }
     function saveStartupPreview_(json) {
       try {
@@ -9212,8 +9212,21 @@
       } catch (_) { return false; }
     }
     function turboStore29_(json){try{const scope=startupPreviewScope_();if(!scope||!window.indexedDB)return;const values=[json.teamTotalPoints,json.activeCount,json.totalCount].map(Number);if(!values.every(Number.isFinite))return;const r=indexedDB.open('rakety_turbo29',1);r.onupgradeneeded=()=>r.result.createObjectStore('preview');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('preview','readwrite');tx.objectStore('preview').put({scope,at:Date.now(),values},'latest');tx.oncomplete=tx.onabort=()=>db.close();};}catch(_){}}
-    function turboRestore29_(){try{if(!window.indexedDB||startupPreviewVisible_)return;const r=indexedDB.open('rakety_turbo29',1);r.onupgradeneeded=()=>r.result.createObjectStore('preview');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('preview','readonly');const q=tx.objectStore('preview').get('latest');q.onsuccess=()=>{const v=q.result;if(!state.data&&!startupPreviewVisible_&&v&&v.scope===startupPreviewScope_()&&Date.now()>=v.at&&Date.now()-v.at<STARTUP_PREVIEW_TTL_){try{localStorage.setItem(STARTUP_PREVIEW_KEY_,JSON.stringify(v));startupPreviewVisible_=showStartupPreview_();}catch(_){}}};tx.oncomplete=tx.onabort=()=>db.close();};}catch(_){}}
+    function turboRestore29_(){try{if(!window.indexedDB||startupPreviewVisible_)return;const r=indexedDB.open('rakety_turbo29',1);r.onupgradeneeded=()=>r.result.createObjectStore('preview');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('preview','readonly');const q=tx.objectStore('preview').get('latest');q.onsuccess=()=>{const v=q.result;if(!state.data&&!startupPreviewVisible_&&v&&v.scope===startupPreviewScope_()&&Date.now()>=v.at&&Date.now()-v.at<STARTUP_PREVIEW_TTL_){try{localStorage.setItem(STARTUP_PREVIEW_KEY_,JSON.stringify(v));startupPreviewVisible_=showStartupPreview_();openInstantPreview376_();}catch(_){}}};tx.oncomplete=tx.onabort=()=>db.close();};}catch(_){}}
     let startupPreviewVisible_ = false;
+    // Only the aggregate preview is restored; never hydrate permissions or business state.
+    let instantPreviewTimer376_ = null;
+    function openInstantPreview376_() {
+      if (!startupPreviewVisible_ || lastSuccessfulDataSync_ || !activeDataLoads_) return;
+      if (instantPreviewTimer376_ !== null) return;
+      instantPreviewTimer376_ = setTimeout(() => {
+        instantPreviewTimer376_ = null;
+        if (startupPreviewVisible_ && !lastSuccessfulDataSync_ && activeDataLoads_) {
+          document.getElementById('syncStatus').textContent = 'Сохранённые данные · синхронизация…';
+          setSplashVisible(false);
+        }
+      }, Math.max(0, 2200 - (performance.now() - splashShownAt_)));
+    }
     let retryDelayV23_=2000, retryTimerV23_=null, versionCheckV23_=0;
     function scheduleRetryV23_(){
       if(retryTimerV23_ || document.hidden || navigator.onLine===false)return;
@@ -9275,6 +9288,7 @@
       }
       if (showSplash) {
         setSplashVisible(true, 'Выходим на орбиту и загружаем приложение...');
+        openInstantPreview376_();
       }
       const safetyTimer = setTimeout(() => {
         if (showSplash) { const el = document.getElementById('splashStatusText'); if (el) el.textContent = 'Сервер отвечает дольше обычного…'; }
@@ -10435,7 +10449,7 @@
       const key=kind+':'+resourceType+':'+errorType;
       if(Date.now()-(lastClientErrorV28_.get(key)||0)<300000)return;
       lastClientErrorV28_.set(key,Date.now());
-      const send=()=>{try{postAppAction_('client_error_v28',{kind,resourceType,errorType,clientVersion:'37.4'}).catch(()=>{});}catch(_){}};
+      const send=()=>{try{postAppAction_('client_error_v28',{kind,resourceType,errorType,clientVersion:'37.6'}).catch(()=>{});}catch(_){}};
       const later=()=>{if(typeof activeDataLoads_!=='undefined' && activeDataLoads_>0){setTimeout(later,2000);return;}send();};
       setTimeout(later,8000);
     }
@@ -15883,6 +15897,18 @@
     if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
     renderTasks();
     startupPreviewVisible_ = showStartupPreview_();
+    const startupGate376_ = event => {
+      if (lastSuccessfulDataSync_) return;
+      const target = event.target;
+      if (!target || !target.closest) return;
+      if (target.closest('.nav-btn')) return;
+      if (target.closest('.screen button,.screen input,.screen select,.screen textarea,.screen a')) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (event.type === 'click') showToast('Дождись актуальных данных');
+      }
+    };
+    document.addEventListener('click', startupGate376_, true);
+    document.addEventListener('keydown', startupGate376_, true);
     turboRestore29_();
     loadData(false).finally(()=>{
       loadHeaderMenuOrder_();
