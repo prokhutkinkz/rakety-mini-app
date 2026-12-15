@@ -5570,6 +5570,7 @@
         if (scr) scr.classList.toggle('active', t === tab);
         if (nav) nav.classList.toggle('active', t === tab);
       });
+      if (tab === 'admin') initAdminBotMessageForm_();
       if (tab === 'rating' && ratingDirtyV24_) renderRating();
     }
 
@@ -12275,7 +12276,8 @@
     let seasonArchiveAck374_ = null;
     let seasonArchiveTimer374_ = null;
     function archiveSignature374_(archive) {
-      return JSON.stringify(Object.keys(archive||{}).sort().map(k=>[k,archive[k]]));
+      function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
+      return JSON.stringify(canonical(archive||{}));
     }
     function syncSeasonArchiveToServer_() {
       if (!isAdminUser() || !state.data || seasonArchiveSyncInFlight_ || seasonArchiveTimer374_) return;
@@ -14803,6 +14805,7 @@
     let adminBotMessagesCache_ = [];
     let selectedAdminBotMessageId_ = '';
     function toggleAdminBotMessagePartner_(){const el=document.getElementById('adminBotMessagePartnerWrap');if(el)el.style.display=document.getElementById('adminBotMessageAudience').value==='partner'?'':'none';}
+    var adminSettingsLoading375_;
     async function initAdminBotMessageForm_(){
       if(!isAdminUser())return;
       const p=document.getElementById('adminBotMessagePartner');
@@ -14810,9 +14813,9 @@
       toggleAdminBotMessagePartner_();
       const sp=document.getElementById('scheduledBotMessagePartner'); if(sp&&state.data&&Array.isArray(state.data.participants)) sp.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');
       const sa=document.getElementById('scheduledBotMessageAudience'); if(sa)sa.onchange=()=>{const w=document.getElementById('scheduledBotMessagePartnerWrap');if(w)w.style.display=sa.value==='partner'?'':'none';};
-      await loadMeetingReminderSettings_();
-      await loadAdminBotMessages_();
-      await loadScheduledBotMessages_();
+      if(!document.getElementById('screen-admin')?.classList.contains('active') || adminSettingsLoading375_)return;
+      adminSettingsLoading375_=true;
+      try { await loadMeetingReminderSettings_(); await loadAdminBotMessages_(); await loadScheduledBotMessages_(); } finally { adminSettingsLoading375_=false; }
     }
     async function loadMeetingReminderSettings_(){
       try{
