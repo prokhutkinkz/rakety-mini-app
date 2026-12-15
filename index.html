@@ -5651,7 +5651,7 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
     // Secondary reads are started after the first main load.
     if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(()=>{if(!document.hidden&&!turboSlow29_()&&!reportSendInFlight_&&!activeDataLoads_)refreshNotifications_();},60000);}
     initAdminNotificationForm_();
-    initAdminBotMessageForm_();
+    document.addEventListener("DOMContentLoaded", initAdminBotMessageForm_, { once: true });
     if(!window.__teamScheduleDateRefreshStarted){window.__teamScheduleDateRefreshStarted=true;window.setInterval(()=>{const screen=document.getElementById('screen-team');if(!document.hidden&&screen&&screen.classList.contains('active')){renderTeamSchedule();renderPersonalSchedule();}},60000);}
     if(!window.__adminScheduleDateRefreshStarted){window.__adminScheduleDateRefreshStarted=true;window.setInterval(()=>{const screen=document.getElementById('screen-admin');if(!document.hidden&&screen&&screen.classList.contains('active')&&isAdminUser())renderAdminScheduleEvents();},60000);}
     function nextScheduleDateTime_(){const n=getPersonalScheduleNow_(),a=n.date.split('-').map(Number);const d=new Date(Date.UTC(a[0],a[1]-1,a[2],Number(n.time.slice(0,2))+1,0));return {date:d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'),time:String(d.getUTCHours()).padStart(2,'0')+':00'};}
@@ -16201,7 +16201,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
   <div class="avatar-lightbox-backdrop" id="avatarLightboxModal" onclick="onAvatarLightboxBackdropClick(event)">
     <div class="avatar-lightbox-card">
       <div class="avatar-lightbox-img-wrap">
-        <img id="avatarLightboxImg" src="" alt="Фото партнёра" />
+        <img id="avatarLightboxImg" alt="Фото партнёра" />
       </div>
       <div class="avatar-lightbox-name" id="avatarLightboxName"></div>
       <button type="button" class="primary-btn" style="margin-top:0;" onclick="closeAvatarLightbox()">Закрыть</button>
