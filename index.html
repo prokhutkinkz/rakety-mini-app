@@ -6887,7 +6887,7 @@
           return `
             <label class="partner-perm-chip ${checked ? 'is-selected' : ''}" style="margin-bottom:0;">
               <span>${escapeHtml(b.title)}</span>
-              <input type="checkbox" value="${escapeHtml(b.id)}" ${checked ? 'checked' : ''} onchange="onPartnerPermCheckboxVisualChange()" />
+              <input type="checkbox" value="${escapeHtml(b.id)}" ${checked ? 'checked' : ''} ${opt.ownerOnly ? 'disabled' : ''} onchange="onPartnerPermCheckboxVisualChange()" />
             </label>
           `;
         }).join('');
@@ -9051,7 +9051,7 @@
         const checked = selected.includes(opt.id);
         return `
           <label class="banner-metric-chip ${checked ? 'is-selected' : ''}" style="margin-bottom:0;">
-            <span>${escapeHtml(opt.label)}</span>
+            <span>${escapeHtml(opt.label)}${opt.ownerOnly ? " · только главный" : ""}</span>
             <input type="checkbox" value="${escapeHtml(opt.id)}" ${checked ? 'checked' : ''} onchange="onBannerMetricCheckboxChange()" />
           </label>
         `;
@@ -9291,7 +9291,7 @@
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
         for(const k of Object.keys(j.hashes)){if(Object.prototype.hasOwnProperty.call(j.changed,k))full[k]=j.changed[k];else if(base&&deltaHashesV25_[k]===j.hashes[k])full[k]=base[k];else {deltaRawV25_=null;deltaHashesV25_=null;return fetchMainV25_(url,false);}}
-        deltaRawV25_=JSON.parse(JSON.stringify(full));deltaHashesV25_=j.hashes;deltaScopeV25_=scope;return full;
+        deltaRawV25_=JSON.parse(JSON.stringify(full));deltaHashesV25_=j.hashes;deltaScopeV25_=scope;full.partnerPermissions=j.partnerPermissions||{};return full;
       }
       deltaRawV25_=null;deltaHashesV25_=null;return j;
     }
@@ -10138,13 +10138,7 @@
     // ==================== ВЫДАЧА ВЫБОРОЧНЫХ ПРАВ АДМИНА ПАРТНЁРУ ====================
     const PARTNER_PERMS_KEY = 'rakety_partner_admin_perms_v1';
 
-    const ADMIN_PERMISSION_OPTIONS = [
-      { id: 'maintenance', label: '🛠️ Технические работы', sectionId: 'admin-sec-0' },
-      { id: 'edit_partner', label: '✏️ Редактирование партнёров', sectionId: 'admin-sec-1' },
-      { id: 'add_participant', label: '➕ Добавление участников', sectionId: 'admin-sec-2' },
-      { id: 'quests_hub', label: '⚔️ Задания, боссы и колесо', sectionId: 'admin-sec-quests-hub' },
-      { id: 'team_goal', label: '🎯 Цель команды и плашка', sectionId: 'admin-sec-5' }
-    ];
+    const ADMIN_PERMISSION_OPTIONS = [{"id": "maintenance", "label": "Технические работы", "sectionId": "admin-sec-0", "actions": ["admin_set_maintenance", "admin_run_nightly"], "ownerOnly": false}, {"id": "edit_partner", "label": "Редактирование партнёров", "sectionId": "admin-sec-1", "actions": ["admin_add_bonus", "admin_undo_report", "admin_unbind_tg", "admin_set_streak_shields"], "ownerOnly": false}, {"id": "add_participant", "label": "Добавление участников", "sectionId": "admin-sec-2", "actions": ["admin_add_participant"], "ownerOnly": false}, {"id": "quests_hub", "label": "Задания, боссы и колесо", "sectionId": "admin-sec-quests-hub", "actions": ["admin_save_boss_store", "admin_save_season_archive", "admin_save_quest_review_chat", "admin_save_quest_sections_state", "admin_save_custom_quests", "admin_save_wheel_sectors", "admin_get_wheel_spin_history", "admin_set_boss"], "ownerOnly": false}, {"id": "team_goal", "label": "Цель команды и плашка", "sectionId": "admin-sec-5", "actions": ["admin_set_team_action_goal"], "ownerOnly": true}, {"id": "control40", "label": "Редактор интерфейса и публикаций", "sectionId": "control40", "actions": ["admin_get_control40", "admin_save_control40", "admin_restore_control40"], "ownerOnly": false}, {"id": "schedule", "label": "Расписание", "sectionId": "admin-sec-schedule", "actions": ["admin_save_schedule_events"], "ownerOnly": false}, {"id": "recordings", "label": "Записи созвонов", "sectionId": "admin-sec-recordings", "actions": ["admin_save_team_recordings", "admin_get_team_recordings"], "ownerOnly": false}, {"id": "notifications", "label": "Уведомления", "sectionId": "admin-sec-notifications", "actions": ["admin_save_notification"], "ownerOnly": false}, {"id": "bot_messages", "label": "Сообщения бота", "sectionId": "admin-sec-bot-messages", "actions": ["admin_get_meeting_reminder_settings", "admin_save_meeting_reminder_settings", "admin_send_bot_message", "admin_get_bot_messages", "admin_get_scheduled_bot_messages", "admin_save_scheduled_bot_message", "admin_update_scheduled_bot_message", "admin_toggle_scheduled_bot_message", "admin_edit_bot_message"], "ownerOnly": false}, {"id": "menu_order", "label": "Порядок меню", "sectionId": "admin-sec-menu-order", "actions": ["admin_save_menu_order"], "ownerOnly": false}, {"id": "profile_order", "label": "Порядок кабинета", "sectionId": "admin-sec-profile-order", "actions": [], "ownerOnly": true}, {"id": "texts", "label": "Редактор заголовков", "sectionId": "admin-sec-texts", "actions": [], "ownerOnly": true}, {"id": "badges", "label": "Ролевые плашки", "sectionId": "admin-sec-badges", "actions": [], "ownerOnly": true}, {"id": "technical", "label": "Диагностика и восстановление", "sectionId": "admin-sec-technical", "actions": [], "ownerOnly": true}];
 
     function loadPartnerPermissionsMap() {
       try {
@@ -10164,7 +10158,7 @@
     }
 
     function normalizePartnerPermKey_(name) {
-      return String(name || '').trim().toLowerCase();
+      return String(name || '').trim().toLowerCase().replace(/ё/g,'е');
     }
 
     function getPartnerGrantedPermissions(partnerName) {
@@ -10177,16 +10171,9 @@
       const serverMap = (state.data && state.data.partnerPermissions && typeof state.data.partnerPermissions === 'object')
         ? state.data.partnerPermissions
         : null;
-      const localMap = loadPartnerPermissionsMap();
-
-      let rawList = null;
-      if (serverMap && Array.isArray(serverMap[key])) {
-        rawList = serverMap[key];
-      } else if (Array.isArray(localMap[key])) {
-        rawList = localMap[key];
-      }
+      const rawList = serverMap && serverMap[key];
       if (!Array.isArray(rawList)) return [];
-      return Array.from(new Set(rawList.filter(id => validIds.has(id))));
+      return Array.from(new Set(rawList.filter(id => validIds.has(id) && ADMIN_PERMISSION_OPTIONS.some(o=>o.id===id&&!o.ownerOnly))));
     }
 
     function getCurrentDelegatedParticipant() {
@@ -10199,10 +10186,6 @@
           return (actor.username && b === actor.username) || (actor.id && b === actor.id);
         });
         if (matched) return matched;
-      }
-      if (state.selectedPartner) {
-        const selObj = participants.find(p => p.name === state.selectedPartner);
-        if (selObj) return selObj;
       }
       return null;
     }
@@ -10268,8 +10251,8 @@
         const checked = selected.includes(opt.id);
         return `
           <label class="partner-perm-chip ${checked ? 'is-selected' : ''}" style="margin-bottom:0;">
-            <span>${escapeHtml(opt.label)}</span>
-            <input type="checkbox" value="${escapeHtml(opt.id)}" ${checked ? 'checked' : ''} onchange="onPartnerPermCheckboxVisualChange()" />
+            <span>${escapeHtml(opt.label)}${opt.ownerOnly ? " · только главный" : ""}</span>
+            <input type="checkbox" value="${escapeHtml(opt.id)}" ${checked ? 'checked' : ''} ${opt.ownerOnly ? 'disabled' : ''} onchange="onPartnerPermCheckboxVisualChange()" />
           </label>
         `;
       }).join('');
@@ -10327,35 +10310,10 @@
           const btn = document.getElementById('adminSavePartnerPermsBtn');
           if (btn) btn.disabled = true;
           try {
-            const key = normalizePartnerPermKey_(partnerName);
-            const map = loadPartnerPermissionsMap();
-            if (cleanIds.length > 0) {
-              map[key] = cleanIds;
-            } else {
-              delete map[key];
-            }
-            savePartnerPermissionsMap(map);
-
-            if (state.data) {
-              if (!state.data.partnerPermissions || typeof state.data.partnerPermissions !== 'object') {
-                state.data.partnerPermissions = {};
-              }
-              if (cleanIds.length > 0) {
-                state.data.partnerPermissions[key] = cleanIds;
-              } else {
-                delete state.data.partnerPermissions[key];
-              }
-            }
-
-            try {
-              if (state.apiUrl) {
-                await callAdminAction('admin_set_partner_permissions', {
-                  name: partnerName,
-                  permissions: cleanIds
-                });
-              }
-            } catch (e) {}
-
+            const result=await callAdminAction('admin_set_partner_permissions',{name:partnerName,permissions:cleanIds});
+            if(!result || !result.ok) throw new Error('Права не сохранены');
+            state.data.partnerPermissions=result.partnerPermissions;
+            savePartnerPermissionsMap(result.partnerPermissions);
             renderAdminPartnerPermissionsUi(partnerName);
             syncAdminVisibility();
             if (cleanIds.length > 0) {
@@ -10363,7 +10321,7 @@
             } else {
               showToast(`🔒 Права администратора сняты с ${partnerName}`);
             }
-          } finally {
+          } catch(e) { showToast('⚠️ '+e.message); } finally {
             if (btn) btn.disabled = false;
           }
         }
@@ -10382,6 +10340,7 @@
         profOrderCard.style.display = isAdminUser() ? '' : 'none';
       }
 
+      document.querySelectorAll("#screen-admin .admin-card[data-admin-sec]").forEach(card=>{if(!ADMIN_PERMISSION_OPTIONS.some(o=>o.sectionId===card.dataset.adminSec))card.style.display=isOwner?"":"none";});
       ADMIN_PERMISSION_OPTIONS.forEach(opt => {
         const card = document.querySelector(`#screen-admin .admin-card[data-admin-sec="${opt.sectionId}"]`);
         if (!card) return;
@@ -10397,7 +10356,7 @@
           if (permsGrid) permsGrid.style.display = '';
           if (permsBtn) permsBtn.style.display = '';
         }
-        card.style.display = allowedPerms.has(opt.id) ? '' : 'none';
+        card.style.display = (isOwner || (!opt.ownerOnly && allowedPerms.has(opt.id))) ? '' : 'none';
       });
     }
 
@@ -16019,8 +15978,8 @@ function applyControl40_(c){let sheet=document.getElementById('control40css');if
 function control40Status_(t){document.getElementById('control40status').textContent=t;}
 function renderControl40_(){const c=control40Draft,box=document.getElementById('control40fields');box.replaceChildren();let target=box;const group=(title,open=false)=>{const d=document.createElement('details'),h=document.createElement('summary');h.textContent=title;d.open=open;d.append(h);box.append(d);target=d;};const field=(label,value,change,multi=false)=>{const l=document.createElement('label'),i=document.createElement(multi?'textarea':'input');l.textContent=label;i.value=value??'';i.oninput=()=>change(i.value);l.append(i);target.append(l);};const button=(title,fn)=>{const b=document.createElement('button');b.type='button';b.className='secondary-btn';b.textContent=title;b.onclick=fn;target.append(b);};for(const [idx,r] of c.rules.entries()){group('Элемент '+(idx+1)+' · '+r.selector,idx===c.rules.length-1);field('Элемент',r.selector,v=>r.selector=v);for(const [k,l] of Object.entries({fontSize:'Размер шрифта (px)',fontWeight:'Жирность',lineHeight:'Межстрочный интервал',color:'Цвет #RRGGBB',backgroundColor:'Фон #RRGGBB',padding:'Отступ (px)',borderRadius:'Скругление (px)',minHeight:'Минимальная высота (px)',textAlign:'Выравнивание left/center/right'}))field(l,r.style[k],v=>{if(v==='')delete r.style[k];else r.style[k]=v;});button('Удалить настройку',()=>{c.rules.splice(idx,1);renderControl40_();});}group('📢 Объявление');field('Текст объявления',c.notice,v=>c.notice=v,true);field('Дата публикации (ISO с часовым поясом)',c.start,v=>c.start=v);group('📐 Нижнее меню');field('Порядок (report,rating,quests,team,profile)',(c.order||[]).join(','),v=>c.order=v.split(',').map(x=>x.trim()));group('📚 База знаний');for(const [i,page] of c.pages.entries()){field('Название материала '+(i+1),page.title,v=>page.title=v);field('Текст материала',page.body,v=>page.body=v,true);button('Удалить материал',()=>{c.pages.splice(i,1);renderControl40_();});}button('Добавить материал',()=>{c.pages.push({title:'',body:''});renderControl40_();box.lastElementChild.open=true;});}
 async function loadControl40_(){try{const r=await callAdminAction('admin_get_control40',{});control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Настройки загружены');}catch(e){control40Status_(e.message);}}
-function pickControl40_(){if(!isAdminUser())return;if(!control40Draft)control40Draft=JSON.parse(JSON.stringify(control40Live));control40Picking=true;showToast('Перейди в раздел и нажми на элемент');}
-document.addEventListener('click',e=>{if(!control40Picking||!isAdminUser())return;const el=e.target.closest('#screen-report *,#screen-rating *,#screen-quests *,#screen-team *,#screen-profile *, .brand-title,.brand-team-sub');if(!el)return;e.preventDefault();e.stopImmediatePropagation();control40Picking=false;let n=el,parts=[];while(n&&!/^screen-(report|rating|quests|team|profile)$/.test(n.id)){if(n.matches('.brand-title,.brand-team-sub')){parts.unshift(n.matches('.brand-title')?'.brand-title':'.brand-team-sub');n=null;break;}const tag=n.tagName.toLowerCase();if(!n.parentElement)return;parts.unshift(tag+':nth-child('+([...n.parentElement.children].indexOf(n)+1)+')');n=n.parentElement;}if(n)parts.unshift('#'+n.id);const selector=parts.join(' > ').replace(/^((?:#screen-)[a-z]+) > /,'$1 > ');if(!control40Draft.rules.some(r=>r.selector===selector))control40Draft.rules.push({selector,style:{}});switchTab('admin');renderControl40_();document.getElementById('control40').scrollIntoView();},true);
+function pickControl40_(){if(!hasAdminPermission("control40"))return;if(!control40Draft)control40Draft=JSON.parse(JSON.stringify(control40Live));control40Picking=true;showToast('Перейди в раздел и нажми на элемент');}
+document.addEventListener('click',e=>{if(!control40Picking||!hasAdminPermission("control40"))return;const el=e.target.closest('#screen-report *,#screen-rating *,#screen-quests *,#screen-team *,#screen-profile *, .brand-title,.brand-team-sub');if(!el)return;e.preventDefault();e.stopImmediatePropagation();control40Picking=false;let n=el,parts=[];while(n&&!/^screen-(report|rating|quests|team|profile)$/.test(n.id)){if(n.matches('.brand-title,.brand-team-sub')){parts.unshift(n.matches('.brand-title')?'.brand-title':'.brand-team-sub');n=null;break;}const tag=n.tagName.toLowerCase();if(!n.parentElement)return;parts.unshift(tag+':nth-child('+([...n.parentElement.children].indexOf(n)+1)+')');n=n.parentElement;}if(n)parts.unshift('#'+n.id);const selector=parts.join(' > ').replace(/^((?:#screen-)[a-z]+) > /,'$1 > ');if(!control40Draft.rules.some(r=>r.selector===selector))control40Draft.rules.push({selector,style:{}});switchTab('admin');renderControl40_();document.getElementById('control40').scrollIntoView();},true);
 function previewControl40_(){if(!control40Draft)return;control40Preview=true;applyControl40_(control40Draft);control40Status_('Локальный предпросмотр');}
 async function publishControl40_(){if(!control40Draft||!confirm('Опубликовать настройки для всех?'))return;try{const r=await callAdminAction('admin_save_control40',{config:control40Draft});control40Preview=false;receiveControl40_(r.config);control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Опубликовано');}catch(e){control40Status_(e.message);}}
 async function restoreControl40_(){if(!confirm('Вернуть предыдущие настройки?'))return;try{const r=await callAdminAction('admin_restore_control40',{});control40Preview=false;receiveControl40_(r.config);control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Восстановлено');}catch(e){control40Status_(e.message);}}
