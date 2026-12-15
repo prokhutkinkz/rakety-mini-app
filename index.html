@@ -3346,7 +3346,12 @@ html[data-rocket-theme="ruby"] #screen-admin .ac-hero{background:linear-gradient
 #profileSectionsContainer>.profile-section-block.profile-folded42{display:none!important}
 #profileMenu42 button[hidden]{display:none!important}
 </style>
-<style>#profile-block-crm input,#profile-block-crm select,#profile-block-crm textarea{width:100%;box-sizing:border-box;margin:5px 0 10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);color:var(--text)}.crm43grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.crm43tile{border:1px solid var(--border);border-radius:12px;padding:12px;overflow-wrap:anywhere}.crm43tile strong{display:block;font-size:22px}.crm43row{display:flex;gap:8px;align-items:center;margin:8px 0}.crm43row>*{min-width:0}.crm43row input{flex:1}#crm43editor{border-top:1px solid var(--border);padding-top:12px}#crm43list button{width:100%;text-align:left;margin:5px 0;white-space:normal}</style></head>
+<style>#profile-block-crm input,#profile-block-crm select,#profile-block-crm textarea{width:100%;box-sizing:border-box;margin:5px 0 10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);color:var(--text)}.crm43grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.crm43tile{border:1px solid var(--border);border-radius:12px;padding:12px;overflow-wrap:anywhere}.crm43tile strong{display:block;font-size:22px}.crm43row{display:flex;gap:8px;align-items:center;margin:8px 0}.crm43row>*{min-width:0}.crm43row input{flex:1}#crm43editor{border-top:1px solid var(--border);padding-top:12px}#crm43list button{width:100%;text-align:left;margin:5px 0;white-space:normal}</style><style id="compact432">
+.primary-btn,.secondary-btn{padding:7px 10px!important;min-height:36px;border-radius:9px!important;font-size:13px!important;line-height:1.3!important;margin-top:4px;box-shadow:none!important;width:auto}
+#screen-admin .ac-tile{min-height:48px;padding:7px 9px;border-radius:9px}#screen-admin .ac-tile small{font-size:10px}
+#profileMenu42{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#profileMenu42 button,#profileSub432 button{min-height:36px;padding:5px 8px;font-size:12px;border-radius:9px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);line-height:1.25}#profileSub432{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#profileSub432 button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}#profileBack43{width:auto;margin:0 0 5px}#profileBack43[hidden]{display:none!important}
+#profile-block-crm input,#profile-block-crm select,#profile-block-crm textarea{padding:7px;margin:3px 0 6px;font-size:14px}#profile-block-crm .crm43row{gap:5px;margin:4px 0}#profile-block-crm .crm43row button{flex:none;width:auto}#profile-block-crm .crmTouch432 input[type=date]{flex:0 1 43%;width:43%;min-width:0}#profile-block-crm .crmTouch432 input:not([type=date]){flex:1;min-width:0}#profile-block-crm .crm43tile{padding:7px}#profile-block-crm .crm43tile strong{font-size:18px}#crm43editor button{margin-right:5px}#crm43list button{width:100%}
+</style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
     <canvas id="splashCanvas"></canvas>
@@ -3674,7 +3679,7 @@ html[data-rocket-theme="ruby"] #screen-admin .ac-hero{background:linear-gradient
 
   <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
   <div id="screen-profile" class="screen">
-    <div id="profileMenu42" aria-label="Разделы кабинета"></div>
+    <div id="profileMenu42" aria-label="Разделы кабинета"></div><div id="profileSub432" aria-label="Подразделы"></div>
     <button id="profileBack43" class="secondary-btn" hidden onclick="profileOpen42=null;syncProfileMenu42_();document.getElementById('profileMenu42').scrollIntoView({block:'start',behavior:'smooth'})">↑ К разделам кабинета</button><div id="profileSectionsContainer"><div id="profile-block-crm" class="profile-section-block"><div class="card"><div class="card-title">👥 Личная CRM</div><div id="crm43msg" role="status"></div><div id="crm43body" hidden><div id="crm43stats" class="crm43grid"></div><div class="crm43grid"><button class="primary-btn" onclick="crm43Edit()">＋ Контакт</button><button class="primary-btn" onclick="crm43Settings()">⚙ Списки</button></div><input id="crm43search" placeholder="Поиск по контактам" oninput="crm43Render()"><select id="crm43filter" onchange="crm43Render()"></select><div id="crm43list"></div><div id="crm43editor" hidden></div></div><button id="crm43retry" class="primary-btn" onclick="crm43Load()">Загрузить CRM</button></div></div>
       <div id="profile-block-main" class="profile-section-block">
         <div class="card">
@@ -3823,15 +3828,15 @@ html[data-rocket-theme="ruby"] #screen-admin .ac-hero{background:linear-gradient
   </div>
 
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
-  <div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V43.1</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
-<div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center v43.1 <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Настройки интерфейса и публикаций. Изменения вступают в силу после сохранения.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
+  <div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V43.3</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center v43.3 <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Настройки интерфейса и публикаций. Изменения вступают в силу после сохранения.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
         <span>🖥️ Техническая панель разработчика</span>
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v43.1 ROCKET BUSINESS PRO</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v43.3 ROCKET BUSINESS PRO</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -4607,7 +4612,8 @@ html[data-rocket-theme="ruby"] #screen-admin .ac-hero{background:linear-gradient
       { key: 'Касание', label: 'Касание', points: 0.5, maxPerDay: 200 },
       { key: 'Предложения', label: 'Предложения', points: 1, maxPerDay: 200 },
       { key: 'Встреча / Зум', label: 'Встреча / Зум', points: 8, maxPerDay: 49 },
-      { key: 'Трёшка', label: 'Трёшка', points: 10, maxPerDay: 49 },
+      { key: 'Вывел на трёшку', label: 'Вывел на трёшку', points: 10, maxPerDay: 49 },
+      { key: 'Провёл трёшку', label: 'Провёл трёшку', points: 5, maxPerDay: 49 },
       { key: 'Регистрация', label: 'Регистрация', points: 100, maxPerDay: 8 }
     ];
 
@@ -5873,7 +5879,7 @@ html[data-rocket-theme="ruby"] #screen-admin .ac-hero{background:linear-gradient
         .split(/\s+[-–—]\s+/)[0]
         .toLowerCase()
         .replace(/ё/g, 'е')
-        .replace(/[^a-zа-я0-9]+/gi, '');
+        .replace(/[^a-zа-я0-9]+/gi, '').replace(/^трешка$/, 'вывелнатрешку');
       const targetNorm = norm(taskKey);
       for (const k of Object.keys(actions)) {
         const kn = norm(k);
@@ -6066,7 +6072,8 @@ html[data-rocket-theme="ruby"] #screen-admin .ac-hero{background:linear-gradient
       'Касание': { title: 'Мастер касаний месяца', icon: '👋' },
       'Предложения': { title: 'Мастер предложений месяца', icon: '📨' },
       'Встреча / Зум': { title: 'Мастер встреч месяца', icon: '🤝' },
-      'Трёшка': { title: 'Мастер трёшек месяца', icon: '🔥' },
+      'Вывел на трёшку': { title: 'Лидер приглашений на трёшки', icon: '🔥' },
+      'Провёл трёшку': { title: 'Лидер проведения трёшек', icon: '🔥' },
       'Регистрация': { title: 'Мастер регистраций месяца', icon: '🚀' }
     };
 
@@ -7579,7 +7586,7 @@ function crm43Valid(){return crm43Data&&crm43Owner===mwr41Key_();}
 async function crm43Load(){if(crm43Busy||!mwr41Key_())return;const owner=mwr41Key_();crm43Busy=true;c43('body').hidden=true;c43('msg').textContent='Загрузка…';try{const r=await postAppAction_('get_crm43',{});if(owner!==mwr41Key_())return;crm43Owner=owner;crm43Data={rows:r.rows||[],options:r.options||JSON.parse(JSON.stringify(crm43Defaults)),rev:r.rev||0};c43('editor').hidden=true;c43('body').hidden=false;c43('retry').hidden=true;c43('msg').textContent='Личная база контактов';crm43Render();}catch(e){c43('msg').textContent=e.message;c43('retry').hidden=false;}finally{crm43Busy=false;}}
 function crm43Render(){if(!crm43Valid())return;const rows=crm43Data.rows, today=new Date(Date.now()+userTzOffset_*3600000).toISOString().slice(0,10), done=['Клиент','Партнёр','Отказ'],work=['В переписке','Назначена встреча','Проведена встреча','Думает'];const due=x=>x.next&&x.next<=today&&!done.some(v=>v.toLowerCase()===(x.status||'').toLowerCase());const stats=[['Всего контактов',rows.length],['В работе',rows.filter(x=>work.some(v=>v.toLowerCase()===(x.status||'').toLowerCase())).length],['Встречи',rows.filter(x=>['назначена встреча','проведена встреча'].includes((x.status||'').toLowerCase())).length],['Клиенты и партнёры',rows.filter(x=>['клиент','партнёр'].includes((x.status||'').toLowerCase())).length],['Сегодня / просрочено',rows.filter(due).length]];c43('stats').replaceChildren();for(const [label,num] of stats){const d=crm43Node('div',null,c43('stats'));d.className='crm43tile';crm43Node('strong',num,d);crm43Node('span',label,d);}const f=c43('filter'),old=f.value;f.replaceChildren();for(const [v,t] of [['','Все статусы'],['@due','Сегодня / просрочено'],...crm43Data.options.status.map(x=>[x,x])]){const o=crm43Node('option',t,f);o.value=v;}f.value=[...f.options].some(o=>o.value===old)?old:'';const q=c43('search').value.toLowerCase();c43('list').replaceChildren();for(const x of rows.filter(x=>(!f.value||(f.value==='@due'?due(x):x.status===f.value))&&Object.values(x).join(' ').toLowerCase().includes(q))){crm43Button(x.name+' · '+(x.status||'Без статуса')+(x.next?' · '+x.next:''),()=>crm43Edit(x),c43('list'));}if(!c43('list').children.length)crm43Node('p','Нет контактов',c43('list'));}
 async function crm43Save(data){if(!crm43Valid()||crm43Busy)return;crm43Busy=true;const owner=crm43Owner;c43('msg').textContent='Сохранение…';try{const r=await postAppAction_('save_crm43',{data});if(owner!==mwr41Key_())return;crm43Data={...data,rev:r.rev};c43('editor').hidden=true;c43('msg').textContent='Сохранено';crm43Render();}catch(e){c43('msg').textContent='Не сохранено: '+e.message;}finally{crm43Busy=false;}}
-function crm43Edit(x={}){if(!crm43Valid()||crm43Busy)return;const ed=c43('editor');ed.replaceChildren();ed.hidden=false;crm43Node('h3',x.id?'Редактировать контакт':'Новый контакт',ed);const fields={};for(const [k,label] of Object.entries(crm43Fields)){crm43Node('label',label,ed);const n=crm43Node(k==='note'?'textarea':'input',null,ed);n.autocomplete='off';n.placeholder=crm43Examples[k]||(k.startsWith('touch')?'Описание общения':'');if(Object.hasOwn(crm43Defaults,k)){const dl=crm43Node('datalist',null,ed);dl.id='crm43suggest_'+k;n.setAttribute('list',dl.id);for(const v of crm43Data.options[k]||[]){const o=crm43Node('option',null,dl);o.value=v;}}else if(k==='next')n.type='date';else if(k==='phone')n.type='tel';n.value=x[k]||'';fields[k]=n;}crm43Button('Сохранить',()=>{const row={id:x.id||('c'+Date.now()+Math.random().toString(36).slice(2))};for(const [k,n] of Object.entries(fields))row[k]=n.value.trim();if(!row.name){c43('msg').textContent='Введите имя';return;}const options=JSON.parse(JSON.stringify(crm43Data.options));for(const k of Object.keys(crm43Defaults)){const v=row[k];if(!v)continue;const match=options[k].find(a=>a.toLowerCase()===v.toLowerCase());if(match)row[k]=match;else if(options[k].length<100)options[k].push(v);}crm43Save({...crm43Data,options,rows:[...crm43Data.rows.filter(y=>y.id!==row.id),row]});},ed);if(x.id)crm43Button('Удалить контакт',()=>{if(confirm('Удалить контакт?'))crm43Save({...crm43Data,rows:crm43Data.rows.filter(y=>y.id!==x.id)});},ed);crm43Button('Отмена',()=>ed.hidden=true,ed);ed.scrollIntoView({block:'start'});}
+function crm43Edit(x={}){if(!crm43Valid()||crm43Busy)return;const ed=c43('editor');ed.replaceChildren();ed.hidden=false;crm43Node('h3',x.id?'Редактировать контакт':'Новый контакт',ed);const fields={};for(const [k,label] of Object.entries(crm43Fields)){if(k.startsWith('touch')){if(k!=='touch1')continue;const bar=crm43Node('div',null,ed);bar.className='crm43row';crm43Node('strong','История касаний',bar);const holder=crm43Node('div',null,ed);let count=1;for(let i=1;i<=7;i++)if(x['touch'+i]||x['touchDate'+i])count=i;let shown=0;function addTouch(){if(shown>=7)return;const i=++shown;const r=crm43Node('div',null,holder);r.className='crmTouch432';const label=crm43Node('label','Касание '+i,r);const line=crm43Node('div',null,r);line.className='crm43row';const date=crm43Node('input',null,line);date.type='date';date.setAttribute('aria-label','Дата касания '+i);date.value=x['touchDate'+i]||'';fields['touchDate'+i]=date;const n=crm43Node('input',null,line);n.placeholder='Описание общения';n.autocomplete='off';n.value=x['touch'+i]||'';fields['touch'+i]=n;plus.disabled=shown>=7;}const plus=crm43Button('+',addTouch,bar);plus.setAttribute('aria-label','Добавить касание');for(let i=0;i<count;i++)addTouch();continue;}crm43Node('label',label,ed);const n=crm43Node(k==='note'?'textarea':'input',null,ed);n.autocomplete='off';n.placeholder=crm43Examples[k]||(k.startsWith('touch')?'Описание общения':'');if(Object.hasOwn(crm43Defaults,k)){const dl=crm43Node('datalist',null,ed);dl.id='crm43suggest_'+k;n.setAttribute('list',dl.id);for(const v of crm43Data.options[k]||[]){const o=crm43Node('option',null,dl);o.value=v;}}else if(k==='next')n.type='date';else if(k==='phone')n.type='tel';n.value=x[k]||'';fields[k]=n;}crm43Button('Сохранить',()=>{const row={id:x.id||('c'+Date.now()+Math.random().toString(36).slice(2))};for(const [k,n] of Object.entries(fields))row[k]=n.value.trim();if(!row.name){c43('msg').textContent='Введите имя';return;}for(let i=1;i<=7;i++){if(row['touch'+i]&&!row['touchDate'+i]&&(!x['touch'+i]||x['touch'+i]!==row['touch'+i])){c43('msg').textContent='Укажи дату касания '+i;fields['touchDate'+i].focus();return;}}const options=JSON.parse(JSON.stringify(crm43Data.options));for(const k of Object.keys(crm43Defaults)){const v=row[k];if(!v)continue;const match=options[k].find(a=>a.toLowerCase()===v.toLowerCase());if(match)row[k]=match;else if(options[k].length<100)options[k].push(v);}crm43Save({...crm43Data,options,rows:[...crm43Data.rows.filter(y=>y.id!==row.id),row]});},ed);if(x.id)crm43Button('Удалить контакт',()=>{if(confirm('Удалить контакт?'))crm43Save({...crm43Data,rows:crm43Data.rows.filter(y=>y.id!==x.id)});},ed);crm43Button('Отмена',()=>ed.hidden=true,ed);ed.scrollIntoView({block:'start'});}
 function crm43Settings(){if(!crm43Valid()||crm43Busy)return;const ed=c43('editor');ed.replaceChildren();ed.hidden=false;crm43Node('h3','Настройка списков',ed);crm43Node('p','Удалённые варианты сохраняются в старых контактах. Переименование обновляет контакты.',ed);const data=JSON.parse(JSON.stringify(crm43Data));for(const k of Object.keys(crm43Defaults)){crm43Node('h4',crm43Fields[k],ed);const group=crm43Node('div',null,ed);function draw(){group.replaceChildren();data.options[k].forEach((v,i)=>{const r=crm43Node('div',null,group);r.className='crm43row';const n=crm43Node('input',null,r);n.value=v;n.onchange=()=>{const a=n.value.trim();if(!a||data.options[k].includes(a)){n.value=v;return;}data.options[k][i]=a;data.rows.forEach(x=>{if(x[k]===v)x[k]=a;});draw();};crm43Button('×',()=>{data.options[k].splice(i,1);draw();},r);});const r=crm43Node('div',null,group);r.className='crm43row';const n=crm43Node('input',null,r);n.placeholder='Новый вариант';crm43Button('+',()=>{const v=n.value.trim();if(v&&!data.options[k].includes(v)){data.options[k].push(v);draw();}},r);}draw();}crm43Button('Сохранить списки',()=>crm43Save(data),ed);crm43Button('Отмена',()=>ed.hidden=true,ed);ed.scrollIntoView({block:'start'});}
 
 function mwr41Key_(){const a=getCurrentTgActor();const p=state.data?.participants?.find(x=>x.name===document.getElementById('profileSelect').value);const b=getBoundTg(p);return a.id&&b&&(b===a.id||b===a.username)?'rakety_mwr41_'+a.id:null;}
@@ -9319,7 +9326,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 43.1;
+    const CLIENT_RELEASE_VERSION = 43.3;
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -11646,7 +11653,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const topList = (participantsList || []).slice(0, 6);
         const topAvatars = await Promise.all(topList.map(item => loadCanvasImage(getTelegramAvatarSrc(item))));
-        const w = 780;
+        const w = 840;
         const h = Math.max(440, 136 + topList.length * 56 + 44);
         canvas.width = w * dpr;
         canvas.height = h * dpr;
@@ -11696,8 +11703,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           { key: 'Касание', label: 'КАС', x: 429 },
           { key: 'Предложения', label: 'ПРЕДЛ', x: 481 },
           { key: 'Встреча / Зум', label: 'ВСТР', x: 533 },
-          { key: 'Трёшка', label: 'ТРЁШ', x: 585 },
-          { key: 'Регистрация', label: 'РЕГ', x: 637 }
+          { key: 'Вывел на трёшку', label: 'ВЫВЕЛ', x: 585 },
+          { key: 'Провёл трёшку', label: 'ПРОВЁЛ', x: 637 },
+          { key: 'Регистрация', label: 'РЕГ', x: 689 }
         ];
 
         ctx.textAlign = 'center';
@@ -13347,7 +13355,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       let targetTaskKey = String(sector.targetTaskKey || '').trim();
       if (!targetTaskKey) {
         const low = taskText.toLowerCase().replace(/ё/g, 'е');
-        if (low.includes('трёш') || low.includes('треш')) targetTaskKey = 'Трёшка';
+        if (low.includes('трёш') || low.includes('треш')) targetTaskKey = low.includes('пров') ? 'Провёл трёшку' : 'Вывел на трёшку';
         else if (low.includes('касан')) targetTaskKey = 'Касание';
         else if (low.includes('предлож')) targetTaskKey = 'Предложения';
         else if (low.includes('встреч') || low.includes('зум')) targetTaskKey = 'Встреча / Зум';
@@ -14416,28 +14424,23 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     }
 
     let profileOpen42 = "main";
-    function syncProfileMenu42_() {
-      if(crm43Owner && crm43Owner!==mwr41Key_()){crm43Data=null;crm43Owner=null;c43("body").hidden=true;c43("list").replaceChildren();c43("editor").replaceChildren();c43("retry").hidden=false;}
-      const menu = document.getElementById('profileMenu42');
-      if (!menu) return;
-      const hidden = loadHiddenProfileSections();
-      const ids = loadProfileSectionOrder().filter(id => !hidden.includes(id) && (id !== 'mwr' || !document.getElementById('mwr41Card').hidden) && (id !== 'crm' || !!mwr41Key_()));
-      if (!ids.includes(profileOpen42)) profileOpen42 = null;
-      const signature = JSON.stringify(ids.map(id => [id, DEFAULT_PROFILE_BLOCKS.find(b=>b.id===id).title]));
-      if (menu.dataset.signature !== signature) {
-        menu.replaceChildren(); menu.dataset.signature = signature;
-        ids.forEach(id => {
-          const meta = DEFAULT_PROFILE_BLOCKS.find(b=>b.id===id);
-          const btn = document.createElement('button'); btn.type='button'; btn.dataset.section=id;
-          btn.setAttribute('aria-controls',meta.domId);
-          const title=document.createElement('strong'); title.textContent=meta.title;
-          const hint=document.createElement('small'); btn.append(title,hint);
-          btn.addEventListener('click',()=>{profileOpen42=profileOpen42===id?null:id;syncProfileMenu42_();if(profileOpen42==='crm'&&!crm43Valid())crm43Load();if(profileOpen42)requestAnimationFrame(()=>document.getElementById('profileBack43').scrollIntoView({block:'start',behavior:'smooth'}));});
-          menu.append(btn);
-        });
-      }
+    const profileGroups432=[['👤 Мой профиль',['main']],['💼 Мой бизнес',['mwr','crm','rank']],['📊 Моя статистика',['seasons','average-comparison','records','breakdown']],['🏆 Мои достижения',['medals','achievements','hall']]];
+    let profileGroup432=0;
+    function syncProfileMenu42_(){
+      if(crm43Owner && crm43Owner!==mwr41Key_()){crm43Data=null;crm43Owner=null;c43('body').hidden=true;c43('list').replaceChildren();c43('editor').replaceChildren();c43('retry').hidden=false;}
+      const menu=document.getElementById('profileMenu42');if(!menu)return;
+      const hidden=loadHiddenProfileSections(),ids=loadProfileSectionOrder().filter(id=>!hidden.includes(id)&&(id!=='mwr'||!document.getElementById('mwr41Card').hidden)&&(id!=='crm'||!!mwr41Key_()));
+      const groups=profileGroups432.map(([title,members])=>[title,ids.filter(id=>members.includes(id))]);
+      const extra=ids.filter(id=>!groups.some(g=>g[1].includes(id)));groups[0][1].push(...extra);
+      if(!ids.includes(profileOpen42))profileOpen42=null;
+      if(profileOpen42)profileGroup432=groups.findIndex(g=>g[1].includes(profileOpen42));
+      menu.replaceChildren();
+      function choose(id){profileOpen42=id;syncProfileMenu42_();if(id==='crm'&&!crm43Valid())crm43Load();}
+      groups.forEach(([title,members],i)=>{if(!members.length)return;const btn=document.createElement('button');btn.type='button';btn.textContent=title;btn.setAttribute('aria-expanded',String(profileGroup432===i));btn.onclick=()=>{profileGroup432=i;choose(members[0]);};menu.append(btn);});
+      const sub=document.getElementById('profileSub432');sub.replaceChildren();const members=groups[profileGroup432]?.[1]||[];
+      if(members.length>1)members.forEach(id=>{const btn=document.createElement('button');btn.type='button';btn.textContent=DEFAULT_PROFILE_BLOCKS.find(b=>b.id===id).title;btn.setAttribute('aria-pressed',String(profileOpen42===id));btn.onclick=()=>choose(id);sub.append(btn);});
       DEFAULT_PROFILE_BLOCKS.forEach(meta=>{const el=document.getElementById(meta.domId);if(el)el.classList.toggle('profile-folded42',meta.id!==profileOpen42);});
-      document.getElementById('profileBack43').hidden=!profileOpen42;menu.querySelectorAll('button').forEach(btn=>{const open=btn.dataset.section===profileOpen42;btn.setAttribute('aria-expanded',String(open));btn.querySelector('small').textContent=open?'Свернуть ↑':'Открыть ↓';});
+      document.getElementById('profileBack43').hidden=!profileOpen42;
     }
     function applyProfileSectionOrder() {
       const container = document.getElementById('profileSectionsContainer');
