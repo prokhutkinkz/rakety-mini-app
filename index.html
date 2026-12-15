@@ -6887,7 +6887,7 @@
           return `
             <label class="partner-perm-chip ${checked ? 'is-selected' : ''}" style="margin-bottom:0;">
               <span>${escapeHtml(b.title)}</span>
-              <input type="checkbox" value="${escapeHtml(b.id)}" ${checked ? 'checked' : ''} ${opt.ownerOnly ? 'disabled' : ''} onchange="onPartnerPermCheckboxVisualChange()" />
+              <input type="checkbox" value="${escapeHtml(b.id)}" ${checked ? 'checked' : ''} onchange="onPartnerPermCheckboxVisualChange()" />
             </label>
           `;
         }).join('');
