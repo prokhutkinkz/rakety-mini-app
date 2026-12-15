@@ -3752,6 +3752,17 @@
 
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
   <div id="screen-admin" class="screen">
+    <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
+      <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
+        <span>🖥️ Техническая панель разработчика</span>
+        <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
+      </div>
+      <div class="admin-card-body">
+        <div class="admin-note" style="margin-bottom:10px;">Проверка состояния сервера, таблицы, Telegram и установленных триггеров. Проверка ничего не изменяет.</div>
+        <button type="button" class="primary-btn" style="margin-top:0;" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button>
+        <div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div>
+      </div>
+    </div>
     <div class="card admin-card" id="adminMaintenanceCard" data-admin-sec="admin-sec-0">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-0')">
         <span><span>🛠️ Технические работы</span></span>
@@ -10102,6 +10113,8 @@
 
     function applyAdminSectionPermissionsToCards() {
       const isOwner = isOwnerAdminUser();
+      const technicalCard = document.getElementById('adminTechnicalCard');
+      if (technicalCard) technicalCard.style.display = isOwner ? '' : 'none';
       const allowedPerms = new Set(getEffectiveAdminPermissions());
 
       const profOrderCard = document.querySelector('#screen-admin .admin-card[data-admin-sec="admin-sec-profile-order"]');
@@ -10182,6 +10195,35 @@
       renderAdminPartnerPermissionsUi(p.name);
       renderAdminPartnerPhotoUi(p);
       renderAdminPartnerAwardsManager(p);
+    }
+
+    function technicalStatusLine_(label, ok, detail) {
+      const color = ok ? '#16834a' : '#c0392b';
+      return `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border-color,#ddd);"><b>${escapeHtml(label)}</b><span style="color:${color};text-align:right;">${ok?'● Работает':'● Проблема'}${detail?' · '+escapeHtml(detail):''}</span></div>`;
+    }
+    async function loadTechnicalDiagnostics_() {
+      const box=document.getElementById('technicalDiagnosticsResult');
+      if(!box)return;
+      box.innerHTML='Проверяем сервер и подключения…';
+      try {
+        const d=await callAdminAction('admin_get_technical_diagnostics',{});
+        const sheets=d.spreadsheet&&d.spreadsheet.sheets||[];
+        const triggers=d.triggers||[];
+        const missing=d.spreadsheet&&d.spreadsheet.requiredMissing||[];
+        let html=`<div style="font-weight:700;margin-bottom:8px;">Проверено: ${escapeHtml(new Date(d.checkedAt).toLocaleString())}</div>`;
+        html+=technicalStatusLine_('Google Sheets',!!(d.spreadsheet&&d.spreadsheet.ok),d.spreadsheet&&d.spreadsheet.name||d.spreadsheet&&d.spreadsheet.error||'');
+        html+=technicalStatusLine_('Обязательные листы',missing.length===0,missing.length?'Нет: '+missing.join(', '):'Все найдены');
+        html+=technicalStatusLine_('Telegram Bot API',!!(d.telegram&&d.telegram.ok),d.telegram&&d.telegram.botUsername?'@'+d.telegram.botUsername:(d.telegram&&d.telegram.error||''));
+        html+=technicalStatusLine_('Часовой пояс скрипта',!!d.timezone,d.timezone||'не определён');
+        html+=technicalStatusLine_('Токен бота в настройках',!!(d.scriptProperties&&d.scriptProperties.hasBotToken),'значение скрыто');
+        html+=`<div style="font-weight:700;margin:12px 0 6px;">Листы таблицы (${sheets.length})</div>`;
+        html+=sheets.map(x=>`<div style="padding:4px 0;">${escapeHtml(x.name)} — ${Number(x.rows)||0} строк, ${Number(x.columns)||0} столбцов</div>`).join('');
+        html+=`<div style="font-weight:700;margin:12px 0 6px;">Триггеры (${triggers.length})</div>`;
+        html+=triggers.length?triggers.map(x=>`<div style="padding:4px 0;">${escapeHtml(x.handler)} <span style="opacity:.7">(${escapeHtml(x.eventType)} · ${escapeHtml(x.source)})</span></div>`).join(''):'<div>Установленные триггеры не найдены.</div>';
+        const warnings=d.warnings||[];
+        if(warnings.length)html+=`<div style="margin-top:12px;color:#c07816;"><b>Предупреждения</b>${warnings.map(x=>`<div>• ${escapeHtml(x)}</div>`).join('')}</div>`;
+        box.innerHTML=html;
+      } catch(e) { box.textContent='Не удалось выполнить диагностику: '+(e.message||e); }
     }
 
     async function callAdminAction(action, extraPayload) {
