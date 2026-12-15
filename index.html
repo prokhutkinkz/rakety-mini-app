@@ -2019,6 +2019,28 @@
     .month-stats-row { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:12px; background:#f2faf5; font-size:13px; }
     .month-stats-row strong { white-space:nowrap; color:#15803d; }
     .month-stats-total { margin-top:12px; padding:12px; border-radius:13px; background:#dcfce7; color:#14532d; font-weight:800; display:flex; justify-content:space-between; }
+
+    #bossVictoryModal { z-index: 160; }
+    #bossVictoryModal .boss-victory-modal-box { position:relative; isolation:isolate; overflow-y:auto; max-height:80vh; border-radius:24px; box-shadow:0 18px 70px #0008,0 0 30px #fbbf2433; background:radial-gradient(ellipse at 50% 12%,#386b43 0%,#143b2b 45%,#10291e 100%); }
+    #bossVictoryModal .victory-stat-val { white-space:normal; overflow-wrap:anywhere; }
+    #bossVictoryModal .victory-trophy-hero { position:relative; font-size:76px; margin:16px 0; }
+    #bossVictoryModal .victory-trophy-hero::before { content:''; position:absolute; z-index:-1; width:150px; height:150px; top:50%; left:50%; transform:translate(-50%,-50%); background:radial-gradient(circle,#fde68a66,transparent 68%); pointer-events:none; }
+    #bossVictoryModal .victory-progress { height:9px; background:#ffffff22; border-radius:20px; overflow:hidden; margin:0 0 14px; }
+    #bossVictoryModal .victory-progress i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#f59e0b,#fef3c7); border-radius:20px; transform-origin:left; }
+    #bossVictoryModal .victory-confetti { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2; }
+    #bossVictoryModal .victory-confetti i { position:absolute; top:-15px; width:7px; height:12px; border-radius:2px; opacity:0; }
+    #bossVictoryModal .victory-play .victory-confetti i { animation:rocketConfetti 1.8s ease-out var(--delay) both; }
+    #bossVictoryModal .victory-play .victory-trophy-hero { animation:rocketTrophy .85s cubic-bezier(.2,1.5,.4,1) both; }
+    #bossVictoryModal .victory-play .victory-progress i { animation:rocketFill .9s .25s ease-out both; }
+    #bossVictoryModal .victory-play .victory-medal-box { animation:rocketReveal .5s .55s both; }
+    #bossVictoryModal .victory-play .primary-btn { background:linear-gradient(110deg,#f59e0b,#fde68a,#f59e0b); color:#382407; font-weight:800; }
+    #bossVictoryModal .victory-failed .victory-progress { display:none; }
+    @keyframes rocketConfetti { 0% { opacity:0; transform:translateY(0) rotate(0); } 12% { opacity:1; } 80% { opacity:1; } 100% { opacity:0; transform:translate(var(--drift),65vh) rotate(520deg); } }
+    @keyframes rocketTrophy { from { opacity:0; transform:scale(.35) rotate(-12deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+    @keyframes rocketFill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+    @keyframes rocketReveal { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @media(prefers-reduced-motion:reduce) { #bossVictoryModal *, #bossVictoryModal *::before { animation:none!important; transition:none!important; } }
+
     .boss-victory-modal-box {
       background: linear-gradient(155deg, #0f291e 0%, #16422e 55%, #1d583d 100%);
       border: 1.5px solid rgba(251, 191, 36, 0.55);
@@ -3279,6 +3301,10 @@
       animation: none;
       width: 100%;
     }
+    /* v24: respect reduced-motion preference without changing default design. */
+    @media (prefers-reduced-motion: reduce) {
+      .rank-item, .header-menu-item, .progress-fill { transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -3768,6 +3794,23 @@
         <button type="button" class="secondary-btn" style="margin-top:8px;" onclick="createTechnicalBackupUi_()">💾 Создать резервную копию таблицы</button>
         <div id="technicalBackupResult" class="admin-note" style="margin-top:8px;"></div>
         <div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div>
+        <div class="admin-note">Версия клиента: v28</div>
+        <button type="button" class="secondary-btn" onclick="techExtraV23_('perf')">📊 Производительность</button>
+        <button type="button" class="secondary-btn" onclick="techExtraV23_('integrity')">🔎 Проверить данные</button>
+        <button type="button" class="secondary-btn" onclick="techExtraV23_('audit')">📋 Действия администраторов</button>
+        <button type="button" class="secondary-btn" onclick="systemUiV25_('get')">🛰 Паспорт системы и рост базы</button>
+        <button type="button" class="secondary-btn" onclick="systemUiV25_('restore')">Восстановить отсутствующие настройки</button>
+        <button type="button" class="secondary-btn" onclick="systemUiV25_('health')">Включить ежечасный мониторинг</button>
+        <button type="button" class="secondary-btn" onclick="clearCacheV25_()">Очистить кэш загрузки</button>
+        <div class="admin-note">Контроль v28</div>
+        <button class="secondary-btn" onclick="techV28_('health')">Карта состояния и тесты</button>
+        <button class="secondary-btn" onclick="techV28_('pending')">Неподтверждённые операции</button>
+        <button class="secondary-btn" onclick="techV28_('pause')">Приостановить отчёты</button>
+        <button class="secondary-btn" onclick="techV28_('resume')">Возобновить отчёты</button>
+        <button class="secondary-btn" onclick="techV28_('archive')">Создать архивную копию</button>
+        <div id="techV28Result" class="admin-note" style="white-space:pre-wrap"></div>
+        <div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div>
+        <div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div>
         <div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div>
       </div>
     </div>
@@ -4431,16 +4474,16 @@
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО ПОБЕДЫ НАД БОССОМ -->
-  <div class="modal-backdrop" id="bossVictoryModal">
+  <div class="modal-backdrop" id="bossVictoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryBossTitle">
     <div class="modal boss-victory-modal-box">
       <div class="card-title">
-        <span>🏆 Победа команды!</span>
+        <span id="victoryHeading">🏆 Победа команды!</span>
         <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="dismissBossVictoryModal()">✕</button>
       </div>
-      <div class="victory-trophy-hero">🏆</div>
+      <div class="victory-confetti" aria-hidden="true"></div><div class="victory-trophy-hero" aria-hidden="true">🏆</div>
       <div class="victory-boss-name" id="victoryBossTitle">Босс повержен!</div>
       <div class="victory-phrase" id="victoryBossPhrase"></div>
-      <div class="victory-battle-stats" id="victoryBattleStats"></div>
+      <div class="victory-progress" aria-hidden="true"><i></i></div><div class="victory-battle-stats" id="victoryBattleStats"></div>
       <div class="victory-medal-box" id="victoryMedalBox"></div>
       <button type="button" class="primary-btn" style="margin-top:0;" onclick="dismissBossVictoryModal()">
         🎉 Забрать трофей
@@ -4629,12 +4672,13 @@
         })
       }).then(res => res.json()).then(json => {
         if (json && json.ok) bossStoreLastSynced_ = snapshot;
-        else console.warn('Не удалось синхронизировать состояние боссов:', json && json.error);
+        else { if (!bossStoreSyncPending_) bossStoreSyncPending_ = snapshot; throw new Error(json && json.error || 'Ошибка синхронизации'); }
       }).catch(err => {
+        if (!bossStoreSyncPending_) bossStoreSyncPending_ = snapshot;
         console.warn('Не удалось синхронизировать состояние боссов:', err);
       }).finally(() => {
         bossStoreSyncInFlight_ = false;
-        if (bossStoreSyncPending_ && bossStoreSyncPending_ !== bossStoreLastSynced_) syncBossStoreToServer_();
+        if (bossStoreSyncPending_ && bossStoreSyncPending_ !== bossStoreLastSynced_) setTimeout(syncBossStoreToServer_, 15000);
       });
     }
 
@@ -5369,10 +5413,10 @@
     const tsb=document.getElementById('teamScheduleBody');if(tsb)tsb.style.display='';const trb=document.getElementById('teamRecordingsBody');if(trb)trb.style.display='none';
     loadHeaderMenuOrder_();
     refreshNotifications_();
-    if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(refreshNotifications_,60000);}
+    if(!window.__raketyNotificationRefreshStarted){window.__raketyNotificationRefreshStarted=true;window.setInterval(()=>{if(!document.hidden)refreshNotifications_();},60000);}
     initAdminNotificationForm_();
     initAdminBotMessageForm_();
-    if(!window.__teamScheduleDateRefreshStarted){window.__teamScheduleDateRefreshStarted=true;window.setInterval(()=>{if(document.getElementById('screen-team')){renderTeamSchedule();renderPersonalSchedule();}},60000);}
+    if(!window.__teamScheduleDateRefreshStarted){window.__teamScheduleDateRefreshStarted=true;window.setInterval(()=>{const screen=document.getElementById('screen-team');if(!document.hidden&&screen&&screen.classList.contains('active')){renderTeamSchedule();renderPersonalSchedule();}},60000);}
     if(!window.__adminScheduleDateRefreshStarted){window.__adminScheduleDateRefreshStarted=true;window.setInterval(()=>{const screen=document.getElementById('screen-admin');if(screen&&screen.classList.contains('active')&&isAdminUser())renderAdminScheduleEvents();},60000);}
     function nextScheduleDateTime_(){const n=getPersonalScheduleNow_(),a=n.date.split('-').map(Number);const d=new Date(Date.UTC(a[0],a[1]-1,a[2],Number(n.time.slice(0,2))+1,0));return {date:d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'),time:String(d.getUTCHours()).padStart(2,'0')+':00'};}
     function toggleAdminManagedList_(listId, button) {
@@ -5468,6 +5512,7 @@
     if(!document.getElementById('adminScheduleTime').value){const next=nextScheduleDateTime_();document.getElementById('adminScheduleDate').value=next.date;document.getElementById('adminScheduleTime').value=next.time;}
     const menuTz=document.getElementById('menuTimezoneLabel');if(menuTz)menuTz.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);
 
+    let ratingDirtyV24_ = true;
     function switchTab(tab) {
       if (tab !== 'profile') {
         oksanaAscensionState.lastShownName = '';
@@ -5484,6 +5529,7 @@
         if (scr) scr.classList.toggle('active', t === tab);
         if (nav) nav.classList.toggle('active', t === tab);
       });
+      if (tab === 'rating' && ratingDirtyV24_) renderRating();
     }
 
     function updateReportAvailability() {
@@ -5676,7 +5722,7 @@
       const cards = document.querySelectorAll('#ratingList .rank-item.is-my-card');
       const targetCard = cards[0];
       if (targetCard) {
-        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
         showToast(`📍 Твоя карточка: ${myName}`);
       } else {
         showToast('ℹ️ Карточка не найдена в текущем списке');
@@ -5685,6 +5731,8 @@
 
     function renderRating() {
       if (!state.data) return;
+      if (!document.getElementById('screen-rating').classList.contains('active')) { ratingDirtyV24_ = true; return; }
+      ratingDirtyV24_ = false;
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const myName = getMyParticipantName();
       const list = state.data.participants.filter(p => p.name.toLowerCase().includes(q));
@@ -5709,7 +5757,7 @@
         const initials = getInitialsBadge(p.name);
         const fbJson = escapeHtml(JSON.stringify(avatarCands));
         const avatarHtml = avatarSrc
-          ? `<div class="rank-avatar-wrap" data-initials="${escapeHtml(initials)}"><img src="${escapeAttrOrUrl(avatarSrc)}" referrerpolicy="no-referrer" data-fb-idx="0" data-fallbacks="${fbJson}" alt="${escapeHtml(p.name)}" onload="if (!this.naturalWidth) handleAvatarImgError_(this, '${escapeJs(initials)}');" onerror="handleAvatarImgError_(this, '${escapeJs(initials)}');" /></div>`
+          ? `<div class="rank-avatar-wrap" data-initials="${escapeHtml(initials)}"><img loading="lazy" decoding="async" src="${escapeAttrOrUrl(avatarSrc)}" referrerpolicy="no-referrer" data-fb-idx="0" data-fallbacks="${fbJson}" alt="${escapeHtml(p.name)}" onload="if (!this.naturalWidth) handleAvatarImgError_(this, '${escapeJs(initials)}');" onerror="handleAvatarImgError_(this, '${escapeJs(initials)}');" /></div>`
           : `<div class="rank-avatar-wrap">${escapeHtml(initials)}</div>`;
         return `
           <div class="rank-item ${isMine ? 'is-my-card' : ''}" onclick="openPartnerProfile('${escapeJs(p.name)}')">
@@ -6293,6 +6341,7 @@
     }
 
     function checkAndShowNewAwardPopups() {
+      if (document.getElementById('bossVictoryModal')?.classList.contains('open')) return;
       if (!state.data) return;
       const myName = getMyParticipantName();
       if (!myName) return;
@@ -6346,6 +6395,7 @@
         </div>
       `;
       modal.classList.add('open');
+      animateV28_(body);
     }
 
     function dismissNewAwardPopup() {
@@ -7919,7 +7969,7 @@
 
     function getSeenBossVictories() {
       try {
-        const raw = localStorage.getItem(BOSS_VICTORY_SEEN_KEY);
+        const raw = localStorage.getItem(BOSS_VICTORY_SEEN_KEY + ":" + String(getCurrentTgActor().id || "guest"));
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -7933,7 +7983,7 @@
       const seen = getSeenBossVictories();
       seen[bossId] = getTodayDdMmYyyy();
       try {
-        localStorage.setItem(BOSS_VICTORY_SEEN_KEY, JSON.stringify(seen));
+        localStorage.setItem(BOSS_VICTORY_SEEN_KEY + ":" + String(getCurrentTgActor().id || "guest"), JSON.stringify(seen));
       } catch (e) {}
     }
 
@@ -7979,10 +8029,10 @@
       allEntries.forEach(({ boss, type }) => {
         if (!boss || !boss.id) return;
         const breakdown = getBossDamageBreakdown_(boss, type);
-        const damage = breakdown.total;
+        const damage = getBossInflictedDamage_(boss, type, totalTeamPts);
         const hpVal = Number(boss.hp) || 1000;
-        const defeatedByReports = breakdown.available && damage >= hpVal;
-        if (breakdown.available ? !defeatedByReports : !isBossDefeated(boss, totalTeamPts)) return;
+        if (damage < hpVal || hpVal <= 0) return;
+        if (!boss.defeatedAt) { boss.defeatedAt = getTodayDdMmYyyy(); saveLocalBosses(store); }
 
         // Immediately grant deserved boss medals to every partner who earned >=20% or >50% damage
         allParticipants.forEach(part => {
@@ -8004,11 +8054,11 @@
 
         const defeatedDate = boss.defeatedAt || getTodayDdMmYyyy();
         const daysPassed = getDaysSinceDate(defeatedDate);
-        if (daysPassed < 0 || daysPassed > 2) return;
+        if (daysPassed < 0 || daysPassed > 30) return;
         if (seen[boss.id]) return;
 
-        const myPts = Number(myObj && myObj.totalPoints) || 0;
-        const participated = myPts > 0 || Boolean(myObj && isSubmittedToday(myObj));
+        const myPts = breakdown.available ? getPartnerBossDamage_(boss, type, myObj) : Number(myObj && myObj.totalPoints) || 0;
+        const participated = Boolean(myObj) && (myPts > 0 || (!breakdown.available && isSubmittedToday(myObj)));
         if (!participated) return;
 
         const cappedDamage = Math.min(hpVal, Math.max(0, damage));
@@ -8035,11 +8085,27 @@
       });
 
       if (newlyQualified.length > 0) {
-        victoryQueue = newlyQualified;
-        showNextBossVictoryModal();
-      } else if (bossFailedNoticeQueue.length > 0) {
+        newlyQualified.forEach(item => { if (!victoryQueue.some(x => x.id === item.id)) victoryQueue.push(item); });
+        if (!currentVictoryBossId && !currentBossFailedNoticeKey) showNextBossVictoryModal();
+      } else if (!currentVictoryBossId && !currentBossFailedNoticeKey && bossFailedNoticeQueue.length > 0) {
         showNextBossFailedNoticeModal_();
       }
+    }
+
+    function styleBossNotice_(modal, won) {
+      const box = modal.querySelector('.boss-victory-modal-box');
+      box.classList.remove('victory-play','victory-failed');
+      modal.querySelector('#victoryHeading').textContent = won ? '🏆 Победа команды!' : '⚔️ Битва завершена';
+      modal.querySelector('.victory-trophy-hero').textContent = won ? '🏆' : '⏳';
+      modal.querySelector('.primary-btn').textContent = won ? '🎉 Забрать трофей' : '⚔️ Продолжить';
+      const confetti = modal.querySelector('.victory-confetti');
+      confetti.replaceChildren();
+      if (won && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (let i=0;i<24;i++) { const p=document.createElement('i'); p.style.left=(i*37%100)+'%'; p.style.background=['#fde68a','#f59e0b','#86efac','#fff'][i%4]; p.style.setProperty('--delay',(i%7)*.07+'s'); p.style.setProperty('--drift',((i%5)-2)*24+'px'); confetti.appendChild(p); }
+      }
+      void box.offsetWidth;
+      box.classList.add(won?'victory-play':'victory-failed');
+      if (won) { try { tg?.HapticFeedback?.notificationOccurred('success'); } catch (_) {} }
     }
 
     function showNextBossVictoryModal() {
@@ -8047,11 +8113,13 @@
       if (!modal) return;
       if (!victoryQueue || victoryQueue.length === 0) {
         currentVictoryBossId = '';
+        modal.classList.remove('open');
         if (bossFailedNoticeQueue && bossFailedNoticeQueue.length > 0) {
           showNextBossFailedNoticeModal_();
           return;
         }
         modal.classList.remove('open');
+        checkAndShowNewAwardPopups();
         return;
       }
 
@@ -8066,7 +8134,7 @@
       if (titleEl) titleEl.textContent = item.name;
       if (phraseEl) {
         const labelType = item.type === 'week' ? 'недельный босс' : 'босс месяца';
-        phraseEl.textContent = `🏆 Босс побеждён общими баллами! Команда одолела «${item.name}» (${labelType} на ${item.hp} б., урон команды: ${item.damage} б.). Но на новой неделе босс придёт снова!`;
+        phraseEl.textContent = `🏆 Босс побеждён общими баллами! Команда одолела «${item.name}» (${labelType} на ${item.hp} б., урон команды: ${item.damage} б.). ${item.type === 'week' ? 'Впереди новая недельная битва!' : 'Впереди новые командные победы!'}`;
       }
       if (statsEl) {
         statsEl.innerHTML = `
@@ -8100,6 +8168,7 @@
       }
 
       modal.classList.add('open');
+      styleBossNotice_(modal, true);
     }
 
     function dismissBossVictoryModal() {
@@ -8109,7 +8178,7 @@
         if (bossFailedNoticeQueue && bossFailedNoticeQueue.length > 0) {
           bossFailedNoticeQueue.shift();
         }
-        showNextBossFailedNoticeModal_();
+        showNextBossVictoryModal();
         return;
       }
       if (currentVictoryBossId) {
@@ -9060,13 +9129,85 @@
       bannerEl.innerHTML = `${titleHtml}<div class="team-banner-top">${topHtml}</div>${progressHtml}`;
     }
 
+    // v21: read-only startup preview; never restore cached authorization or business state.
+    const STARTUP_PREVIEW_KEY_ = 'rakety_startup_preview_v21';
+    const STARTUP_PREVIEW_TTL_ = 30 * 60 * 1000;
+    function startupPreviewScope_() {
+      const actor = getCurrentTgActor();
+      return actor.id && state.apiUrl ? JSON.stringify([actor.id, state.apiUrl]) : '';
+    }
+    function saveStartupPreview_(json) {
+      try {
+        const scope = startupPreviewScope_();
+        if (!scope) return;
+        const values = [json.teamTotalPoints, json.activeCount, json.totalCount].map(Number);
+        if (!values.every(Number.isFinite)) return;
+        localStorage.setItem(STARTUP_PREVIEW_KEY_, JSON.stringify({scope, at: Date.now(), values}));
+      } catch (_) {}
+    }
+    function showStartupPreview_() {
+      try {
+        const scope = startupPreviewScope_();
+        const snap = JSON.parse(localStorage.getItem(STARTUP_PREVIEW_KEY_) || 'null');
+        if (!scope || !snap || snap.scope !== scope || !Number.isFinite(snap.at) ||
+            Date.now() < snap.at || Date.now() - snap.at > STARTUP_PREVIEW_TTL_ ||
+            !Array.isArray(snap.values) || snap.values.length !== 3 || !snap.values.every(Number.isFinite)) {
+          localStorage.removeItem(STARTUP_PREVIEW_KEY_);
+          return false;
+        }
+        const banner = document.querySelector('.team-banner');
+        if (!banner) return false;
+        banner.innerHTML = `<div class="team-banner-heading">Последние сохранённые данные</div>
+          <div class="team-banner-top"><div class="team-stat"><div class="team-stat-val">${snap.values[0]}</div><div class="team-stat-lbl">Баллы команды</div></div>
+          <div class="divider-v"></div><div class="team-stat"><div class="team-stat-val">${snap.values[1]}/${snap.values[2]}</div><div class="team-stat-lbl">Активных</div></div></div>`;
+        document.getElementById('syncStatus').textContent = 'Сохранённые данные · обновляем…';
+        setSplashVisible(false);
+        return true;
+      } catch (_) { return false; }
+    }
+    let startupPreviewVisible_ = false;
+    let retryDelayV23_=2000, retryTimerV23_=null, versionCheckV23_=0;
+    function scheduleRetryV23_(){
+      if(retryTimerV23_ || document.hidden || navigator.onLine===false)return;
+      retryTimerV23_=setTimeout(()=>{retryTimerV23_=null;if(document.hidden||navigator.onLine===false)return;if(activeDataLoads_||reportSendInFlight_||document.querySelector('#confirmReportModal.open,#adminConfirmModal.open,#settingsModal.open')||(typeof wheelState!=='undefined'&&wheelState.spinning)){scheduleRetryV23_();return;}loadData(false,{silent:true});},retryDelayV23_);
+      retryDelayV23_=Math.min(120000,retryDelayV23_*2);
+    }
+    window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
+    window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
+    async function checkVersionV23_(){
+      if(Date.now()-versionCheckV23_<600000)return;versionCheckV23_=Date.now();
+      try{const u=new URL(state.apiUrl);u.searchParams.set('action','app_version');const r=await fetch(u,{cache:'no-store'});const j=await r.json();if(j.ok&&Number(j.version)>28&&!document.getElementById('updateV23')){const b=document.createElement('button');b.id='updateV23';b.className='secondary-btn';b.textContent='Доступно обновление v'+Number(j.version);b.onclick=()=>{if(reportSendInFlight_||activeDataLoads_||!confirm('Перезагрузить приложение? Несохранённые изменения могут быть потеряны.'))return;const u=new URL(location.href);u.searchParams.set('app_rev',String(j.version));location.replace(u.href);};document.getElementById('syncStatus').insertAdjacentElement('afterend',b);}}catch(_){}
+    }
+    let deltaRawV25_=null, deltaHashesV25_=null, deltaScopeV25_='';
+    async function fetchMainV25_(url, silent){
+      const scope=url+'|'+String(getCurrentTgActor().id||'');
+      const u=new URL(url);u.searchParams.set('delta','1');
+      if(silent && deltaScopeV25_===scope && deltaHashesV25_)u.searchParams.set('hashes',JSON.stringify(deltaHashesV25_));
+      let j=await fetch(state.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:silent && deltaScopeV25_===scope ? deltaHashesV25_ : {}})}).then(r=>r.json());
+      if(j.delta){
+        const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
+        if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
+        for(const k of Object.keys(j.hashes)){if(Object.prototype.hasOwnProperty.call(j.changed,k))full[k]=j.changed[k];else if(base&&deltaHashesV25_[k]===j.hashes[k])full[k]=base[k];else {deltaRawV25_=null;deltaHashesV25_=null;return fetchMainV25_(url,false);}}
+        deltaRawV25_=JSON.parse(JSON.stringify(full));deltaHashesV25_=j.hashes;deltaScopeV25_=scope;return full;
+      }
+      deltaRawV25_=null;deltaHashesV25_=null;return j;
+    }
+    let activeDataLoads_ = 0;
+    let lastSuccessfulDataSync_ = 0;
     async function loadData(notify, options) {
+      if (activeDataLoads_ > 0) return;
+      activeDataLoads_++;
+      try { return await loadDataInternal_(notify, options); }
+      finally { activeDataLoads_--; }
+    }
+    async function loadDataInternal_(notify, options) {
       const silentBackground = Boolean(options && options.silent);
       const statusEl = document.getElementById('syncStatus');
       if (!silentBackground) {
-        statusEl.textContent = 'Синхронизация...';
+        statusEl.textContent = startupPreviewVisible_ ? 'Сохранённые данные · обновляем…' : 'Синхронизация...';
       }
-      const showSplash = !silentBackground && !state.data;
+      const showSplash = !silentBackground && !state.data && !startupPreviewVisible_;
       if (silentBackground) {
         stopSplashRocketSpaceSound_();
       }
@@ -9078,18 +9219,19 @@
       }, 6000);
 
       try {
+        const actorForTimezone = getCurrentTgActor();
+        const getUrl = actorForTimezone.username ? state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'tgUsername=' + encodeURIComponent(actorForTimezone.username) : state.apiUrl;
+        const mainRequest = fetchMainV25_(getUrl,silentBackground);
+        mainRequest.catch(() => {});
         try {
-          const tzSync = await postAppAction_('get_my_personal_schedule', {});
+          const tzSync = await postAppAction_('get_my_timezone', {}).catch(() => postAppAction_('get_my_personal_schedule', {}));
           if (tzSync.timezoneOffset !== undefined && tzSync.timezoneOffset !== null) {
             userTzOffset_ = Number(tzSync.timezoneOffset);
             localStorage.setItem('rakety_tz_offset', String(userTzOffset_));
             const tzLabel = document.getElementById('menuTimezoneLabel'); if (tzLabel) tzLabel.textContent = tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);
           }
         } catch (tzSyncError) { console.warn('Не удалось загрузить часовой пояс партнёра:', tzSyncError); }
-        const actorForTimezone = getCurrentTgActor();
-        const getUrl = actorForTimezone.username ? state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'tgUsername=' + encodeURIComponent(actorForTimezone.username) : state.apiUrl;
-        const res = await fetch(getUrl, { cache: 'no-store' });
-        const json = await res.json();
+        const json = await mainRequest;
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
         const localSocials = loadPartnerSocialsMap();
@@ -9346,10 +9488,16 @@
         checkAndQueueBossVictories();
         checkAndShowNewAwardPopups();
         if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
+        saveStartupPreview_(json);
+        startupPreviewVisible_ = false;
+        lastSuccessfulDataSync_ = Date.now();
+        retryDelayV23_=2000;
+        checkVersionV23_(json);
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
-        statusEl.textContent = 'Ошибка подключения';
-        showToast('⚠️ Не удалось загрузить данные: ' + err.message);
+        statusEl.textContent = startupPreviewVisible_ ? 'Сохранённые данные · нет связи' : 'Ошибка подключения';
+        scheduleRetryV23_();
+        if (!silentBackground || !state.data) showToast('⚠️ Не удалось загрузить данные: ' + err.message);
       } finally {
         clearTimeout(safetyTimer);
         if (showSplash) {
@@ -9751,6 +9899,7 @@
     }
 
     function submitReport() {
+      if (!lastSuccessfulDataSync_) { showToast('Дождись загрузки актуальных данных'); return; }
       const checked = validateReportBeforeConfirm();
       if (!checked) return;
 
@@ -9786,7 +9935,9 @@
       if (modal) modal.classList.remove('open');
     }
 
+    let reportSendInFlight_ = false;
     async function confirmAndSendReport() {
+      if (reportSendInFlight_) return;
       const checked = validateReportBeforeConfirm();
       if (!checked) {
         closeConfirmReport();
@@ -9811,23 +9962,27 @@
         ? normalizeAvatarUrl_(tg.initDataUnsafe.user.photo_url)
         : '';
 
+      reportSendInFlight_ = true;
+      let pendingKey = '';
       try {
+        const day = new Date(Date.now() + userTzOffset_ * 3600000).toISOString().slice(0,10);
+        pendingKey = 'rakety_pending_report_v22:' + actor.id + ':' + state.apiUrl;
+        const items = Object.assign({}, state.counts);
+        const fingerprint = JSON.stringify([name, items]);
+        let pending = JSON.parse(localStorage.getItem(pendingKey) || 'null');
+        if (pending && pending.fingerprint !== fingerprint) throw new Error('Есть неподтверждённый отчёт. Восстанови его исходные значения или обратись к администратору.');
+        if (!pending) {
+          pending = {id: (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('')), fingerprint, day};
+          localStorage.setItem(pendingKey, JSON.stringify(pending));
+        }
+        saveReportDraft();
         const res = await fetch(state.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'submit_report',
-              initData: tg && tg.initData ? tg.initData : '',
-            name,
-            items: state.counts,
-            tgUser,
-            tgUsername: actor.username,
-            tgId: actor.id,
-            photoUrl: tgPhotoUrl
-          })
+          method: 'POST', headers: {'Content-Type':'text/plain;charset=utf-8'},
+          body: JSON.stringify({action:'submit_report', initData:tg && tg.initData ? tg.initData : '', name, items, tgUser, tgUsername:actor.username, tgId:actor.id, photoUrl:tgPhotoUrl, reportRequestId:pending.id, reportDay:pending.day})
         });
         const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Ошибка сохранения');
+        if (!json.ok) { if (json.reportRejected) localStorage.removeItem(pendingKey); throw new Error(json.error || 'Ошибка сохранения'); }
+        localStorage.removeItem(pendingKey);
 
         closeConfirmReport();
         clearReportDraft(false);
@@ -9837,6 +9992,7 @@
       } catch (err) {
         showToast('⚠️ Ошибка: ' + err.message);
       } finally {
+        reportSendInFlight_ = false;
         if (btn) {
           btn.disabled = false;
           btn.textContent = '🚀 Отправить отчёт';
@@ -10209,6 +10365,31 @@
       const color = ok ? '#16834a' : '#c0392b';
       return `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border-color,#ddd);"><b>${escapeHtml(label)}</b><span style="color:${color};text-align:right;">${ok?'● Работает':'● Проблема'}${detail?' · '+escapeHtml(detail):''}</span></div>`;
     }
+    // v28 technical UI and bounded animation service
+    async function techV28_(kind){
+      const el=document.getElementById('techV28Result');el.textContent='Проверяем…';
+      try{let r;if(kind==='health'){r=await callAdminAction('admin_get_health_v28',{});el.textContent=r.checks.map(x=>(x.ok?'✓ ':'⚠ ')+x.name).join('\n')+'\nОтчёты: '+(r.paused?'приостановлены':'доступны');return;}
+      if(kind==='pending'){r=await callAdminAction('admin_get_pending_v28',{});el.textContent='Требуют проверки: '+r.total+'\n'+r.rows.map(x=>x.key).join('\n');return;}
+      if(!confirm('Подтвердить действие?')){el.textContent='Отменено';return;}
+      r=await callAdminAction(kind==='archive'?'admin_archive_snapshot_v28':'admin_set_pause_v28',{enabled:kind==='pause'});el.textContent=r.name||'Выполнено';}catch(e){el.textContent=e.message;}
+    }
+    function animateV28_(el){if(!el||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:.4,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],{duration:280,easing:'ease-out'});}catch(_){}}
+    let lastClientErrorV28_=0;
+    function clientErrorV28_(kind){if(Date.now()-lastClientErrorV28_<300000||navigator.onLine===false)return;lastClientErrorV28_=Date.now();try{postAppAction_('client_error_v28',{kind}).catch(()=>{});}catch(_){}}
+    window.addEventListener('error',e=>clientErrorV28_(e.target===window?'script':'resource'),true);
+    window.addEventListener('unhandledrejection',()=>clientErrorV28_('promise'));
+    function clearCacheV25_(){if(!confirm('Очистить только кэш загрузки? Черновики сохранятся.'))return;deltaRawV25_=null;deltaHashesV25_=null;try{localStorage.removeItem(STARTUP_PREVIEW_KEY_);}catch(_){}loadData(true);}
+    async function systemUiV25_(kind){
+      const el=document.getElementById('systemV25');el.textContent='Загрузка…';
+      try{if(kind==='restore'){if(!confirm('Восстановить только отсутствующие системные настройки?')){el.textContent='Отменено';return;}await callAdminAction('admin_restore_settings_v25',{});}if(kind==='health')await callAdminAction('admin_enable_health_v25',{});
+      const r=await callAdminAction('admin_get_system_v25',{});const n=r.samples.length, good=r.samples.filter(x=>x.ok).length;
+      el.textContent=['Клиент v28 · сервер v'+r.version+' · протокол '+r.protocol,'Совместимость: '+(28>=r.minClient?'OK':'Требуется обновление'),'Часовой пояс: '+r.timezone,'Техработы: '+(r.maintenance?'да':'нет'),'Проверка таблицы: '+(r.health.ok?'OK':'Ошибка')+' · '+r.health.ms+' мс','Мониторинг: '+(r.monitorEnabled?'включён':'выключен'),'Успешные проверки: '+good+'/'+n+' (не непрерывный uptime)','Последняя фоновая проверка: '+(n?r.samples[n-1].at:'нет'),'Ячеек выделено: '+r.allocated+' / 10000000'+(r.warning?' · ВНИМАНИЕ':''),'Отсутствующие настройки: '+(r.missingSettings.join(', ')||'нет'),...r.sheets.map(x=>x.name+': '+x.rows+' × '+x.columns+' · выделено '+x.allocated)].join('\n');}catch(e){el.textContent='Ошибка: '+e.message;}
+    }
+    let technicalDiagnosticsChecked_ = false;
+    async function techExtraV23_(kind){
+      const el=document.getElementById('techExtraV23');el.textContent='Загрузка…';
+      try{const r=await callAdminAction('admin_get_'+kind+'_v23',{});if(kind==='integrity'){el.textContent='Замечаний: '+r.total+'\n'+r.issues.join('\n');return;}if(kind==='audit'){el.textContent='Последние операции:\n'+r.rows.slice().reverse().map(x=>x.at+' · ID '+x.actor+' · '+x.action+' · '+(x.ok?'OK':'Ошибка')).join('\n')+'\n\nИзменения из журнала таблицы:\n'+r.changes.map(x=>x.join(' · ')).join('\n');return;}const groups={};r.rows.forEach(x=>{const g=groups[x.action]||(groups[x.action]={n:0,sum:0,max:0,errors:0});g.n++;g.sum+=x.ms;g.max=Math.max(g.max,x.ms);if(!x.ok)g.errors++;});el.textContent='Последние '+r.rows.length+' замеров (сервер):\n'+Object.entries(groups).sort((a,b)=>b[1].max-a[1].max).map(([k,g])=>k+': '+g.n+' запросов · среднее '+Math.round(g.sum/g.n)+' мс · максимум '+g.max+' мс · ошибок '+g.errors).join('\n');}catch(e){el.textContent='Ошибка: '+e.message;}
+    }
     async function loadTechnicalDiagnostics_() {
       const box=document.getElementById('technicalDiagnosticsResult');
       if(!box)return;
@@ -10240,7 +10421,8 @@
         const warnings=d.warnings||[];
         if(warnings.length)html+=`<div style="margin-top:12px;color:#c07816;"><b>Предупреждения</b>${warnings.map(x=>`<div>• ${escapeHtml(x)}</div>`).join('')}</div>`;
         box.innerHTML=html;
-        loadTechnicalLog_();
+        technicalDiagnosticsChecked_ = true;
+        renderTechnicalLog_(d.technicalLog || []);
       } catch(e) { box.textContent='Не удалось выполнить диагностику: '+(e.message||e); }
     }
 
@@ -10265,17 +10447,31 @@
         showToast('Ошибка настройки уведомлений: '+(e.message||e));
       }
     }
+    function renderTechnicalLog_(logs) {
+      const box=document.getElementById('technicalLogResult'); if(!box)return;
+        box.innerHTML='<b>Последние технические события ('+logs.length+')</b>'+(logs.length?logs.map(x=>'<div style="padding:7px 0;border-bottom:1px solid var(--border);"><b>'+escapeHtml(x.level)+' · '+escapeHtml(x.event)+'</b><div style="opacity:.7;font-size:11px;">'+escapeHtml(new Date(x.at).toLocaleString())+'</div><div>'+escapeHtml(x.details||'')+'</div></div>').join(''):'<div style="margin-top:6px;">Записей пока нет.</div>');
+    }
+
     async function loadTechnicalLog_() {
       const box=document.getElementById('technicalLogResult'); if(!box)return;
+      if (!technicalDiagnosticsChecked_) {
+        box.textContent='Сначала проверь систему';
+        return;
+      }
       box.textContent='Загружаем журнал…';
       try {
         const r=await callAdminAction('admin_get_technical_log',{});
-        const logs=r.logs||[];
-        box.innerHTML='<b>Последние технические события ('+logs.length+')</b>'+(logs.length?logs.map(x=>'<div style="padding:7px 0;border-bottom:1px solid var(--border);"><b>'+escapeHtml(x.level)+' · '+escapeHtml(x.event)+'</b><div style="opacity:.7;font-size:11px;">'+escapeHtml(new Date(x.at).toLocaleString())+'</div><div>'+escapeHtml(x.details||'')+'</div></div>').join(''):'<div style="margin-top:6px;">Записей пока нет.</div>');
+        renderTechnicalLog_(r.logs || []);
       } catch(e) { box.textContent='Не удалось загрузить журнал: '+(e.message||e); }
     }
 
-    async function callAdminAction(action, extraPayload) {
+    let adminQueueV25_=Promise.resolve();
+    function callAdminAction(action, extraPayload){
+      if(/^admin_get_/.test(action))return callAdminActionDirectV25_(action,extraPayload);
+      const snapshot=JSON.parse(JSON.stringify(extraPayload||{}));
+      const run=adminQueueV25_.then(()=>callAdminActionDirectV25_(action,snapshot));adminQueueV25_=run.catch(()=>{});return run;
+    }
+    async function callAdminActionDirectV25_(action, extraPayload) {
       if (!isAdminUser()) {
         showToast('⛔ Доступ запрещён');
         return null;
@@ -11077,7 +11273,7 @@
       if (srcUrl) {
         box.classList.add('is-zoomable');
         box.title = 'Нажми, чтобы увеличить фото';
-        box.innerHTML = `<img src="${escapeAttrOrUrl(srcUrl)}" referrerpolicy="no-referrer" data-fb-idx="0" data-fallbacks="${fbJson}" alt="${escapeHtml(partner.name)}" onload="if (!this.naturalWidth) handleAvatarImgError_(this, '${escapeJs(initials)}');" onerror="handleAvatarImgError_(this, '${escapeJs(initials)}');" />`;
+        box.innerHTML = `<img decoding="async" src="${escapeAttrOrUrl(srcUrl)}" referrerpolicy="no-referrer" data-fb-idx="0" data-fallbacks="${fbJson}" alt="${escapeHtml(partner.name)}" onload="if (!this.naturalWidth) handleAvatarImgError_(this, '${escapeJs(initials)}');" onerror="handleAvatarImgError_(this, '${escapeJs(initials)}');" />`;
         box.onclick = function(e) {
           e.stopPropagation();
           const img = box.querySelector('img');
@@ -11909,6 +12105,7 @@
       }
 
       modal.classList.add('open');
+      styleBossNotice_(modal, false);
     }
 
     function syncWeeklyBossLifecycle(json) {
@@ -12778,6 +12975,11 @@
     function drawCosmicWheelFrame(now) {
       const canvas = document.getElementById('questWheelCanvas');
       if (!canvas) return;
+      if (!wheelState.spinning && (document.hidden || !canvas.getClientRects().length)) {
+        wheelState.lastFrameTime = now;
+        wheelState.rafId = requestAnimationFrame(drawCosmicWheelFrame);
+        return;
+      }
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
@@ -14842,11 +15044,13 @@
 
     renderAdminBossManager();
     // ==================== АВТОСИНХРОНИЗАЦИЯ КАЖДЫЕ 10 МИНУТ ====================
+    let lastActivityV28_=Date.now();
+    document.addEventListener('pointerdown',()=>{lastActivityV28_=Date.now();},{passive:true});
     const AUTO_SYNC_INTERVAL_MS = 10 * 60 * 1000;
     let autoSyncTimerId = null;
 
     function runAutoSyncTick() {
-      if (document.hidden) return;
+      if (document.hidden || reportSendInFlight_ || activeDataLoads_ || navigator.onLine===false) return;
       if (typeof wheelState !== 'undefined' && wheelState && wheelState.spinning) return;
       const confirmModal = document.getElementById('confirmReportModal');
       const adminConfirmModal = document.getElementById('adminConfirmModal');
@@ -14865,11 +15069,11 @@
       if (autoSyncTimerId) {
         clearInterval(autoSyncTimerId);
       }
-      autoSyncTimerId = setInterval(runAutoSyncTick, AUTO_SYNC_INTERVAL_MS);
+      autoSyncTimerId = setInterval(()=>{if(Date.now()-lastSuccessfulDataSync_ >= (Date.now()-lastActivityV28_<120000?300000:AUTO_SYNC_INTERVAL_MS))runAutoSyncTick();},60000);
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && state.data) {
+      if (!document.hidden && state.data && Date.now() - lastSuccessfulDataSync_ >= 60000) {
         runAutoSyncTick();
       }
     });
@@ -15619,6 +15823,7 @@
     }
     if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
     renderTasks();
+    startupPreviewVisible_ = showStartupPreview_();
     loadData(false);
     startAutoSyncEvery10Minutes();
     startMaintenanceLiveSync();
