@@ -3392,7 +3392,22 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
 #screen-admin .ac-tile[aria-pressed=true]{border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.nav-btn,.rank-item,.primary-btn{transition:none}}
 </style>
-</head>
+<link rel="stylesheet" href="assets/space-travel-art.css"><style id="space-travel-v44">
+:root{--st-x:0%;--st-y:0%}
+html[data-rocket-theme="dark"]{--st-x:33.333%}
+html[data-rocket-theme="black"]{--st-x:66.667%}
+html[data-rocket-theme="gold"]{--st-x:100%}
+html[data-rocket-theme="sky"]{--st-x:0%;--st-y:100%}
+html[data-rocket-theme="ruby"]{--st-x:33.333%;--st-y:100%}
+html[data-rocket-theme="winter"]{--st-x:66.667%;--st-y:100%}
+html[data-rocket-theme="christmas"]{--st-x:100%;--st-y:100%}
+.st44-hero{position:relative;overflow:hidden;border-radius:26px;margin:0 0 16px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow-card)}
+.st44-art{width:100%;aspect-ratio:384/432;background-image:var(--space-travel-art);background-size:400% 200%;background-position:var(--st-x) var(--st-y);background-repeat:no-repeat}
+.st44-copy{position:relative;margin:-76px 12px 12px;padding:16px;border-radius:20px;background:var(--bg-card);color:var(--text);border:1px solid var(--border)}
+.st44-copy span{font-size:10px;letter-spacing:.12em;color:var(--accent);font-weight:700}
+.st44-copy h2{font-size:25px;line-height:1.15;margin:7px 0 5px}
+.st44-copy p{font-size:13px;margin:0;color:var(--text-muted)}
+</style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
     <canvas id="splashCanvas"></canvas>
@@ -3517,6 +3532,7 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
 
   <!-- ЭКРАН 1: СДАТЬ ОТЧЁТ -->
   <div id="screen-report" class="screen active">
+<section class="st44-hero"><div class="st44-art" aria-hidden="true"></div><div class="st44-copy"><span>RAKETY · SPACE &amp; TRAVEL</span><h2>Твой маршрут</h2><p>Каждый день — новый горизонт</p></div></section>
     <div class="card">
       <div class="card-title">
         <span>📝 Ежедневный отчёт</span>
@@ -3555,6 +3571,7 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
 
   <!-- ЭКРАН 2: РЕЙТИНГ -->
   <div id="screen-rating" class="screen">
+<section class="st44-hero"><div class="st44-art" aria-hidden="true"></div><div class="st44-copy"><span>RAKETY · SPACE &amp; TRAVEL</span><h2>Созвездие лидеров</h2><p>Турнирная таблица команды</p></div></section>
     <div class="rating-toolbar">
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="🔍 Поиск участника..." oninput="renderRating()" />
@@ -3573,6 +3590,7 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
 
   <!-- ЭКРАН 2.5: ЗАДАНИЯ И БОССЫ -->
   <div id="screen-quests" class="screen">
+<section class="st44-hero"><div class="st44-art" aria-hidden="true"></div><div class="st44-copy"><span>RAKETY · SPACE &amp; TRAVEL</span><h2>Новые открытия</h2><p>Задания и испытания</p></div></section>
     <div id="questsSectionsContainer">
       <div id="quest-block-wheel" class="quest-section-block">
         <div class="wheel-cosmic-card quest-sec-card" data-quest-sec="qsec-wheel">
@@ -3663,6 +3681,7 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
 
   <!-- ЭКРАН КОМАНДА: РАСПИСАНИЕ МЕРОПРИЯТИЙ -->
   <div id="screen-team" class="screen">
+<section class="st44-hero"><div class="st44-art" aria-hidden="true"></div><div class="st44-copy"><span>RAKETY · SPACE &amp; TRAVEL</span><h2>Вместе к горизонту</h2><p>Встречи и события</p></div></section>
     <div class="card team-collapsible-card" id="teamScheduleCard">
       <div class="card-title" role="button" tabindex="0" onclick="toggleTeamSection_('schedule')" onkeydown="if(event.key==='Enter'||event.key===' ')toggleTeamSection_('schedule')" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;"><span>📅 Расписание</span><span id="teamScheduleChevron" aria-hidden="true">▼</span></div>
       <div id="teamScheduleBody">
@@ -3720,6 +3739,7 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
 
   <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
   <div id="screen-profile" class="screen">
+<section class="st44-hero"><div class="st44-art" aria-hidden="true"></div><div class="st44-copy"><span>RAKETY · SPACE &amp; TRAVEL</span><h2>Твои горизонты</h2><p>Личный кабинет</p></div></section>
     <div id="profileMenu42" aria-label="Разделы кабинета"></div><div id="profileSub432" aria-label="Подразделы"></div>
     <button id="profileBack43" class="secondary-btn" hidden onclick="profileOpen42=null;syncProfileMenu42_();document.getElementById('profileMenu42').scrollIntoView({block:'start',behavior:'smooth'})">↑ К разделам кабинета</button><div id="profileSectionsContainer"><div id="profile-block-crm" class="profile-section-block"><div class="card"><div class="card-title">👥 Личная CRM</div><div id="crm43msg" role="status"></div><div id="crm43body" hidden><div id="crm43stats" class="crm43grid"></div><div class="crm43toolbar"><button class="secondary-btn" onclick="crm43Settings()">⚙ Списки</button><button class="primary-btn" onclick="crm43Edit()">＋ Контакт</button></div><input id="crm43search" placeholder="Поиск по контактам" oninput="crm43Render()"><select id="crm43filter" onchange="crm43Render()"></select><div id="crm43list"></div><div id="crm43editor" hidden></div></div><button id="crm43retry" class="primary-btn" onclick="crm43Load()">Загрузить CRM</button></div></div>
       <div id="profile-block-main" class="profile-section-block">
@@ -3874,15 +3894,15 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
   </div>
 
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
-  <div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V43.9</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
-<div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center v43.9 <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Настройки интерфейса и публикаций. Изменения вступают в силу после сохранения.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
+  <div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V44.0</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center v44.0 <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Настройки интерфейса и публикаций. Изменения вступают в силу после сохранения.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
         <span>🖥️ Техническая панель разработчика</span>
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v43.9 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v44.0 SPACE & TRAVEL</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -9374,7 +9394,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 43.9;
+    const CLIENT_RELEASE_VERSION = 44.0;
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
