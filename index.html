@@ -3801,7 +3801,7 @@
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v37.6 INSTANT START</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v37.8 INSTANT START</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -9257,7 +9257,7 @@
       const scope=url+'|'+String(getCurrentTgActor().id||'');
       const u=new URL(url);u.searchParams.set('delta','1');
       if(silent && deltaScopeV25_===scope && deltaHashesV25_)u.searchParams.set('hashes',JSON.stringify(deltaHashesV25_));
-      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:silent && deltaScopeV25_===scope ? deltaHashesV25_ : {},includeTimezone:true},true); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
+      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
       if(j.delta){
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
@@ -10441,17 +10441,27 @@
     }
     function animateV28_(el){if(!el||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:.4,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],{duration:280,easing:'ease-out'});}catch(_){}}
     const lastClientErrorV28_=new Map();
+    const clientErrorQueue377_=[];
+    let clientErrorTimer377_=null;
+    function flushClientErrors377_(){
+      clientErrorTimer377_=null;
+      if(!clientErrorQueue377_.length)return;
+      if(activeDataLoads_ || reportSendInFlight_ || navigator.onLine===false || document.hidden){clientErrorTimer377_=setTimeout(flushClientErrors377_,4000);return;}
+      const items=clientErrorQueue377_.splice(0,8);
+      postAppAction_('client_errors_v377',{items}).catch(()=>{}).finally(()=>{if(clientErrorQueue377_.length && clientErrorTimer377_===null)clientErrorTimer377_=setTimeout(flushClientErrors377_,4000);});
+    }
     function clientErrorV28_(kind,e){
       if(navigator.onLine===false)return;
       const resourceType=kind==='resource'?String(e.target&&e.target.tagName||'OTHER').toUpperCase():'';
       const reason=kind==='promise'?e.reason:e.error;
       const errorType=String(reason&&reason.name||'unknown');
-      const key=kind+':'+resourceType+':'+errorType;
+      let resourceOrigin='unknown';
+      if(kind==='resource'){try{const target=e.target;const src=target&&(target.currentSrc||target.src||target.href);if(src){const u=new URL(src,location.href);resourceOrigin=/^(data:|blob:)$/.test(u.protocol)?'inline':u.origin===location.origin?'same-origin':'external';}}catch(_){}}
+      const key=kind+':'+resourceType+':'+errorType+':'+resourceOrigin;
       if(Date.now()-(lastClientErrorV28_.get(key)||0)<300000)return;
       lastClientErrorV28_.set(key,Date.now());
-      const send=()=>{try{postAppAction_('client_error_v28',{kind,resourceType,errorType,clientVersion:'37.6'}).catch(()=>{});}catch(_){}};
-      const later=()=>{if(typeof activeDataLoads_!=='undefined' && activeDataLoads_>0){setTimeout(later,2000);return;}send();};
-      setTimeout(later,8000);
+      if(clientErrorQueue377_.length<32)clientErrorQueue377_.push({kind,resourceType,errorType,resourceOrigin,clientVersion:'37.8'});
+      if(clientErrorTimer377_===null)clientErrorTimer377_=setTimeout(flushClientErrors377_,12000);
     }
     window.addEventListener('error',e=>clientErrorV28_(e.target===window?'script':'resource',e),true);
     window.addEventListener('unhandledrejection',e=>clientErrorV28_('promise',e));
