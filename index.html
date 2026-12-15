@@ -4603,6 +4603,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'admin_save_boss_store',
+              initData: tg && tg.initData ? tg.initData : '',
           adminTgId: actor.id,
           adminTgUsername: actor.username,
           bossStore: JSON.parse(snapshot)
@@ -7099,6 +7100,7 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'save_partner_social',
+              initData: tg && tg.initData ? tg.initData : '',
               name: partner.name,
               platform: platform === 'ig' ? 'instagram' : 'whatsapp',
               value: val,
@@ -9446,6 +9448,7 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'admin_set_maintenance',
+              initData: tg && tg.initData ? tg.initData : '',
               enabled: false,
               startedAt: 0,
               autoExpired: true,
@@ -9591,7 +9594,8 @@
       if (Date.now() < maintToggleInFlightUntil_) return;
       checkAndExpireMaintenanceIfNeeded_();
       try {
-        const res = await fetch(state.apiUrl, { cache: 'no-store' });
+        const statusUrl = state.apiUrl + (state.apiUrl.indexOf('?') >= 0 ? '&' : '?') + 'action=maintenance_status';
+        const res = await fetch(statusUrl, { cache: 'no-store' });
         const json = await res.json();
         if (!json || !json.ok || typeof json.maintenanceMode !== 'boolean') return;
 
@@ -9611,7 +9615,7 @@
         clearInterval(maintLivePollTimerId);
       }
       checkAndExpireMaintenanceIfNeeded_();
-      maintLivePollTimerId = setInterval(checkMaintenanceLiveStatus_, 4000);
+      maintLivePollTimerId = setInterval(checkMaintenanceLiveStatus_, 30000);
     }
 
     async function onAdminMaintenanceToggle(checked) {
@@ -9660,6 +9664,7 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'admin_set_maintenance',
+              initData: tg && tg.initData ? tg.initData : '',
               enabled: isOn,
               startedAt: isOn ? nowTs : 0,
               updatedAt: nonce,
@@ -9793,6 +9798,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'submit_report',
+              initData: tg && tg.initData ? tg.initData : '',
             name,
             items: state.counts,
             tgUser,
@@ -10189,6 +10195,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(Object.assign({
           action,
+          initData: tg && tg.initData ? tg.initData : '',
           adminTgId: actor.id,
           adminTgUsername: actor.username
         }, extraPayload || {}))
@@ -10899,6 +10906,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'save_partner_photo',
+              initData: tg && tg.initData ? tg.initData : '',
             name: partnerName,
             photoUrl: photoDataOrUrl || '',
             tgUsername: actor.username,
@@ -13061,6 +13069,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'log_wheel_spin',
+              initData: tg && tg.initData ? tg.initData : '',
             name,
             weekKey: record.weekKey,
             task: record.task,
@@ -13089,11 +13098,12 @@
 
       const actor = getCurrentTgActor();
       try {
-        await fetch(state.apiUrl, {
+        const response = await fetch(state.apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'sync_wheel_bonus',
+            initData: tg && tg.initData ? tg.initData : '',
             name: myName,
             weekKey: record.weekKey,
             task: record.task,
@@ -13102,7 +13112,12 @@
             tgId: actor.id
           })
         });
-        localStorage.setItem(syncKey, '1');
+        const result = await response.json();
+        if (result && result.ok) {
+          localStorage.setItem(syncKey, '1');
+        } else {
+          console.warn('Не удалось начислить бонус колеса:', result && result.error);
+        }
       } catch (e) {}
     }
 
