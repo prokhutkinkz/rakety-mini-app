@@ -20,40 +20,40 @@ body:has(#rocketThemePicker[open]) {overflow:hidden}
 #rocketThemePicker .rt-apply {background:var(--action); color:var(--on-action); font-family:inherit; font-size:16px; font-weight:600; padding:17px; border-radius:16px}
 #rocketThemeLabel {font-size:12px; white-space:normal; text-align:right; min-width:0}
 /* One fixed wallpaper behind the scrolling screens, including iOS WebView. */
-html[data-rocket-theme] {background:var(--bg-bottom)}
-html[data-rocket-theme] body {background:transparent; isolation:isolate}
-html[data-rocket-theme] body::before {
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) {background:var(--bg-bottom)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) body {background:transparent; isolation:isolate}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) body::before {
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:var(--cover) center/cover no-repeat;
 }
-html[data-rocket-theme] .header {
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .header {
   background:var(--bg-card); background:color-mix(in srgb,var(--paper) 89%,transparent);
   padding:10px; border-radius:20px; box-shadow:0 3px 14px #0001;
   position:relative; z-index:20;
 }
-html[data-rocket-theme] .brand-title {color:var(--text)}
-html[data-rocket-theme] .brand-team-sub {color:var(--text-muted)}
-html[data-rocket-theme] .team-banner {
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .brand-title {color:var(--text)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .brand-team-sub {color:var(--text-muted)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .team-banner {
   background:linear-gradient(180deg,rgba(8,15,24,.57),rgba(8,15,24,.68));
   border-color:#ffffff54; text-shadow:0 1px 3px #0008;
 }
-html[data-rocket-theme] .team-banner::after {display:none}
-html[data-rocket-theme] .team-banner :is(.team-stat-val,.team-stat-lbl,.team-progress-meta,.team-banner-heading) {color:white}
-html[data-rocket-theme] .team-progress-track {background:#ffffff42}
-html[data-rocket-theme] .team-progress-fill {background:white}
-html[data-rocket-theme] .screen .card {
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .team-banner::after {display:none}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .team-banner :is(.team-stat-val,.team-stat-lbl,.team-progress-meta,.team-banner-heading) {color:white}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .team-progress-track {background:#ffffff42}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .team-progress-fill {background:white}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .screen .card {
   background:var(--bg-card);
   background:color-mix(in srgb,var(--bg-card) 83%,transparent);
   -webkit-backdrop-filter:blur(1.5px); backdrop-filter:blur(1.5px);
 }
-html[data-rocket-theme] :is(.card-title,.task-name,.step-val){color:var(--text)}
-html[data-rocket-theme] .task-pts {color:var(--text-muted)}
-html[data-rocket-theme] :is(.task-item,.step-btn,#partnerSelect,.bottom-nav-inner) {background:var(--bg-card-2);color:var(--text)}
-html[data-rocket-theme] .stepper {background:var(--bg-card)}
-html[data-rocket-theme] .nav-btn {color:var(--text-muted)}
-html[data-rocket-theme] .nav-btn.active {color:var(--text)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) :is(.card-title,.task-name,.step-val){color:var(--text)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .task-pts {color:var(--text-muted)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) :is(.task-item,.step-btn,#partnerSelect,.bottom-nav-inner) {background:var(--bg-card-2);color:var(--text)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .stepper {background:var(--bg-card)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .nav-btn {color:var(--text-muted)}
+html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .nav-btn.active {color:var(--text)}
 @media(max-width:365px) {
-  html[data-rocket-theme] .header {padding:8px}
+  html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])) .header {padding:8px}
   .header .brand {gap:5px;min-width:0}
   .header .brand-team-sub {font-size:10px}
 }
@@ -120,8 +120,21 @@ html[data-rocket-theme="dark"], #rocketThemePicker[data-preview="dark"] {
 }
 
 @media (orientation:portrait) {
-  html[data-rocket-theme]:not([data-rocket-theme="dark"]) body::before {
+  html[data-rocket-theme]:where(:not([data-rocket-theme="classic"])):not([data-rocket-theme="dark"]) body::before {
     background-image:var(--tall);
     background-position:center 25%;
   }
 }
+
+/* Classic uses the original green card, header and page styles. */
+html[data-rocket-theme="classic"], #rocketThemePicker[data-preview="classic"] {
+  --cover:radial-gradient(circle at 50% 0%,#34d39955,transparent 58%),linear-gradient(160deg,#f5fbf7,#e4f5ea);
+  --paper:#f5fbf7; --ink:#163022; --action:#13783c; --on-action:white;
+}
+.rt-options {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}
+#rocketThemePicker .rt-dot {width:100%;max-width:39px;justify-self:center}
+#rocketThemePicker .rt-dot[value=classic] {background:linear-gradient(135deg,#d9f5e5,#16a34a)}
+@media(max-width:350px) {
+  .rt-options {grid-template-columns:repeat(5,1fr);gap:6px}
+}
+html[data-rocket-theme="classic"] .header {position:relative;z-index:20}
