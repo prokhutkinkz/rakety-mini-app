@@ -3467,7 +3467,10 @@ var v='light';try{v=localStorage.getItem(key)||v}catch(e){}apply(v);document.add
 <style>#profile-block-crm input,#profile-block-crm select,#profile-block-crm textarea{width:100%;box-sizing:border-box;margin:5px 0 10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);color:var(--text)}.crm43grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.crm43tile{border:1px solid var(--border);border-radius:12px;padding:12px;overflow-wrap:anywhere}.crm43tile strong{display:block;font-size:22px}.crm43row{display:flex;gap:8px;align-items:center;margin:8px 0}.crm43row>*{min-width:0}.crm43row input{flex:1}#crm43editor{border-top:1px solid var(--border);padding-top:12px}#crm43list button{width:100%;text-align:left;margin:5px 0;white-space:normal}</style><style id="compact432">
 .primary-btn,.secondary-btn{padding:7px 10px!important;min-height:36px;border-radius:9px!important;font-size:13px!important;line-height:1.3!important;margin-top:4px;box-shadow:none!important;width:auto}
 #screen-admin .ac-tile{min-height:48px;padding:7px 9px;border-radius:9px}#screen-admin .ac-tile small{font-size:10px}
-#profileMenu42{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#profileMenu42 button,#profileSub432 button{min-height:36px;padding:5px 8px;font-size:12px;border-radius:9px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);line-height:1.25}#profileSub432{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#profileSub432 button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}#profileBack43{width:auto;margin:0 0 5px}#profileBack43[hidden]{display:none!important}
+#profileMenu42{grid-template-columns:1fr 1.1fr .85fr;gap:5px}
+#screen-profile #profileMenu42 button{min-width:0;min-height:44px;padding:6px 2px;line-height:1.25;font-size:clamp(11px,3.2vw,13px);font-weight:700;text-wrap:balance}
+#profileBack43[hidden]{display:none!important}
+#profileMenu42 button,#profileSub432 button{min-height:36px;padding:5px 8px;font-size:12px;border-radius:9px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);line-height:1.25}#profileSub432{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#profileSub432 button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}#profileBack43{width:auto;margin:0 0 5px}#profileBack43[hidden]{display:none!important}
 #profile-block-crm input,#profile-block-crm select,#profile-block-crm textarea{padding:7px;margin:3px 0 6px;font-size:14px}#profile-block-crm .crm43row{gap:5px;margin:4px 0}#profile-block-crm .crm43row button{flex:none;width:auto}#profile-block-crm .crmTouch432 input[type=date]{flex:0 1 43%;width:43%;min-width:0}#profile-block-crm .crmTouch432 input:not([type=date]){flex:1;min-width:0}#profile-block-crm .crm43tile{padding:7px}#profile-block-crm .crm43tile strong{font-size:18px}#crm43editor button{margin-right:5px}#crm43list button{width:100%}
 </style><style>
 #profileSub432[hidden]{display:none!important}
@@ -3838,9 +3841,7 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
 
   <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ -->
   <div id="screen-profile" class="screen">
-    <div id="profileMenu42" aria-label="Разделы кабинета"></div><div id="profileSub432" aria-label="Подразделы"></div>
-    <button id="profileBack43" class="secondary-btn" hidden onclick="profileOpen42=null;syncProfileMenu42_();document.getElementById('profileMenu42').scrollIntoView({block:'start',behavior:'smooth'})">↑ К разделам кабинета</button><div id="profileSectionsContainer"><div id="profile-block-crm" class="profile-section-block"><div class="card"><div class="card-title">👥 Личная CRM</div><div id="crm43msg" role="status"></div><div id="crm43body" hidden><div id="crm43stats" class="crm43grid"></div><div class="crm43toolbar"><button class="secondary-btn" onclick="crm43Settings()">⚙ Списки</button><button class="primary-btn" onclick="crm43Edit()">＋ Контакт</button></div><input id="crm43search" placeholder="Поиск по контактам" oninput="crm43Render()"><select id="crm43filter" onchange="crm43Render()"></select><div id="crm43list"></div><div id="crm43editor" hidden></div></div><button id="crm43retry" class="primary-btn" onclick="crm43Load()">Загрузить CRM</button></div></div>
-      <div id="profile-block-main" class="profile-section-block">
+      <div id="profile-block-main">
         <div class="card">
           <div class="profile-header-row">
             <div class="profile-avatar-wrap" id="profileAvatarBox">👤</div>
@@ -3861,6 +3862,9 @@ body{background:radial-gradient(ellipse at 92% 0%,var(--aura-glow),transparent 4
         </div>
       </div>
 
+    <div id="profileMenu42" aria-label="Разделы кабинета"></div><div id="profileSub432" aria-label="Подразделы"></div>
+    <button id="profileBack43" class="secondary-btn" hidden onclick="profileOpen42=null;syncProfileMenu42_();document.getElementById('profileMenu42').scrollIntoView({block:'start',behavior:'smooth'})">↑ К разделам кабинета</button><div id="profileBusinessHint" hidden role="status">Чтобы открыть «Мой бизнес», выберите свою карточку, привязанную к Telegram.</div>
+    <div id="profileSectionsContainer"><div id="profile-block-crm" class="profile-section-block"><div class="card"><div class="card-title">👥 Личная CRM</div><div id="crm43msg" role="status"></div><div id="crm43body" hidden><div id="crm43stats" class="crm43grid"></div><div class="crm43toolbar"><button class="secondary-btn" onclick="crm43Settings()">⚙ Списки</button><button class="primary-btn" onclick="crm43Edit()">＋ Контакт</button></div><input id="crm43search" placeholder="Поиск по контактам" oninput="crm43Render()"><select id="crm43filter" onchange="crm43Render()"></select><div id="crm43list"></div><div id="crm43editor" hidden></div></div><button id="crm43retry" class="primary-btn" onclick="crm43Load()">Загрузить CRM</button></div></div>
       <div id="profile-block-mwr" class="profile-section-block"><div class="card" id="mwr41Card" hidden><div class="card-title">🌐 Мой бизнес MWR Life</div><div style="display:grid;gap:8px"><button type="button" class="primary-btn" onclick="openExternalProfileLink_('https://mwrlifekz.com/bizcenter/dashboard')">Открыть бизнес-центр</button><button type="button" class="secondary-btn" onclick="openExternalProfileLink_('https://mwrlifekz.com/bizcenter/BinaryTree')">Моя двойная команда</button><button type="button" class="secondary-btn" onclick="openExternalProfileLink_('https://mwrlifekz.com/bizcenter/commissions')">Моя комиссия</button></div><details id="mwr42Panel" style="margin-top:16px" ontoggle="if(this.open)mwr42Load()"><summary style="font-weight:700;padding:12px 0">📊 Мой бизнес-трекер</summary><div id="mwr42Status" role="status" aria-live="polite" style="font-size:12px;padding:8px 0"></div><button type="button" class="secondary-btn" onclick="mwr42Load()">Обновить / повторить загрузку</button><fieldset id="mwr42Fields" disabled style="border:0;padding:12px 0;min-width:0"><div style="display:grid;gap:12px"><div class="mwrTile"><small>Всего в структуре</small><div id="mwr42Total" style="font-size:24px;font-weight:800"></div><div id="mwr42Sides" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div></div><div class="mwrTile"><label>Пожизненный ранг<select id="mwr42rank" onchange="mwr42Calc();mwr42Save()"></select></label><label><input type="checkbox" id="mwr42active" onchange="mwr42Calc();mwr42Save()"> Активный бизнес</label><div id="mwr42Progress" style="white-space:pre-line;line-height:1.6"></div></div><div class="mwrTile" id="mwr42Entry"><strong>Добавить участника</strong><label>Плечо<select id="mwr42side"><option value="left">Левое</option><option value="right">Правое</option></select></label><label>Кто пригласил<select id="mwr42source" onchange="mwr42Form()"><option value="personal">Лично я</option><option value="team">Моя команда</option><option value="mentor">Перелив</option></select></label><label id="mwr42BranchLabel">Регистрационная ветка<select id="mwr42branch"></select></label><label>Пакет<select id="mwr42package"><option value="elite">Elite</option><option value="turbo">Elite+Turbo</option></select></label><label id="mwr42QtyLabel">Количество<input id="mwr42qty" type="number" min="1" max="1000000" value="1"></label><button type="button" class="primary-btn" onclick="mwr42Add()">＋ Добавить</button><div id="mwr42Hint" role="status"></div></div><details><summary>Управление участниками</summary><div id="mwr42Rows"></div></details><div id="mwr42Legacy"></div><button type="button" class="secondary-btn" onclick="mwr42Save()">Повторить сохранение</button><small>Предварительный расчёт по активным оплаченным участникам. Периоды квалификации проверяются в MWR Life.</small></div></fieldset></details></div></div>
       <div id="profile-block-medals" class="profile-section-block">
         <div class="card">
@@ -11170,8 +11174,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         lastShareFilePrefix = 'Rakety_Result';
         const overlay = document.getElementById('screenshotOverlay');
         if (!overlay) throw new Error('Не найдено окно изображения');
-        overlay.classList.add('open');
         await drawResultImage(p);
+        overlay.classList.add('open');
       } catch (err) {
         closeScreenshotOverlay();
         showToast('⚠️ Не удалось подготовить изображение профиля: ' + (err && err.message ? err.message : 'неизвестная ошибка'));
@@ -11805,61 +11809,92 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         lastShareFilePrefix = 'Rakety_Top_Rating';
         const overlay = document.getElementById('screenshotOverlay');
         if (!overlay) throw new Error('Не найдено окно изображения');
-        overlay.classList.add('open');
         await drawTopRatingImage(state.data.participants);
+        overlay.classList.add('open');
       } catch (err) {
         closeScreenshotOverlay();
         showToast('⚠️ Не удалось подготовить изображение рейтинга: ' + (err && err.message ? err.message : 'неизвестная ошибка'));
       }
     }
 
-    function drawTopRatingImage(participantsList) {
-      return new Promise(async (resolve) => {
+    // Read the active palette, never the temporary preview in the theme picker.
+    async function shareTheme() {
+      const root = document.documentElement;
+      const css = getComputedStyle(root);
+      const id = root.dataset.rocketTheme;
+      const paper = css.getPropertyValue('--paper').trim() || '#f5fbf7';
+      const ink = css.getPropertyValue('--ink').trim() || '#163022';
+      const accent = css.getPropertyValue('--action').trim() || '#13783c';
+      const theme = {paper, ink, accent, edge: ink + '38', muted: ink + 'CE', wash: accent + '16'};
+      if (['light','sky','gold','black','ruby','winter','christmas'].includes(id)) {
+        theme.photo = await Promise.race([
+          loadCanvasImage('wallpapers/' + id + '-tall.webp'),
+          new Promise(resolve => setTimeout(() => resolve(null), 3000))
+        ]);
+      }
+      return theme;
+    }
+
+    function shareCanvas(canvas, w, h, theme) {
+      // Keep the entire data area free of photography, even for long names.
+      const photo = theme.photo;
+      const strip = photo ? Math.round(w * 0.18) : 0;
+      const width = w + strip;
+      canvas.width = width * 2;
+      canvas.height = h * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.fillStyle = theme.paper;
+      ctx.fillRect(0, 0, width, h);
+      const tint = ctx.createLinearGradient(0, 0, width, h);
+      tint.addColorStop(0, theme.accent + '28');
+      tint.addColorStop(0.55, theme.accent + '00');
+      tint.addColorStop(1, theme.wash);
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, width, h);
+      if (photo) {
+        const height = h - 40;
+        const scale = Math.max(strip / photo.width, height / photo.height);
+        ctx.save();
+        roundRectPath(ctx, w - 6, 20, strip - 14, height, 20);
+        ctx.clip();
+        ctx.drawImage(photo, w - 13 + (strip - photo.width * scale) / 2,
+          (h - photo.height * scale) / 2, photo.width * scale, photo.height * scale);
+        ctx.restore();
+      }
+      return ctx;
+    }
+
+    async function drawTopRatingImage(participantsList) {
         const canvas = document.getElementById('screenshotCanvas');
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const themePromise = shareTheme();
         const topList = (participantsList || []).slice(0, 6);
         const topAvatars = await Promise.all(topList.map(item => loadCanvasImage(getTelegramAvatarSrc(item))));
         const w = 840;
         const h = Math.max(440, 136 + topList.length * 56 + 44);
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-
-        const bg = ctx.createLinearGradient(0, 0, w, h);
-        bg.addColorStop(0, '#0f291e');
-        bg.addColorStop(0.5, '#15803d');
-        bg.addColorStop(1, '#16a34a');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        const glow = ctx.createRadialGradient(w * 0.88, h * 0.14, 10, w * 0.88, h * 0.14, 240);
-        glow.addColorStop(0, 'rgba(110, 231, 183, 0.28)');
-        glow.addColorStop(1, 'rgba(110, 231, 183, 0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, w, h);
-
+        const theme = await themePromise;
+        const ctx = shareCanvas(canvas, w, h, theme);
         const pad = 20;
         roundRectPath(ctx, pad, pad, w - pad * 2, h - pad * 2, 24);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.fill();
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.strokeStyle = theme.edge;
         ctx.stroke();
 
         ctx.textAlign = 'left';
         ctx.font = '800 21px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = theme.ink;
         ctx.fillText('🏆 ТОП РЕЙТИНГ · РАКЕТЫ', 38, 56);
 
         ctx.textAlign = 'right';
         ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#a7f3d0';
+        ctx.fillStyle = theme.accent;
         ctx.fillText(`ДАТА: ${getTodayDdMmYyyy()}`, w - 38, 54);
 
         const headerY = 88;
         ctx.font = '700 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = 'rgba(236, 253, 245, 0.78)';
+        ctx.fillStyle = theme.muted;
         ctx.textAlign = 'left';
         ctx.fillText('УЧАСТНИК', 40, headerY);
 
@@ -11878,10 +11913,10 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         cols.forEach(c => ctx.fillText(c.label, c.x, headerY));
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = theme.accent;
         ctx.fillText('БАЛЛЫ', w - 40, headerY);
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.strokeStyle = theme.edge;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(38, 98);
@@ -11892,9 +11927,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           const rowY = 108 + idx * 54;
           const rowH = 46;
           roundRectPath(ctx, 36, rowY, w - 72, rowH, 13);
-          ctx.fillStyle = idx === 0 ? 'rgba(251, 191, 36, 0.18)' : 'rgba(255, 255, 255, 0.1)';
+          ctx.fillStyle = idx === 0 ? theme.wash : 'rgba(255, 255, 255, 0.1)';
           ctx.fill();
-          ctx.strokeStyle = idx === 0 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(255, 255, 255, 0.14)';
+          ctx.strokeStyle = theme.edge;
           ctx.lineWidth = 1;
           ctx.stroke();
 
@@ -11915,7 +11950,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             const sc = (avR * 2) / Math.min(iw, ih);
             ctx.drawImage(avImg, avCx - (iw * sc) / 2, avCy - (ih * sc) / 2, iw * sc, ih * sc);
             ctx.restore();
-            ctx.strokeStyle = '#a7f3d0';
+            ctx.strokeStyle = theme.accent;
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
@@ -11926,7 +11961,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
           ctx.textAlign = 'left';
           ctx.font = '700 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = theme.ink;
           let clippedName = nameLabel;
           const maxNameW = 285 - textStartX;
           while (ctx.measureText(clippedName).width > maxNameW && clippedName.length > 2) {
@@ -11938,80 +11973,53 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
           cols.forEach(c => {
             const val = getActionValue(p.actions, c.key);
-            ctx.fillStyle = val > 0 ? '#ecfdf5' : 'rgba(255, 255, 255, 0.45)';
-            ctx.fillText(String(val), c.x, midY);
+            ctx.fillStyle = val > 0 ? theme.ink : theme.muted;
+            ctx.fillText(String(val), c.x, midY, 48);
           });
 
           ctx.textAlign = 'right';
           ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-          ctx.fillStyle = idx === 0 ? '#fde68a' : '#a7f3d0';
-          ctx.fillText(`${Number(p.totalPoints || 0)} б.`, w - 48, midY);
+          ctx.fillStyle = idx === 0 ? theme.accent : theme.accent;
+          ctx.fillText(`${Number(p.totalPoints || 0)} б.`, w - 48, midY, 70);
         });
 
         ctx.textAlign = 'center';
         ctx.font = '600 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = 'rgba(236, 253, 245, 0.82)';
-        ctx.fillText('Полная статистика действий топ-участников · Команда «Ракеты» 🚀', w / 2, h - 18);
+        ctx.fillStyle = theme.muted;
+        ctx.fillText('Полная статистика действий топ-участников · Команда «Ракеты» 🚀', w / 2, h - 41);
 
-        resolve();
-      });
     }
 
-    function drawResultImage(p) {
-      return new Promise(async (resolve) => {
+    async function drawResultImage(p) {
         const canvas = document.getElementById('screenshotCanvas');
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const themePromise = shareTheme();
+        const avatarImg = await loadCanvasImage(getProfileAvatarSrc(p));
         const w = 640;
         const h = 400;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-
-        // Rich emerald & deep forest gradient background
-        const bg = ctx.createLinearGradient(0, 0, w, h);
-        bg.addColorStop(0, '#0f291e');
-        bg.addColorStop(0.5, '#15803d');
-        bg.addColorStop(1, '#16a34a');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        // Subtle decorative glow circles
-        const glow1 = ctx.createRadialGradient(w * 0.88, h * 0.14, 10, w * 0.88, h * 0.14, 210);
-        glow1.addColorStop(0, 'rgba(110, 231, 183, 0.28)');
-        glow1.addColorStop(1, 'rgba(110, 231, 183, 0)');
-        ctx.fillStyle = glow1;
-        ctx.fillRect(0, 0, w, h);
-
-        const glow2 = ctx.createRadialGradient(w * 0.14, h * 0.9, 10, w * 0.14, h * 0.9, 180);
-        glow2.addColorStop(0, 'rgba(52, 211, 153, 0.22)');
-        glow2.addColorStop(1, 'rgba(52, 211, 153, 0)');
-        ctx.fillStyle = glow2;
-        ctx.fillRect(0, 0, w, h);
-
-        // Outer glass card frame
+        const theme = await themePromise;
+        const ctx = shareCanvas(canvas, w, h, theme);
         const pad = 22;
         roundRectPath(ctx, pad, pad, w - pad * 2, h - pad * 2, 24);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.fill();
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.strokeStyle = theme.edge;
         ctx.stroke();
 
         // Top header bar inside frame
         ctx.textAlign = 'left';
         ctx.font = '800 22px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = theme.ink;
         ctx.fillText('🚀 РАКЕТЫ', 44, 62);
 
         ctx.textAlign = 'right';
         ctx.font = '700 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#a7f3d0';
+        ctx.fillStyle = theme.accent;
         const dateLabel = getTodayDdMmYyyy();
         ctx.fillText(`ИТОГИ ЗА МЕСЯЦ · ${dateLabel}`, w - 44, 60);
 
         // Horizontal divider
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.strokeStyle = theme.edge;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(44, 78);
@@ -12020,13 +12028,12 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
         // LEFT COLUMN: Avatar + Rank number + Full Name + Points pill
         const leftCenterX = 175;
-        const avatarImg = await loadCanvasImage(getProfileAvatarSrc(p));
 
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
         ctx.shadowBlur = 18;
         ctx.shadowOffsetY = 8;
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = theme.paper;
         ctx.beginPath();
         ctx.arc(leftCenterX, 148, 46, 0, Math.PI * 2);
         ctx.fill();
@@ -12046,7 +12053,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           ctx.drawImage(avatarImg, leftCenterX - dw / 2, 148 - dh / 2, dw, dh);
           ctx.restore();
 
-          ctx.strokeStyle = '#a7f3d0';
+          ctx.strokeStyle = theme.accent;
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(leftCenterX, 148, 43, 0, Math.PI * 2);
@@ -12054,18 +12061,18 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
           ctx.textAlign = 'center';
           ctx.font = '800 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-          ctx.fillStyle = '#fde68a';
-          ctx.fillText(String(p.rank), leftCenterX, 211);
+          ctx.fillStyle = theme.accent;
+          ctx.fillText(String(p.rank), leftCenterX, 207);
         } else {
           ctx.textAlign = 'center';
           ctx.font = '800 36px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-          ctx.fillStyle = '#15803d';
+          ctx.fillStyle = theme.accent;
           ctx.fillText(String(p.rank), leftCenterX, 161);
         }
 
         ctx.font = '700 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-        ctx.fillText('НОМЕР В РЕЙТИНГЕ', leftCenterX, 222);
+        ctx.fillStyle = theme.muted;
+        ctx.fillText('НОМЕР В РЕЙТИНГЕ', leftCenterX, 225);
 
         // Full Name (auto-fit font size so long names never clip or overlap)
         const displayName = String(p.name || 'Партнёр').trim();
@@ -12075,8 +12082,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           nameFontSize -= 1;
           ctx.font = `800 ${nameFontSize}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
         }
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(displayName, leftCenterX, 256);
+        ctx.fillStyle = theme.ink;
+        ctx.fillText(displayName, leftCenterX, 256, 245);
 
         // Points summary pill
         const ptsValue = Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1));
@@ -12087,15 +12094,15 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         roundRectPath(ctx, leftCenterX - pillW / 2, 274, pillW, pillH, 18);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(167, 243, 208, 0.45)';
+        ctx.strokeStyle = theme.edge;
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        ctx.fillStyle = '#ecfdf5';
+        ctx.fillStyle = theme.ink;
         ctx.fillText(ptsText, leftCenterX, 298);
 
         // Vertical separator between Left & Right columns
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.strokeStyle = theme.edge;
         ctx.beginPath();
         ctx.moveTo(318, 96);
         ctx.lineTo(318, 332);
@@ -12147,46 +12154,46 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         roundRectPath(ctx, rightX, 102, cardW, cardH, 16);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.strokeStyle = theme.edge;
         ctx.lineWidth = 1;
         ctx.stroke();
 
         ctx.textAlign = 'left';
         ctx.font = '26px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = theme.ink;
         ctx.fillText('⚡', rightX + 16, 144);
 
         ctx.font = '800 26px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = theme.ink;
         ctx.fillText(`${totalMonthActions}`, rightX + 56, 142);
 
         ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#a7f3d0';
+        ctx.fillStyle = theme.accent;
         ctx.fillText('ВСЕХ ДЕЙСТВИЙ ЗА МЕСЯЦ', rightX + 56, 164);
 
         ctx.font = '500 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
+        ctx.fillStyle = theme.muted;
         ctx.fillText('Суммарно по всем активностям', rightX + 18, 192);
 
         // Card 2: All earned awards
         roundRectPath(ctx, rightX, 222, cardW, cardH, 16);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.strokeStyle = theme.edge;
         ctx.lineWidth = 1;
         ctx.stroke();
 
         ctx.textAlign = 'left';
         ctx.font = '26px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = theme.ink;
         ctx.fillText('🏅', rightX + 16, 264);
 
         ctx.font = '800 24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = theme.accent;
         ctx.fillText(`${totalAwardsCount}`, rightX + 56, 262);
 
         ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = theme.accent;
         ctx.fillText('ПОЛУЧЕННЫХ НАГРАД', rightX + 56, 284);
 
         let subAwardFont = 11;
@@ -12195,17 +12202,15 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           subAwardFont -= 1;
           ctx.font = `600 ${subAwardFont}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
         }
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
-        ctx.fillText(awardsSummaryText, rightX + 18, 312);
+        ctx.fillStyle = theme.muted;
+        ctx.fillText(awardsSummaryText, rightX + 18, 312, cardW - 34);
 
         // Bottom footer line
         ctx.textAlign = 'center';
         ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillStyle = 'rgba(236, 253, 245, 0.85)';
+        ctx.fillStyle = theme.muted;
         ctx.fillText('Команда «Ракеты» · Двигаемся к цели каждый день 🚀', w / 2, h - 36);
 
-        resolve();
-      });
     }
 
     function escapeJs(s) {
@@ -14525,7 +14530,6 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     const PROFILE_ORDER_KEY = 'rakety_profile_blocks_order_v1';
     const PROFILE_HIDDEN_KEY = 'rakety_profile_blocks_hidden_v1';
     const DEFAULT_PROFILE_BLOCKS = [
-      { id: 'main', domId: 'profile-block-main', title: '👤 Профиль и показатели' },
       { id: 'medals', domId: 'profile-block-medals', title: '🏅 Награды' },
       { id: 'breakdown', domId: 'profile-block-breakdown', title: '📊 Детализация по действиям' },
       { id: 'average-comparison', domId: 'profile-block-average-comparison', title: '⚖️ Сравнение со средним по активным' },
@@ -14595,8 +14599,12 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       } catch (e) {}
     }
 
-    let profileOpen42 = "main";
-    const profileGroups432=[['👤 Мой профиль',['main']],['💼 Мой бизнес',['mwr','rank','crm']],['📊 Моя статистика',['seasons','average-comparison','records','breakdown']],['🏆 Мои достижения',['medals','achievements','hall']]];
+    let profileOpen42 = null;
+    const profileGroups432 = [
+      ['Статистика партнёра', ['seasons','average-comparison','records','breakdown']],
+      ['Достижения партнёра', ['medals','achievements','hall']],
+      ['Мой бизнес', ['mwr','rank','crm']]
+    ];
     let profileGroup432=0;
     function syncProfileMenu42_(){
       if(crm43Owner && crm43Owner!==mwr41Key_()){crm43Data=null;crm43Owner=null;c43('body').hidden=true;c43('list').replaceChildren();c43('editor').replaceChildren();c43('retry').hidden=false;}
@@ -14608,11 +14616,15 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if(profileOpen42)profileGroup432=groups.findIndex(g=>g[1].includes(profileOpen42));
       menu.replaceChildren();
       function choose(id){profileOpen42=id;syncProfileMenu42_();}
-      groups.forEach(([title,members],i)=>{if(!members.length)return;const btn=document.createElement('button');btn.type='button';btn.textContent=title;btn.setAttribute('aria-expanded',String(!!profileOpen42&&profileGroup432===i));btn.onclick=()=>{profileGroup432=i;choose(members[0]);};menu.append(btn);});
+      groups.forEach(([title,members],i)=>{if(!members.length)return;const btn=document.createElement('button');btn.type='button';btn.textContent=title;btn.setAttribute('aria-expanded',String(!!profileOpen42&&profileGroup432===i));btn.onclick=()=>{choose(profileOpen42 && profileGroup432===i ? null : members[0]);};menu.append(btn);});
       const sub=document.getElementById('profileSub432');sub.replaceChildren();sub.hidden=true;
       const members=profileOpen42?(groups[profileGroup432]?.[1]||[]):[];
       DEFAULT_PROFILE_BLOCKS.forEach(meta=>{const el=document.getElementById(meta.domId);if(el)el.classList.toggle('profile-folded42',!members.includes(meta.id));});
       document.getElementById('profileBack43').hidden=!profileOpen42;
+      document.getElementById('profileBusinessHint').hidden = !(
+        members.includes('rank') && document.getElementById('rankCalculatorSection').style.display === 'none'
+        && !members.includes('mwr') && !members.includes('crm')
+      );
       if(members.includes('crm')&&!crm43Valid())crm43Load();
       if(members.includes('mwr')){const panel=document.getElementById('mwr42Panel');if(panel&&!panel.open)panel.open=true;}
 
@@ -16048,49 +16060,42 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if (!overlay || !canvas) return;
 
       lastShareFilePrefix = `Rakety_Rank_${plan.desObj.name.replace(/\s+/g, '_')}`;
-      overlay.classList.add('open');
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = 740;
-      const h = 510;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-      bgGrad.addColorStop(0, '#0f291e');
-      bgGrad.addColorStop(0.55, '#15803d');
-      bgGrad.addColorStop(1, '#16a34a');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, w, h);
-
+      const curIdx = CAREER_RANKS.findIndex(r => r.id === plan.curObj.id);
+      const desIdx = CAREER_RANKS.findIndex(r => r.id === plan.desObj.id);
+      const sliceStart = Math.max(0, curIdx);
+      const sliceEnd = Math.min(CAREER_RANKS.length, Math.max(desIdx + 2, curIdx + 6));
+      const previewRanks = CAREER_RANKS.slice(sliceStart, sliceEnd);
+      const step = Math.max(26, Math.min(47, Math.floor(300 / previewRanks.length)));
+      const h = Math.max(510, 210 + step * previewRanks.length);
+      const theme = await shareTheme();
+      const ctx = shareCanvas(canvas, w, h, theme);
       roundRectPath(ctx, 20, 20, w - 40, h - 40, 24);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
       ctx.fill();
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.strokeStyle = theme.edge;
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = theme.ink;
       ctx.font = '800 20px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText(`📐 РАСЧЁТ РАНГА · ${plan.curObj.name} → ${plan.desObj.name}`, 40, 58);
+      ctx.fillText(`📐 РАСЧЁТ РАНГА · ${plan.curObj.name} → ${plan.desObj.name}`, 40, 47, w - 80);
 
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.accent;
       ctx.font = '800 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-      ctx.fillText(`Цель: ${plan.timeInfo.formattedTargetDate} · ${plan.desObj.monthlyIncome}`, w - 40, 57);
+      ctx.fillText(`Цель: ${plan.timeInfo.formattedTargetDate} · ${plan.desObj.monthlyIncome}`, 40, 70, w - 80);
 
       roundRectPath(ctx, 38, 84, 325, 355, 18);
-      ctx.fillStyle = 'rgba(15, 41, 30, 0.54)';
+      ctx.fillStyle = theme.wash;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(167, 243, 208, 0.35)';
+      ctx.strokeStyle = theme.edge;
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#a7f3d0';
+      ctx.fillStyle = theme.accent;
       ctx.font = '800 13.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       ctx.fillText('ПЛАН ДЕЙСТВИЙ (В ДЕНЬ / В МЕСЯЦ)', 54, 112);
 
@@ -16104,13 +16109,13 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         `  от наставника / своих людей`,
         `• Дней без работы/мес: ~${Math.round(plan.daysOffPerMonth)} (+${plan.loadIncreasePct}% нагрузки)`
       ];
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = theme.ink;
       ctx.font = '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       lines.forEach((ln, idx) => {
-        ctx.fillText(ln, 54, 142 + idx * 33);
+        ctx.fillText(ln, 54, 142 + idx * 33, 292);
       });
 
-      roundRectPath(ctx, 378, 84, 324, 355, 18);
+      roundRectPath(ctx, 378, 84, 324, h - 155, 18);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
       ctx.fill();
 
@@ -16118,15 +16123,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       ctx.font = '800 13.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       ctx.fillText('РАНГИ · ПЛЕЧО · ПАССИВ/МЕС', 394, 113);
 
-      const curIdx = CAREER_RANKS.findIndex(r => r.id === plan.curObj.id);
-      const desIdx = CAREER_RANKS.findIndex(r => r.id === plan.desObj.id);
-      const sliceStart = Math.max(0, curIdx);
-      const sliceEnd = Math.min(CAREER_RANKS.length, Math.max(desIdx + 2, curIdx + 6));
-      const previewRanks = CAREER_RANKS.slice(sliceStart, sliceEnd);
-
       previewRanks.forEach((rk, i) => {
-        const ry = 128 + i * 47;
-        roundRectPath(ctx, 390, ry, 300, 39, 9);
+        const ry = 128 + i * step;
+        roundRectPath(ctx, 390, ry, 300, step - 5, 7);
         ctx.fillStyle = rk.bg;
         ctx.fill();
         ctx.strokeStyle = rk.border;
@@ -16136,19 +16135,20 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         ctx.textAlign = 'left';
         ctx.fillStyle = rk.fg;
         ctx.font = '800 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillText(rk.name, 399, ry + 23);
+        ctx.fillText(rk.name, 399, ry + step / 2 + 2, 100);
 
         ctx.textAlign = 'center';
-        ctx.fillText(rk.isAmbassador ? '—' : `${rk.teamPerLeg} чел.`, 544, ry + 23);
+        ctx.fillText(rk.isAmbassador ? '—' : `${rk.teamPerLeg} чел.`, 544, ry + step / 2 + 2);
 
         ctx.textAlign = 'right';
-        ctx.fillText(rk.monthlyIncome, 681, ry + 23);
+        ctx.fillText(rk.monthlyIncome, 681, ry + step / 2 + 2, 96);
       });
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#ecfdf5';
+      ctx.fillStyle = theme.ink;
       ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       ctx.fillText('Минимальная пассивная прибыль · Активная прибыль в 2–3 раза больше 🚀', w / 2, h - 32);
+      overlay.classList.add('open');
     }
     if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
     renderTasks();
