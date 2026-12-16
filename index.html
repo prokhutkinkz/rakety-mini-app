@@ -3852,6 +3852,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     <img id="art47Large" alt="Портрет босса"><div id="art47Story"></div>
   </dialog>
   <div id="screen-report" class="screen active">
+    <div id="home54"></div>
     <dialog id="coachChat" aria-labelledby="coachTitle">
       <header><b id="coachTitle">✦ Чат с наставником</b><button type="button" id="coachClose" aria-label="Закрыть чат">×</button></header>
       <div id="coachModes" role="group" aria-label="Режим чата">
@@ -3869,6 +3870,9 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       <div id="coachPractice" hidden><button type="button" id="coachHintToggle"></button><button type="button" id="coachReview"></button></div>
       <div id="coachChips"></div>
       <label id="coachCloud" hidden><input type="checkbox" id="coachOnline"> Общий вопрос · в OpenAI уйдёт только этот текст. Не указывай личные данные.</label>
+      <div id="voiceBar54" hidden><b id="speaker54"></b><br>
+        <button type="button" id="mic54">Говорить</button><button type="button" id="rec54">Запись</button><label><input id="speak54" type="checkbox">Озвучка</label>
+        <div id="voiceStatus54" role="status"></div><audio id="play54" hidden controls></audio></div>
       <form id="coachForm">
         <input id="coachAsk" maxlength="800" aria-label="Задай вопрос" placeholder="Напиши вопрос…" autocomplete="off" required>
         <button id="coachSend" aria-label="Отправить" type="submit">➤</button>
@@ -4252,7 +4256,55 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
   </div>
 
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
-  <div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V43.9</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+  <div id="screen-gym" class="screen">
+ <div id="mentor54"></div>
+ <div class="card g54">
+  <h2>Тренажёр диалогов</h2>
+  <div id="lock54">Для практики нужен привязанный профиль и включённый чат наставника.</div>
+  <div id="practice54" hidden>
+   <label for="scene54">Сценарий</label>
+   <select id="scene54"><option value="invite">Пригласить на встречу</option><option value="explain">Рассказать о клубе</option></select>
+   <label for="color54">Цвет разговора</label><select id="color54"></select>
+   <label for="role54">Собеседник · 30 ролей</label><select id="role54"></select>
+   <div id="roleCard54"><strong id="response54"></strong><p id="tip54"></p><div id="example54"></div></div>
+   <button id="random54">Другой собеседник ↻</button>
+   <div class="pair54"><button onclick="gym54.launch(false)">Переписка</button><button class="main54" onclick="gym54.launch(true)">Голосом</button></div>
+   <small>Голосом — озвучка и диктовка с проверкой текста. При распознавании браузер может передавать речь своему сервису. Запись для самопроверки остаётся на устройстве.</small>
+  </div>
+  <details><summary>Как выбирать стиль общения</summary>
+   <p>Цвет — условная метка интереса в упражнении. «Эстет» и «Эгоист» — роли в диалоге. По ответу человека нельзя надёжно определить его характер. Спроси, что важно именно ему.</p>
+   <p>Задай открытый вопрос, отметь, что человеку уже удалось, перескажи услышанное своими словами и уточни, верно ли понял. Спроси разрешения поделиться информацией. Уважай отказ.</p>
+   <a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/books/NBK571068/">SAMHSA · принципы общения OARS</a><br>
+   <a target="_blank" rel="noopener" href="https://dictionary.apa.org/big-five-personality-model">APA · измерения личности</a>
+  </details>
+ </div>
+ <div class="card g54"><h2>Библиотека MWR Life</h2><p>Поиск по материалам команды и маркетинг-плану.</p><button class="main54" onclick="gym54.library()">Открыть библиотеку</button></div>
+ <div class="card g54"><h2>Экзамен по маркетинг-плану</h2>
+ <p>15 вопросов из <span id="count54"></span> · MWR Life 26.2</p><p>ET — регистрационная команда, DT — двойная команда. После каждого ответа можно свериться с документом.</p>
+ <button class="main54" onclick="gym54.start()">Начать тест</button></div>
+</div>
+<dialog id="exam54" class="pop53 g54" aria-label="Экзамен">
+ <div class="pair54"><b id="step54"></b><button onclick="this.closest('dialog').close()">Закрыть</button></div>
+ <progress id="progress54" max="15"></progress>
+ <h2 id="question54"></h2><div id="answers54"></div><p id="feedback54" aria-live="polite"></p>
+ <a id="page54" target="_blank" rel="noopener"></a><button class="main54" id="next54">Дальше</button>
+</dialog>
+<dialog id="library54" class="pop53 g54" aria-label="Библиотека">
+ <div class="pair54"><b>Библиотека MWR Life</b><button onclick="this.closest('dialog').close()">Закрыть</button></div>
+ <a href="https://mwrlifecontent-pro.s3.amazonaws.com/PDF-and-other-files/mwrlifecompplan-EN.pdf" target="_blank" rel="noopener">Официальный план 26.2 · PDF</a>
+ <details id="upload54" hidden><summary>Загрузить для команды</summary>
+ <input id="name54" placeholder="Название материала" maxlength="130">
+ <input id="file54" type="file" accept=".pdf,.ppt,.pptx,.mp4,.mov,.webm">
+ <small>До 25 МБ. Для видео, сканов и PPT добавь конспект или расшифровку. Из PDF и PPTX попробуем извлечь текст. В поиск попадут первые 120 000 знаков вместе с конспектом.</small>
+ <textarea id="notes54" rows="5" placeholder="Конспект или расшифровка" maxlength="120000"></textarea>
+ <button id="publish54">Опубликовать для команды</button></details>
+ <input type="search" id="query54" placeholder="Что нужно для Gold?" maxlength="185">
+ <label id="aiRow54"><input type="checkbox" id="ai54"> Ответ ИИ · вопрос и три отрывка отправятся в OpenAI</label>
+ <button id="search54" class="main54">Найти ответ</button>
+ <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
+ <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
+</dialog>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V43.9</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4888,6 +4940,9 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <span class="nav-icon"><svg class="rakety-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z M7 16c0-3 6-3 6 0 M16 9h1 M16 13h1 M12 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg></span>
         <span>Кабинет</span>
       </button>
+      <button type="button" class="nav-btn" id="nav-gym" onclick="switchTab('gym')">
+        <span class="nav-icon"><svg class="rakety-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="3.5" height="14" rx="1.4"/><rect x="16.5" y="5" width="3.5" height="14" rx="1.4"/><path d="M7.5 12h9M1.5 9v6M22.5 9v6"/></svg></span>
+        <span>Тренажёры</span></button>
       <button type="button" class="nav-btn" id="nav-admin" style="display:none;" onclick="switchTab('admin')">
         <span class="nav-icon"><svg class="rakety-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4-2 7-7 10-5-3-7-6-7-10V6z M9 12l2 2 4-5"/></svg></span>
         <span>Админ</span>
@@ -6079,7 +6134,9 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         tab = 'report';
       }
       if (tab === 'admin') { renderAdminScheduleEvents(); loadPersonalSchedule(); }
-      ['report', 'rating', 'quests', 'team', 'profile', 'admin'].forEach(t => {
+      if(tab==='gym')dailyCoach.refresh();
+      window.gym54?.enter(tab==='gym');
+      ['report', 'rating', 'quests', 'team', 'profile', 'gym', 'admin'].forEach(t => {
         const scr = document.getElementById('screen-' + t);
         const nav = document.getElementById('nav-' + t);
         if (scr) scr.classList.toggle('active', t === tab);
@@ -10369,6 +10426,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       function bubble(text,mine=false){
         const p=document.createElement('p');p.textContent=text;
         if(mine)p.className='mine';
+        else if(history.length&&scene!=='help')window.gym54?.speak(text);
         log.append(p);while(log.children.length>40)log.firstElementChild.remove();
         log.scrollTop=log.scrollHeight;return p;
       }
@@ -10455,6 +10513,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         el('Levels').hidden=!choosing;
         el('Form').hidden=choosing;
         el('Log').hidden=choosing;
+        const voice=document.getElementById('voiceBar54');
+        if(voice)voice.hidden=!window.gym54?.playing()||choosing||scene==='help'||stage==='end';
         el('Review').disabled=pending;
         el('HintToggle').disabled=pending;
         el('Use').disabled=pending;
@@ -10472,7 +10532,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         el('Ask').placeholder=training?'Твоя реплика…':'Напиши вопрос…';
         for(const tab of el('Modes').children)tab.setAttribute('aria-pressed',String(tab.dataset.scene===scene));
         if(!el('Hint').hidden){
-          if(stage==='start'&&topic==='coffee'){
+          if(stage==='role'){el('Example').textContent=window.gym54.roleExample();}
+          else if(stage==='start'&&topic==='coffee'){
             el('Example').textContent='Хочу показать тебе, как устроена платная подписка в закрытом клубе путешественников MWR Life и чем занимается партнёр. Удобно обсудить за кофе минут 15?';
           }else if(stage==='start'&&history.length){
             el('Example').textContent='Я сейчас участвую в закрытом клубе путешественников MWR Life. Как насчёт кофе на неделе? За 15 минут покажу, как устроены подписка и партнёрство.';
@@ -10484,6 +10545,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
       function startScene(next){
         turn++;
+        window.gym54?.reset(next);
         scene=next;stage=next==='invite'?'choose':'start';hints=false;history=[];pending=false;level=1;topic='';
         log.replaceChildren();
         el('Ask').value='';el('Online').checked=false;
@@ -10557,6 +10619,15 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         if(/^(а ты|а у тебя|и ты|а сам)[?!. ]*$/.test(text))return reply(topic==='travel'?'Мне нравится путешествовать, но не всегда хватает времени.':'Я сегодня на работе до вечера. А ты что планируешь?');
         if(/что смущает|чего боишься|какие сомнения|почему нет|почему не хочешь/.test(text))return reply(stage==='time'?'Просто много дел. Начал бы с короткого звонка.':'Боюсь заплатить за то, чем потом не воспользуюсь.');
         if(stage==='start'&&topic==='coffee'&&/просто|поболтать|увидеть/.test(text))return reply('Тогда давай подберём время. Ты когда свободен?');
+        if(stage==='start'&&club){
+          const line=window.gym54?.react();
+          if(line){stage='role';return reply(line);}
+        }
+        if(stage==='role'){
+          if(/не знаю|неважно|не важно|без разницы/.test(text))return advance('stop');
+          if(level===2)return advance('proof');
+          return advance(level===0?'time':'cost');
+        }
         if(stage==='start'||stage==='pressure'){
           if(!club&&!offer&&!meeting&&!/путешеств|отпуск|поездк/.test(text))return reply(pickReply('clarify',['Расскажи чуть подробнее, что ты имеешь в виду?','Не совсем понял. Можешь привести пример?','А что ты сам об этом думаешь?']));
           if(!club&&meeting){topic='coffee';return reply(level===0?'Кофе звучит заманчиво! Есть повод или просто поболтаем?':'А что хочешь обсудить на встрече?');}
@@ -10862,7 +10933,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       el('More').onclick=enrich;
       box.addEventListener('toggle',()=>{if(box.open)refresh();});
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-      return {refresh,configure};
+      return {refresh,configure,online:()=>mode.enabled&&mode.chat&&mode.general};
     })();
 
     async function loadData(notify, options) {
@@ -17600,7 +17671,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 let control40Live={rules:[],pages:[],notice:'',order:[]},control40Draft=null,control40Picking=false,control40Preview=false;
 function receiveControl40_(c){window.receiveAppearance437(c);control40Live=c;if(!control40Preview)applyControl40_(c);}
 function applyControl40_(c){dailyCoach.configure(c);let sheet=document.getElementById('control40css');if(!sheet){sheet=document.createElement('style');sheet.id='control40css';document.head.append(sheet);}sheet.textContent='';const names={fontSize:'font-size',padding:'padding',borderRadius:'border-radius',minHeight:'min-height',lineHeight:'line-height',fontWeight:'font-weight',color:'color',backgroundColor:'background-color',textAlign:'text-align'};for(const r of c.rules||[]){try{if(!/^(#screen-(report|rating|quests|team|profile) |\.bottom-nav |\.brand-title$|\.brand-team-sub$)/.test(r.selector)||!/^[a-zA-Z0-9_#. :>\-()]+$/.test(r.selector))continue;const body=Object.entries(r.style||{}).filter(([k,v])=>names[k]&&/^(#[0-9a-f]{6}|left|center|right|[0-9]+(\.[0-9]+)?)$/i.test(String(v))).map(([k,v])=>names[k]+':'+v+(['fontSize','padding','borderRadius','minHeight'].includes(k)?'px':'')+' !important').join(';');sheet.sheet.insertRule(r.selector+'{'+body+'}');}catch(e){}}
- const nav=document.querySelector('.bottom-nav-inner');if(nav){const ids=[...new Set([...(c.order||[]),'report','rating','quests','team','profile','admin'])];ids.forEach(x=>{const e=document.getElementById('nav-'+x);if(e)e.style.order=String(ids.indexOf(x));});}
+ const nav=document.querySelector('.bottom-nav-inner');if(nav){const ids=[...new Set([...(c.order||[]),'report','rating','quests','team','profile','gym','admin'])];ids.forEach(x=>{const e=document.getElementById('nav-'+x);if(e)e.style.order=String(ids.indexOf(x));});}
  let panel=document.getElementById('control40public');if(panel)panel.remove();const active=c.notice&&(!c.start||Date.parse(c.start)<=Date.now());if(active||(c.pages||[]).length){panel=document.createElement('div');panel.id='control40public';panel.className='card';if(active){const n=document.createElement('p');n.textContent=c.notice;panel.append(n);}for(const page of c.pages||[]){const d=document.createElement('details'),t=document.createElement('summary'),b=document.createElement('p');t.textContent=page.title;b.textContent=page.body;b.style.whiteSpace='pre-wrap';d.append(t,b);panel.append(d);}document.getElementById('screen-team').prepend(panel);}}
 function control40Status_(t){document.getElementById('control40status').textContent=t;}
 function coachControls46(c,box){
@@ -17646,5 +17717,5 @@ function resetControl40_(){control40Preview=false;applyControl40_(control40Live)
 <canvas id="plot53" width="1080" height="860"></canvas>
 <details><summary>По дням</summary><div id="days53"></div></details>
 <button class="primary-btn" onclick="rakety53.share()">Поделиться</button></dialog>
-<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog></body>
+<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js"></script></body>
 </html>
