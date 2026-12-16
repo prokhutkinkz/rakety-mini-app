@@ -133,7 +133,7 @@ window.gym54=(()=>{
      setTimeout(()=>{if(r.state==='recording')r.stop();},60000);
    }catch{stream?.getTracks().forEach(t=>t.stop());if(token===session)$('voiceStatus54').textContent='Проверь разрешение микрофона или используй диктовку клавиатуры.';}
  }
- const plan='https://mwrlifecontent-pro.s3.amazonaws.com/PDF-and-other-files/mwrlifecompplan-EN.pdf';
+ const plan='https://mwrlifecontent-pro.s3.amazonaws.com/PDF-and-other-files/mwrlifecompplan-RU.pdf';
  const bank=[];
  function question(group,page,text,correct,others){
    bank.push({group,page,text,correct:String(correct),options:[String(correct),...others.map(String)]});
@@ -235,7 +235,7 @@ window.gym54=(()=>{
        for(const opt of box.children)opt.disabled=true;
        b.classList.add(ok?'good54':'bad54');
        $('feedback54').textContent=ok?'Верно!':'Правильный ответ — '+item.correct;
-       $('page54').textContent='Проверить · стр. '+item.page;
+       $('page54').textContent='Проверить на русском · стр. '+item.page;
        $('page54').href=plan+'#page='+item.page;
        $('page54').hidden=false;
        $('next54').hidden=false;$('next54').textContent=pos===14?'Результат':'Дальше';
@@ -252,6 +252,7 @@ window.gym54=(()=>{
    enter(true);
    $('aiRow54').hidden=!dailyCoach.online();
    $('ai54').checked=false;
+   window.library57?.show();
    $('library54').showModal();
    if(!loaded)refresh();
  }
