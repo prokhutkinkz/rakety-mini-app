@@ -63,14 +63,22 @@ window.gym54=(()=>{
    const u=new SpeechSynthesisUtterance(text);
    u.lang='ru-RU';speechSynthesis.speak(u);
  }
+ function clearPlayback(){
+   const player=$('play54');
+   player.onerror=null;player.hidden=true;
+   if(player.hasAttribute('src')){
+     player.pause();player.removeAttribute('src');player.load();
+   }
+   if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null;}
+ }
  function stop(){
    session++;
    recognition?.abort();recognition=null;
    if(recorder?.state==='recording')recorder.stop();
    stream?.getTracks().forEach(t=>t.stop());
    window.speechSynthesis?.cancel();
-   if(audioURL)URL.revokeObjectURL(audioURL);
-   $('play54').hidden=true;$('play54').removeAttribute('src');
+   stream=recorder=null;
+   clearPlayback();
    $('mic54').textContent='Говорить';$('voiceStatus54').textContent='';
  }
  function reset(scene){
@@ -117,21 +125,48 @@ window.gym54=(()=>{
      const input=await navigator.mediaDevices.getUserMedia({audio:true});
      if(token!==session){input.getTracks().forEach(t=>t.stop());return;}
      stream=input;
-     const r=new MediaRecorder(input),chunks=[];
+     const player=$('play54'),chunks=[];
+     const mime=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm']
+       .find(t=>MediaRecorder.isTypeSupported?.(t)&&player.canPlayType(t));
+     const r=mime?new MediaRecorder(input,{mimeType:mime}):new MediaRecorder(input);
      recorder=r;
-     r.ondataavailable=e=>chunks.push(e.data);
+     let failed=false,timer,started;
+     r.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+     r.onerror=()=>{failed=true;input.getTracks().forEach(t=>t.stop())};
      r.onstop=()=>{
+       clearTimeout(timer);
        input.getTracks().forEach(t=>t.stop());
        if(token!==session)return;
-       audioURL=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));
-       $('play54').src=audioURL;$('play54').hidden=false;
-       $('voiceStatus54').textContent='Прослушай себя. Для ответа введи реплику или используй диктовку клавиатуры.';
+       stream=recorder=null;
        $('mic54').textContent='Говорить';
+       const status=$('voiceStatus54');
+       if(failed||!chunks.length||performance.now()-started<300){
+         status.textContent='Не удалось записать голос. Нажми «Запись» и скажи несколько слов.';
+         return;
+       }
+       const type=chunks[0].type||r.mimeType||mime||'';
+       const clip=new Blob(chunks,{type});
+       if(type&&!player.canPlayType(type)&&!player.canPlayType(type.split(';')[0])){
+         status.textContent='Этот формат записи не воспроизводится. Попробуй диктовку клавиатуры.';
+         return;
+       }
+       audioURL=URL.createObjectURL(clip);
+       player.onerror=()=>{
+         if(token!==session||!player.error)return;
+         clearPlayback();
+         status.textContent='Не удалось воспроизвести запись. Запиши голос ещё раз или используй диктовку.';
+       };
+       player.src=audioURL;player.hidden=false;
+       status.textContent='Прослушай себя. Для ответа введи реплику или используй диктовку клавиатуры.';
      };
-     r.start();$('mic54').textContent='Завершить';
+     r.start();started=performance.now();$('mic54').textContent='Завершить';
      $('voiceStatus54').textContent='Идёт запись · до 60 секунд';
-     setTimeout(()=>{if(r.state==='recording')r.stop();},60000);
-   }catch{stream?.getTracks().forEach(t=>t.stop());if(token===session)$('voiceStatus54').textContent='Проверь разрешение микрофона или используй диктовку клавиатуры.';}
+     timer=setTimeout(()=>{if(r.state==='recording')r.stop();},60000);
+   }catch{
+     if(token!==session)return;
+     stream?.getTracks().forEach(t=>t.stop());stream=recorder=null;
+     $('voiceStatus54').textContent='Проверь разрешение микрофона или используй диктовку клавиатуры.';
+   }
  }
  const plan='https://mwrlifecontent-pro.s3.amazonaws.com/PDF-and-other-files/mwrlifecompplan-RU.pdf';
  const bank=[];
