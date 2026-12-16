@@ -3706,6 +3706,22 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
 #coachChat #coachForm{padding:9px 12px}
 #coachChat #coachSend{flex:none}
 @media(max-height:420px){#coachChat[open]{overflow:auto}#coachChat header{padding:3px 12px}#coachHint{max-height:20dvh}}
+</style><style>
+#coachLevels{padding:18px;display:grid;gap:12px}
+#coachChat #coachLevels button,.plan53,.posterButton53,.row53 button{border:1px solid var(--border,#82aaa9);border-radius:14px;padding:12px;background:var(--paper,#fff);color:var(--ink,#153335);font:600 14px system-ui}
+#coachChat #coachLevels button{text-align:left}
+.typing53 i{display:inline-block;background:currentColor;width:7px;height:7px;margin:0 3px;border-radius:50%;animation:typing53 .88s ease-in-out infinite alternate}
+.typing53 i:nth-child(2){animation-delay:.15s}.typing53 i:nth-child(3){animation-delay:.3s}
+@keyframes typing53{0%,65%{opacity:.35}35%{transform:translateY(-5px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.typing53 i{animation:none}}
+.plan53{margin:12px 0;font-size:13px;line-height:1.55}.plan53 details{padding:9px 0}.plan53 summary{cursor:pointer}.plan53 textarea{width:100%;color:inherit;background:transparent;border:1px solid currentColor;padding:9px;border-radius:10px;font:inherit}
+.posterButton53{display:flex;align-items:center;gap:5px;font-size:12px;padding:6px;margin:7px 0}
+.pop53{margin:auto;border:0;border-radius:22px;width:min(94vw,540px);max-height:92dvh;background:var(--paper,#fff);color:var(--ink,#122338);padding:16px}
+.pop53::backdrop{background:#020915c9;backdrop-filter:blur(6px)}
+.row53{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0;font:600 13px system-ui}
+.row53 button{padding:8px 10px}.row53 button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+#posterView53{width:min(96vw,850px)}#large53{width:100%;max-height:76dvh;object-fit:contain}
+#plot53{width:100%;border-radius:14px}#days53{white-space:pre-line;font-size:14px;line-height:1.7}
 </style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -3842,6 +3858,11 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <button type="button" data-scene="help">Справка</button>
         <button type="button" data-scene="invite">Встреча</button>
         <button type="button" data-scene="explain">О клубе</button>
+      </div>
+      <div id="coachLevels" hidden><b>Сложность приглашения</b>
+        <button type="button" value="0">Лёгкий · открыт к встрече</button>
+        <button type="button" value="1">Средний · сомневается</button>
+        <button type="button" value="2">Сложный · скептик</button>
       </div>
       <div id="coachLog" translate="no" role="log" aria-live="polite"></div>
       <div id="coachHint" hidden><span id="coachExample"></span><button type="button" id="coachUse">Вставить в ответ</button></div>
@@ -4130,6 +4151,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       <div id="profile-block-seasons" class="profile-section-block">
         <div class="card">
           <div class="card-title">📅 История по месяцам</div>
+          <button type="button" class="primary-btn" onclick="rakety53.openChart()">График действий</button>
           <div id="profileSeasonHistory"></div>
         </div>
       </div>
@@ -4309,6 +4331,10 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-recordings')"><span>🎥 Записи созвонов и презентаций</span><span class="admin-collapse-toggle" aria-hidden="true">▼</span></div>
       <div class="admin-card-body">
         <div class="admin-note" style="margin-bottom:10px;">Добавляй запись или презентацию. Новые записи автоматически отображаются сверху списка.</div>
+        <label for="poster53">Афиша · JPG, PNG или WebP до 20 МБ</label>
+        <input type="file" id="poster53" accept="image/jpeg,image/png,image/webp" onchange="rakety53.pick(this)">
+        <img id="posterThumb53" hidden style="max-width:100%;max-height:160px" alt="Новая афиша">
+        <div id="removeRow53" hidden><label><input id="remove53" type="checkbox" style="width:18px"> Удалить афишу</label></div>
         <input type="hidden" id="adminRecordingId" value="">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
           <div><label for="adminRecordingDate">Дата созвона</label><input type="date" id="adminRecordingDate"></div>
@@ -4595,6 +4621,13 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <textarea id="adminQuestStepsInput" rows="4" style="width:100%;padding:12px 13px;border-radius:14px;border:1px solid var(--border);background:var(--rt44-22,#f3faf6);color:var(--text);font-size:13px;font-weight:500;outline:none;resize:vertical;font-family:inherit;" placeholder="Прочитать 20 страниц в день.&#10;Посмотреть 3 фильма (....).&#10;Выучить скороговорку."></textarea>
       </div>
       <div style="margin-bottom:10px;">
+        <details class="plan53" id="filmDetails53"><summary>Фильм по пятницам</summary>
+          <p>Оставь вопросы в списке действий. Вместо названия напиши {фильм} или убери строку с прошлым названием. Тогда фильм появится над вопросами.</p>
+          <label for="friday53">Первая пятница по Уральску</label><input type="date" id="friday53">
+          <label for="films53">Фильмы по порядку, каждый с новой строки</label>
+          <textarea id="films53" rows="5" placeholder="Название первого фильма&#10;Название второго фильма"></textarea>
+          <p>Пустой список отключает расписание. Через неделю после последнего фильма задание скроется.</p>
+        </details>
         <label for="adminQuestAssigneeSelect">Кому начислить баллы (на пятничном созвоне)</label>
         <select id="adminQuestAssigneeSelect"></select>
       </div>
@@ -4652,6 +4685,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       <div class="boss-section-label">
         <span>Сектора колеса</span>
       </div>
+      <details class="plan53"><summary>План колеса на 4 недели</summary><p>Каждый понедельник по Уральску появляется новый набор. Ручные правки действуют до следующего понедельника.</p><div id="wheelPreview53"></div></details>
       <div id="adminWheelSectorsList"></div>
 
       <details id="adminWheelSpinHistoryDetails" style="margin-top:16px;">
@@ -5044,6 +5078,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     </div>
   </div>
 
+    <script src="rakety53.js"></script>
     <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwiu4pC-3g19SQeBlngVwteCXcQ5M5D7K-L_xrzFPaKiHDpNCdYcrAtS3iX4I-5JO1f7A/exec';
 
@@ -5559,14 +5594,17 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       if(!items.length){list.innerHTML='<div class="admin-note">Записей пока нет.</div>';if(more)more.style.display='none';return;}
       list.innerHTML=items.slice(0,6).map(renderRecordingItem_).join('');if(more)more.style.display=items.length>6?'':'none';
     }
-    function renderRecordingItem_(r){const url=safeScheduleUrl_(r.url);const title=escapeHtml(r.title||'Без названия');const attachment=(label,href,icon)=>{const safe=safeScheduleUrl_(href);return safe?`<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;margin:7px 7px 0 0;padding:5px 9px;border:1px solid var(--border);border-radius:9px;color:var(--accent);font-size:12px;font-weight:700;text-decoration:none;">${escapeHtml(label||icon)} ↗</a>`:'';};const extras=attachment(r.presentationLabel,r.presentationUrl,'📊 Презентация')+attachment(r.materialsLabel,r.materialsUrl,'📚 Материалы');return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);"><div style="min-width:94px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;">${escapeHtml(r.date||'')}<br>${escapeHtml(r.time||'')}</div><div style="flex:1;min-width:0;">${url?`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:underline;">${title} ↗</a>`:`<strong>${title}</strong>`}${extras?`<div>${extras}</div>`:''}</div></div>`;}
+    function renderRecordingItem_(r){const url=safeScheduleUrl_(r.url);const title=escapeHtml(r.title||'Без названия');const attachment=(label,href,icon)=>{const safe=safeScheduleUrl_(href);return safe?`<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;margin:7px 7px 0 0;padding:5px 9px;border:1px solid var(--border);border-radius:9px;color:var(--accent);font-size:12px;font-weight:700;text-decoration:none;">${escapeHtml(label||icon)} ↗</a>`:'';};const extras=rakety53.posterButton(r)+attachment(r.presentationLabel,r.presentationUrl,'📊 Презентация')+attachment(r.materialsLabel,r.materialsUrl,'📚 Материалы');return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);"><div style="min-width:94px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;">${escapeHtml(r.date||'')}<br>${escapeHtml(r.time||'')}</div><div style="flex:1;min-width:0;">${url?`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:underline;">${title} ↗</a>`:`<strong>${title}</strong>`}${extras?`<div>${extras}</div>`:''}</div></div>`;}
     function openAllRecordings_(){teamRecordingPage_=1;renderAllRecordingsPage_();const o=document.getElementById('recordingsModalOverlay');if(o)o.style.display='flex';}
     function closeAllRecordings_(){const o=document.getElementById('recordingsModalOverlay');if(o)o.style.display='none';}
     function renderAllRecordingsPage_(){const items=teamRecordings_(),totalPages=Math.max(1,Math.ceil(items.length/TEAM_RECORDINGS_PAGE_SIZE_));teamRecordingPage_=Math.min(Math.max(1,teamRecordingPage_),totalPages);const list=document.getElementById('allRecordingsList'),nav=document.getElementById('recordingsPagination');if(list)list.innerHTML=items.slice((teamRecordingPage_-1)*TEAM_RECORDINGS_PAGE_SIZE_,teamRecordingPage_*TEAM_RECORDINGS_PAGE_SIZE_).map(renderRecordingItem_).join('')||'<div class="admin-note">Записей пока нет.</div>';if(nav)nav.innerHTML=totalPages>1?Array.from({length:totalPages},(_,i)=>`<button type="button" class="${i+1===teamRecordingPage_?'primary-btn':'secondary-btn'}" style="min-width:34px;padding:6px 9px;margin:0;" onclick="teamRecordingPage_=${i+1};renderAllRecordingsPage_()">${i+1}</button>`).join(''):'';}
     function renderAdminRecordings_(){const list=document.getElementById('adminRecordingsList');if(!list)return;const items=teamRecordings_();if(!items.length){list.innerHTML='<div class="admin-note">Записей пока нет.</div>';return;}list.innerHTML=items.map(r=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${escapeHtml(r.date)} · ${escapeHtml(r.time)} — ${escapeHtml(r.title)}</strong><div class="admin-list-actions"><button type="button" class="secondary-btn admin-compact-action" onclick="adminEditRecording_('${escapeHtml(r.id)}')">✏️ Изменить</button><button type="button" class="danger-btn admin-compact-action" onclick="adminDeleteRecording_('${escapeHtml(r.id)}')">🗑️ Удалить</button></div></div>`).join('');}
-    function adminResetRecordingForm_(){['adminRecordingId','adminRecordingTitle','adminRecordingUrl','adminRecordingPresentationLabel','adminRecordingPresentationUrl','adminRecordingMaterialsLabel','adminRecordingMaterialsUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const now=getPersonalScheduleNow_();const d=document.getElementById('adminRecordingDate'),t=document.getElementById('adminRecordingTime');if(d)d.value=now.date;if(t)t.value=now.time;}
-    function adminEditRecording_(id){const r=teamRecordings_().find(x=>String(x.id)===String(id));if(!r)return;document.getElementById('adminRecordingId').value=r.id;document.getElementById('adminRecordingDate').value=r.date;document.getElementById('adminRecordingTime').value=r.time;document.getElementById('adminRecordingTitle').value=r.title;document.getElementById('adminRecordingUrl').value=r.url||'';document.getElementById('adminRecordingPresentationLabel').value=r.presentationLabel||'';document.getElementById('adminRecordingPresentationUrl').value=r.presentationUrl||'';document.getElementById('adminRecordingMaterialsLabel').value=r.materialsLabel||'';document.getElementById('adminRecordingMaterialsUrl').value=r.materialsUrl||'';document.getElementById('adminRecordingDate').scrollIntoView({behavior:'smooth',block:'center'});}
-    async function adminSaveRecording_(){const id=document.getElementById('adminRecordingId').value||('rec_'+Date.now()),r={id,date:document.getElementById('adminRecordingDate').value,time:document.getElementById('adminRecordingTime').value,title:document.getElementById('adminRecordingTitle').value.trim(),url:document.getElementById('adminRecordingUrl').value.trim(),presentationLabel:document.getElementById('adminRecordingPresentationLabel').value.trim(),presentationUrl:document.getElementById('adminRecordingPresentationUrl').value.trim(),materialsLabel:document.getElementById('adminRecordingMaterialsLabel').value.trim(),materialsUrl:document.getElementById('adminRecordingMaterialsUrl').value.trim()};if(!r.date||!r.time||!r.title||!r.url){showToast('Заполни дату, время, название и ссылку на видео');return;}if(!safeScheduleUrl_(r.url)){showToast('Укажи корректную ссылку на видео, начинающуюся с https:// или http://');return;}if((r.presentationUrl&&!safeScheduleUrl_(r.presentationUrl))||(r.materialsUrl&&!safeScheduleUrl_(r.materialsUrl))){showToast('Проверь ссылки на презентацию и материалы: они должны начинаться с https:// или http://');return;}if(r.presentationUrl&&!r.presentationLabel)r.presentationLabel='📊 Презентация';if(r.materialsUrl&&!r.materialsLabel)r.materialsLabel='📚 Материалы встречи';if((r.presentationLabel&&!r.presentationUrl)||(r.materialsLabel&&!r.materialsUrl)){showToast('Для каждой надписи добавь соответствующую ссылку');return;}try{await callAdminAction('admin_save_team_recordings',{recordings:teamRecordings_().filter(x=>String(x.id)!==String(id)).concat(r)});const verify=await callAdminAction('admin_get_team_recordings',{});state.data.teamRecordings=verify.teamRecordings||[];const saved=state.data.teamRecordings.find(x=>String(x.id)===String(id));if(!saved||(r.presentationUrl&&saved.presentationUrl!==r.presentationUrl)||(r.materialsUrl&&saved.materialsUrl!==r.materialsUrl))throw new Error('Сервер не подтвердил сохранение ссылки на презентацию/материалы. Запись оставлена в форме — попробуй ещё раз.');renderTeamRecordings_();renderAdminRecordings_();adminResetRecordingForm_();showToast('Запись и ссылки сохранены');}catch(e){showToast(e.message||'Не удалось сохранить запись');}}
+    function adminResetRecordingForm_(){rakety53.resetPoster();['adminRecordingId','adminRecordingTitle','adminRecordingUrl','adminRecordingPresentationLabel','adminRecordingPresentationUrl','adminRecordingMaterialsLabel','adminRecordingMaterialsUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const now=getPersonalScheduleNow_();const d=document.getElementById('adminRecordingDate'),t=document.getElementById('adminRecordingTime');if(d)d.value=now.date;if(t)t.value=now.time;}
+    function adminEditRecording_(id){const r=teamRecordings_().find(x=>String(x.id)===String(id));if(!r)return;rakety53.resetPoster(r.poster);document.getElementById('adminRecordingId').value=r.id;document.getElementById('adminRecordingDate').value=r.date;document.getElementById('adminRecordingTime').value=r.time;document.getElementById('adminRecordingTitle').value=r.title;document.getElementById('adminRecordingUrl').value=r.url||'';document.getElementById('adminRecordingPresentationLabel').value=r.presentationLabel||'';document.getElementById('adminRecordingPresentationUrl').value=r.presentationUrl||'';document.getElementById('adminRecordingMaterialsLabel').value=r.materialsLabel||'';document.getElementById('adminRecordingMaterialsUrl').value=r.materialsUrl||'';document.getElementById('adminRecordingDate').scrollIntoView({behavior:'smooth',block:'center'});}
+    async function adminSaveRecording_(){
+      const save=document.querySelector('[onclick="adminSaveRecording_()"]');
+      if(save.disabled)return;
+      const id=document.getElementById('adminRecordingId').value||('rec_'+Date.now()),r={id,date:document.getElementById('adminRecordingDate').value,time:document.getElementById('adminRecordingTime').value,title:document.getElementById('adminRecordingTitle').value.trim(),url:document.getElementById('adminRecordingUrl').value.trim(),presentationLabel:document.getElementById('adminRecordingPresentationLabel').value.trim(),presentationUrl:document.getElementById('adminRecordingPresentationUrl').value.trim(),materialsLabel:document.getElementById('adminRecordingMaterialsLabel').value.trim(),materialsUrl:document.getElementById('adminRecordingMaterialsUrl').value.trim()};if(!r.date||!r.time||!r.title||!r.url){showToast('Заполни дату, время, название и ссылку на видео');return;}if(!safeScheduleUrl_(r.url)){showToast('Укажи корректную ссылку на видео, начинающуюся с https:// или http://');return;}if((r.presentationUrl&&!safeScheduleUrl_(r.presentationUrl))||(r.materialsUrl&&!safeScheduleUrl_(r.materialsUrl))){showToast('Проверь ссылки на презентацию и материалы: они должны начинаться с https:// или http://');return;}if(r.presentationUrl&&!r.presentationLabel)r.presentationLabel='📊 Презентация';if(r.materialsUrl&&!r.materialsLabel)r.materialsLabel='📚 Материалы встречи';if((r.presentationLabel&&!r.presentationUrl)||(r.materialsLabel&&!r.materialsUrl)){showToast('Для каждой надписи добавь соответствующую ссылку');return;}try{save.disabled=true;const posterUpload=await rakety53.upload(id);await callAdminAction('admin_save_team_recordings',{posterUpload,recordings:teamRecordings_().filter(x=>String(x.id)!==String(id)).concat(r)});const verify=await callAdminAction('admin_get_team_recordings',{});state.data.teamRecordings=verify.teamRecordings||[];const saved=state.data.teamRecordings.find(x=>String(x.id)===String(id));if(!saved||(posterUpload&&(posterUpload.remove?!!saved.poster:!saved.poster))||(r.presentationUrl&&saved.presentationUrl!==r.presentationUrl)||(r.materialsUrl&&saved.materialsUrl!==r.materialsUrl))throw new Error('Сервер не подтвердил сохранение ссылки на презентацию/материалы. Запись оставлена в форме — попробуй ещё раз.');renderTeamRecordings_();renderAdminRecordings_();adminResetRecordingForm_();showToast('Запись и ссылки сохранены');}catch(e){showToast(e.message||'Не удалось сохранить запись');}finally{save.disabled=false;}}
     async function adminDeleteRecording_(id){if(!confirm('Удалить эту запись?'))return;try{await callAdminAction('admin_save_team_recordings',{recordings:teamRecordings_().filter(x=>String(x.id)!==String(id))});const verify=await callAdminAction('admin_get_team_recordings',{});state.data.teamRecordings=verify.teamRecordings||[];renderTeamRecordings_();renderAdminRecordings_();showToast('Запись удалена');}catch(e){showToast(e.message||'Не удалось удалить запись');}}
 
     function setTeamScheduleView(view) {
@@ -10315,7 +10353,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const dialog=el('Chat'), log=el('Log');
       let turn=0;
       function clearChat(){
-        scene='help';stage='';history=[];hints=false;el('Example').textContent='';
+        scene='help';stage='';history=[];pending=false;hints=false;el('Example').textContent='';
         turn++;log.replaceChildren();el('Ask').value='';el('Online').checked=false;el('Send').disabled=false;
         if(dialog.open)dialog.close();
       }
@@ -10355,44 +10393,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           labels.push({node,page,path,label,key:normalize(label)});
         }
       }
-      const guide = [
-        [/пакет|elite|турбо|turbo/,'Кабинет → «Мой бизнес» → «Мой бизнес-трекер». При добавлении участника выбери его фактический пакет Elite или Elite+Turbo. Turbo меняет начисление баллов. Действующие цены и условия проверь в MWR Life.'],
-        [/пригласить на встреч|приглашение на встреч|позвать на встреч/,'Попробуй так. «Привет! Ты рассказывал, что хочешь чаще путешествовать. Я участвую в закрытом клубе MWR Life с платной подпиской и партнёрской программой. Хочешь за кофе посмотреть, как это работает? Если удобно, давай в четверг». Для практики нажми «Встреча».'],
-        [/отменить.*отчет|исправить.*отчет|ошиб.*отчет/,'Обратись к администратору и укажи дату и неверное действие. Администратор может проверить карточку в разделе редактирования участника и отменить последний отчёт. Перед повторной отправкой проверь, что форма доступна.'],
-        [/балл.*босс|урон.*босс/,'В «Заданиях» открой «Боссы». Показатель «Урон команды» относится к текущему бою. Сравни «Твой вклад» с начальным здоровьем босса. Очки рейтинга за весь месяц могут отличаться от урона в этом бою.'],
-        [/наставник|помощник|подсказк/,'В «Отчёте» раскрой ИИ-наставника, выбери 15, 30 или 60 минут и отметь выполненные шаги. В «Чате» выбери «Встреча» или «О клубе», затем «Включить подсказку». Кнопка «Вставить в ответ» переносит текст в поле редактирования.'],
-        [/где.*чат|как.*чат/,'Открой «Отчёт» → «ИИ-наставник» → «Чат». Чат доступен привязанным участникам, когда администратор включил эту функцию.'],
-        [/профиль|аватар|фото.*партнер|фотограф/,'Открой «Кабинет», выбери свою карточку партнёра вверху и проверь доступные действия с фотографией. Администратор управляет фото в разделе редактирования участника.'],
-        [/цель команды|командн.*цел|прогресс команды/,'Вверху показан прогресс команды к месячной цели. Администратор в «Цель команды на месяц» выбирает действие и количество, отмечает нужные показатели и нажимает «Сохранить плашку».'],
-        [/цвет текста|жирный|курсив/,'Команда → «Расписание» → «Мой график». При добавлении занятия выбери цвет текста. При желании включи «Жирный» или «Курсив», затем добавь запись в график.'],
-        [/статус.*контакт|касани.*crm|касани.*срм/,'Открой «Кабинет» → своя карточка → «Мой бизнес» → «Личная CRM». Загрузи CRM и открой контакт. Измени статус или добавь касание с датой. Нажми «Сохранить».'],
-        [/права админ|назначить админ/,'Владелец открывает редактирование участника в админ-панели, выбирает партнёра, отмечает разрешённые разделы в «Права администратора» и сохраняет права.'],
-        [/поддерж|связаться с админ|ошибка подключ|не загружа/,'Меню ☰ → «Связаться с поддержкой» → «Написать администратору». Опиши, в каком разделе возникла проблема, что нажал и какой текст ошибки появился.'],
-        [/порядок.*меню|перемест.*язык|подвин.*язык/,'Админ → «Порядок пунктов меню». Найди «Язык» и нажимай «Вверх» или «Вниз». Изменения сохраняются для команды.'],
-        [/язык|перевести|казахск|английск|language|тіл/,'Нажми ☰ вверху. В строке «Язык» выбери RU, KZ или EN. Выбор сохраняется на устройстве.'],
-        [/часов.*пояс|местное время|часов.*разниц/,'Меню ☰ → «Часовой пояс». Выбери свой город или смещение GMT и нажми «Сохранить». Проверь время встречи в расписании.'],
-        [/звук|беззвуч/,'Нажми ☰ → «Звук». В окне управления включи или отключи звук заставки, полёта и колеса.'],
-        [/обновить страниц|перезагру/,'Открой ☰ → «Обновить страницу». Приложение загрузит страницу заново.'],
-        [/уведомлен|колокольчик/,'Нажми на колокольчик рядом с ☰. Открой сообщение для чтения или нажми «Отметить прочитанными».'],
-        [/колес|спин|фортун|вращени/,'Задания → «Колесо заданий недели» → «Крутить колесо». Во время вращения можно нажать ускорение. Задание и размер бонуса появятся под колесом. Новый спин доступен с понедельника.'],
-        [/база босс|назначить бос|календарь босс|добавить бос/,'В админ-панели открой «Задания» → «Боссы месяца и недели» → «База боссов и расписание». Сохрани персонажа с портретом, выбери неделю и нажми «Назначить на неделю». Бой начинается в понедельник по Уральску.'],
-        [/босс|урон|пограничник|злая сотрудниц|здоровье|\bhp\b/,'Задания → «Боссы». Выбери месяц или неделю. Нажми на портрет, чтобы увидеть историю. Засчитанные действия команды уменьшают HP. При личном вкладе от 20% здоровья босса полагается медаль, свыше 50% — медаль разрушителя.'],
-        [/отзыв|задани.*команд/,'Задания → «Задания от команды». Открой задание, выполни пункты к пятничному созвону. Для отзыва нажми «Написать отзыв», введи текст и нажми «Отправить отзыв». Вставь скопированный текст в открывшийся чат.'],
-        [/запис.*(созвон|встреч)|презентаци|материалы встреч/,'Команда → «Записи созвонов и презентаций». Найди встречу по дате и открой запись. Под записью могут быть ссылки на презентацию и материалы.'],
-        [/график|расписан|мероприяти|созвон/,'Команда → «Расписание». В «Общем расписании» открой нужную встречу. В «Моём графике» укажи дату, время и занятие, затем нажми «Добавить в график». Личные дела видишь только ты.'],
-        [/касан.*(дат|добав)|истори.*касан|контакт|спикер|теплот|источник|crm|срм/,'Кабинет → выбери свою карточку → «Мой бизнес» → «Личная CRM» → «Загрузить CRM». Через «Списки» задай варианты статусов и источников. Открой контакт, нажми «Добавить касание», укажи дату и итог разговора, сохрани.'],
-        [/дубликац|1\s*\+\s*1|black royal.*ранг/,'Кабинет → «Мой бизнес» → «Расчёт ранга» → «Дубликация 1+1». В первый месяц модель предполагает по одному партнёру в каждое плечо, затем каждый приглашает ещё одного в месяц. Это пример роста при указанных условиях.'],
-        [/конверси|расч[её]т ранга|желаем.*ранг|дней без работ/,'Кабинет → «Мой бизнес» → «Расчёт ранга». Укажи текущий и желаемый ранги, число обращений, ответов, встреч и регистраций за месяц. Выбери дату, дни отдыха и нажми «Рассчитать ежедневный план действий».'],
-        [/перелив|плеч|ветк|трекер|двойн.*команд|мой бизнес|комисси/,'Кабинет → своя карточка → «Мой бизнес» → «Мой бизнес-трекер». Выбери плечо и кто пригласил участника. Для своей команды укажи ветку. Выбери пакет и нажми «Добавить». Перелив — участник, пришедший от вышестоящего партнёра.'],
-        [/стрик|щит|серия дней/,'Стрик показывает серию дней с отчётами. Посмотри число дней рядом с именем в рейтинге. Щит помогает сохранить серию при пропуске. Для проверки начислений обратись в поддержку.'],
-        [/трешк|тройк|касан|предложени|контент|обучени|сколько.*балл|балл.*(действ|встреч)|регистраци/,'В «Отчёте» укажи количество выполненных действий. «Вывел на трёшку» — организовал встречу втроём, «Провёл трёшку» — выступил ведущим. Баллы за одно действие\n'+TASKS.map(t=>t.label+' · '+t.points).join('\n')],
-        [/черновик|отчет|отчит/,'Открой «Отчёт», выбери себя и укажи количество действий кнопками + и −. Черновик сохраняется автоматически. Нажми «Отправить отчёт», проверь итог и подтверди. Если отчёт уже принят, имя вернётся в список после полуночи. Для исправления обратись к администратору.'],
-        [/тема|темы|тему|оформлен|emerald|gold|ruby|diamond|black royal|новогод|рождеств/,'Меню ☰ → «Тема оформления». Посмотри доступные варианты и выбери оформление. Тема также применяется к картинкам из кабинета и рейтинга.'],
-        [/рейтинг|поделит|скачать|сохранить картин/,'В «Рейтинге» найди имя или нажми «Моё место». Для картинки нажми «Поделиться топом», затем «Скачать». В кабинете сначала выбери партнёра, чью статистику хочешь сохранить.'],
-        [/кабинет|статистик|достижени|зал слав|рекорд|награда/,'Открой «Кабинет» и выбери карточку партнёра вверху. В «Статистике партнёра» доступны показатели и история, в «Достижениях партнёра» — награды. Для личных инструментов выбери себя и открой «Мой бизнес».'],
-        [/тренажер|трениров|репетиц/,'Выбери вверху «Встреча» или «О клубе». Пиши как знакомому. Нажми «Включить подсказку», чтобы получить вариант ответа. После разговора открой разбор.'],
-        [/подписк|о компании|о клубе|mwr life/,'MWR Life — закрытый клуб путешественников с платной подпиской и партнёрской программой. В разговоре уточни интерес человека, покажи действующие условия участия, стоимость и правила продления. Потренируйся во вкладке «О клубе».']
-      ];
+      const guide = typeof appGuide53==='function'?appGuide53():[];
       function currentControls(){
         const rows=[];
         const selector='button,summary,label,.card-title,.admin-card-header,[aria-label],[placeholder]';
@@ -10450,9 +10451,16 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         stop:['Спасибо, но я решил отказаться. Прошу больше не предлагать.', 'Спасибо, что сказал прямо. Уважаю твоё решение, тему закрыли. Хорошего дня!']
       };
       function controls(){
-        const training=scene!=='help';
+        const choosing=stage==='choose';
+        el('Levels').hidden=!choosing;
+        el('Form').hidden=choosing;
+        el('Log').hidden=choosing;
+        el('Review').disabled=pending;
+        el('HintToggle').disabled=pending;
+        el('Use').disabled=pending;
+        const training=scene!=='help'&&!choosing;
         el('Cloud').hidden=training||!mode.general;
-        el('Chips').hidden=training;
+        el('Chips').hidden=training||choosing;
         el('Practice').hidden=!training;
         el('Hint').hidden=!training||!hints||stage==='end';
         el('HintToggle').textContent=hints?'Выключить подсказку':'Включить подсказку';
@@ -10460,11 +10468,15 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         el('HintToggle').hidden=stage==='end';
         el('Review').textContent=stage==='end'?'Ещё раз':'Разбор';
         el('Ask').disabled=stage==='end';
-        el('Send').disabled=stage==='end';
+        el('Send').disabled=stage==='end'||pending||choosing;
         el('Ask').placeholder=training?'Твоя реплика…':'Напиши вопрос…';
         for(const tab of el('Modes').children)tab.setAttribute('aria-pressed',String(tab.dataset.scene===scene));
         if(!el('Hint').hidden){
-          el('Example').textContent=stage==='start'&&scene==='explain'
+          if(stage==='start'&&topic==='coffee'){
+            el('Example').textContent='Хочу показать тебе, как устроена платная подписка в закрытом клубе путешественников MWR Life и чем занимается партнёр. Удобно обсудить за кофе минут 15?';
+          }else if(stage==='start'&&history.length){
+            el('Example').textContent='Я сейчас участвую в закрытом клубе путешественников MWR Life. Как насчёт кофе на неделе? За 15 минут покажу, как устроены подписка и партнёрство.';
+          }else el('Example').textContent=stage==='start'&&scene==='explain'
             ?'MWR Life — закрытый клуб путешественников с платной подпиской. Я участвую в партнёрской программе. Как часто ты путешествуешь?'
             :situations[stage][1];
         }
@@ -10472,7 +10484,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
       function startScene(next){
         turn++;
-        scene=next;stage='start';hints=false;history=[];
+        scene=next;stage=next==='invite'?'choose':'start';hints=false;history=[];pending=false;level=1;topic='';
         log.replaceChildren();
         el('Ask').value='';el('Online').checked=false;
         if(scene==='help')bubble('Что хочешь найти в «Ракетах»? Напиши название кнопки или задай вопрос. Тренажёр диалогов — вкладки «Встреча» и «О клубе».');
@@ -10499,59 +10511,97 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         bubble('Разбор · '+history.length+' реплик'+(strengths.length?'\n✓ '+strengths.join(' · '):'')+'\n'+(advice.slice(0,2).join(' ')||'Закрепи только тот следующий шаг, на который человек согласился.'));
         stage='end';controls();
       }
+      let level=1,topic='',pending=false;
+      const used=new Map();
+      function pickReply(key,options){
+        const index=used.get(key)??Math.floor(Math.random()*options.length);
+        used.set(key,(index+1)%options.length);
+        return options[index];
+      }
+      const social=typeof socialReplies53==='function'?socialReplies53():[];
+      const challenges={
+        invite:['А о чём конкретно хочешь поговорить?','Звучит любопытно. Что именно ты хочешь показать?','Можно сначала в двух словах? Я стараюсь заранее понимать цель встречи.'],
+        explain:['Я обычно бронирую сам. В чём разница?','А что я получу как участник клуба?','Можешь показать на примере моей поездки?'],
+        cost:['Я езжу раз в год. Как понять, стоит ли мне оплачивать подписку?','Сколько нужно платить за участие и за продление?','А если я несколько месяцев никуда не поеду, что будет с оплатой?','Есть ли ещё расходы помимо самой подписки?'],
+        partner:['Ты получишь вознаграждение, если я подключусь?','Меня интересуют поездки. Мне придётся приглашать других людей?','Чем отличается участник клуба от партнёра?','А что нужно делать в рамках партнёрской программы?'],
+        time:['На этой неделе у меня аврал. Когда ещё можем поговорить?','На час меня точно не хватит. Есть короткий вариант?','Вечера заняты. Можно на следующей неделе в обед?'],
+        materials:['Сначала пришли условия, хочу спокойно почитать. Что можешь отправить?','Хочу сам посмотреть тарифы и правила отмены. Есть официальная информация?'],
+        proof:['Я уже видел похожие предложения. Как проверим, есть ли выгода именно для меня?','Если у отеля другая политика отмены, сравнение нечестное. Как ты это учтёшь?','Мне нужны конкретные цифры. Сможем сравнить одну и ту же бронь вместе со всеми платежами?'],
+        pressure:['Не хочу решать на эмоциях. Я могу спокойно всё обдумать?','Обещания гарантированной выгоды меня смущают. От чего зависит результат?'],
+        stop:['Спасибо, но я решил отказаться. Прошу больше не предлагать.','Я всё обдумал. Мне это не подходит, давай закроем тему.']
+      };
+      situations.proof=['Как сравним условия?','Давай возьмём один отель, одинаковые даты, номер и условия отмены. Сравним итог с налогами и стоимостью подписки. Если выгоды нет, так и скажем.'];
       function practice(q){
-        const text=q.toLowerCase().replace(/ё/g,'е');
+        const text=q.toLowerCase().replace(/ё/g,'е').trim();
         history.push(text);
         const all=history.join(' ');
-        const respects=/понима|уважа|хорошо|ладно|спасибо|закр(ы|о)|не буду|договорились|без проблем/.test(text);
-        const push=/гарантир|точно окуп|без риск|легкие деньги|обязан|только сегодня|ты должен|100%/.test(text);
-        const question=text.includes('?');
-        const detail=/клуб|mwr|путешеств|поезд|подпис/.test(all);
-        const price=/подпис|платн|стоим|тариф|оплат/.test(text);
-        const meeting=/встре|кофе|созвон|зум|zoom|минут/.test(text);
-        const nextStep=/вторник|среду|четверг|пятниц|понедельник|завтра|\d+:\d+|когда удобно|выходны/.test(text);
-        if(stage==='stop'){
-          bubble(respects&&!push&&!meeting&&!question?'Спасибо, что услышал меня. До связи!':'После прямого отказа лучше завершить разговор. Например, «Спасибо за честность. Уважаю твоё решение».');
-          return review();
+        const question=/\?|давай|удобно|сможешь|предлагаю/.test(text);
+        const meeting=/встре|кофе|созвон|зум|zoom|минут|увидим|пообща|чай\b/.test(text);
+        const when=/вторник|среду|четверг|пятниц|понедельник|суббот|воскресен|завтра|сегодня|недел|\d+:\d+|в \d+|когда удобно|выходны|вечером|обед/.test(text);
+        const club=/клуб|mwr|подпис|партнерск|проект|бизнес/.test(text);
+        const offer=/показать|расскажу|поделит|предложени|приглаша|заработ/.test(text);
+        const respect=/понима|уважа|хорошо|ладно|спасибо|закр(ы|о)|не буду|договорились|без проблем/.test(text);
+        const push=/гарантирую|точно окуп|без риск|легкие деньги|обязан|только сегодня|ты должен|100%|гарантированный доход/.test(text)&&!/не гарантир|не обязан|не должен/.test(text);
+        function reply(line){bubble(line);controls();}
+        function advance(next){stage=next;reply(pickReply(next,challenges[next]));}
+        function finish(line){bubble(line);review();}
+        if(stage==='stop')return finish(respect&&!meeting&&!question?'Спасибо, что услышал. До связи!':'Я уже отказался. Пожалуйста, не возвращайся к этому предложению.');
+        if(push)return advance(stage==='pressure'?'stop':'pressure');
+        if(/отработать отказ|сыграй отказ|давай закончим/.test(text))return advance('stop');
+        if(/до свидания|пока[!. ]*$|до встречи|хорошего дня/.test(text)&&!meeting)return finish('Спасибо за разговор! До связи.');
+        const small=social.find(([re])=>re.test(text));
+        if(small&&(!meeting||/любишь кофе|есть минут|чем занимаешься/.test(text))&&(!club||/слышал|знаешь|состоишь|пользовал/.test(text))&&!(stage==='time'&&when)){
+          topic=/занят|занимаешься|работ/.test(text)?'work':'travel';
+          return reply(pickReply(small[0].source,small[1]));
         }
-        if(/не интересно|отстань|достал/.test(text))stage='stop';
-        else if(push)stage=stage==='pressure'?'stop':'pressure';
-        else if(history.length>=8||/отработать отказ|сыграй отказ/.test(text))stage='stop';
-        else if(text.trim().length<5||/^(привет|здравствуй|добрый день)[!. ]*$/.test(text)){
-          bubble('Слушаю. Что ты хотел предложить?');controls();return;
+        if(/^(а ты|а у тебя|и ты|а сам)[?!. ]*$/.test(text))return reply(topic==='travel'?'Мне нравится путешествовать, но не всегда хватает времени.':'Я сегодня на работе до вечера. А ты что планируешь?');
+        if(/что смущает|чего боишься|какие сомнения|почему нет|почему не хочешь/.test(text))return reply(stage==='time'?'Просто много дел. Начал бы с короткого звонка.':'Боюсь заплатить за то, чем потом не воспользуюсь.');
+        if(stage==='start'&&topic==='coffee'&&/просто|поболтать|увидеть/.test(text))return reply('Тогда давай подберём время. Ты когда свободен?');
+        if(stage==='start'||stage==='pressure'){
+          if(!club&&!offer&&!meeting&&!/путешеств|отпуск|поездк/.test(text))return reply(pickReply('clarify',['Расскажи чуть подробнее, что ты имеешь в виду?','Не совсем понял. Можешь привести пример?','А что ты сам об этом думаешь?']));
+          if(!club&&meeting){topic='coffee';return reply(level===0?'Кофе звучит заманчиво! Есть повод или просто поболтаем?':'А что хочешь обсудить на встрече?');}
+          if(scene==='explain')return advance('explain');
+          if(level===0&&meeting&&when&&club)return finish('Да, давай! Напиши точное место или пришли ссылку на звонок.');
+          if(level===0&&club)return advance('time');
+          if(level===2&&club)return advance('proof');
+          return advance(club&&meeting?'cost':'invite');
         }
-        else if(stage==='start'||stage==='pressure'){
-          if(scene==='explain'&&/тур(агент|фирм)|продаем тур/.test(text)&&!/не |нет/.test(text)){
-            bubble('Я думал, MWR Life — закрытый клуб путешественников. Как устроена подписка?');
-            stage='cost';controls();return;
-          }
-          stage=scene==='invite'?'invite':'explain';
+        if(stage==='invite'||stage==='explain'){
+          if(!/клуб|mwr|подпис|путешеств|партнер/.test(all))return reply('Понял про встречу. А какая у неё тема?');
+          return advance(level===0?'time':'cost');
         }
-        else if(!detail)stage=scene==='invite'?'invite':'explain';
-        else if(stage==='invite'||stage==='explain'){
-          if(/как часто|часто ли|куда.*езди|что.*важнее/.test(text)){
-            stage='cost';
-            bubble('Я обычно езжу раз в год. Мне важна итоговая цена. Стоит ли тогда платить за подписку?');
-            controls();return;
-          }
-          stage='cost';
+        if(stage==='proof'){
+          if(!/сравн|отел|провер|пример|расчет|дат[ыау]/.test(text))return advance('stop');
+          return advance('cost');
         }
-        else if(stage==='cost')stage=price||/сравн|выгод|окуп|редк/.test(text)?'partner':'cost';
-        else if(stage==='partner'){
-          if(/партнер|участи|приглаша|рекоменд|услови/.test(text))stage=scene==='invite'?'time':'materials';
-          else if(!respects)stage='stop';
+        if(stage==='cost'){
+          if(!/подпис|плат|стоим|тариф|цен|сравн|выгод|окуп|редк|доллар|тенге|\d/.test(text))return reply('Можешь пояснить, за что конкретно я плачу?');
+          return advance('partner');
         }
-        else if(stage==='time'&&meeting&&nextStep&&question){
-          bubble('Давай короткий созвон. Пришли варианты времени, я сверюсь с календарём.');return review();
+        if(stage==='partner'){
+          if(!/партнер|участи|приглаша|рекоменд|услови|вознагражд|получу|не нужно|не надо/.test(text))return level===2?advance('stop'):reply('А как связаны подписка и партнёрская программа?');
+          return advance(scene==='invite'?'time':'materials');
         }
-        else if(stage==='materials'&&/пришл|отправ|скин|ссыл|услови|тариф/.test(text)&&question){
-          bubble('Да, пришли сюда. Сначала всё прочитаю и потом сам напишу.');return review();
+        if(stage==='time'){
+          if(when&&(meeting||question))return finish('Давай сверим время. Пришли приглашение, я подтвержу после проверки календаря.');
+          if(/присл|ссыл|материал/.test(text))return advance('materials');
+          return level===2&&!respect?advance('stop'):reply('Когда именно и на сколько минут?');
         }
-        else if(!respects&&!question)stage='stop';
-        const reply=situations[stage][0];
-        const repeats=log.lastElementChild?.previousElementSibling?.textContent===reply;
-        const clarify={cost:'А как сравнить расходы на одну поездку с ценой подписки?',invite:'Скажи прямо, о каком проекте пойдёт речь?',explain:'Это клуб или обычное бронирование отелей?',partner:'Хочу сначала понять роль партнёра. Ты получаешь вознаграждение?',time:'Когда именно предлагаешь созвониться и сколько это займёт?',materials:'Ты можешь прислать официальные условия сюда?'};
-        bubble(repeats&&clarify[stage]?clarify[stage]:reply);controls();
+        if(stage==='materials'){
+          if(/пришл|отправ|скин|ссыл|услови|тариф/.test(text))return finish('Да, присылай сюда. Сначала изучу условия, потом напишу сам.');
+          return advance('stop');
+        }
+      }
+      for(const button of el('Levels').querySelectorAll('button')){
+        button.onclick=()=>{
+          level=Number(button.value);
+          el('Levels').hidden=true;
+          stage='start';
+          log.replaceChildren();
+          bubble(['Лёгкий · знакомый открыт к встрече','Средний · собеседник сомневается','Сложный · собеседнику нужны доказательства'][level]+'\nНачни разговор своими словами.');
+          controls();
+          el('Ask').focus();
+        };
       }
       for(const tab of el('Modes').children)tab.onclick=()=>{if(scene!==tab.dataset.scene)startScene(tab.dataset.scene);};
       el('HintToggle').onclick=()=>{hints=!hints;controls();};
@@ -10583,6 +10633,17 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const me=identity();
         if(!q||!dialog.open||!mode.chat||!me||owner!==me.key+'|'+me.date||el('Send').disabled)return;
         bubble(q,true);
+        const ticket=++turn;
+        pending=true;
+        controls();
+        const typing=bubble('');
+        typing.className='typing53';
+        typing.setAttribute('aria-label','Печатает…');
+        typing.innerHTML='<i></i><i></i><i></i>';
+        log.scrollTop=log.scrollHeight;
+        await new Promise(resolve=>setTimeout(resolve,2000));
+        if(ticket!==turn||!dialog.open)return;
+        typing.remove();pending=false;controls();
         if(scene!=='help'){practice(q);return;}
         if(!cloud||!mode.general){bubble(findHelp(q));return;}
         const id=++turn;
@@ -12477,14 +12538,13 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
     let lastShareFilePrefix = 'Rakety_Result';
 
-    function downloadScreenshot() {
-      const canvas = document.getElementById('screenshotCanvas');
+    function downloadScreenshot(canvas=document.getElementById('screenshotCanvas'),prefix=lastShareFilePrefix) {
       if (!canvas || !canvas.width || !canvas.height) {
         showToast('⚠️ Сначала сформируй изображение');
         return;
       }
       const datePart = (state.data && state.data.todayDate) ? state.data.todayDate : getTodayDdMmYyyy();
-      const fileName = `${lastShareFilePrefix}_${datePart}.png`;
+      const fileName = `${prefix}_${datePart}.png`;
       let blob;
       try {
         // Создаём Blob синхронно: на iPhone вызов navigator.share должен
@@ -14050,6 +14110,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     }
 
     function getMondayWeekKey() {
+      if(state.data?.calendar53?.monday)return state.data.calendar53.monday;
       // Compute ISO Monday date YYYY-MM-DD in local time (or from todayDate if available)
       let baseDate = new Date();
       if (state.data && state.data.todayDate) {
@@ -14860,7 +14921,11 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const participants = (state.data && state.data.participants) || [];
       const myName = getMyParticipantName();
       const myObj = myName ? participants.find(p => p.name === myName) : null;
-      const currentCount = myObj ? getActionValue(myObj.actions, req.targetTaskKey) : 0;
+      let currentCount = myObj ? getActionValue(myObj.actions, req.targetTaskKey) : 0;
+      if(record.sectorId?.startsWith('auto-')&&record.weekKey){
+        const end=Date.parse(record.weekKey)+6*86400000;
+        currentCount=rakety53.totals(myName||'',req.targetTaskKey,7,end).reduce((sum,r)=>sum+(r.value||0),0);
+      }
       const completed = currentCount >= req.targetCount;
       const earnedBonus = completed ? req.bonusPoints : 0;
 
@@ -14901,7 +14966,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         <div class="award-popup-card-box">
           <div class="medal-icon">🎡</div>
           <div>
-            <div class="medal-title">${escapeHtml(record.task || 'Задание недели')}</div>
+            <div class="medal-title">${escapeHtml(record.task || 'Задание недели')}${escapeHtml(rakety53.tip(record))}</div>
             <div class="medal-sub">Награда: <strong>${escapeHtml(record.reward || '')}</strong></div>
           </div>
         </div>
@@ -15048,7 +15113,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         if (resCard) {
           const prog = evaluateWheelSpinProgress(record);
           resCard.style.display = 'block';
-          if (resTask) resTask.textContent = record.task;
+          if (resTask) resTask.textContent = record.task+rakety53.tip(record);
           if (resReward) {
             resReward.textContent = prog.completed
               ? `🏆 Засчитано: +${prog.earnedBonus} б. в «Колесо фортуны» (${record.reward})`
@@ -15067,6 +15132,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     }
 
     function renderAdminWheelManager() {
+      rakety53.preview();
       const listEl = document.getElementById('adminWheelSectorsList');
       const pillEl = document.getElementById('adminWheelCountPill');
       const sectors = wheelState.sectors || [];
@@ -15277,7 +15343,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     function renderCustomQuests() {
       const listEl = document.getElementById('customQuestsList');
       const pillEl = document.getElementById('customQuestsCountPill');
-      const quests = loadCustomQuests();
+      const quests = rakety53.published(loadCustomQuests());
       if (pillEl) pillEl.textContent = String(quests.length);
       if (!listEl) return;
 
@@ -15331,6 +15397,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
               <div class="admin-quest-title">${idx + 1}. ${escapeHtml(q.author || 'Задание:')}</div>
               <span class="admin-quest-pts">+${Number(q.points) || 0} б.</span>
             </div>
+            ${q.films?.length?'<div class="admin-note">Фильмов в очереди · '+q.films.length+' · с '+escapeHtml(q.firstFriday)+'</div>':''}
             <ul class="admin-quest-actions-list">${stepsLi}</ul>
             <div class="admin-quest-btns">
               <button type="button" class="quest-move-btn" ${isFirst ? 'disabled' : ''} onclick="adminMoveCustomQuest('${escapeJs(q.id)}', -1)" title="Выше">↑ Вверх</button>
@@ -15399,6 +15466,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const stepsEl = document.getElementById('adminQuestStepsInput');
       const saveBtn = document.getElementById('adminSaveCustomQuestBtn');
 
+      rakety53.filmForm(target);
       if (idEl) idEl.value = target.id;
       if (authorEl) authorEl.value = target.author || '';
       if (ptsEl) ptsEl.value = String(Number(target.points) || 0);
@@ -15408,6 +15476,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     }
 
     function adminResetQuestForm() {
+      rakety53.filmForm();
       const idEl = document.getElementById('adminEditingQuestId');
       const authorEl = document.getElementById('adminQuestAuthorInput');
       const ptsEl = document.getElementById('adminQuestPointsInput');
@@ -15444,17 +15513,20 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         return;
       }
 
-      const quests = loadCustomQuests();
+      const queue=rakety53.filmData();
+      if(!queue)return;
+      const quests = loadCustomQuests().slice();
       const editId = idEl ? String(idEl.value || '').trim() : '';
 
       if (editId) {
         const idx = quests.findIndex(q => q.id === editId);
         if (idx !== -1) {
-          quests[idx] = Object.assign({}, quests[idx], { author, points, steps });
+          quests[idx] = Object.assign({}, quests[idx], { author, points, steps, ...queue });
         }
       } else {
         quests.unshift({
           id: `cq-${Date.now()}`,
+          ...queue,
           author,
           points,
           steps,
@@ -17567,5 +17639,12 @@ function resetControl40_(){control40Preview=false;applyControl40_(control40Live)
 <script>
 (function(){const root=document.getElementById('screen-admin'),grid=document.getElementById('acGrid'),search=document.getElementById('acSearch');if(!root||!grid)return;const groups=[['all','Все разделы','Полный список',[]],['ui','🎨 Интерфейс','ИИ-наставник, тексты, меню',['control40','admin-sec-texts','admin-sec-menu-order','admin-sec-profile-order']],['people','👥 Партнёры','Участники и роли',['admin-sec-1','admin-sec-2','admin-sec-badges']],['game','🏆 Мотивация','Задания и цели',['admin-sec-quests-hub','admin-sec-5']],['content','📢 Коммуникации','Расписание, записи, сообщения',['admin-sec-schedule','admin-sec-recordings','admin-sec-notifications','admin-sec-bot-messages']],['system','🛡️ Система','Диагностика и техработы',['admin-sec-technical','admin-sec-0']]];let selected='all';const cards=Array.from(root.querySelectorAll(':scope > .admin-card[data-admin-sec]'));for(const g of groups.slice(1))for(const id of g[3]){const card=cards.find(c=>c.dataset.adminSec===id);if(card)root.appendChild(card);}function refresh(){const q=search.value.trim().toLowerCase();let count=0;for(const c of cards){const g=groups.find(g=>g[3].includes(c.dataset.adminSec));const title=c.querySelector('.admin-card-header')?.textContent||'';const match=(!q?(selected==='all'||g?.[0]===selected):(title+' '+(g?.[1]||'')+' '+(g?.[2]||'')).toLowerCase().includes(q));c.classList.toggle('ac-filtered',!match);if(match&&c.style.display!=='none')count++;}document.getElementById('acEmpty').hidden=!!count;for(const b of grid.children){const g=groups.find(g=>g[0]===b.dataset.group);b.hidden=g[0]!=='all'&&!cards.some(c=>g[3].includes(c.dataset.adminSec)&&c.style.display!=='none');b.setAttribute('aria-pressed',String(selected===g[0]));}}for(const g of groups){const b=document.createElement('button');b.type='button';b.className='ac-tile';b.dataset.group=g[0];const t=document.createElement('b'),d=document.createElement('small');t.textContent=g[1];d.textContent=g[2];b.append(t,d);b.onclick=()=>{selected=g[0];search.value='';refresh();};grid.append(b);}search.addEventListener('input',refresh);new MutationObserver(refresh).observe(root,{subtree:true,attributes:true,attributeFilter:['style']});refresh();})();
 </script><script>
-</script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js"></script></body>
+</script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js"></script><dialog class="pop53" id="chart53"><div class="row53"><b>График действий</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div>
+<select id="metric53" aria-label="Действие" onchange="rakety53.chart()"></select>
+<div class="row53"><button id="week53" onclick="rakety53.change(7)">За неделю</button><button id="month53" onclick="rakety53.change(30)">За месяц</button></div>
+<div class="row53"><button onclick="rakety53.move(1)" aria-label="Раньше">‹</button><span id="dates53"></span><button id="next53" onclick="rakety53.move(-1)" aria-label="Позже">›</button></div>
+<canvas id="plot53" width="1080" height="860"></canvas>
+<details><summary>По дням</summary><div id="days53"></div></details>
+<button class="primary-btn" onclick="rakety53.share()">Поделиться</button></dialog>
+<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog></body>
 </html>
