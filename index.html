@@ -3626,6 +3626,21 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
 #art47Dialog img{width:100%;height:auto;max-height:78vh;max-height:78dvh;object-fit:contain;display:block}
 #art47Dialog .caption47{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;gap:10px;font-size:14px;overflow-wrap:anywhere}
 #art47Dialog button{font:24px/1 sans-serif;background:#ffffff20;color:white;border:0;border-radius:50%;width:40px;height:40px;flex-shrink:0;cursor:pointer}
+</style><style>#book48{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--paper);color:var(--ink);font-size:13px}
+#book48 [hidden]{display:none!important}
+#book48 summary{font-weight:750;cursor:pointer}
+#book48 .row48{display:flex;align-items:flex-start;gap:12px;margin:12px 0;padding:10px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+#book48 .row48>div{min-width:0}
+#book48 small{display:block;font-size:12px;line-height:1.45;margin:5px 0}
+#book48 .secondary-btn,#book48 .primary-btn{font-size:12px;margin:4px 0;padding:8px 10px;width:auto;max-width:100%;white-space:normal}
+#book48 fieldset{border:0;min-width:0;margin:6px 0;padding:0}
+#book48 textarea,#book48 input,#book48 select{width:100%;max-width:100%;min-width:0;font-size:14px}
+#book48Preview{max-width:100%;max-height:160px;border-radius:14px;display:block}
+#book48Plans button{display:block;width:100%;text-align:left}
+#screen-quests #activeBossesContainer .monthCard47.week48{background:linear-gradient(125deg,#592444,#231d38 82%)!important}
+.bossStory48{color:#f7f5eb;font-size:13px;line-height:1.5;margin:0 0 14px;position:relative;overflow-wrap:anywhere}
+#art47Story:not(:empty){padding:12px 16px 16px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#art47Dialog:has(#art47Story:not(:empty)) #art47Large{max-height:62dvh}
 </style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -3753,7 +3768,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
   <!-- ЭКРАН 1: СДАТЬ ОТЧЁТ -->
   <dialog id="art47Dialog" aria-labelledby="art47Title">
     <div class="caption47"><strong id="art47Title">Босс месяца</strong><button type="button" aria-label="Закрыть портрет" onclick="this.closest('dialog').close()">×</button></div>
-    <img id="art47Large" alt="Портрет босса месяца">
+    <img id="art47Large" alt="Портрет босса"><div id="art47Story"></div>
   </dialog>
   <div id="screen-report" class="screen active">
     <dialog id="coachChat" aria-labelledby="coachTitle">
@@ -4407,15 +4422,40 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       </div>
       <div class="admin-card-body">
         <div class="boss-section-label" style="margin-top:0;">
-          <span>👹 Боссы месяца и недели</span>
+          <span>📚 Боссы месяца и недели</span>
         </div>
+      <details id="book48">
+        <summary>📚 База боссов и расписание</summary>
+        <div class="body48">
+          <div class="admin-note">Босс месяца и босс недели — два отдельных испытания. Победа не запускает следующую неделю досрочно.</div>
+          <div id="book48Cards"></div>
+          <button type="button" class="secondary-btn" id="book48New">＋ Создать персонажа</button>
+          <fieldset id="book48Edit" hidden>
+            <label>Имя персонажа<input id="book48Name" maxlength="60" placeholder="Например, Хитрый диспетчер"></label>
+            <label>Краткая история<textarea id="book48Story" maxlength="450" rows="4"></textarea></label>
+            <label id="book48Upload">Портрет · JPG, PNG или WebP<input type="file" id="book48File" accept="image/jpeg,image/png,image/webp"></label>
+            <img id="book48Preview" hidden alt="Предпросмотр портрета">
+            <button type="button" class="primary-btn" id="book48Save">Сохранить персонажа</button>
+            <button type="button" class="secondary-btn" id="book48Cancel">Отмена</button>
+          </fieldset>
+          <h4>Календарь боссов недели</h4>
+          <div class="admin-note">Выбери неделю и персонажа. Новый бой начнётся в понедельник по времени Уральска. Без назначения выходит персонаж «Злая сотрудница». Смена персонажа на текущей неделе сохраняет HP и урон.</div>
+          <label>Неделя<select id="book48Week"></select></label>
+          <label>Персонаж<select id="book48Pick"></select></label>
+          <button type="button" id="book48Assign" class="primary-btn">Назначить на неделю</button>
+          <button type="button" id="book48Clear" class="secondary-btn">Снять назначение</button>
+          <div id="book48Plans"></div>
+          <p role="status" id="book48Status"></p>
+        </div>
+      </details>
+
         <div class="admin-note">
         Добавляй боссов (по умолчанию <strong>1000</strong> баллов), обновляй их показатели и убирай побеждённых или лишних боссов.
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
         <div>
           <label for="adminBossTypeSelect">Тип босса</label>
-          <select id="adminBossTypeSelect" onchange="renderAdminBossManager()">
+          <select id="adminBossTypeSelect" onchange="renderAdminBossManager(true)">
             <option value="month">🗓️ Босс месяца</option>
             <option value="week">⚡ Недельный босс</option>
           </select>
@@ -8107,7 +8147,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         state.bossStore.monthBosses = [{ id: 'month-1', name: nm, hp: hp, baseTeamPoints: curPts, createdAt: getTodayDdMmYyyy(), createdAtMs: Date.now() }];
       }
       if (!Array.isArray(state.bossStore.weekBosses)) {
-        const wKey = getMondayWeekKey();
+        const wKey = bossBook48.monday();
         state.bossStore.weekBosses = [{
           id: `week-${wKey}`, weekKey: wKey, baseTeamPoints: curPts, weekBaseDamage: curPts,
           name: 'Недельный босс', hp: 1000, createdAt: getTodayDdMmYyyy(), createdAtMs: Date.now()
@@ -8537,7 +8577,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const medal = myObj ? getBossMedalForPartner(boss, type, myObj) : null;
         newlyQualified.push({
           id: boss.id,
-          name: boss.name || (type === 'week' ? 'Недельный босс' : 'Босс месяца'),
+          name: bossBook48.card(boss,type).name,
           type,
           hp: hpVal,
           damage,
@@ -8688,30 +8728,16 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const d=byId('Dialog');
         byId('Large').src=button.querySelector('img').src;
         byId('Title').textContent=button.dataset.caption||'Босс месяца';
+        byId('Story').textContent=button.dataset.story||'';
         d.showModal();
       }
       async function select(){
         const file=byId('File').files[0];byId('File').value='';
         if(!file||saving)return;
-        if(file.size>20*1024*1024||!/^image\/(png|jpeg|webp)$/i.test(file.type)){note('Выбери JPG, PNG или WebP до 20 МБ.');return;}
-        const url=URL.createObjectURL(file),old=rev;
         saving=true;paint();note('Готовлю предпросмотр…');
-        try{
-          const img=new Image();
-          await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url;});
-          const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
-          for(const [side,q] of [[1200,.88],[960,.82],[760,.76],[600,.68]]){
-            const f=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight));
-            cv.width=Math.max(1,Math.round(img.naturalWidth*f));cv.height=Math.max(1,Math.round(img.naturalHeight*f));
-            ctx.fillStyle='#102738';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
-            const data=cv.toDataURL('image/jpeg',q);
-            if(data.startsWith('data:image/jpeg;base64,') && data.length<=480000 && old===rev){
-              draft=data;note('Предпросмотр. Нажми «Сохранить», чтобы обновить картинку для команды.');return;
-            }
-          }
-          throw Error();
-        }catch{draft='';note('Не получилось подготовить картинку. Попробуй другое фото.');}
-        finally{URL.revokeObjectURL(url);saving=false;paint();}
+        try{draft=await encodeBoss47(file);note('Предпросмотр. Нажми «Сохранить», чтобы обновить картинку для команды.');}
+        catch{draft='';note('Выбери JPG, PNG или WebP до 20 МБ.');}
+        finally{saving=false;paint();}
       }
       async function save(reset){
         if(saving||(!reset&&!draft))return;
@@ -8733,10 +8759,149 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       byId('Dialog').onclick=e=>{if(e.target===byId('Dialog'))byId('Dialog').close();};
       return {view,receive,get src(){return src;}};
     })();
-    function bossPortrait47(name){
-      return '<button type="button" class="monthPortrait47" aria-label="Увеличить портрет босса месяца" data-caption="'+escapeHtml(name)+'" onclick="monthArt47.view(this)"><img loading="lazy" data-month-portrait alt="Босс месяца" src="'+monthArt47.src+'"><span aria-hidden="true">⤢</span></button>';
-    }
+    async function encodeBoss47(file){
+        if(file.size>20*1024*1024||!/^image\/(png|jpeg|webp)$/i.test(file.type)){throw Error('Выбери JPG, PNG или WebP до 20 МБ.');}
+        const url=URL.createObjectURL(file);
 
+        try{
+          const img=new Image();
+          await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url;});
+          const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+          for(const [side,q] of [[1200,.88],[960,.82],[760,.76],[600,.68]]){
+            const f=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight));
+            cv.width=Math.max(1,Math.round(img.naturalWidth*f));cv.height=Math.max(1,Math.round(img.naturalHeight*f));
+            ctx.fillStyle='#102738';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+            const data=cv.toDataURL('image/jpeg',q);
+            if(data.startsWith('data:image/jpeg;base64,') && data.length<=480000){
+              return data;
+            }
+          }
+          throw Error('Попробуй другое фото');
+        }finally{URL.revokeObjectURL(url);}
+    }
+    const bossBook48=(()=>{
+      const $=s=>document.getElementById('book48'+s);
+      const built=[
+        {id:'guard',name:'Злой пограничник',description:'Билеты куплены, гостиница забронирована, до вылета совсем чуть-чуть. Но злой пограничник отказывается выпускать тебя из страны! Сможешь победить его и отправиться в отпуск?'},
+        {id:'clerk',name:'Злая сотрудница',description:'Злая сотрудница госучреждения потеряла твоё заявление на оформление паспорта и даже не собирается его искать. Давай вместе дадим ей «втык» за бумажную волокиту! Победи её, найди заявление и забери свой паспорт.'}
+      ];
+      let config={items:[],weeks:{},rev:''},editing='',pending='',busy=false,dirty=false;
+      const cache=new Map(),fetches=new Set();
+      const monday=()=>config.monday||getMondayWeekKey();
+      const date=(day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10);
+      const format=day=>day.split('-').reverse().join('.');
+      const range=day=>format(day)+' – '+format(date(day,6));
+      const all=()=>[...new Map([...built,...config.items].map(x=>[x.id,x])).values()];
+      const get=id=>all().find(x=>x.id===id);
+      function card(b,kind,day){
+        const week=day||b.weekKey||monday();
+        const scheduled=kind==='week'&&config.weeks[week];
+        const base=get(scheduled||(kind==='week'?'clerk':'guard'));
+        const custom=String(b.name||'').trim();
+        if(!scheduled&&custom&&!/^(month|week)-(1|\d{4}-\d{2}(-\d{2})?)$/.test(b.id||'')&&!/^(босс месяца|месячный босс|недельный босс|босс недели|пограничник казахстана|босс)$/i.test(custom)&&custom!==base.name)
+          return {...base,name:custom,description:''};
+        return base;
+      }
+      function image(x){
+        if(x.id==='guard')return monthArt47.src;
+        if(!x.art)return 'boss-clerk.webp';
+        if(!cache.has(x.art)&&!fetches.has(x.art)){
+          fetches.add(x.art);
+          postAppAction_('get_boss_picture48',{cardId:x.id}).then(r=>{
+            if(r.art!==x.art||!/^data:image\/jpeg;base64,/.test(r.image))return;
+            cache.set(x.art,r.image);
+            document.querySelectorAll('[data-picture48]').forEach(i=>{
+              if(i.dataset.picture48===x.art){i.src=r.image;i.hidden=false;i.parentElement.disabled=false;}
+            });
+          }).catch(()=>{}).finally(()=>fetches.delete(x.art));
+        }
+        return cache.get(x.art)||'';
+      }
+      function portrait(x){
+        const src=image(x);
+        return '<button type="button" class="monthPortrait47" aria-label="Увеличить портрет · '+escapeHtml(x.name)+'" data-caption="'+escapeHtml(x.name)+'" data-story="'+escapeHtml(x.description)+'" onclick="monthArt47.view(this)" '+(src?'':'disabled')+'><img '+(x.id==='guard'?'data-month-portrait':'')+' data-picture48="'+escapeHtml(x.art||'')+'" '+(src?'src="'+src+'"':'hidden')+' alt="Портрет босса"><span aria-hidden="true">⤢</span></button>';
+      }
+      function selectWeek(){
+        const id=config.weeks[$('Week').value];
+        $('Pick').value=id||'clerk';
+        $('Clear').hidden=!id;
+        $('Assign').textContent=id?'Изменить назначение':'Назначить на неделю';
+      }
+      function draw(){
+        if(!$('').open)return;
+        const old=$('Week').value;
+        $('Cards').replaceChildren();$('Plans').replaceChildren();$('Pick').replaceChildren();$('Week').replaceChildren();
+        for(const x of all()){
+          const row=document.createElement('div');row.className='row48';
+          row.innerHTML=portrait(x)+'<div><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.description)+'</small></div>';
+          const edit=document.createElement('button');edit.type='button';edit.className='secondary-btn';edit.textContent='Изменить';edit.onclick=()=>begin(x);
+          row.lastChild.append(edit);$('Cards').append(row);
+          $('Pick').add(new Option(x.name,x.id));
+        }
+        for(let i=0;i<=52;i++){
+          const day=date(monday(),i*7),chosen=get(config.weeks[day]);
+          $('Week').add(new Option((i===0?'Сейчас · ':i===1?'Следующая · ':'')+range(day)+(chosen?' ✓':''),day));
+          if(!chosen)continue;
+          const link=document.createElement('button');link.type='button';link.className='secondary-btn';
+          link.textContent=range(day)+' · '+chosen.name;
+          link.onclick=()=>{$('Week').value=day;selectWeek();$('Week').focus();};
+          $('Plans').append(link);
+        }
+        $('Week').value=old>=monday()?old:date(monday(),7);
+        selectWeek();
+      }
+      function receive(next){
+        if(!next||!next.items||!next.weeks||busy)return;
+        const changed=config.rev!==next.rev||config.monday!==next.monday;
+        if(changed&&dirty){$('Status').textContent='База обновлена другим администратором. Открой карточку заново.';cancel();}
+        config=next;if(changed)draw();
+      }
+      function cancel(){dirty=false;pending='';$('Edit').hidden=true;$('File').value='';}
+      function begin(x){
+        if(busy)return;
+        cancel();dirty=true;editing=x?.id||'';
+        $('Name').value=x?.name||'';$('Story').value=x?.description||'';
+        $('Upload').hidden=editing==='guard';
+        $('Preview').hidden=true;
+        $('Status').textContent=editing==='guard'?'Портрет пограничника меняется в блоке «Портрет босса месяца».':'';
+        $('Edit').hidden=false;$('Name').focus();
+      }
+      function lock(value){
+        busy=value;
+        for(const id of ['Assign','Clear','New','Edit','Pick','Week'])$(id).disabled=value;
+      }
+      async function save(command,cardId){
+        if(busy)return;
+        const week=$('Week').value;
+        const data={command,cardId,revision:config.rev,week};
+        if(command==='edit'){
+          Object.assign(data,{title:$('Name').value.trim(),story:$('Story').value.trim(),image:pending});
+          if(!data.title||!data.story||(!cardId&&!pending)){showToast('Заполни имя, историю и выбери портрет');return;}
+        }else if(dirty){showToast('Сначала сохрани персонажа или нажми «Отмена»');return;}
+        lock(true);$('Status').textContent='Сохраняю…';
+        try{
+          const r=await callAdminAction('admin_boss_book48',data);
+          if(!r?.book)throw Error('Нет подтверждения от сервера');
+          config=r.book;cancel();draw();renderQuests();renderAdminBossManager(true);
+          $('Status').textContent=command==='edit'?'Персонаж сохранён.':(cardId?'Назначено · ':'Назначение снято · ')+range(week);
+          showToast($('Status').textContent);
+        }catch(e){$('Status').textContent=e.message;showToast(e.message);}
+        finally{lock(false);}
+      }
+      $('').ontoggle=draw;$('Week').onchange=selectWeek;
+      $('New').onclick=()=>begin(null);$('Cancel').onclick=cancel;
+      $('File').onchange=async()=>{
+        const f=$('File').files[0];if(!f)return;
+        lock(true);pending='';$('Preview').hidden=true;
+        try{pending=await encodeBoss47(f);$('Preview').src=pending;$('Preview').hidden=false;}
+        catch(e){$('File').value='';showToast(e.message);}
+        finally{lock(false);}
+      };
+      $('Save').onclick=()=>save('edit',editing);
+      $('Assign').onclick=()=>save('assign',$('Pick').value);
+      $('Clear').onclick=()=>save('assign','');
+      return {card,portrait,monday,date,receive};
+    })();
     function renderQuests() {
       if (!state.data) return;
       const store = ensureBossStore();
@@ -8756,7 +8921,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             <div class="card">
               <div class="card-title">🎉 Все боссы этого раздела побеждены!</div>
               <div class="admin-note" style="margin-bottom:0;">
-                Добавь нового босса в админ-панели, чтобы продолжить командный рейд.
+                ${mode==='week'?'Победа! Следующий бой начнётся в понедельник.':'Команда победила босса месяца!'}
               </div>
             </div>
           `;
@@ -8776,18 +8941,20 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
               ? '—'
               : `${Number(myBossContribution.toFixed(1))} б.`;
             const hpPctLeft = bossMax > 0 ? Math.max(0, Math.min(100, Math.round((remainingHp / bossMax) * 100))) : 0;
-            const badgeText = mode === 'week' ? '⚡ Недельный босс' : '⚔️ Босс месяца';
-            const portrait = mode === 'week' ? '<div class="boss-avatar">⚡</div>' : bossPortrait47(b.name);
+            const badgeText = mode === 'week' ? '⚡ Босс недели' : '⚔️ Босс месяца';
+            const character=bossBook48.card(b,mode);
+            const portrait=bossBook48.portrait(character);
             return `
-              <div class="boss-card ${mode==='month'?'monthCard47':''}">
+              <div class="boss-card monthCard47 ${mode==='week'?'week48':''}">
                 <div class="boss-header">
                   ${portrait}
                   <div>
                     <div class="boss-badge">${badgeText}</div>
-                    <div class="boss-name">${escapeHtml(b.name)}</div>
+                    <div class="boss-name">${escapeHtml(character.name)}</div>
                   </div>
                 </div>
 
+                ${character.description?'<p class="bossStory48">'+escapeHtml(character.description)+'</p>':''}
                 <div class="boss-hp-wrap">
                   <div class="boss-hp-meta">
                     <span>Осталось здоровья (HP)</span>
@@ -8851,9 +9018,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             const dDate = b.defeatedAt ? ` · Побеждён ${b.defeatedAt}` : ' · Побеждён';
             return `
               <div class="boss-list-item is-defeated">
-                ${b.type==='week'?'':bossPortrait47(b.name)}
+                ${bossBook48.portrait(bossBook48.card(b,b.type||'month'))}
                 <div>
-                  <div class="boss-list-title">🏆 ${escapeHtml(b.name)}</div>
+                  <div class="boss-list-title">🏆 ${escapeHtml(bossBook48.card(b,b.type||'month').name)}</div>
                   <div class="boss-list-sub">${escapeHtml(kindLabel)}${escapeHtml(dDate)} · Цель: ${Number(b.hp) || 1000} б.</div>
                 </div>
                 <span class="points-pill">Победа</span>
@@ -8869,7 +9036,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       renderCustomQuests();
     }
 
-    function renderAdminBossManager() {
+    function renderAdminBossManager(changeType=false) {
       const container = document.getElementById('adminBossesList');
       if (!container) return;
       const store = ensureBossStore();
@@ -8879,6 +9046,11 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const list = bossType === 'week' ? store.weekBosses : store.monthBosses;
       const damage = Number((state.data && state.data.teamTotalPoints) || 0);
 
+      if(changeType){
+        document.getElementById('adminBossNameInput').value=list[0]?bossBook48.card(list[0],bossType).name:'';
+        document.getElementById('adminBossHpInput').value=list[0]?.hp||1000;
+        document.getElementById('adminBossRemainingHpInput').value='';
+      }
       if (!list || list.length === 0) {
         container.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Боссов этого типа пока нет</div>`;
         return;
@@ -8889,7 +9061,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         return `
           <div class="boss-list-item ${defeated ? 'is-defeated' : 'is-active'}">
             <div>
-              <div class="boss-list-title">${escapeHtml(b.name)} ${defeated ? '🏆' : '⚔️'}</div>
+              <div class="boss-list-title">${escapeHtml(bossBook48.card(b,bossType).name)} ${defeated ? '🏆' : '⚔️'}</div>
               <div class="boss-list-sub">HP: ${getBossRemainingHp_(b, bossType, damage)} / ${Number(b.hp) || 1000} б. · ${defeated ? 'Побеждён' : 'Активен'}</div>
             </div>
             <div class="boss-action-row">
@@ -10035,7 +10207,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const scope=url+'|'+String(getCurrentTgActor().id||'');
       const u=new URL(url);u.searchParams.set('delta','1');
       if(silent && deltaScopeV25_===scope && deltaHashesV25_)u.searchParams.set('hashes',JSON.stringify(deltaHashesV25_));
-      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); monthArt47.receive(j.bossArt47); if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
+      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); bossBook48.receive(j.book48);monthArt47.receive(j.bossArt47); if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
       if(j.delta){
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
@@ -10443,7 +10615,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
               activeMonthId: localBossStoreBeforeMerge.activeMonthId || json.bossStore.activeMonthId || '',
               activeWeekId: localBossStoreBeforeMerge.activeWeekId || json.bossStore.activeWeekId || '',
               monthBosses: mergeBossList_(json.bossStore.monthBosses, localBossStoreBeforeMerge.monthBosses),
-              weekBosses: mergeBossList_(json.bossStore.weekBosses, localBossStoreBeforeMerge.weekBosses)
+              weekBosses: json.bossStore.weekBosses
             };
           }
           state.bossStore = sharedBossStore;
@@ -10575,7 +10747,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         saveLocalBosses(state.bossStore);
 
         const store = ensureBossStore();
-        const currentList = store.viewType === 'week' ? store.weekBosses : store.monthBosses;
+        const editType=document.getElementById('adminBossTypeSelect')?.value==='week'?'week':'month';
+        const currentList = editType === 'week' ? store.weekBosses : store.monthBosses;
         const primaryBoss = currentList.find(b => !isBossDefeated(b, Number(json.teamTotalPoints || 0))) || currentList[0];
         const bossHpMax = Number(primaryBoss ? primaryBoss.hp : sheetHp) || 1000;
 
@@ -10584,7 +10757,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const adminBossNameInput = document.getElementById('adminBossNameInput');
         if (adminBossPill) adminBossPill.textContent = `${bossHpMax} б.`;
         if (adminBossHpInput) adminBossHpInput.value = bossHpMax;
-        if (adminBossNameInput) adminBossNameInput.value = primaryBoss ? primaryBoss.name : sheetBossName;
+        if (adminBossNameInput) adminBossNameInput.value = primaryBoss ? bossBook48.card(primaryBoss,editType).name : sheetBossName;
 
         statusEl.textContent = `Обновлено: ${json.updatedAt}`;
 
@@ -11158,7 +11331,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     // ==================== ВЫДАЧА ВЫБОРОЧНЫХ ПРАВ АДМИНА ПАРТНЁРУ ====================
     const PARTNER_PERMS_KEY = 'rakety_partner_admin_perms_v1';
 
-    const ADMIN_PERMISSION_OPTIONS = [{"id": "maintenance", "label": "Технические работы", "sectionId": "admin-sec-0", "actions": ["admin_set_maintenance", "admin_run_nightly"], "ownerOnly": false}, {"id": "edit_partner", "label": "Редактирование партнёров", "sectionId": "admin-sec-1", "actions": ["admin_add_bonus", "admin_undo_report", "admin_unbind_tg", "admin_set_streak_shields"], "ownerOnly": false}, {"id": "add_participant", "label": "Добавление участников", "sectionId": "admin-sec-2", "actions": ["admin_add_participant"], "ownerOnly": false}, {"id": "quests_hub", "label": "Задания, боссы и колесо", "sectionId": "admin-sec-quests-hub", "actions": ["admin_boss_art47", "admin_save_boss_store", "admin_save_season_archive", "admin_save_quest_review_chat", "admin_save_quest_sections_state", "admin_save_custom_quests", "admin_save_wheel_sectors", "admin_get_wheel_spin_history", "admin_set_boss"], "ownerOnly": false}, {"id": "team_goal", "label": "Цель команды и плашка", "sectionId": "admin-sec-5", "actions": ["admin_set_team_action_goal"], "ownerOnly": true}, {"id": "control40", "label": "Редактор интерфейса и публикаций", "sectionId": "control40", "actions": ["admin_get_control40", "admin_save_control40", "admin_restore_control40"], "ownerOnly": false}, {"id": "schedule", "label": "Расписание", "sectionId": "admin-sec-schedule", "actions": ["admin_save_schedule_events"], "ownerOnly": false}, {"id": "recordings", "label": "Записи созвонов", "sectionId": "admin-sec-recordings", "actions": ["admin_save_team_recordings", "admin_get_team_recordings"], "ownerOnly": false}, {"id": "notifications", "label": "Уведомления", "sectionId": "admin-sec-notifications", "actions": ["admin_save_notification"], "ownerOnly": false}, {"id": "bot_messages", "label": "Сообщения бота", "sectionId": "admin-sec-bot-messages", "actions": ["admin_get_meeting_reminder_settings", "admin_save_meeting_reminder_settings", "admin_send_bot_message", "admin_get_bot_messages", "admin_get_scheduled_bot_messages", "admin_save_scheduled_bot_message", "admin_update_scheduled_bot_message", "admin_toggle_scheduled_bot_message", "admin_edit_bot_message"], "ownerOnly": false}, {"id": "menu_order", "label": "Порядок меню", "sectionId": "admin-sec-menu-order", "actions": ["admin_save_menu_order"], "ownerOnly": false}, {"id": "profile_order", "label": "Порядок кабинета", "sectionId": "admin-sec-profile-order", "actions": [], "ownerOnly": true}, {"id": "texts", "label": "Редактор заголовков", "sectionId": "admin-sec-texts", "actions": [], "ownerOnly": true}, {"id": "badges", "label": "Ролевые плашки", "sectionId": "admin-sec-badges", "actions": [], "ownerOnly": true}, {"id": "technical", "label": "Диагностика и восстановление", "sectionId": "admin-sec-technical", "actions": [], "ownerOnly": true}];
+    const ADMIN_PERMISSION_OPTIONS = [{"id": "maintenance", "label": "Технические работы", "sectionId": "admin-sec-0", "actions": ["admin_set_maintenance", "admin_run_nightly"], "ownerOnly": false}, {"id": "edit_partner", "label": "Редактирование партнёров", "sectionId": "admin-sec-1", "actions": ["admin_add_bonus", "admin_undo_report", "admin_unbind_tg", "admin_set_streak_shields"], "ownerOnly": false}, {"id": "add_participant", "label": "Добавление участников", "sectionId": "admin-sec-2", "actions": ["admin_add_participant"], "ownerOnly": false}, {"id": "quests_hub", "label": "Задания, боссы и колесо", "sectionId": "admin-sec-quests-hub", "actions": ["admin_boss_book48", "admin_boss_art47", "admin_save_boss_store", "admin_save_season_archive", "admin_save_quest_review_chat", "admin_save_quest_sections_state", "admin_save_custom_quests", "admin_save_wheel_sectors", "admin_get_wheel_spin_history", "admin_set_boss"], "ownerOnly": false}, {"id": "team_goal", "label": "Цель команды и плашка", "sectionId": "admin-sec-5", "actions": ["admin_set_team_action_goal"], "ownerOnly": true}, {"id": "control40", "label": "Редактор интерфейса и публикаций", "sectionId": "control40", "actions": ["admin_get_control40", "admin_save_control40", "admin_restore_control40"], "ownerOnly": false}, {"id": "schedule", "label": "Расписание", "sectionId": "admin-sec-schedule", "actions": ["admin_save_schedule_events"], "ownerOnly": false}, {"id": "recordings", "label": "Записи созвонов", "sectionId": "admin-sec-recordings", "actions": ["admin_save_team_recordings", "admin_get_team_recordings"], "ownerOnly": false}, {"id": "notifications", "label": "Уведомления", "sectionId": "admin-sec-notifications", "actions": ["admin_save_notification"], "ownerOnly": false}, {"id": "bot_messages", "label": "Сообщения бота", "sectionId": "admin-sec-bot-messages", "actions": ["admin_get_meeting_reminder_settings", "admin_save_meeting_reminder_settings", "admin_send_bot_message", "admin_get_bot_messages", "admin_get_scheduled_bot_messages", "admin_save_scheduled_bot_message", "admin_update_scheduled_bot_message", "admin_toggle_scheduled_bot_message", "admin_edit_bot_message"], "ownerOnly": false}, {"id": "menu_order", "label": "Порядок меню", "sectionId": "admin-sec-menu-order", "actions": ["admin_save_menu_order"], "ownerOnly": false}, {"id": "profile_order", "label": "Порядок кабинета", "sectionId": "admin-sec-profile-order", "actions": [], "ownerOnly": true}, {"id": "texts", "label": "Редактор заголовков", "sectionId": "admin-sec-texts", "actions": [], "ownerOnly": true}, {"id": "badges", "label": "Ролевые плашки", "sectionId": "admin-sec-badges", "actions": [], "ownerOnly": true}, {"id": "technical", "label": "Диагностика и восстановление", "sectionId": "admin-sec-technical", "actions": [], "ownerOnly": true}];
 
     function loadPartnerPermissionsMap() {
       try {
@@ -11615,7 +11788,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             if (!targetBoss) {
               targetBoss = {
                 id: `${bossType}-${Date.now()}`,
-                weekKey: bossType === 'week' ? getMondayWeekKey() : '',
+                weekKey: bossType === 'week' ? bossBook48.monday() : '',
                 name: bossName,
                 hp: hpVal,
                 baseTeamPoints: totalTeamPts,
@@ -11624,7 +11797,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
               };
               list.push(targetBoss);
             } else {
-              targetBoss.name = bossName;
+              if (bossName!==bossBook48.card(targetBoss,bossType).name)targetBoss.name = bossName;
               targetBoss.hp = hpVal;
             }
             if (hasRemOverride) {
@@ -11687,7 +11860,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             const totalTeamPts = Number((state.data && state.data.teamTotalPoints) || 0);
             const newBoss = {
               id: newId,
-              weekKey: bossType === 'week' ? getMondayWeekKey() : '',
+              weekKey: bossType === 'week' ? bossBook48.monday() : '',
               name: bossName,
               hp: hpVal,
               baseTeamPoints: totalTeamPts,
@@ -13198,7 +13371,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
     function syncWeeklyBossLifecycle(json) {
       if (!json || !Array.isArray(json.participants)) return;
-      const currentWeekKey = getMondayWeekKey();
+      const currentWeekKey = bossBook48.monday();
       let prevWeekKey = '';
       try {
         prevWeekKey = localStorage.getItem(BOSS_CYCLE_LAST_WEEK_KEY) || '';
@@ -13207,20 +13380,32 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const store = ensureBossStore();
       const teamPts = Number(json.teamTotalPoints || 0);
 
-      if (prevWeekKey && prevWeekKey !== currentWeekKey) {
+      const dated=(store.weekBosses||[]).filter(b=>b.weekKey);
+      const live=dated.filter(b=>b.weekKey===currentWeekKey);
+      const firstDay=getBossReportDateKey_(store.weekBosses?.[0]?.createdAt);
+      let last=dated.map(b=>b.weekKey).sort().pop();
+      if(!last && firstDay && firstDay<currentWeekKey.replaceAll('-','') && !prevWeekKey){
+        const d=firstDay.slice(0,4)+'-'+firstDay.slice(4,6)+'-'+firstDay.slice(6);
+        if(Number.isFinite(Date.parse(d)))last=bossBook48.date(d,-((new Date(d).getUTCDay()+6)%7));
+      }
+      if(live.length){
+        if(dated.length>live.length)store.weekBosses=live;
+        if(!live.some(b=>b.id===store.activeWeekId))store.activeWeekId=live[0].id;
+      }else if((last&&last<currentWeekKey)||(!last&&prevWeekKey&&prevWeekKey<currentWeekKey)){
         const currentWeekBoss = (store.weekBosses && store.weekBosses[0]) || { id: 'week-1', name: 'Недельный босс', hp: 1000 };
         const hpVal = Number(currentWeekBoss.hp) || 1000;
-        const weekDamage = getBossInflictedDamage_(currentWeekBoss, 'week', teamPts);
+        const cutoff=bossBook48.date(last||prevWeekKey,6);
+        const weekDamage = getBossInflictedDamage_({...currentWeekBoss,defeatedAt:currentWeekBoss.defeatedAt||cutoff}, 'week', teamPts);
         const defeated = hpVal > 0 && weekDamage >= hpVal;
 
-        if (!defeated) {
+        if (!defeated && prevWeekKey && (!last||prevWeekKey===last)) {
           queueBossFailedNotice_({
             key: `week_failed_${prevWeekKey}`,
             title: '⏰ Время недельного босса вышло!',
-            message: `К сожалению, общих баллов не хватило, чтобы добить недельного босса «${currentWeekBoss.name || 'Недельный босс'}» (${weekDamage} из ${hpVal} б.). Появился новый недельный босс — бей скорее!`,
+            message: `К сожалению, общих баллов не хватило, чтобы добить недельного босса «${bossBook48.card(currentWeekBoss,'week',last||prevWeekKey).name}» (${weekDamage} из ${hpVal} б.). Появился новый недельный босс — бей скорее!`,
             damage: weekDamage,
             hp: hpVal,
-            nextBossName: 'Новый недельный босс'
+            nextBossName: bossBook48.card({},'week',currentWeekKey).name
           });
         }
 
@@ -13231,12 +13416,14 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           baseTeamPoints: teamPts,
           name: 'Недельный босс',
           hp: hpVal || 1000,
-          createdAt: json.todayDate || getTodayDdMmYyyy(),
-          createdAtMs: Date.now()
+          createdAt: currentWeekKey,
+          createdAtMs: Date.parse(currentWeekKey+'T00:00:00+05:00')
         };
         store.weekBosses = [nextWeekBoss];
         store.activeWeekId = nextWeekBoss.id;
         saveLocalBosses(store);
+      }else if(!last){
+        for(const b of store.weekBosses||[])b.weekKey=currentWeekKey;
       }
 
       try {
