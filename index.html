@@ -3583,6 +3583,30 @@ THE SOFTWARE.
 #coach45 #coachPrivate{font-size:12px;white-space:pre-line}
 #coachPrivate:not(:empty){margin-top:10px}
 </style>
+<style>
+#coach45 #coachOpen{padding:5px 10px;min-height:34px;background:var(--action);color:var(--on-action);border:0}
+#coach45 [hidden],#coachChat [hidden]{display:none!important}
+#coachChat{width:min(440px,94vw);max-width:94vw;height:min(570px,85vh);height:min(570px,85dvh);max-height:92dvh;border:0;border-radius:22px;padding:0;margin:auto;background:var(--paper,#fff);color:var(--ink,#152c23);box-shadow:0 12px 50px #08162650;font:14px/1.45 system-ui;overflow:hidden}
+#coachChat[open]{display:flex;flex-direction:column}
+#coachChat::backdrop{background:#07141db3}
+#coachChat header,#coachForm,#coachChips{position:static;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 14px;flex-shrink:0}
+#coachChat header{background:var(--action);color:var(--on-action);font-size:15px}
+#coachChat button{margin:0;width:auto;cursor:pointer;background:transparent;color:inherit;border:0;font:inherit;border-radius:12px;padding:6px 9px}
+#coachChat #coachClose{font:24px/1 system-ui}
+#coachLog{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 14px}
+#coachLog p{color:inherit;border:1px solid var(--border,#97c7b9);border-radius:14px 14px 14px 2px;padding:10px 12px;max-width:92%;width:fit-content;margin:0 0 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+#coachLog .mine,#coachChat #coachSend{color:var(--on-action);background:var(--action);margin-left:auto;border-radius:14px 14px 2px 14px}
+#coachChips{flex-wrap:wrap;justify-content:flex-start;gap:5px;padding-block:4px}
+#coachChips button{border:1px solid currentColor;color:var(--action);font-size:12px}
+#coachChat #coachCloud{padding:6px 15px;font-size:12px;margin:0;display:flex;gap:7px;align-items:center;color:inherit}
+#coachCloud input,#coachAdmin46 input[type=checkbox]{width:18px;height:18px;min-height:0;flex-shrink:0;margin:0;appearance:auto;accent-color:var(--action)}
+#coachForm input{flex:1;min-width:0;margin:0;font:16px system-ui;color:inherit;background:transparent;border:1px solid var(--action);border-radius:12px;padding:10px}
+#coachChat #coachSend{font-size:18px;width:42px;height:42px;border-radius:12px}
+#coachChat button:disabled{opacity:.5}
+#coachAdmin46 label{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px}
+#coachAdmin46 textarea{width:100%;min-height:100px}
+@media(max-height:460px){#coachChat #coachChips{display:none}#coachChat{height:94dvh}}
+</style>
 </head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -3709,11 +3733,21 @@ THE SOFTWARE.
 
   <!-- ЭКРАН 1: СДАТЬ ОТЧЁТ -->
   <div id="screen-report" class="screen active">
+    <dialog id="coachChat" aria-labelledby="coachTitle">
+      <header><b id="coachTitle">✦ Чат с наставником</b><button type="button" id="coachClose" aria-label="Закрыть чат">×</button></header>
+      <div id="coachLog" role="log" aria-live="polite"></div>
+      <div id="coachChips"></div>
+      <label id="coachCloud" hidden><input type="checkbox" id="coachOnline"> Общий вопрос · в OpenAI уйдёт только этот текст. Не указывай личные данные.</label>
+      <form id="coachForm">
+        <input id="coachAsk" maxlength="800" aria-label="Задай вопрос" placeholder="Напиши вопрос…" autocomplete="off" required>
+        <button id="coachSend" aria-label="Отправить" type="submit">➤</button>
+      </form>
+    </dialog>
     <details id="coach45" hidden>
       <summary>
         <span class="coachStar" aria-hidden="true">✦</span>
         <span class="coachLead"><b>ИИ-наставник</b><span id="coachFocus"></span></span>
-        <span id="coachCount"></span>
+        <span id="coachCount"></span><button type="button" id="coachOpen" aria-haspopup="dialog">Чат</button>
       </summary>
       <div class="coachBody">
         <strong id="coachHi"></strong>
@@ -4087,7 +4121,7 @@ THE SOFTWARE.
 
   <!-- ЭКРАН 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА) -->
   <div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V43.9</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
-<div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center v43.9 <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Настройки интерфейса и публикаций. Изменения вступают в силу после сохранения.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
+<div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
         <span>🖥️ Техническая панель разработчика</span>
@@ -9892,11 +9926,85 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     let coreLoadPromise30_=null;
     let lastSuccessfulDataSync_ = 0;
     // Personal daily coach. Only aggregate activity vectors enter the local model.
+    const COFFEE46='Слушай, я сейчас развиваю проект, связанный с путешествиями, и мне очень хочется с тобой поделиться. Как насчёт кофе на этой неделе? Заодно расскажу, чем меня так увлекла эта идея.';
     const dailyCoach = (() => {
       const el = key => document.getElementById('coach'+key);
       const box = el('45');
       let owner='', minutes=30, marks=[], extra=null, busy=false, request=0;
+      let mode={enabled:true,chat:true,business:true,general:false,invite:''};
+      const dialog=el('Chat'), log=el('Log');
+      let turn=0;
+      function clearChat(){
+        turn++;log.replaceChildren();el('Ask').value='';el('Online').checked=false;el('Send').disabled=false;
+        if(dialog.open)dialog.close();
+      }
+      function configure(config){
+        const x=config.coach46||{};
+        const next={enabled:x.enabled!==false,chat:x.chat!==false,business:x.business!==false,
+          general:x.general===true && config.coachReady46===true,invite:String(x.invite||'').trim()};
+        if(JSON.stringify(next)!==JSON.stringify(mode)) clearChat();
+        mode=next;
+        if(!mode.business){request++;busy=false;extra=null;}
+        refresh();
+      }
+      function bubble(text,mine=false){
+        const p=document.createElement('p');p.textContent=text;
+        if(mine)p.className='mine';
+        log.append(p);while(log.children.length>40)log.firstElementChild.remove();
+        log.scrollTop=log.scrollHeight;return p;
+      }
+      function help(q){
+        const text=q.toLowerCase().replace(/ё/g,'е');
+        const topics=[
+          [/кофе|пригла|написать|сообщени|позвать/,mode.invite||COFFEE46],
+          [/возраж|отказ|неинтерес|не интересно/,'Если человек отказывается, поблагодари за прямой ответ. Можно сказать «Понимаю, спасибо, что сказал. Тогда просто увидимся за кофе, без разговоров о проекте».'],
+          [/план|сегодня|начать|делать|совет/,[el('Focus').textContent,...[...el('Steps').querySelectorAll('input:not(:checked)')].map(x=>'• '+x.nextElementSibling.textContent)].join('\n')+(el('Steps').querySelector('input:not(:checked)')?'':'\nВсе пункты выполнены!')],
+          [/почему|сравнени|рекоменд/,el('Why').textContent],
+          [/crm|срм|контакт|баз[ауе] клиент/,'Открой «Кабинет», выбери свою карточку, затем «Мой бизнес» → «Личная CRM». В контакте можно указать следующее касание и даты прошлых разговоров.'],
+          [/ранг|плеч|ветк|калькулятор|квалификац/,'В «Кабинете» выбери себя и открой «Мой бизнес». В MWR Life внеси ветки слева и справа. В разделе «Расчёт ранга» выбери текущий ранг, цель и дату.'],
+          [/балл|сколько.*касан|сколько.*встреч/,'Баллы за действия по форме отчёта\n'+TASKS.map(t=>t.label+' — '+t.points).join('\n')],
+          [/отчет|отчит|сдать|отправи/,'На вкладке «Отчёт» укажи количество выполненных действий и нажми «Отправить отчёт». Если отчёт уже принят, повторная отправка за этот день закрыта. Галочки наставника отчёт не отправляют.'],
+          [/рейтин|место|топ/,'Во вкладке «Рейтинг» найди имя партнёра. Для сохранения топа открой изображение рейтинга и нажми «Скачать».'],
+          [/тем[ауые]|оформлен|фон/,'Открой верхнее меню и выбери тему оформления. После предпросмотра примени её. Тема также задаёт оформление сохраняемых картинок.'],
+          [/награ|достижен|медал|рекорд|статистик/,'Открой «Кабинет» и выбери партнёра. Под карточкой есть «Статистика партнёра» и «Достижения партнёра». Личные рекорды находятся в статистике.'],
+          [/привет|что умеешь|помощь/,'Помогу с планом, приглашением на кофе, отчётом, баллами, CRM, рейтингом и расчётом ранга.']
+        ];
+        return topics.find(([re])=>re.test(text))?.[1] || (mode.general?'В справке нет точного ответа. Для другого вопроса выбери «Общий вопрос» и отправь его отдельно.':'В справке нет точного ответа. Попробуй спросить про отчёт, CRM, ранг или приглашение на кофе. Общие вопросы пока отключены.');
+      }
+      async function ask(q,cloud=false){
+        const me=identity();
+        if(!q||!dialog.open||!mode.chat||!me||owner!==me.key+'|'+me.date||el('Send').disabled)return;
+        bubble(q,true);
+        if(!cloud||!mode.general){bubble(help(q));return;}
+        const id=++turn;
+        el('Send').disabled=true;
+        const wait=bubble('Жду ответ…');
+        try{
+          const r=await postAppAction_('coach_question46',{question:q});
+          if(turn===id)wait.textContent=r.answer||'Нет ответа. Попробуй позже.';
+        }catch(e){if(turn===id)wait.textContent='Не удалось получить ответ. '+String(e.message||'').slice(0,120);}
+        finally{if(turn===id){el('Send').disabled=false;log.scrollTop=log.scrollHeight;}}
+      }
+      el('Form').onsubmit=e=>{
+        e.preventDefault();const q=el('Ask').value.trim();
+        if(!q||el('Send').disabled)return;
+        const cloud=el('Online').checked;
+        el('Online').checked=false;el('Ask').value='';ask(q,cloud);
+      };
+      for(const q of ['Мой план','Позвать на кофе','Где CRM?','Как сдать отчёт?']){
+        const b=document.createElement('button');b.type='button';b.textContent=q;
+        b.onclick=()=>ask(q);el('Chips').append(b);
+      }
+      el('Open').onclick=e=>{
+        e.preventDefault();e.stopPropagation();refresh();
+        if(box.hidden||!mode.chat)return;
+        dialog.showModal();
+        if(!log.childElementCount)bubble('Привет! Помогу разобраться в «Ракетах» и подготовиться к встрече. Выбери подсказку или напиши вопрос.');
+      };
+      el('Close').onclick=clearChat;
+      dialog.addEventListener('cancel',e=>{e.preventDefault();clearChat();});
       function identity() {
+        if(!mode.enabled)return null;
         if(!lastSuccessfulDataSync_ || !Array.isArray(state.data?.participants)) return null;
         const actor=getCurrentTgActor();
         if(!actor.id) return null;
@@ -9974,7 +10082,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const me=identity();
         const key=me?me.key+'|'+me.date:'';
         if(owner!==key){
-          owner=key;request++;busy=false;extra=null;marks=[];minutes=30;box.open=false;
+          clearChat();owner=key;request++;busy=false;extra=null;marks=[];minutes=30;box.open=false;
           el('Steps').replaceChildren();
           for(const k of ['Private','Hi','Focus','Stats','Why','Sample','Done','Count'])el(k).textContent='';
           if(me)try{
@@ -9984,6 +10092,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           }catch{}
         }
         box.hidden=!me;
+        el('Open').hidden=!mode.chat;
+        el('Cloud').hidden=!mode.general;
+        el('More').hidden=!mode.business;
         if(!me)return;
         const {p,hour}=me;
         const {v,step,why}=recommend(p);
@@ -10013,24 +10124,24 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         }
         const count=units*2;
         const tips=[
-          'Вернись к тем, кто проявил интерес. Спроси, можно ли прислать краткое описание.',
+          'Предложи встретиться за кофе тем, кому интересно узнать о партнёрском проекте.',
           'Предложи на выбор два времени для короткого созвона.',
           'После встречи уточни, какие вопросы остались и нужен ли следующий шаг.',
-          'Напиши тем, кто интересовался путешествиями. Спроси, куда они хотели бы поехать.'
+          'Пригласи знакомых на кофе. Скажи, что хочешь рассказать о своём проекте в сфере путешествий.'
         ];
         const n=Math.max(1,Math.floor(Math.min(count,step===3?count:v[step])));
         add('focus'+step+'-'+n,n+(n===1?' диалог':n<5?' диалога':' диалогов')+'. '+tips[step]);
         el('Sample').textContent=[
-          'Ты говорил, что хочешь больше путешествовать. Могу прислать короткий пример поездки с расчётом стоимости. Интересно?',
-          'Получилось посмотреть пример? Можем обсудить вопросы за 10 минут. Удобнее сегодня вечером или завтра утром?',
-          'Спасибо за встречу! Что тебе понравилось и что осталось непонятным? Могу подробнее рассказать о любом из этих моментов.',
-          'Привет! Помню, тебе интересны путешествия. Куда хочется поехать в следующий раз?'
+          mode.invite||COFFEE46,
+          'Давай выберем время для кофе? Мне удобно в четверг после работы или в субботу утром. А тебе когда лучше?',
+          'Спасибо за встречу! Интересно, что тебе запомнилось из нашего разговора о проекте. Остались вопросы?',
+          mode.invite||COFFEE46
         ][step];
         if(minutes>=30) add('prep'+step,[
-          'Подбери один пример поездки под запрос собеседника.',
+          'Подумай, почему ты выбрал этот проект и что тебе в нём нравится.',
           'Запиши три вопроса о целях собеседника для первой встречи.',
           'Подготовь ответ на самый частый вопрос со встречи.',
-          'Подготовь короткую историю о поездке и один вопрос для читателей.'
+          'Подготовь короткую историю о том, как ты пришёл в команду.'
         ][step]);
         add('next','Зафиксируй итоги и дату следующего контакта для тех, кто согласился продолжить.');
         updateCount();
@@ -10054,7 +10165,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
       async function enrich(){
         const me=identity();
-        if(!me||busy||owner!==me.key+'|'+me.date)return;
+        if(!mode.business||!me||busy||owner!==me.key+'|'+me.date)return;
         const id=++request;
         busy=true;refresh();
         const [crm,rank]=await Promise.allSettled(['get_crm43','get_mwr42'].map(async action=>postAppAction_(action,{})));
@@ -10081,7 +10192,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       el('More').onclick=enrich;
       box.addEventListener('toggle',()=>{if(box.open)refresh();});
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-      return {refresh};
+      return {refresh,configure};
     })();
 
     async function loadData(notify, options) {
@@ -16785,21 +16896,45 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 <script>
 let control40Live={rules:[],pages:[],notice:'',order:[]},control40Draft=null,control40Picking=false,control40Preview=false;
 function receiveControl40_(c){window.receiveAppearance437(c);control40Live=c;if(!control40Preview)applyControl40_(c);}
-function applyControl40_(c){let sheet=document.getElementById('control40css');if(!sheet){sheet=document.createElement('style');sheet.id='control40css';document.head.append(sheet);}sheet.textContent='';const names={fontSize:'font-size',padding:'padding',borderRadius:'border-radius',minHeight:'min-height',lineHeight:'line-height',fontWeight:'font-weight',color:'color',backgroundColor:'background-color',textAlign:'text-align'};for(const r of c.rules||[]){try{if(!/^(#screen-(report|rating|quests|team|profile) |\.bottom-nav |\.brand-title$|\.brand-team-sub$)/.test(r.selector)||!/^[a-zA-Z0-9_#. :>\-()]+$/.test(r.selector))continue;const body=Object.entries(r.style||{}).filter(([k,v])=>names[k]&&/^(#[0-9a-f]{6}|left|center|right|[0-9]+(\.[0-9]+)?)$/i.test(String(v))).map(([k,v])=>names[k]+':'+v+(['fontSize','padding','borderRadius','minHeight'].includes(k)?'px':'')+' !important').join(';');sheet.sheet.insertRule(r.selector+'{'+body+'}');}catch(e){}}
+function applyControl40_(c){dailyCoach.configure(c);let sheet=document.getElementById('control40css');if(!sheet){sheet=document.createElement('style');sheet.id='control40css';document.head.append(sheet);}sheet.textContent='';const names={fontSize:'font-size',padding:'padding',borderRadius:'border-radius',minHeight:'min-height',lineHeight:'line-height',fontWeight:'font-weight',color:'color',backgroundColor:'background-color',textAlign:'text-align'};for(const r of c.rules||[]){try{if(!/^(#screen-(report|rating|quests|team|profile) |\.bottom-nav |\.brand-title$|\.brand-team-sub$)/.test(r.selector)||!/^[a-zA-Z0-9_#. :>\-()]+$/.test(r.selector))continue;const body=Object.entries(r.style||{}).filter(([k,v])=>names[k]&&/^(#[0-9a-f]{6}|left|center|right|[0-9]+(\.[0-9]+)?)$/i.test(String(v))).map(([k,v])=>names[k]+':'+v+(['fontSize','padding','borderRadius','minHeight'].includes(k)?'px':'')+' !important').join(';');sheet.sheet.insertRule(r.selector+'{'+body+'}');}catch(e){}}
  const nav=document.querySelector('.bottom-nav-inner');if(nav){const ids=[...new Set([...(c.order||[]),'report','rating','quests','team','profile','admin'])];ids.forEach(x=>{const e=document.getElementById('nav-'+x);if(e)e.style.order=String(ids.indexOf(x));});}
  let panel=document.getElementById('control40public');if(panel)panel.remove();const active=c.notice&&(!c.start||Date.parse(c.start)<=Date.now());if(active||(c.pages||[]).length){panel=document.createElement('div');panel.id='control40public';panel.className='card';if(active){const n=document.createElement('p');n.textContent=c.notice;panel.append(n);}for(const page of c.pages||[]){const d=document.createElement('details'),t=document.createElement('summary'),b=document.createElement('p');t.textContent=page.title;b.textContent=page.body;b.style.whiteSpace='pre-wrap';d.append(t,b);panel.append(d);}document.getElementById('screen-team').prepend(panel);}}
 function control40Status_(t){document.getElementById('control40status').textContent=t;}
-function renderControl40_(){const c=control40Draft,box=document.getElementById('control40fields');box.replaceChildren();const appearance=document.createElement('details');const heading=document.createElement('summary');heading.textContent='🎄 Оформление и праздничная анимация';appearance.append(heading);box.append(appearance);const option=(label,checked,change,disabled=false)=>{const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px';const input=document.createElement('input');input.type='checkbox';input.checked=checked;input.disabled=disabled;input.onchange=()=>change(input.checked);row.append(input,document.createTextNode(label));appearance.append(row);};option('Праздничная ракета',c.holiday!==false,v=>c.holiday=v);const names={"classic":"Классическая зелёная","light":"Emerald","black":"Black Royal","gold":"Gold","sky":"Diamond","ruby":"Ruby (резервная)","winter":"Новогодняя сказка","christmas":"Рождественское тепло","dark":"Тёмная изумрудная"};Object.keys(names).forEach(k=>option(names[k],!(c.disabledThemes||[]).includes(k),v=>{c.disabledThemes=(c.disabledThemes||[]).filter(x=>x!==k);if(!v)c.disabledThemes.push(k);},k==='ruby'));let target=box;const group=(title,open=false)=>{const d=document.createElement('details'),h=document.createElement('summary');h.textContent=title;d.open=open;d.append(h);box.append(d);target=d;};const field=(label,value,change,multi=false)=>{const l=document.createElement('label'),i=document.createElement(multi?'textarea':'input');l.textContent=label;i.value=value??'';i.oninput=()=>change(i.value);l.append(i);target.append(l);};const button=(title,fn)=>{const b=document.createElement('button');b.type='button';b.className='secondary-btn';b.textContent=title;b.onclick=fn;target.append(b);};for(const [idx,r] of c.rules.entries()){group('Элемент '+(idx+1)+' · '+r.selector,idx===c.rules.length-1);field('Элемент',r.selector,v=>r.selector=v);for(const [k,l] of Object.entries({fontSize:'Размер шрифта (px)',fontWeight:'Жирность',lineHeight:'Межстрочный интервал',color:'Цвет #RRGGBB',backgroundColor:'Фон #RRGGBB',padding:'Отступ (px)',borderRadius:'Скругление (px)',minHeight:'Минимальная высота (px)',textAlign:'Выравнивание left/center/right'}))field(l,r.style[k],v=>{if(v==='')delete r.style[k];else r.style[k]=v;});button('Удалить настройку',()=>{c.rules.splice(idx,1);renderControl40_();});}group('📢 Объявление');field('Текст объявления',c.notice,v=>c.notice=v,true);field('Дата публикации (ISO с часовым поясом)',c.start,v=>c.start=v);group('📐 Нижнее меню');field('Порядок (report,rating,quests,team,profile)',(c.order||[]).join(','),v=>c.order=v.split(',').map(x=>x.trim()));group('📚 База знаний');for(const [i,page] of c.pages.entries()){field('Название материала '+(i+1),page.title,v=>page.title=v);field('Текст материала',page.body,v=>page.body=v,true);button('Удалить материал',()=>{c.pages.splice(i,1);renderControl40_();});}button('Добавить материал',()=>{c.pages.push({title:'',body:''});renderControl40_();box.lastElementChild.open=true;});}
+function coachControls46(c,box){
+  const d=document.createElement('details'),head=document.createElement('summary');
+  d.id='coachAdmin46';head.textContent='✦ ИИ-наставник и чат';d.append(head);box.prepend(d);
+  const x=c.coach46={enabled:true,chat:true,business:true,general:false,invite:'',...c.coach46};
+  const items={};
+  function update(){
+    items.chat.disabled=items.business.disabled=!x.enabled;
+    items.general.disabled=!x.enabled||!x.chat||!c.coachReady46;
+  }
+  for(const [key,title] of Object.entries({enabled:'Включить наставника для команды',chat:'Чат и справка по приложению',business:'Кнопка CRM и «Мой бизнес»',general:'Общие вопросы через OpenAI API (платно)'})){
+    const row=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.checked=x[key];items[key]=input;
+    input.onchange=()=>{x[key]=input.checked;update();};
+    row.append(input,document.createTextNode(title));d.append(row);
+  }
+  update();
+  const note=document.createElement('p');note.className='admin-note';
+  note.textContent=(c.coachReady46?'Ключ настроен. ':'Для общих вопросов добавь OPENAI_API_KEY в свойства скрипта Google Apps Script. ')+
+    'Лимит за сутки по UTC — 10 запросов на участника и 100 на команду. Справка работает без ключа.';
+  const label=document.createElement('label');label.textContent='Приглашение на кофе · до 400 символов';label.htmlFor='coachInvite46';
+  const input=document.createElement('textarea');input.id=label.htmlFor;input.maxLength=400;
+  input.value=x.invite||'';input.placeholder=COFFEE46;input.oninput=()=>x.invite=input.value;
+  d.append(note,label,input);
+}
+function renderControl40_(){const c=control40Draft,box=document.getElementById('control40fields');box.replaceChildren();const appearance=document.createElement('details');const heading=document.createElement('summary');heading.textContent='🎄 Оформление и праздничная анимация';appearance.append(heading);box.append(appearance);coachControls46(c,box);const option=(label,checked,change,disabled=false)=>{const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px';const input=document.createElement('input');input.type='checkbox';input.checked=checked;input.disabled=disabled;input.onchange=()=>change(input.checked);row.append(input,document.createTextNode(label));appearance.append(row);};option('Праздничная ракета',c.holiday!==false,v=>c.holiday=v);const names={"classic":"Классическая зелёная","light":"Emerald","black":"Black Royal","gold":"Gold","sky":"Diamond","ruby":"Ruby (резервная)","winter":"Новогодняя сказка","christmas":"Рождественское тепло","dark":"Тёмная изумрудная"};Object.keys(names).forEach(k=>option(names[k],!(c.disabledThemes||[]).includes(k),v=>{c.disabledThemes=(c.disabledThemes||[]).filter(x=>x!==k);if(!v)c.disabledThemes.push(k);},k==='ruby'));let target=box;const group=(title,open=false)=>{const d=document.createElement('details'),h=document.createElement('summary');h.textContent=title;d.open=open;d.append(h);box.append(d);target=d;};const field=(label,value,change,multi=false)=>{const l=document.createElement('label'),i=document.createElement(multi?'textarea':'input');l.textContent=label;i.value=value??'';i.oninput=()=>change(i.value);l.append(i);target.append(l);};const button=(title,fn)=>{const b=document.createElement('button');b.type='button';b.className='secondary-btn';b.textContent=title;b.onclick=fn;target.append(b);};for(const [idx,r] of c.rules.entries()){group('Элемент '+(idx+1)+' · '+r.selector,idx===c.rules.length-1);field('Элемент',r.selector,v=>r.selector=v);for(const [k,l] of Object.entries({fontSize:'Размер шрифта (px)',fontWeight:'Жирность',lineHeight:'Межстрочный интервал',color:'Цвет #RRGGBB',backgroundColor:'Фон #RRGGBB',padding:'Отступ (px)',borderRadius:'Скругление (px)',minHeight:'Минимальная высота (px)',textAlign:'Выравнивание left/center/right'}))field(l,r.style[k],v=>{if(v==='')delete r.style[k];else r.style[k]=v;});button('Удалить настройку',()=>{c.rules.splice(idx,1);renderControl40_();});}group('📢 Объявление');field('Текст объявления',c.notice,v=>c.notice=v,true);field('Дата публикации (ISO с часовым поясом)',c.start,v=>c.start=v);group('📐 Нижнее меню');field('Порядок (report,rating,quests,team,profile)',(c.order||[]).join(','),v=>c.order=v.split(',').map(x=>x.trim()));group('📚 База знаний');for(const [i,page] of c.pages.entries()){field('Название материала '+(i+1),page.title,v=>page.title=v);field('Текст материала',page.body,v=>page.body=v,true);button('Удалить материал',()=>{c.pages.splice(i,1);renderControl40_();});}button('Добавить материал',()=>{c.pages.push({title:'',body:''});renderControl40_();box.lastElementChild.open=true;});}
 async function loadControl40_(){try{const r=await callAdminAction('admin_get_control40',{});control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Настройки загружены');}catch(e){control40Status_(e.message);}}
 function pickControl40_(){if(!hasAdminPermission("control40"))return;if(!control40Draft)control40Draft=JSON.parse(JSON.stringify(control40Live));control40Picking=true;showToast('Перейди в раздел и нажми на элемент');}
 document.addEventListener('click',e=>{if(!control40Picking||!hasAdminPermission("control40"))return;const el=e.target.closest('#screen-report *,#screen-rating *,#screen-quests *,#screen-team *,#screen-profile *, .brand-title,.brand-team-sub');if(!el)return;e.preventDefault();e.stopImmediatePropagation();control40Picking=false;let n=el,parts=[];while(n&&!/^screen-(report|rating|quests|team|profile)$/.test(n.id)){if(n.matches('.brand-title,.brand-team-sub')){parts.unshift(n.matches('.brand-title')?'.brand-title':'.brand-team-sub');n=null;break;}const tag=n.tagName.toLowerCase();if(!n.parentElement)return;parts.unshift(tag+':nth-child('+([...n.parentElement.children].indexOf(n)+1)+')');n=n.parentElement;}if(n)parts.unshift('#'+n.id);const selector=parts.join(' > ').replace(/^((?:#screen-)[a-z]+) > /,'$1 > ');if(!control40Draft.rules.some(r=>r.selector===selector))control40Draft.rules.push({selector,style:{}});switchTab('admin');renderControl40_();document.getElementById('control40').scrollIntoView();},true);
 function previewControl40_(){if(!control40Draft)return;control40Preview=true;applyControl40_(control40Draft);control40Status_('Локальный предпросмотр');}
 async function publishControl40_(){if(!control40Draft||!confirm('Опубликовать настройки для всех?'))return;try{const r=await callAdminAction('admin_save_control40',{config:control40Draft});control40Preview=false;receiveControl40_(r.config);control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Опубликовано');}catch(e){control40Status_(e.message);}}
 async function restoreControl40_(){if(!confirm('Вернуть предыдущие настройки?'))return;try{const r=await callAdminAction('admin_restore_control40',{});control40Preview=false;receiveControl40_(r.config);control40Draft=JSON.parse(JSON.stringify(r.config));renderControl40_();control40Status_('Восстановлено');}catch(e){control40Status_(e.message);}}
-function resetControl40_(){control40Preview=false;applyControl40_(control40Live);control40Draft={rules:[],pages:[],notice:'',order:[],holiday:control40Live.holiday,disabledThemes:control40Live.disabledThemes||[]};renderControl40_();control40Status_('Пустой черновик. Для сброса у всех опубликуй.');}
+function resetControl40_(){control40Preview=false;applyControl40_(control40Live);control40Draft={rules:[],pages:[],notice:'',order:[],coach46:{...control40Live.coach46},coachReady46:control40Live.coachReady46,holiday:control40Live.holiday,disabledThemes:control40Live.disabledThemes||[]};renderControl40_();control40Status_('Пустой черновик. Для сброса у всех опубликуй.');}
 </script>
 <script>
-(function(){const root=document.getElementById('screen-admin'),grid=document.getElementById('acGrid'),search=document.getElementById('acSearch');if(!root||!grid)return;const groups=[['all','Все разделы','Полный список',[]],['ui','🎨 Интерфейс','Шрифты, тексты, меню',['control40','admin-sec-texts','admin-sec-menu-order','admin-sec-profile-order']],['people','👥 Партнёры','Участники и роли',['admin-sec-1','admin-sec-2','admin-sec-badges']],['game','🏆 Мотивация','Задания и цели',['admin-sec-quests-hub','admin-sec-5']],['content','📢 Коммуникации','Расписание, записи, сообщения',['admin-sec-schedule','admin-sec-recordings','admin-sec-notifications','admin-sec-bot-messages']],['system','🛡️ Система','Диагностика и техработы',['admin-sec-technical','admin-sec-0']]];let selected='all';const cards=Array.from(root.querySelectorAll(':scope > .admin-card[data-admin-sec]'));for(const g of groups.slice(1))for(const id of g[3]){const card=cards.find(c=>c.dataset.adminSec===id);if(card)root.appendChild(card);}function refresh(){const q=search.value.trim().toLowerCase();let count=0;for(const c of cards){const g=groups.find(g=>g[3].includes(c.dataset.adminSec));const title=c.querySelector('.admin-card-header')?.textContent||'';const match=(!q?(selected==='all'||g?.[0]===selected):(title+' '+(g?.[1]||'')+' '+(g?.[2]||'')).toLowerCase().includes(q));c.classList.toggle('ac-filtered',!match);if(match&&c.style.display!=='none')count++;}document.getElementById('acEmpty').hidden=!!count;for(const b of grid.children){const g=groups.find(g=>g[0]===b.dataset.group);b.hidden=g[0]!=='all'&&!cards.some(c=>g[3].includes(c.dataset.adminSec)&&c.style.display!=='none');b.setAttribute('aria-pressed',String(selected===g[0]));}}for(const g of groups){const b=document.createElement('button');b.type='button';b.className='ac-tile';b.dataset.group=g[0];const t=document.createElement('b'),d=document.createElement('small');t.textContent=g[1];d.textContent=g[2];b.append(t,d);b.onclick=()=>{selected=g[0];search.value='';refresh();};grid.append(b);}search.addEventListener('input',refresh);new MutationObserver(refresh).observe(root,{subtree:true,attributes:true,attributeFilter:['style']});refresh();})();
+(function(){const root=document.getElementById('screen-admin'),grid=document.getElementById('acGrid'),search=document.getElementById('acSearch');if(!root||!grid)return;const groups=[['all','Все разделы','Полный список',[]],['ui','🎨 Интерфейс','ИИ-наставник, тексты, меню',['control40','admin-sec-texts','admin-sec-menu-order','admin-sec-profile-order']],['people','👥 Партнёры','Участники и роли',['admin-sec-1','admin-sec-2','admin-sec-badges']],['game','🏆 Мотивация','Задания и цели',['admin-sec-quests-hub','admin-sec-5']],['content','📢 Коммуникации','Расписание, записи, сообщения',['admin-sec-schedule','admin-sec-recordings','admin-sec-notifications','admin-sec-bot-messages']],['system','🛡️ Система','Диагностика и техработы',['admin-sec-technical','admin-sec-0']]];let selected='all';const cards=Array.from(root.querySelectorAll(':scope > .admin-card[data-admin-sec]'));for(const g of groups.slice(1))for(const id of g[3]){const card=cards.find(c=>c.dataset.adminSec===id);if(card)root.appendChild(card);}function refresh(){const q=search.value.trim().toLowerCase();let count=0;for(const c of cards){const g=groups.find(g=>g[3].includes(c.dataset.adminSec));const title=c.querySelector('.admin-card-header')?.textContent||'';const match=(!q?(selected==='all'||g?.[0]===selected):(title+' '+(g?.[1]||'')+' '+(g?.[2]||'')).toLowerCase().includes(q));c.classList.toggle('ac-filtered',!match);if(match&&c.style.display!=='none')count++;}document.getElementById('acEmpty').hidden=!!count;for(const b of grid.children){const g=groups.find(g=>g[0]===b.dataset.group);b.hidden=g[0]!=='all'&&!cards.some(c=>g[3].includes(c.dataset.adminSec)&&c.style.display!=='none');b.setAttribute('aria-pressed',String(selected===g[0]));}}for(const g of groups){const b=document.createElement('button');b.type='button';b.className='ac-tile';b.dataset.group=g[0];const t=document.createElement('b'),d=document.createElement('small');t.textContent=g[1];d.textContent=g[2];b.append(t,d);b.onclick=()=>{selected=g[0];search.value='';refresh();};grid.append(b);}search.addEventListener('input',refresh);new MutationObserver(refresh).observe(root,{subtree:true,attributes:true,attributeFilter:['style']});refresh();})();
 </script><script>
 </script></body>
 </html>
