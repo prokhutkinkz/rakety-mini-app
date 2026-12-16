@@ -3607,7 +3607,26 @@ THE SOFTWARE.
 #coachAdmin46 textarea{width:100%;min-height:100px}
 @media(max-height:460px){#coachChat #coachChips{display:none}#coachChat{height:94dvh}}
 </style>
-</head>
+<style>
+#screen-quests #activeBossesContainer .monthCard47{background:linear-gradient(125deg,#0a4250,#12263b 82%)!important;color:#fff}
+#activeBossesContainer .monthCard47 :is(.boss-name,.boss-stat-val,.boss-stat-lbl,.boss-hp-meta){color:#f3fbff!important}
+#activeBossesContainer .monthCard47 :is(.boss-badge,.boss-hp-nums){color:#ffe49a!important}
+#activeBossesContainer .monthCard47 .boss-hp-meta{flex-wrap:wrap;gap:4px}
+button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;width:clamp(64px,18vw,82px);height:clamp(64px,18vw,82px);padding:0;margin:0;overflow:hidden;border:2px solid #d5ad59;border-radius:17px;background:#123d47;box-shadow:0 3px 10px #0002}
+.monthPortrait47 img{display:block;width:100%;height:100%;object-fit:cover}
+.monthPortrait47 span{position:absolute;right:0;bottom:0;padding:2px 6px;border-radius:9px 0 0;background:#061526cc;color:white;font:16px/1.1 sans-serif}
+.boss-list-item .monthPortrait47{width:48px;height:48px;border-radius:12px}
+.boss-header>div,.boss-list-item>div{min-width:0;overflow-wrap:anywhere}
+#art47Panel{margin:8px 0 15px;padding:12px;border:1px solid var(--border);border-radius:16px}
+#art47Panel[hidden],#art47Panel [hidden]{display:none!important}
+#art47Panel .controls47{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+#art47Panel .controls47 button:not(.monthPortrait47){width:auto;margin:0;padding:8px 10px;font-size:12px}
+#art47Dialog{width:min(94vw,900px);max-width:96vw;max-height:94vh;max-height:94dvh;padding:0;border:none;border-radius:20px;background:#0b1822;color:white;margin:auto;overflow:auto}
+#art47Dialog::backdrop{background:#010810d9}
+#art47Dialog img{width:100%;height:auto;max-height:78vh;max-height:78dvh;object-fit:contain;display:block}
+#art47Dialog .caption47{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;gap:10px;font-size:14px;overflow-wrap:anywhere}
+#art47Dialog button{font:24px/1 sans-serif;background:#ffffff20;color:white;border:0;border-radius:50%;width:40px;height:40px;flex-shrink:0;cursor:pointer}
+</style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
     <canvas id="splashCanvas"></canvas>
@@ -3732,6 +3751,10 @@ THE SOFTWARE.
   </div>
 
   <!-- ЭКРАН 1: СДАТЬ ОТЧЁТ -->
+  <dialog id="art47Dialog" aria-labelledby="art47Title">
+    <div class="caption47"><strong id="art47Title">Босс месяца</strong><button type="button" aria-label="Закрыть портрет" onclick="this.closest('dialog').close()">×</button></div>
+    <img id="art47Large" alt="Портрет босса месяца">
+  </dialog>
   <div id="screen-report" class="screen active">
     <dialog id="coachChat" aria-labelledby="coachTitle">
       <header><b id="coachTitle">✦ Чат с наставником</b><button type="button" id="coachClose" aria-label="Закрыть чат">×</button></header>
@@ -4422,6 +4445,19 @@ THE SOFTWARE.
       </div>
       <div class="boss-section-label">
         <span>Список боссов</span>
+      </div>
+      <div id="art47Panel">
+        <b>Портрет босса месяца</b>
+        <div class="admin-note">Общая картинка для всех боссов месяца. Для увеличения нажми на портрет.</div>
+        <input id="art47File" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="controls47">
+          <button type="button" class="monthPortrait47" aria-label="Открыть предпросмотр" onclick="monthArt47.view(this)"><img id="art47Preview" alt="Предпросмотр" loading="lazy" src="boss-kz.webp"><span>⤢</span></button>
+          <button type="button" class="secondary-btn" id="art47Choose">Выбрать фото</button>
+          <button type="button" class="primary-btn" id="art47Save" hidden>Сохранить</button>
+          <button type="button" class="secondary-btn" id="art47Cancel" hidden>Отмена</button>
+          <button type="button" class="secondary-btn" id="art47Reset" disabled>Вернуть пограничника</button>
+        </div>
+        <div id="art47Status" class="admin-note" role="status"></div>
       </div>
       <div id="adminBossesList"></div>
 
@@ -8617,6 +8653,90 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       showNextBossVictoryModal();
     }
 
+    const monthArt47 = (() => {
+      const byId=id=>document.getElementById('art47'+id);
+      const original='boss-kz.webp';
+      let rev='',src=original,ready=true,draft='',saving=false,loading=false,generation=0;
+      const note=t=>byId('Status').textContent=t;
+      function paint(){
+        document.querySelectorAll('[data-month-portrait]').forEach(img=>{if(img.getAttribute('src')!==src)img.src=src;});
+        byId('Preview').src=draft||src;
+        byId('Choose').disabled=saving;
+        byId('Reset').disabled=saving||!rev;
+        byId('Save').hidden=byId('Cancel').hidden=!draft;
+        byId('Save').disabled=byId('Cancel').disabled=saving;
+      }
+      async function receive(next){
+        if(saving||typeof next!=='string')return;
+        if(next!==rev){
+          generation++;rev=next;loading=false;ready=!rev;src=original;
+          if(draft){draft='';note('Картинка обновилась. Выбери файл заново.');}
+          paint();
+        }
+        if(!rev||loading||ready)return;
+        loading=true;
+        const id=++generation;
+        try{
+          const r=await postAppAction_('get_boss_art47',{});
+          if(id!==generation)return;
+          if(r.rev && !/^data:image\/jpeg;base64,/.test(r.image))throw Error();
+          rev=r.rev;src=r.image||original;ready=true;paint();
+        }catch{if(id===generation)note('Не удалось загрузить новую картинку. Пока показываем пограничника.');}
+        finally{if(id===generation)loading=false;}
+      }
+      function view(button){
+        const d=byId('Dialog');
+        byId('Large').src=button.querySelector('img').src;
+        byId('Title').textContent=button.dataset.caption||'Босс месяца';
+        d.showModal();
+      }
+      async function select(){
+        const file=byId('File').files[0];byId('File').value='';
+        if(!file||saving)return;
+        if(file.size>20*1024*1024||!/^image\/(png|jpeg|webp)$/i.test(file.type)){note('Выбери JPG, PNG или WebP до 20 МБ.');return;}
+        const url=URL.createObjectURL(file),old=rev;
+        saving=true;paint();note('Готовлю предпросмотр…');
+        try{
+          const img=new Image();
+          await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url;});
+          const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+          for(const [side,q] of [[1200,.88],[960,.82],[760,.76],[600,.68]]){
+            const f=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight));
+            cv.width=Math.max(1,Math.round(img.naturalWidth*f));cv.height=Math.max(1,Math.round(img.naturalHeight*f));
+            ctx.fillStyle='#102738';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+            const data=cv.toDataURL('image/jpeg',q);
+            if(data.startsWith('data:image/jpeg;base64,') && data.length<=480000 && old===rev){
+              draft=data;note('Предпросмотр. Нажми «Сохранить», чтобы обновить картинку для команды.');return;
+            }
+          }
+          throw Error();
+        }catch{draft='';note('Не получилось подготовить картинку. Попробуй другое фото.');}
+        finally{URL.revokeObjectURL(url);saving=false;paint();}
+      }
+      async function save(reset){
+        if(saving||(!reset&&!draft))return;
+        if(reset&&!confirm('Вернуть пограничника для всей команды?'))return;
+        saving=true;generation++;loading=false;note('Сохраняю…');paint();
+        try{
+          const r=await callAdminAction('admin_boss_art47',{revision:rev,reset,image:reset?'':draft});
+          if(!r||typeof r.rev!=='string')throw Error('Не удалось сохранить картинку.');
+          rev=r.rev;src=reset?original:draft;draft='';ready=true;
+          note(reset?'Пограничник возвращён.':'Картинка сохранена для всей команды.');
+        }catch(e){note('Не сохранено. '+e.message);}
+        finally{saving=false;paint();}
+      }
+      byId('File').onchange=select;
+      byId('Choose').onclick=()=>byId('File').click();
+      byId('Cancel').onclick=()=>{draft='';note('');paint();};
+      byId('Save').onclick=()=>save(false);
+      byId('Reset').onclick=()=>save(true);
+      byId('Dialog').onclick=e=>{if(e.target===byId('Dialog'))byId('Dialog').close();};
+      return {view,receive,get src(){return src;}};
+    })();
+    function bossPortrait47(name){
+      return '<button type="button" class="monthPortrait47" aria-label="Увеличить портрет босса месяца" data-caption="'+escapeHtml(name)+'" onclick="monthArt47.view(this)"><img loading="lazy" data-month-portrait alt="Босс месяца" src="'+monthArt47.src+'"><span aria-hidden="true">⤢</span></button>';
+    }
+
     function renderQuests() {
       if (!state.data) return;
       const store = ensureBossStore();
@@ -8657,11 +8777,11 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
               : `${Number(myBossContribution.toFixed(1))} б.`;
             const hpPctLeft = bossMax > 0 ? Math.max(0, Math.min(100, Math.round((remainingHp / bossMax) * 100))) : 0;
             const badgeText = mode === 'week' ? '⚡ Недельный босс' : '⚔️ Босс месяца';
-            const avatarEmoji = mode === 'week' ? '⚡' : '👹';
+            const portrait = mode === 'week' ? '<div class="boss-avatar">⚡</div>' : bossPortrait47(b.name);
             return `
-              <div class="boss-card">
+              <div class="boss-card ${mode==='month'?'monthCard47':''}">
                 <div class="boss-header">
-                  <div class="boss-avatar">${avatarEmoji}</div>
+                  ${portrait}
                   <div>
                     <div class="boss-badge">${badgeText}</div>
                     <div class="boss-name">${escapeHtml(b.name)}</div>
@@ -8731,6 +8851,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             const dDate = b.defeatedAt ? ` · Побеждён ${b.defeatedAt}` : ' · Побеждён';
             return `
               <div class="boss-list-item is-defeated">
+                ${b.type==='week'?'':bossPortrait47(b.name)}
                 <div>
                   <div class="boss-list-title">🏆 ${escapeHtml(b.name)}</div>
                   <div class="boss-list-sub">${escapeHtml(kindLabel)}${escapeHtml(dDate)} · Цель: ${Number(b.hp) || 1000} б.</div>
@@ -8754,6 +8875,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const store = ensureBossStore();
       const typeSel = document.getElementById('adminBossTypeSelect');
       const bossType = (typeSel && typeSel.value === 'week') ? 'week' : 'month';
+      document.getElementById('art47Panel').hidden=bossType==='week';
       const list = bossType === 'week' ? store.weekBosses : store.monthBosses;
       const damage = Number((state.data && state.data.teamTotalPoints) || 0);
 
@@ -9913,7 +10035,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const scope=url+'|'+String(getCurrentTgActor().id||'');
       const u=new URL(url);u.searchParams.set('delta','1');
       if(silent && deltaScopeV25_===scope && deltaHashesV25_)u.searchParams.set('hashes',JSON.stringify(deltaHashesV25_));
-      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
+      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); monthArt47.receive(j.bossArt47); if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
       if(j.delta){
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
@@ -11036,7 +11158,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     // ==================== ВЫДАЧА ВЫБОРОЧНЫХ ПРАВ АДМИНА ПАРТНЁРУ ====================
     const PARTNER_PERMS_KEY = 'rakety_partner_admin_perms_v1';
 
-    const ADMIN_PERMISSION_OPTIONS = [{"id": "maintenance", "label": "Технические работы", "sectionId": "admin-sec-0", "actions": ["admin_set_maintenance", "admin_run_nightly"], "ownerOnly": false}, {"id": "edit_partner", "label": "Редактирование партнёров", "sectionId": "admin-sec-1", "actions": ["admin_add_bonus", "admin_undo_report", "admin_unbind_tg", "admin_set_streak_shields"], "ownerOnly": false}, {"id": "add_participant", "label": "Добавление участников", "sectionId": "admin-sec-2", "actions": ["admin_add_participant"], "ownerOnly": false}, {"id": "quests_hub", "label": "Задания, боссы и колесо", "sectionId": "admin-sec-quests-hub", "actions": ["admin_save_boss_store", "admin_save_season_archive", "admin_save_quest_review_chat", "admin_save_quest_sections_state", "admin_save_custom_quests", "admin_save_wheel_sectors", "admin_get_wheel_spin_history", "admin_set_boss"], "ownerOnly": false}, {"id": "team_goal", "label": "Цель команды и плашка", "sectionId": "admin-sec-5", "actions": ["admin_set_team_action_goal"], "ownerOnly": true}, {"id": "control40", "label": "Редактор интерфейса и публикаций", "sectionId": "control40", "actions": ["admin_get_control40", "admin_save_control40", "admin_restore_control40"], "ownerOnly": false}, {"id": "schedule", "label": "Расписание", "sectionId": "admin-sec-schedule", "actions": ["admin_save_schedule_events"], "ownerOnly": false}, {"id": "recordings", "label": "Записи созвонов", "sectionId": "admin-sec-recordings", "actions": ["admin_save_team_recordings", "admin_get_team_recordings"], "ownerOnly": false}, {"id": "notifications", "label": "Уведомления", "sectionId": "admin-sec-notifications", "actions": ["admin_save_notification"], "ownerOnly": false}, {"id": "bot_messages", "label": "Сообщения бота", "sectionId": "admin-sec-bot-messages", "actions": ["admin_get_meeting_reminder_settings", "admin_save_meeting_reminder_settings", "admin_send_bot_message", "admin_get_bot_messages", "admin_get_scheduled_bot_messages", "admin_save_scheduled_bot_message", "admin_update_scheduled_bot_message", "admin_toggle_scheduled_bot_message", "admin_edit_bot_message"], "ownerOnly": false}, {"id": "menu_order", "label": "Порядок меню", "sectionId": "admin-sec-menu-order", "actions": ["admin_save_menu_order"], "ownerOnly": false}, {"id": "profile_order", "label": "Порядок кабинета", "sectionId": "admin-sec-profile-order", "actions": [], "ownerOnly": true}, {"id": "texts", "label": "Редактор заголовков", "sectionId": "admin-sec-texts", "actions": [], "ownerOnly": true}, {"id": "badges", "label": "Ролевые плашки", "sectionId": "admin-sec-badges", "actions": [], "ownerOnly": true}, {"id": "technical", "label": "Диагностика и восстановление", "sectionId": "admin-sec-technical", "actions": [], "ownerOnly": true}];
+    const ADMIN_PERMISSION_OPTIONS = [{"id": "maintenance", "label": "Технические работы", "sectionId": "admin-sec-0", "actions": ["admin_set_maintenance", "admin_run_nightly"], "ownerOnly": false}, {"id": "edit_partner", "label": "Редактирование партнёров", "sectionId": "admin-sec-1", "actions": ["admin_add_bonus", "admin_undo_report", "admin_unbind_tg", "admin_set_streak_shields"], "ownerOnly": false}, {"id": "add_participant", "label": "Добавление участников", "sectionId": "admin-sec-2", "actions": ["admin_add_participant"], "ownerOnly": false}, {"id": "quests_hub", "label": "Задания, боссы и колесо", "sectionId": "admin-sec-quests-hub", "actions": ["admin_boss_art47", "admin_save_boss_store", "admin_save_season_archive", "admin_save_quest_review_chat", "admin_save_quest_sections_state", "admin_save_custom_quests", "admin_save_wheel_sectors", "admin_get_wheel_spin_history", "admin_set_boss"], "ownerOnly": false}, {"id": "team_goal", "label": "Цель команды и плашка", "sectionId": "admin-sec-5", "actions": ["admin_set_team_action_goal"], "ownerOnly": true}, {"id": "control40", "label": "Редактор интерфейса и публикаций", "sectionId": "control40", "actions": ["admin_get_control40", "admin_save_control40", "admin_restore_control40"], "ownerOnly": false}, {"id": "schedule", "label": "Расписание", "sectionId": "admin-sec-schedule", "actions": ["admin_save_schedule_events"], "ownerOnly": false}, {"id": "recordings", "label": "Записи созвонов", "sectionId": "admin-sec-recordings", "actions": ["admin_save_team_recordings", "admin_get_team_recordings"], "ownerOnly": false}, {"id": "notifications", "label": "Уведомления", "sectionId": "admin-sec-notifications", "actions": ["admin_save_notification"], "ownerOnly": false}, {"id": "bot_messages", "label": "Сообщения бота", "sectionId": "admin-sec-bot-messages", "actions": ["admin_get_meeting_reminder_settings", "admin_save_meeting_reminder_settings", "admin_send_bot_message", "admin_get_bot_messages", "admin_get_scheduled_bot_messages", "admin_save_scheduled_bot_message", "admin_update_scheduled_bot_message", "admin_toggle_scheduled_bot_message", "admin_edit_bot_message"], "ownerOnly": false}, {"id": "menu_order", "label": "Порядок меню", "sectionId": "admin-sec-menu-order", "actions": ["admin_save_menu_order"], "ownerOnly": false}, {"id": "profile_order", "label": "Порядок кабинета", "sectionId": "admin-sec-profile-order", "actions": [], "ownerOnly": true}, {"id": "texts", "label": "Редактор заголовков", "sectionId": "admin-sec-texts", "actions": [], "ownerOnly": true}, {"id": "badges", "label": "Ролевые плашки", "sectionId": "admin-sec-badges", "actions": [], "ownerOnly": true}, {"id": "technical", "label": "Диагностика и восстановление", "sectionId": "admin-sec-technical", "actions": [], "ownerOnly": true}];
 
     function loadPartnerPermissionsMap() {
       try {
