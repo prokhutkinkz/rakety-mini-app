@@ -141,13 +141,215 @@ window.library57=(()=>{
  }
  const url=id=>'https://www.youtube.com/watch?v='+id;
  const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim();
+ function createCards59(){
+   const pane=node(modal,'div');pane.id='recognition59';pane.hidden=true;
+   styles.textContent+=`
+   #tabs57 .mwr59{text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;border:1px solid #87978b66;border-radius:13px;font-size:12px;font-weight:650}
+   #recognition59 canvas,#recognition59 img{display:block;width:100%;height:auto;max-width:min(100%,46dvh);margin:8px auto;border-radius:14px}
+   #recognition59 canvas.drag59{touch-action:none;cursor:grab}
+   #recognition59 input,#recognition59 select{box-sizing:border-box;min-width:0;margin:3px 0}
+   #recognition59 .pair54>*{min-width:0;flex:1}
+   #recognition59 .pair54 button{font-size:13px;padding:8px 4px}
+   #recognition59 input[type=range]{appearance:auto;min-height:28px;accent-color:var(--action);border:0;padding:0}
+   #recognition59 small{margin:4px 0 7px}
+   #recognition59 button:disabled{opacity:.5}
+   #recognition59 button{margin:3px 0}
+   #recognition59 .error59{color:#fff;background:#a32742;padding:8px;border-radius:10px}
+   #recognition59 .out59{margin:10px 0;text-align:center}
+   #recognition59 .out59 a{display:block;font-weight:700;padding:10px}
+   #library54.making59 #tabs57{display:none}
+   #library54.making59 .top57{padding-bottom:0}
+   #library54.making59 .top57 b{display:none}
+   #library54.making59 .top57 button{width:auto;font-size:13px;padding:6px 9px}
+   `;
+   const back=button(top,'‹ Библиотека',()=>show(0));top.prepend(back);back.hidden=true;
+   const ranks=['Новый участник','Silver','Gold','Platinum','Titanium','Jade','Pearl','Emerald','Ruby','Sapphire','Diamond','Double Diamond','Triple Diamond','Blue Diamond','Black Diamond','Royal','Double Royal','Triple Royal','Blue Royal','Black Royal'];
+   const ids=[13608,7670,7656,7662,14688,7658,7660,7654,7666,7668,7646,7650,7674,7642,7638,7664,7652,7676,7644,7640];
+   const rank=node(pane,'select');rank.id='rank59';rank.setAttribute('aria-label','Ранг или приветствие');
+   ranks.forEach((v,i)=>rank.add(new Option(i?'Ранг · '+v:'Новый участник · Welcome',String(i))));rank.value='1';
+   const fields=node(pane,'div','','pair54');
+   function nameField(title,kind){
+     const f=node(fields,'input');f.placeholder=title;f.maxLength=50;f.autocomplete=kind;f.setAttribute('aria-label',title);return f;
+   }
+   const first=nameField('Имя','off'),last=nameField('Фамилия','off');
+   const cv=node(pane,'canvas');cv.width=cv.height=880;
+   cv.setAttribute('aria-label','Предпросмотр открытки. После загрузки перемещай фотографию пальцем или стрелками.');cv.tabIndex=0;
+   const status=node(pane,'small');status.setAttribute('role','status');
+   const retry=button(pane,'Загрузить шаблон ещё раз',()=>loadFrame());retry.hidden=true;
+   const picker=node(pane,'input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';picker.hidden=true;
+   const pick=button(pane,'Выбрать фотографию',()=>picker.click(),'main54');
+   const controls=node(pane,'div');controls.hidden=true;
+   const zlabel=node(controls,'label','Масштаб · 100%');zlabel.htmlFor='zoom59';
+   const slider=node(controls,'input');slider.id='zoom59';slider.type='range';slider.min=100;slider.max=450;slider.value=100;
+   const changes=node(controls,'div','','pair54');
+   button(changes,'Повернуть ↻',()=>{angle=(angle+1)%4;reset(false)});
+   button(changes,'По центру',()=>reset(false));
+   const saveRow=node(pane,'div','','pair54');saveRow.style.cssText='position:sticky;bottom:-16px;background:var(--paper,#fff);padding:4px 0 10px';
+   const save=button(saveRow,'Сохранить PNG',()=>output(false),'main54');
+   const share=button(saveRow,'Поделиться',()=>output(true));
+   share.hidden=typeof navigator.share!=='function'||typeof File!=='function';
+   const result=node(pane,'div','','out59');
+   node(pane,'small','2000 × 2000 · Фото остаётся на устройстве. После закрытия библиотеки черновик исчезнет.');
+   const src=node(pane,'a','Шаблоны MWR Academy ↗');src.target='_blank';src.rel='noopener noreferrer';
+   let img=null,frame=null,angle=0,zoom=1,x=0,y=0,frameKey=0,photoKey=0,revision=0,fileUrl='',pending=false;
+   const pointers=new Map();
+   const welcome=()=>rank.value==='0';
+   function geometry(){return welcome()?[1523,1116,401]:[997,507,375]}
+   function dimensions(){
+     const [cx,cy,r]=geometry(),w=angle%2?img.height:img.width,h=angle%2?img.width:img.height;
+     const scale=2*r*zoom/Math.min(w,h);
+     return {cx,cy,r,scale,mx:w*scale/2-r,my:h*scale/2-r};
+   }
+   const clamp=(n,m)=>Math.max(-m,Math.min(m,n));
+   function draw(canvas){
+     const c=canvas.getContext('2d'),[cx,cy,r]=geometry();
+     c.save();c.scale(canvas.width/2000,canvas.width/2000);
+     c.fillStyle='#192e43';c.fillRect(0,0,2000,2000);
+     if(!frame){c.restore();return}
+     c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.clip();
+     if(img){
+       const {scale,mx,my}=dimensions();
+       x=clamp(x,mx);y=clamp(y,my);
+       c.translate(cx+x,cy+y);c.rotate(angle*Math.PI/2);
+       c.imageSmoothingQuality='high';
+       c.drawImage(img,-img.width*scale/2,-img.height*scale/2,img.width*scale,img.height*scale);
+     }else{
+       const glow=c.createLinearGradient(cx,cy-r,cx,cy+r);
+       glow.addColorStop(0,'#506682');glow.addColorStop(1,'#15273e');c.fillStyle=glow;c.fillRect(cx-r,cy-r,r*2,r*2);
+       c.fillStyle='#edf6ffbb';c.beginPath();c.arc(cx,cy-r*.23,r*.32,0,Math.PI*2);c.fill();
+       c.beginPath();c.ellipse(cx,cy+r*.8,r*.68,r*.59,0,0,Math.PI*2);c.fill();
+     }
+     c.restore();c.drawImage(frame,0,0,2000,2000);
+     const one=first.value.trim(),two=last.value.trim();
+     const labels=one||two?[one,two]:['Имя','Фамилия'];
+     c.textAlign='center';c.textBaseline='middle';
+     function line(str,bx,by,maxSize,maxWidth,color){
+       let sz=maxSize;c.font='bold '+sz+'px Arial, sans-serif';
+       sz=Math.min(sz,sz*maxWidth/Math.max(1,c.measureText(str).width));
+       c.font='bold '+sz+'px Arial, sans-serif';c.fillStyle=color;c.fillText(str,bx,by,maxWidth);
+     }
+     if(welcome()){
+       line(labels[0],565,1023,145,980,'#253861');
+       line(labels[1],565,1190,145,980,'#253861');
+     }else{
+       const fade=c.createLinearGradient(0,1192,0,1438);fade.addColorStop(0,'#0000');fade.addColorStop(.5,'#0009');fade.addColorStop(1,'#0000');
+       c.fillStyle=fade;c.fillRect(0,1192,2000,246);
+       c.shadowColor='#000';c.shadowBlur=10;c.shadowOffsetY=4;
+       line(labels.filter(Boolean).join(' '),1000,1312,124,1700,'#fff');
+     }
+     c.restore();
+   }
+   function discard(){
+     revision++;result.replaceChildren();
+     if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl='';
+   }
+   function preview(){
+     discard();draw(cv);
+     slider.value=String(zoom*100);zlabel.textContent='Масштаб · '+Math.round(zoom*100)+'%';
+     save.disabled=share.disabled=!frame||!img||pending||!first.value.trim()||!last.value.trim();
+     pick.textContent=img?'Заменить фотографию':'Выбрать фотографию';
+     pick.classList.toggle('main54',!img);
+     controls.hidden=!img;cv.classList.toggle('drag59',!!img);
+     if(!retry.hidden||!frame||pending)return;
+     status.className='';
+     status.textContent=img?(save.disabled?'Заполни имя и фамилию. ':'')+'Перетащи фото в круге. Масштаб можно менять двумя пальцами.':'Выбери фото из галереи или нажми на открытку.';
+   }
+   function reset(all=true){zoom=1;x=y=0;if(all)angle=0;pointers.clear();preview()}
+   function loadFrame(){
+     const key=++frameKey;
+     frame=null;retry.hidden=true;status.className='';status.textContent='Загружаю шаблон…';cv.hidden=true;
+     src.href='https://mwracademy.com/'+(welcome()?'new-lifestyle-ambassadors/':'ru/rank-recognition-cards/');
+     preview();
+     const picture=new Image();
+     picture.onload=()=>{if(key!==frameKey)return;frame=picture;cv.hidden=false;preview()};
+     picture.onerror=()=>{if(key!==frameKey)return;status.textContent='Шаблон не загрузился. Проверь соединение.';retry.hidden=false};
+     picture.src='cards59web/'+ids[+rank.value]+'.webp';
+   }
+   first.oninput=last.oninput=preview;
+   rank.onchange=()=>{pointers.clear();loadFrame()};
+   picker.onchange=async()=>{
+     const f=picker.files[0];picker.value='';if(!f)return;
+     const key=++photoKey;pending=true;preview();status.textContent='Открываю фото…';
+     const blobUrl=URL.createObjectURL(f);
+     try{
+       const picture=new Image();picture.src=blobUrl;await picture.decode();
+       if(key!==photoKey)return;
+       const s=Math.min(1,4096/Math.max(picture.naturalWidth,picture.naturalHeight));
+       const local=document.createElement('canvas');
+       local.width=Math.max(1,Math.round(picture.naturalWidth*s));local.height=Math.max(1,Math.round(picture.naturalHeight*s));
+       local.getContext('2d').drawImage(picture,0,0,local.width,local.height);img=local;pending=false;reset();
+     }catch(e){
+       if(key!==photoKey)return;
+       pending=false;preview();status.className='error59';status.textContent='Фото не открылось. Попробуй JPG или PNG.';
+     }finally{URL.revokeObjectURL(blobUrl)}
+   };
+   slider.oninput=()=>{zoom=Number(slider.value)/100;preview()};
+   cv.onkeydown=e=>{
+     if(!img)return;
+     const step={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];
+     if(step){e.preventDefault();x+=step[0];y+=step[1];preview()}
+   };
+   function point(e){
+     const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*2000/b.width,(e.clientY-b.top)*2000/b.height];
+   }
+   cv.onclick=()=>{if(!img)picker.click()};
+   cv.onpointerdown=e=>{
+     if(!img||pointers.size>=2)return;
+     cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,point(e));
+   };
+   function gesture(){
+     const [a,b]=pointers.values();
+     return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))]:[a[0],a[1],1];
+   }
+   cv.onpointermove=e=>{
+     if(!pointers.has(e.pointerId))return;
+     const [ax,ay,d]=gesture();pointers.set(e.pointerId,point(e));
+     const [bx,by,D]=gesture(),[cx,cy]=geometry();
+     const next=Math.max(1,Math.min(4.5,zoom*D/d));
+     x=bx-cx+(x+cx-ax)*next/zoom;y=by-cy+(y+cy-ay)*next/zoom;zoom=next;
+     preview();
+   };
+   cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>pointers.delete(e.pointerId);
+   async function output(send){
+     if(save.disabled)return;
+     const rev=revision;
+     const full=document.createElement('canvas');full.width=full.height=2000;
+     try{
+       draw(full);
+       const blob=await new Promise(resolve=>full.toBlob(resolve,'image/png'));
+       if(rev!==revision||!blob)return;
+       const name='MWR-'+(welcome()?'Welcome':ranks[+rank.value].replaceAll(' ','-'))+'.png';
+       discard();fileUrl=URL.createObjectURL(blob);
+       const a=node(result,'a','Скачать PNG · 2000 × 2000');a.href=fileUrl;a.download=name;
+       const pic=node(result,'img');pic.src=fileUrl;pic.alt='Готовая открытка';
+       node(result,'small','Если загрузка не началась, удерживай готовую картинку для сохранения.');
+       if(send){
+         const data={files:[new File([blob],name,{type:'image/png'})]};
+         if(!navigator.canShare||navigator.canShare(data)){await navigator.share(data);return}
+       }else a.click();
+       result.scrollIntoView({block:'nearest'});
+     }catch(e){if(e.name!=='AbortError')status.textContent='Не удалось отправить. Сохрани картинку через «Сохранить PNG».'}
+     finally{full.width=full.height=1}
+   }
+   modal.addEventListener('close',()=>{
+     frameKey++;photoKey++;frame=img=null;pending=false;first.value=last.value='';picker.value='';reset();rank.value='1';
+   });
+   return active=>{
+     pane.hidden=back.hidden=!active;modal.classList.toggle('making59',active);
+     if(active&&!frame)loadFrame();
+   };
+ }
+ const cards59=createCards59();
+
  function show(i=0){
-   const tabs=current().tabs,t=tabs[i]||tabs[0];
+   const tabs=[...current().tabs,{type:'cards',name:'Карты признания ранга'}],t=tabs[i]||tabs[0];
    nav.replaceChildren();
    tabs.forEach((v,j)=>{
-     const b=button(nav,v.name,()=>{show(j);nav.children[j].focus({preventScroll:true})},v===t?'main54':'');
+     const b=button(nav,v.name,()=>{show(j);if(v.type!=='cards')nav.children[j].focus({preventScroll:true})},v===t?'main54':'');
      b.setAttribute('aria-pressed',String(v===t));
    });
+   const mk=node(nav,'a','Маркетинг MWR Academy ↗','mwr59');mk.href='https://mwracademy.com/marketing/';mk.target='_blank';mk.rel='noopener noreferrer';
+   cards59(t.type==='cards');
    files.hidden=t.type!=='files';plan.hidden=t.type!=='plan';videos.hidden=t.type!=='video';
    if(files.hidden)$('view54').querySelector('video')?.pause();
    videos.replaceChildren();modal.scrollTop=0;

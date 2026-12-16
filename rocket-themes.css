@@ -138,3 +138,10 @@ html[data-rocket-theme="classic"], #rocketThemePicker[data-preview="classic"] {
   .rt-options {grid-template-columns:repeat(5,1fr);gap:6px}
 }
 html[data-rocket-theme="classic"] .header {position:relative;z-index:20}
+/* Give the selected name a full line, including in Telegram with enlarged text. */
+.header-menu-dropdown .header-menu-item[data-menu-id="theme"]{display:grid;grid-template-columns:20px minmax(0,1fr);gap:3px 9px;white-space:normal;height:auto}
+.header-menu-item[data-menu-id="theme"] svg{grid-row:1/3;align-self:center}
+.header-menu-item[data-menu-id="theme"] span{grid-column:2;min-width:0;line-height:1.28;overflow-wrap:anywhere}
+#rocketThemeLabel{justify-self:stretch;text-align:left;font-weight:500;opacity:.85}
+#rocketThemePicker[data-preview="christmas"] .rt-title{font-size:clamp(23px,7.5vw,33px);line-height:1.15;text-wrap:balance;white-space:normal;max-width:100%;height:auto}
+#rocketThemePicker .rt-controls{min-width:0}
