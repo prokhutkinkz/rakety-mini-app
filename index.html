@@ -3693,6 +3693,19 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
 .rakety-sound.is-muted svg:nth-child(2){display:inline-block}
 #submitBtn,#wheelSpinBtn{border:1px solid color-mix(in srgb,currentColor 28%,transparent);box-shadow:inset 0 1px 0 #ffffff46,0 5px 12px #07132220}
 #submitBtn::before,#wheelSpinBtn::before{content:"";display:inline-block;width:19px;height:19px;margin-right:8px;vertical-align:-4px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20class%3D%22rakety-icon%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M9%2015l-1-4c3-5%207-7%2012-7%200%205-2%209-7%2012z%20M8%2011l-4%201-1%204%205-1%20M13%2016l-1%205%204-1%201-5%20M7%2017l-3%203%20M16%209h.01%22/%3E%3C/svg%3E") center/contain no-repeat}
+</style><style>
+#coachChat{height:min(680px,92dvh);font:14px/1.4 system-ui}
+#coachModes,#coachPractice{display:flex;gap:4px;padding:8px 10px;flex-shrink:0}
+#coachChat #coachModes button,#coachPractice button,#coachHint button{border:1px solid var(--border,#97c7b9);font:650 12px/1.25 system-ui;min-height:36px;padding:6px}
+#coachModes button,#coachPractice button:first-child{flex:1}
+#coachChat #coachModes [aria-pressed=true],#coachPractice [aria-pressed=true]{background:var(--action);color:var(--on-action)}
+#coachHint{margin:0 12px;border-left:3px solid var(--action);background:color-mix(in srgb,var(--action) 9%,transparent);padding:9px 12px;font-size:13px;overflow:auto;max-height:24dvh;flex:none}
+#coachHint button{margin:6px 0 0;display:block}
+#coachChat #coachLog{padding-top:4px;min-height:64px}
+#coachChat #coachPractice{padding-bottom:0}
+#coachChat #coachForm{padding:9px 12px}
+#coachChat #coachSend{flex:none}
+@media(max-height:420px){#coachChat[open]{overflow:auto}#coachChat header{padding:3px 12px}#coachHint{max-height:20dvh}}
 </style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -3825,7 +3838,14 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
   <div id="screen-report" class="screen active">
     <dialog id="coachChat" aria-labelledby="coachTitle">
       <header><b id="coachTitle">✦ Чат с наставником</b><button type="button" id="coachClose" aria-label="Закрыть чат">×</button></header>
-      <div id="coachLog" role="log" aria-live="polite"></div>
+      <div id="coachModes" role="group" aria-label="Режим чата">
+        <button type="button" data-scene="help">Справка</button>
+        <button type="button" data-scene="invite">Встреча</button>
+        <button type="button" data-scene="explain">О клубе</button>
+      </div>
+      <div id="coachLog" translate="no" role="log" aria-live="polite"></div>
+      <div id="coachHint" hidden><span id="coachExample"></span><button type="button" id="coachUse">Вставить в ответ</button></div>
+      <div id="coachPractice" hidden><button type="button" id="coachHintToggle"></button><button type="button" id="coachReview"></button></div>
       <div id="coachChips"></div>
       <label id="coachCloud" hidden><input type="checkbox" id="coachOnline"> Общий вопрос · в OpenAI уйдёт только этот текст. Не указывай личные данные.</label>
       <form id="coachForm">
@@ -10295,6 +10315,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const dialog=el('Chat'), log=el('Log');
       let turn=0;
       function clearChat(){
+        scene='help';stage='';history=[];hints=false;el('Example').textContent='';
         turn++;log.replaceChildren();el('Ask').value='';el('Online').checked=false;el('Send').disabled=false;
         if(dialog.open)dialog.close();
       }
@@ -10313,6 +10334,233 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         log.append(p);while(log.children.length>40)log.firstElementChild.remove();
         log.scrollTop=log.scrollHeight;return p;
       }
+      // Capture interface copy before personal records are rendered.
+      const pages = {report:'Отчёт',rating:'Рейтинг',quests:'Задания',team:'Команда',profile:'Кабинет',admin:'Админ'};
+      const normalize = text => text.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\d]+/gu,' ').trim();
+      const labels = [];
+      const reader = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
+      while(reader.nextNode()){
+        const node=reader.currentNode;
+        if(node.closest('script,style,svg,textarea,#coachChat')) continue;
+        const section=node.closest('[id^="screen-"]');
+        const page=section?.id.slice(7);
+        const card=node.closest('.admin-card,.card,.modal,details,.quest-sec');
+        const heading=card?.querySelector('.card-title,summary,.admin-card-header,h3')?.textContent.trim().split('\n')[0] || '';
+        const path=[pages[page] || (node.closest('.header')?'Верхнее меню':'Ракеты'),heading.slice(0,65)].filter(Boolean).join(' → ');
+        const fragments=[node.title,node.getAttribute('aria-label'),node.getAttribute('placeholder')];
+        for(const child of node.childNodes)if(child.nodeType===3)fragments.push(child.data);
+        for(const fragment of fragments){
+          const label=fragment?.trim().replace(/\s+/g,' ');
+          if(!label||!/[а-яa-z]/i.test(label))continue;
+          labels.push({node,page,path,label,key:normalize(label)});
+        }
+      }
+      const guide = [
+        [/пакет|elite|турбо|turbo/,'Кабинет → «Мой бизнес» → «Мой бизнес-трекер». При добавлении участника выбери его фактический пакет Elite или Elite+Turbo. Turbo меняет начисление баллов. Действующие цены и условия проверь в MWR Life.'],
+        [/пригласить на встреч|приглашение на встреч|позвать на встреч/,'Попробуй так. «Привет! Ты рассказывал, что хочешь чаще путешествовать. Я участвую в закрытом клубе MWR Life с платной подпиской и партнёрской программой. Хочешь за кофе посмотреть, как это работает? Если удобно, давай в четверг». Для практики нажми «Встреча».'],
+        [/отменить.*отчет|исправить.*отчет|ошиб.*отчет/,'Обратись к администратору и укажи дату и неверное действие. Администратор может проверить карточку в разделе редактирования участника и отменить последний отчёт. Перед повторной отправкой проверь, что форма доступна.'],
+        [/балл.*босс|урон.*босс/,'В «Заданиях» открой «Боссы». Показатель «Урон команды» относится к текущему бою. Сравни «Твой вклад» с начальным здоровьем босса. Очки рейтинга за весь месяц могут отличаться от урона в этом бою.'],
+        [/наставник|помощник|подсказк/,'В «Отчёте» раскрой ИИ-наставника, выбери 15, 30 или 60 минут и отметь выполненные шаги. В «Чате» выбери «Встреча» или «О клубе», затем «Включить подсказку». Кнопка «Вставить в ответ» переносит текст в поле редактирования.'],
+        [/где.*чат|как.*чат/,'Открой «Отчёт» → «ИИ-наставник» → «Чат». Чат доступен привязанным участникам, когда администратор включил эту функцию.'],
+        [/профиль|аватар|фото.*партнер|фотограф/,'Открой «Кабинет», выбери свою карточку партнёра вверху и проверь доступные действия с фотографией. Администратор управляет фото в разделе редактирования участника.'],
+        [/цель команды|командн.*цел|прогресс команды/,'Вверху показан прогресс команды к месячной цели. Администратор в «Цель команды на месяц» выбирает действие и количество, отмечает нужные показатели и нажимает «Сохранить плашку».'],
+        [/цвет текста|жирный|курсив/,'Команда → «Расписание» → «Мой график». При добавлении занятия выбери цвет текста. При желании включи «Жирный» или «Курсив», затем добавь запись в график.'],
+        [/статус.*контакт|касани.*crm|касани.*срм/,'Открой «Кабинет» → своя карточка → «Мой бизнес» → «Личная CRM». Загрузи CRM и открой контакт. Измени статус или добавь касание с датой. Нажми «Сохранить».'],
+        [/права админ|назначить админ/,'Владелец открывает редактирование участника в админ-панели, выбирает партнёра, отмечает разрешённые разделы в «Права администратора» и сохраняет права.'],
+        [/поддерж|связаться с админ|ошибка подключ|не загружа/,'Меню ☰ → «Связаться с поддержкой» → «Написать администратору». Опиши, в каком разделе возникла проблема, что нажал и какой текст ошибки появился.'],
+        [/порядок.*меню|перемест.*язык|подвин.*язык/,'Админ → «Порядок пунктов меню». Найди «Язык» и нажимай «Вверх» или «Вниз». Изменения сохраняются для команды.'],
+        [/язык|перевести|казахск|английск|language|тіл/,'Нажми ☰ вверху. В строке «Язык» выбери RU, KZ или EN. Выбор сохраняется на устройстве.'],
+        [/часов.*пояс|местное время|часов.*разниц/,'Меню ☰ → «Часовой пояс». Выбери свой город или смещение GMT и нажми «Сохранить». Проверь время встречи в расписании.'],
+        [/звук|беззвуч/,'Нажми ☰ → «Звук». В окне управления включи или отключи звук заставки, полёта и колеса.'],
+        [/обновить страниц|перезагру/,'Открой ☰ → «Обновить страницу». Приложение загрузит страницу заново.'],
+        [/уведомлен|колокольчик/,'Нажми на колокольчик рядом с ☰. Открой сообщение для чтения или нажми «Отметить прочитанными».'],
+        [/колес|спин|фортун|вращени/,'Задания → «Колесо заданий недели» → «Крутить колесо». Во время вращения можно нажать ускорение. Задание и размер бонуса появятся под колесом. Новый спин доступен с понедельника.'],
+        [/база босс|назначить бос|календарь босс|добавить бос/,'В админ-панели открой «Задания» → «Боссы месяца и недели» → «База боссов и расписание». Сохрани персонажа с портретом, выбери неделю и нажми «Назначить на неделю». Бой начинается в понедельник по Уральску.'],
+        [/босс|урон|пограничник|злая сотрудниц|здоровье|\bhp\b/,'Задания → «Боссы». Выбери месяц или неделю. Нажми на портрет, чтобы увидеть историю. Засчитанные действия команды уменьшают HP. При личном вкладе от 20% здоровья босса полагается медаль, свыше 50% — медаль разрушителя.'],
+        [/отзыв|задани.*команд/,'Задания → «Задания от команды». Открой задание, выполни пункты к пятничному созвону. Для отзыва нажми «Написать отзыв», введи текст и нажми «Отправить отзыв». Вставь скопированный текст в открывшийся чат.'],
+        [/запис.*(созвон|встреч)|презентаци|материалы встреч/,'Команда → «Записи созвонов и презентаций». Найди встречу по дате и открой запись. Под записью могут быть ссылки на презентацию и материалы.'],
+        [/график|расписан|мероприяти|созвон/,'Команда → «Расписание». В «Общем расписании» открой нужную встречу. В «Моём графике» укажи дату, время и занятие, затем нажми «Добавить в график». Личные дела видишь только ты.'],
+        [/касан.*(дат|добав)|истори.*касан|контакт|спикер|теплот|источник|crm|срм/,'Кабинет → выбери свою карточку → «Мой бизнес» → «Личная CRM» → «Загрузить CRM». Через «Списки» задай варианты статусов и источников. Открой контакт, нажми «Добавить касание», укажи дату и итог разговора, сохрани.'],
+        [/дубликац|1\s*\+\s*1|black royal.*ранг/,'Кабинет → «Мой бизнес» → «Расчёт ранга» → «Дубликация 1+1». В первый месяц модель предполагает по одному партнёру в каждое плечо, затем каждый приглашает ещё одного в месяц. Это пример роста при указанных условиях.'],
+        [/конверси|расч[её]т ранга|желаем.*ранг|дней без работ/,'Кабинет → «Мой бизнес» → «Расчёт ранга». Укажи текущий и желаемый ранги, число обращений, ответов, встреч и регистраций за месяц. Выбери дату, дни отдыха и нажми «Рассчитать ежедневный план действий».'],
+        [/перелив|плеч|ветк|трекер|двойн.*команд|мой бизнес|комисси/,'Кабинет → своя карточка → «Мой бизнес» → «Мой бизнес-трекер». Выбери плечо и кто пригласил участника. Для своей команды укажи ветку. Выбери пакет и нажми «Добавить». Перелив — участник, пришедший от вышестоящего партнёра.'],
+        [/стрик|щит|серия дней/,'Стрик показывает серию дней с отчётами. Посмотри число дней рядом с именем в рейтинге. Щит помогает сохранить серию при пропуске. Для проверки начислений обратись в поддержку.'],
+        [/трешк|тройк|касан|предложени|контент|обучени|сколько.*балл|балл.*(действ|встреч)|регистраци/,'В «Отчёте» укажи количество выполненных действий. «Вывел на трёшку» — организовал встречу втроём, «Провёл трёшку» — выступил ведущим. Баллы за одно действие\n'+TASKS.map(t=>t.label+' · '+t.points).join('\n')],
+        [/черновик|отчет|отчит/,'Открой «Отчёт», выбери себя и укажи количество действий кнопками + и −. Черновик сохраняется автоматически. Нажми «Отправить отчёт», проверь итог и подтверди. Если отчёт уже принят, имя вернётся в список после полуночи. Для исправления обратись к администратору.'],
+        [/тема|темы|тему|оформлен|emerald|gold|ruby|diamond|black royal|новогод|рождеств/,'Меню ☰ → «Тема оформления». Посмотри доступные варианты и выбери оформление. Тема также применяется к картинкам из кабинета и рейтинга.'],
+        [/рейтинг|поделит|скачать|сохранить картин/,'В «Рейтинге» найди имя или нажми «Моё место». Для картинки нажми «Поделиться топом», затем «Скачать». В кабинете сначала выбери партнёра, чью статистику хочешь сохранить.'],
+        [/кабинет|статистик|достижени|зал слав|рекорд|награда/,'Открой «Кабинет» и выбери карточку партнёра вверху. В «Статистике партнёра» доступны показатели и история, в «Достижениях партнёра» — награды. Для личных инструментов выбери себя и открой «Мой бизнес».'],
+        [/тренажер|трениров|репетиц/,'Выбери вверху «Встреча» или «О клубе». Пиши как знакомому. Нажми «Включить подсказку», чтобы получить вариант ответа. После разговора открой разбор.'],
+        [/подписк|о компании|о клубе|mwr life/,'MWR Life — закрытый клуб путешественников с платной подпиской и партнёрской программой. В разговоре уточни интерес человека, покажи действующие условия участия, стоимость и правила продления. Потренируйся во вкладке «О клубе».']
+      ];
+      function currentControls(){
+        const rows=[];
+        const selector='button,summary,label,.card-title,.admin-card-header,[aria-label],[placeholder]';
+        for(const node of document.querySelectorAll(selector)){
+          if(node.closest('#coachChat,#coachLog,[contenteditable=true],.rank-name,option'))continue;
+          const page=node.closest('[id^="screen-"]')?.id.slice(7);
+          const title=node.closest('.admin-card,.card,.modal,details')?.querySelector('.card-title,summary');
+          const path=[pages[page]||'Верхнее меню',title?.textContent.trim().split('\n')[0].slice(0,65)].filter(Boolean).join(' → ');
+          for(const label of [node.getAttribute('aria-label'),node.getAttribute('placeholder'),node.matches('input,textarea,select')?'':node.textContent.trim()]){
+            if(!label||label.length>160)continue;
+            rows.push({node,page,label,path,key:normalize(label)});
+          }
+        }
+        return rows;
+      }
+      function findHelp(q){
+        const normalized=normalize(q);
+        const words=normalized.split(' ').filter(w=>w.length>1&&!['какие','какая','какой','какую','есть','подскажи','пожалуйста','расскажи','означает','значит','где','как','что','мне','это','можно','такое','найти','для','по','на','об','или','чтобы','открыть','почему','приложении','пользоваться','кнопка','кнопку'].includes(w));
+        const phrase=words.join(' ');
+        const answer=guide.find(([pattern])=>pattern.test(q.toLowerCase().replace(/ё/g,'е')))?.[1];
+        if(!phrase || /^(мой план|почему такой план|позвать на кофе|привет|что умеешь)$/.test(normalized))return answer||help(q);
+        if(answer)return answer;
+        const admin=isAdminUser();
+        const results=[];
+        const seen=new Set();
+        for(const entry of labels.concat(currentControls())){
+          const {node,page,path,label,key}=entry;
+          if(page==='admin'&&(!admin||node.closest('.admin-card')?.style.display==='none'))continue;
+          if(seen.has(path+key))continue;
+          const matches=words.filter(w=>key.includes(w));
+          if(!matches.length||matches.length<Math.ceil(words.length/2))continue;
+          const score=(key===phrase?100:0)+(key.includes(phrase)?20:0)+10*matches.length-0.01*key.length;
+          seen.add(path+key);
+          results.push({score,label,path,node});
+        }
+        results.sort((a,b)=>b.score-a.score);
+        if(/мой план|балл|как начать|приглас|ранг|почему такой план/.test(normalized))return help(q);
+        if(!results.length)return help(q);
+        const lines=results.slice(0,3).map(({label,path,node})=>{
+          const action=node.closest('button,a,summary')?'Нажми':node.matches('input,textarea,label')?'Заполни поле':'Найди';
+          return path+'\n'+action+' «'+label.slice(0,175)+(label.length>175?'…':'')+'».';
+        });
+        return lines.join('\n\n');
+      }
+      let scene='help', hints=false, stage='', history=[];
+      const situations={
+        start:['Привет! О чём хотел поговорить?', 'Привет! Помню, ты любишь путешествовать. Я участвую в закрытом клубе MWR Life. Как ты обычно планируешь поездки?'],
+        invite:['А зачем встречаться? Я сейчас ничего покупать не собираюсь.', 'Понимаю. Я хотел показать, как устроена платная подписка клуба и его партнёрская программа. Решать на встрече ничего не нужно. Тебе вообще интересно это обсудить?'],
+        explain:['Я и сам бронирую поездки. Чем мне может быть полезен ваш клуб?', 'А что для тебя важнее в поездках — выбор отелей или итоговая стоимость? Можем сравнить одну поездку на одинаковых условиях с учётом цены подписки.'],
+        cost:['Я редко путешествую. Зачем мне платить за подписку, если она может не окупиться?', 'Согласен, при редких поездках подписка может не подойти. Давай сверим актуальный тариф, продление и расходы на твоём примере. Что думаешь?'],
+        partner:['А мне обязательно приглашать людей? Я не хочу ничего навязывать друзьям.', 'Понимаю. Давай отдельно посмотрим условия подписки и партнёрской программы. Я как партнёр могу получить вознаграждение за рекомендацию. Что тебе интереснее узнать?'],
+        time:['На этой неделе я занят. На длинную презентацию времени точно нет.', 'Понимаю. Если интересно, можем созвониться на 10 минут во вторник или четверг на следующей неделе. Тебе удобно или лучше отложить?'],
+        materials:['Сначала хочу изучить условия сам. Что именно ты пришлёшь?', 'Могу прислать официальные условия подписки, стоимость продления и правила партнёрской программы. Удобно получить их здесь?'],
+        pressure:['Мне некомфортно, когда торопят или обещают гарантированный результат. Давай без этого.', 'Согласен, я поторопился. Выгода зависит от твоих поездок и условий подписки. Хочешь проверить всё на конкретном примере?'],
+        stop:['Спасибо, но я решил отказаться. Прошу больше не предлагать.', 'Спасибо, что сказал прямо. Уважаю твоё решение, тему закрыли. Хорошего дня!']
+      };
+      function controls(){
+        const training=scene!=='help';
+        el('Cloud').hidden=training||!mode.general;
+        el('Chips').hidden=training;
+        el('Practice').hidden=!training;
+        el('Hint').hidden=!training||!hints||stage==='end';
+        el('HintToggle').textContent=hints?'Выключить подсказку':'Включить подсказку';
+        el('HintToggle').setAttribute('aria-pressed',String(hints));
+        el('HintToggle').hidden=stage==='end';
+        el('Review').textContent=stage==='end'?'Ещё раз':'Разбор';
+        el('Ask').disabled=stage==='end';
+        el('Send').disabled=stage==='end';
+        el('Ask').placeholder=training?'Твоя реплика…':'Напиши вопрос…';
+        for(const tab of el('Modes').children)tab.setAttribute('aria-pressed',String(tab.dataset.scene===scene));
+        if(!el('Hint').hidden){
+          el('Example').textContent=stage==='start'&&scene==='explain'
+            ?'MWR Life — закрытый клуб путешественников с платной подпиской. Я участвую в партнёрской программе. Как часто ты путешествуешь?'
+            :situations[stage][1];
+        }
+        log.scrollTop=log.scrollHeight;
+      }
+      function startScene(next){
+        turn++;
+        scene=next;stage='start';hints=false;history=[];
+        log.replaceChildren();
+        el('Ask').value='';el('Online').checked=false;
+        if(scene==='help')bubble('Что хочешь найти в «Ракетах»? Напиши название кнопки или задай вопрос. Тренажёр диалогов — вкладки «Встреча» и «О клубе».');
+        else{
+          bubble(scene==='invite'?'Предложи знакомому короткую встречу о клубе. Я сыграю собеседника.':'Расскажи о MWR Life и выясни, подходит ли мне подписка. Я сыграю собеседника.');
+          bubble(scene==='invite'?situations.start[0]:'Слышал про ваш клуб путешественников. Это турагентство?');
+        }
+        controls();
+      }
+      function review(){
+        if(stage==='stop'){
+          bubble('Разбор · После прямого отказа уместно поблагодарить человека и завершить беседу. Не предлагай новую дату без его инициативы.');
+          stage='end';controls();return;
+        }
+        const text=history.join(' ');
+        const notes=[
+          [/[?]/.test(text),'Задал вопрос','Спроси о планах собеседника на поездки.'],
+          [/понима|соглас|уважа|спасибо/.test(text),'Учёл позицию собеседника','Сначала признай сомнение собеседника.'],
+          [/подпис|платн/.test(text),'Упомянул подписку','Уточни, что подписка платная.'],
+          [/партнер|вознагражд/.test(text),'Упомянул партнёрство','Расскажи о своей роли партнёра и возможном вознаграждении.']
+        ];
+        const strengths=notes.filter(x=>x[0]).map(x=>x[1]);
+        const advice=notes.filter(x=>!x[0]).map(x=>x[2]);
+        bubble('Разбор · '+history.length+' реплик'+(strengths.length?'\n✓ '+strengths.join(' · '):'')+'\n'+(advice.slice(0,2).join(' ')||'Закрепи только тот следующий шаг, на который человек согласился.'));
+        stage='end';controls();
+      }
+      function practice(q){
+        const text=q.toLowerCase().replace(/ё/g,'е');
+        history.push(text);
+        const all=history.join(' ');
+        const respects=/понима|уважа|хорошо|ладно|спасибо|закр(ы|о)|не буду|договорились|без проблем/.test(text);
+        const push=/гарантир|точно окуп|без риск|легкие деньги|обязан|только сегодня|ты должен|100%/.test(text);
+        const question=text.includes('?');
+        const detail=/клуб|mwr|путешеств|поезд|подпис/.test(all);
+        const price=/подпис|платн|стоим|тариф|оплат/.test(text);
+        const meeting=/встре|кофе|созвон|зум|zoom|минут/.test(text);
+        const nextStep=/вторник|среду|четверг|пятниц|понедельник|завтра|\d+:\d+|когда удобно|выходны/.test(text);
+        if(stage==='stop'){
+          bubble(respects&&!push&&!meeting&&!question?'Спасибо, что услышал меня. До связи!':'После прямого отказа лучше завершить разговор. Например, «Спасибо за честность. Уважаю твоё решение».');
+          return review();
+        }
+        if(/не интересно|отстань|достал/.test(text))stage='stop';
+        else if(push)stage=stage==='pressure'?'stop':'pressure';
+        else if(history.length>=8||/отработать отказ|сыграй отказ/.test(text))stage='stop';
+        else if(text.trim().length<5||/^(привет|здравствуй|добрый день)[!. ]*$/.test(text)){
+          bubble('Слушаю. Что ты хотел предложить?');controls();return;
+        }
+        else if(stage==='start'||stage==='pressure'){
+          if(scene==='explain'&&/тур(агент|фирм)|продаем тур/.test(text)&&!/не |нет/.test(text)){
+            bubble('Я думал, MWR Life — закрытый клуб путешественников. Как устроена подписка?');
+            stage='cost';controls();return;
+          }
+          stage=scene==='invite'?'invite':'explain';
+        }
+        else if(!detail)stage=scene==='invite'?'invite':'explain';
+        else if(stage==='invite'||stage==='explain'){
+          if(/как часто|часто ли|куда.*езди|что.*важнее/.test(text)){
+            stage='cost';
+            bubble('Я обычно езжу раз в год. Мне важна итоговая цена. Стоит ли тогда платить за подписку?');
+            controls();return;
+          }
+          stage='cost';
+        }
+        else if(stage==='cost')stage=price||/сравн|выгод|окуп|редк/.test(text)?'partner':'cost';
+        else if(stage==='partner'){
+          if(/партнер|участи|приглаша|рекоменд|услови/.test(text))stage=scene==='invite'?'time':'materials';
+          else if(!respects)stage='stop';
+        }
+        else if(stage==='time'&&meeting&&nextStep&&question){
+          bubble('Давай короткий созвон. Пришли варианты времени, я сверюсь с календарём.');return review();
+        }
+        else if(stage==='materials'&&/пришл|отправ|скин|ссыл|услови|тариф/.test(text)&&question){
+          bubble('Да, пришли сюда. Сначала всё прочитаю и потом сам напишу.');return review();
+        }
+        else if(!respects&&!question)stage='stop';
+        const reply=situations[stage][0];
+        const repeats=log.lastElementChild?.previousElementSibling?.textContent===reply;
+        const clarify={cost:'А как сравнить расходы на одну поездку с ценой подписки?',invite:'Скажи прямо, о каком проекте пойдёт речь?',explain:'Это клуб или обычное бронирование отелей?',partner:'Хочу сначала понять роль партнёра. Ты получаешь вознаграждение?',time:'Когда именно предлагаешь созвониться и сколько это займёт?',materials:'Ты можешь прислать официальные условия сюда?'};
+        bubble(repeats&&clarify[stage]?clarify[stage]:reply);controls();
+      }
+      for(const tab of el('Modes').children)tab.onclick=()=>{if(scene!==tab.dataset.scene)startScene(tab.dataset.scene);};
+      el('HintToggle').onclick=()=>{hints=!hints;controls();};
+      el('Use').onclick=()=>{
+        const field=el('Ask');
+        field.value=[field.value,el('Example').textContent].filter(Boolean).join(' ').slice(0,800);
+        field.focus();
+      };
+      el('Review').onclick=()=>stage==='end'?startScene(scene):review();
       function help(q){
         const text=q.toLowerCase().replace(/ё/g,'е');
         const topics=[
@@ -10335,7 +10583,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const me=identity();
         if(!q||!dialog.open||!mode.chat||!me||owner!==me.key+'|'+me.date||el('Send').disabled)return;
         bubble(q,true);
-        if(!cloud||!mode.general){bubble(help(q));return;}
+        if(scene!=='help'){practice(q);return;}
+        if(!cloud||!mode.general){bubble(findHelp(q));return;}
         const id=++turn;
         el('Send').disabled=true;
         const wait=bubble('Жду ответ…');
@@ -10351,7 +10600,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const cloud=el('Online').checked;
         el('Online').checked=false;el('Ask').value='';ask(q,cloud);
       };
-      for(const q of ['Мой план','Позвать на кофе','Где CRM?','Как сдать отчёт?']){
+      for(const q of ['Мой план','Где CRM?','Как сдать отчёт?','Колесо','Боссы']){
         const b=document.createElement('button');b.type='button';b.textContent=q;
         b.onclick=()=>ask(q);el('Chips').append(b);
       }
@@ -10359,7 +10608,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         e.preventDefault();e.stopPropagation();refresh();
         if(box.hidden||!mode.chat)return;
         dialog.showModal();
-        if(!log.childElementCount)bubble('Привет! Помогу разобраться в «Ракетах» и подготовиться к встрече. Выбери подсказку или напиши вопрос.');
+        startScene('help');
       };
       el('Close').onclick=clearChat;
       dialog.addEventListener('cancel',e=>{e.preventDefault();clearChat();});
@@ -10453,7 +10702,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         }
         box.hidden=!me;
         el('Open').hidden=!mode.chat;
-        el('Cloud').hidden=!mode.general;
+        el('Cloud').hidden=scene!=='help'||!mode.general;
         el('More').hidden=!mode.business;
         if(!me)return;
         const {p,hour}=me;
