@@ -4488,7 +4488,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         </div>
         <div id="adminPartnerAwardsList"></div>
 
-        <div class="boss-section-label" style="margin-top:16px;">
+        <div id="grant56"><div class="boss-section-label" style="margin-top:16px;">
           <span>🛡️ Права администратора для партнёра</span>
         </div>
         <div class="partner-perm-hint">
@@ -4497,7 +4497,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <div class="partner-perms-grid" id="adminPartnerPermsGrid"></div>
         <button type="button" class="danger-btn" id="adminSavePartnerPermsBtn" onclick="adminSavePartnerPermissions()">
           🚨 Сохранить права партнёра
-        </button>
+        </button></div>
       </div>
     </div>
 
@@ -6142,7 +6142,10 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         if (scr) scr.classList.toggle('active', t === tab);
         if (nav) nav.classList.toggle('active', t === tab);
       });
-      if (tab === 'admin') initAdminBotMessageForm_();
+      if (tab === 'admin') {
+        initAdminBotMessageForm_();
+        if(document.getElementById('adminNotificationsCard').classList.contains('is-expanded'))window.releases56?.load();
+      }
       if (tab === 'rating' && ratingDirtyV24_) renderRating();
       if (tab === 'profile') renderMotivation38_();
       if (tab === 'report' && state.data) dailyCoach.refresh();
@@ -10393,7 +10396,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
         for(const k of Object.keys(j.hashes)){if(Object.prototype.hasOwnProperty.call(j.changed,k))full[k]=j.changed[k];else if(base&&deltaHashesV25_[k]===j.hashes[k])full[k]=base[k];else {deltaRawV25_=null;deltaHashesV25_=null;return fetchMainV25_(url,false);}}
-        deltaRawV25_=JSON.parse(JSON.stringify(full));deltaHashesV25_=j.hashes;deltaScopeV25_=scope;full.partnerPermissions=j.partnerPermissions||{};return full;
+        deltaRawV25_=JSON.parse(JSON.stringify(full));deltaHashesV25_=j.hashes;deltaScopeV25_=scope;full.partnerPermissions=j.partnerPermissions||{};full.myAdmin56=j.myAdmin56;return full;
       }
       deltaRawV25_=null;deltaHashesV25_=null;return j;
     }
@@ -11007,6 +11010,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
         applyAdminStreakOverridesToParticipants_(json);
         state.data = json;
+        syncAdminVisibility();
 
         // Сводим локальную и серверную историю месяцев. Дату сравниваем как дату,
         // а не строкой (строковое сравнение dd.MM.yyyy давало неверный приоритет).
@@ -11041,7 +11045,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           let sharedBossStore = json.bossStore;
           // На админском устройстве объединяем локальную историю с серверной:
           // старые версии сохраняли customDamage и даты создания только локально.
-          if (isAdminUser() && localBossStoreValid) {
+          if (hasAdminPermission('quests_hub') && localBossStoreValid) {
             const mergeBossList_ = (serverList, localList) => {
               const byId = new Map();
               (serverList || []).forEach(b => { if (b && b.id) byId.set(String(b.id), Object.assign({}, b)); });
@@ -11067,7 +11071,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           }
           state.bossStore = sharedBossStore;
           saveLocalBosses(state.bossStore, true);
-          if (isAdminUser() && JSON.stringify(sharedBossStore) !== JSON.stringify(json.bossStore)) {
+          if (hasAdminPermission('quests_hub') && JSON.stringify(sharedBossStore) !== JSON.stringify(json.bossStore)) {
             try {
               const syncedBossStore = await callAdminAction('admin_save_boss_store', { bossStore: sharedBossStore });
               if (syncedBossStore && syncedBossStore.bossStore) {
@@ -11079,7 +11083,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
               console.warn('Не удалось синхронизировать объединённую историю боссов:', bossMergeError);
             }
           }
-        } else if (isAdminUser() && localBossStoreValid) {
+        } else if (hasAdminPermission('quests_hub') && localBossStoreValid) {
           // Миграция старого локального состояния, если серверное хранилище ещё пустое.
           state.bossStore = localBossStoreBeforeMerge;
           try {
@@ -11098,7 +11102,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         // теперь переносится в общую таблицу даже без смены месяца.
         seasonArchiveAck374_ = archiveSignature374_(serverArchive);
         // A single deferred writer handles migration and current-month snapshots.
-        if (isAdminUser()) syncSeasonArchiveToServer_();
+        if (hasAdminPermission('quests_hub')) syncSeasonArchiveToServer_();
         initAdminNotificationForm_();
     initAdminBotMessageForm_();
         renderTeamSchedule();
@@ -11111,7 +11115,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           if (serverWheelSectors.length >= 2) {
             wheelState.sectors = serverWheelSectors;
             saveWheelSectorsLocal_(serverWheelSectors);
-          } else if (isAdminUser() && localStorage.getItem(wheelMigrationKey) !== '1') {
+          } else if (hasAdminPermission('quests_hub') && localStorage.getItem(wheelMigrationKey) !== '1') {
             const legacyWheelSectors = loadWheelSectors();
             if (legacyWheelSectors.length >= 2) {
               const savedWheel = await callAdminAction('admin_save_wheel_sectors', { sectors: legacyWheelSectors });
@@ -11130,7 +11134,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         // в общий серверный список. Задания с одинаковым id не дублируются.
         try {
           const migrationKey = 'rakety_custom_quests_server_migrated_v2';
-          if (isAdminUser() && localStorage.getItem(migrationKey) !== '1') {
+          if (hasAdminPermission('quests_hub') && localStorage.getItem(migrationKey) !== '1') {
             const legacyQuests = (() => {
               try {
                 const parsed = JSON.parse(localStorage.getItem(CUSTOM_QUESTS_KEY) || '[]');
@@ -11835,6 +11839,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if (isOwnerAdminUser()) {
         return allIds;
       }
+      const granted=state.data?.myAdmin56;
+      if(Array.isArray(granted))return ADMIN_PERMISSION_OPTIONS.filter(x=>!x.ownerOnly&&granted.includes(x.id)).map(x=>x.id);
       const delPartner = getCurrentDelegatedParticipant();
       if (!delPartner) return [];
       return getPartnerGrantedPermissions(delPartner.name);
@@ -11887,6 +11893,10 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
 
       const selected = getPartnerGrantedPermissions(partnerName);
+      const partner=state.data?.participants?.find(p=>p.name===partnerName);
+      const hint=document.querySelector('#grant56 .partner-perm-hint');
+      const bound=getBoundTg(partner);
+      hint.textContent=(bound?'':'Проверь привязку Telegram. ')+(selected.length?'Сохранённые разделы · '+ADMIN_PERMISSION_OPTIONS.filter(o=>selected.includes(o.id)).map(o=>o.label).join(', '):'Доступ к админке не выдан. Выбери нужные разделы и сохрани.');
       grid.innerHTML = ADMIN_PERMISSION_OPTIONS.map(opt => {
         const checked = selected.includes(opt.id);
         return `
@@ -11970,36 +11980,25 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
     function applyAdminSectionPermissionsToCards() {
       const isOwner = isOwnerAdminUser();
-      const technicalCard = document.getElementById('adminTechnicalCard');
-      if (technicalCard) technicalCard.style.display = isOwner ? '' : 'none';
-      const cc = document.getElementById("control40"); if(cc) cc.style.display = isOwner ? "" : "none";
-      const allowedPerms = new Set(getEffectiveAdminPermissions());
-
-      const profOrderCard = document.querySelector('#screen-admin .admin-card[data-admin-sec="admin-sec-profile-order"]');
-      if (profOrderCard) {
-        profOrderCard.style.display = isAdminUser() ? '' : 'none';
-      }
-
-      document.querySelectorAll("#screen-admin .admin-card[data-admin-sec]").forEach(card=>{if(!ADMIN_PERMISSION_OPTIONS.some(o=>o.sectionId===card.dataset.adminSec))card.style.display=isOwner?"":"none";});
-      ADMIN_PERMISSION_OPTIONS.forEach(opt => {
-        const card = document.querySelector(`#screen-admin .admin-card[data-admin-sec="${opt.sectionId}"]`);
-        if (!card) return;
-        // Prevent a delegated partner from editing their own or others' permission grant block unless owner
-        if (opt.id === 'edit_partner' && !isOwner) {
-          const permsGrid = document.getElementById('adminPartnerPermsGrid');
-          const permsBtn = document.getElementById('adminSavePartnerPermsBtn');
-          if (permsGrid) permsGrid.style.display = 'none';
-          if (permsBtn) permsBtn.style.display = 'none';
-        } else if (opt.id === 'edit_partner' && isOwner) {
-          const permsGrid = document.getElementById('adminPartnerPermsGrid');
-          const permsBtn = document.getElementById('adminSavePartnerPermsBtn');
-          if (permsGrid) permsGrid.style.display = '';
-          if (permsBtn) permsBtn.style.display = '';
-        }
-        card.style.display = (isOwner || (!opt.ownerOnly && allowedPerms.has(opt.id))) ? '' : 'none';
+      const ids=getEffectiveAdminPermissions();
+      const allowed=new Set(ADMIN_PERMISSION_OPTIONS.filter(o=>!o.ownerOnly&&ids.includes(o.id)).map(o=>o.sectionId));
+      const root=document.getElementById('screen-admin');
+      root.querySelectorAll('.admin-card[data-admin-sec]').forEach(card=>{
+        card.style.display=isOwner||allowed.has(card.dataset.adminSec)?'':'none';
       });
+      document.getElementById('grant56').style.display=isOwner?'':'none';
+      const signature=JSON.stringify(ids);
+      if(root.dataset.access56!==signature){
+        root.dataset.access56=signature;
+        for(const el of root.querySelectorAll('#acGrid,#acSearch'))el.style.display=allowed.size===1&&!isOwner?'none':'';
+        root.querySelector('.ac-hero p').textContent=isOwner?'Настройки команды, интерфейса и приложения':ADMIN_PERMISSION_OPTIONS.filter(o=>ids.includes(o.id)).map(o=>o.label).join(' · ');
+        root.querySelector('[data-group="all"]')?.click();
+        if(!isOwner&&allowed.size===1){
+          const card=root.querySelector('.admin-card[data-admin-sec="'+[...allowed][0]+'"]');
+          if(card&&!card.classList.contains('is-expanded'))toggleAdminSection(card.dataset.adminSec);
+        }
+      }
     }
-
 
     function isOwnerAdminUser() {
       const actor = getCurrentTgActor();
@@ -16530,7 +16529,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     function toggleAdminBotMessagePartner_(){const el=document.getElementById('adminBotMessagePartnerWrap');if(el)el.style.display=document.getElementById('adminBotMessageAudience').value==='partner'?'':'none';}
     var adminSettingsLoading375_;
     async function initAdminBotMessageForm_(){
-      if(!isAdminUser())return;
+      if(!hasAdminPermission('bot_messages'))return;
       const p=document.getElementById('adminBotMessagePartner');
       if(p&&state.data&&Array.isArray(state.data.participants))p.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');
       toggleAdminBotMessagePartner_();
@@ -16607,7 +16606,12 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       catch(e){showToast(e.message||'Не удалось изменить сообщение');}
     }
 
-    async function refreshNotifications_(){try{const r=await postAppAction_('get_notifications',{});currentNotifications_=r.notifications||[];const unread=currentNotifications_.some(x=>!x.read);const dot=document.getElementById('notificationUnreadDot');if(dot)dot.style.display=unread?'':'none';renderNotifications_();}catch(e){const list=document.getElementById('notificationsList');if(list)list.innerHTML='<div class="admin-note">Уведомления пока недоступны.</div>';}}
+    async function refreshNotifications_(){try{const r=await postAppAction_('get_notifications',{});
+      if(state.data&&Array.isArray(r.myAdmin56)&&!isOwnerAdminUser()&&JSON.stringify(state.data.myAdmin56)!==JSON.stringify(r.myAdmin56)){
+        state.data.myAdmin56=r.myAdmin56;syncAdminVisibility();
+        if(hasAdminPermission('bot_messages'))initAdminBotMessageForm_();
+      }
+      currentNotifications_=r.notifications||[];const unread=currentNotifications_.some(x=>!x.read);const dot=document.getElementById('notificationUnreadDot');if(dot)dot.style.display=unread?'':'none';renderNotifications_();}catch(e){const list=document.getElementById('notificationsList');if(list)list.innerHTML='<div class="admin-note">Уведомления пока недоступны.</div>';}}
     function renderNotifications_(){const list=document.getElementById('notificationsList');if(!list)return;if(!currentNotifications_.length){list.innerHTML='<div class="admin-note">Пока уведомлений нет.</div>';return;}list.innerHTML=currentNotifications_.map(n=>`<div class="notification-item ${n.read?'':'unread'}" onclick="openNotificationItem_('${escapeJs(n.id)}')"><div class="notification-item-title">${escapeHtml(n.title)}</div><div class="notification-item-body">${escapeHtml(n.body)}</div></div>`).join('');}
     async function openNotifications_(){const panel=document.getElementById('notificationsPanel');if(!panel)return;panel.style.display=panel.style.display==='none'?'':'none';if(panel.style.display!=='none')await refreshNotifications_();}
     async function openNotificationItem_(id){const n=currentNotifications_.find(x=>String(x.id)===String(id));if(!n)return;const overlay=document.getElementById('notificationDetailOverlay');if(!overlay)return;document.getElementById('notificationDetailTitle').textContent=n.title||'Уведомление';document.getElementById('notificationDetailBody').textContent=n.body||'';document.getElementById('notificationDetailDate').textContent=n.createdAt?new Date(Number(n.createdAt)).toLocaleString('ru-RU'):'Уведомление';overlay.style.display='flex';if(!n.read){try{await postAppAction_('mark_notifications_read',{ids:[id]});n.read=true;renderNotifications_();const dot=document.getElementById('notificationUnreadDot');if(dot)dot.style.display=currentNotifications_.some(x=>!x.read)?'':'none';}catch(e){showToast(e.message||'Не удалось отметить уведомление');}}}
@@ -16716,6 +16720,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     function toggleAdminSection(secId) {
       if (!secId) return;
       const expanded = new Set(loadSessionExpandedAdminSections());
+      if(secId==='admin-sec-notifications'&&!expanded.has(secId))window.releases56?.load();
       if (expanded.has(secId)) {
         expanded.delete(secId);
       } else {
@@ -17717,5 +17722,5 @@ function resetControl40_(){control40Preview=false;applyControl40_(control40Live)
 <canvas id="plot53" width="1080" height="860"></canvas>
 <details><summary>По дням</summary><div id="days53"></div></details>
 <button class="primary-btn" onclick="rakety53.share()">Поделиться</button></dialog>
-<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js"></script></body>
+<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js"></script><script src="admin56.js"></script></body>
 </html>
