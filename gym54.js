@@ -489,7 +489,7 @@ window.gym54=(()=>{
    screen('Психология общения');
    add('small','01   Изучить');
    action('Словарь · 12 понятий',glossary);
-   action('Цвета и 30 ролей',palette);
+   action('Цвета и роли · '+roles.length,palette);
    action('Как понять собеседника',observe);
    add('small','02   Потренироваться');
    action('Тренажёр возражений',objections);
@@ -613,11 +613,12 @@ window.gym54=(()=>{
 
  function setup(){
    learn55();
+   document.querySelector('label[for=role54]').textContent='Собеседники · '+roles.length;
    colors.forEach((v,i)=>$('color54').add(new Option(v,i)));
    roles.forEach(([name],i)=>$('role54').add(new Option(name,i)));
    $('color54').onchange=e=>choose(+e.target.value*8);
    $('role54').onchange=e=>choose(+e.target.value);
-   $('random54').onclick=()=>choose((current+1+Math.floor(Math.random()*29))%30);
+   $('random54').onclick=()=>choose((current+1+Math.floor(Math.random()*(roles.length-1)))%roles.length);
    choose(0);
    $('count54').textContent=bank.length;
    $('speak54').onchange=e=>{spoken=e.target.checked;if(!spoken)window.speechSynthesis?.cancel();};
