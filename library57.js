@@ -2,6 +2,14 @@ window.library57=(()=>{
  const $=id=>document.getElementById(id);
  const styles=document.createElement('style');
  styles.textContent=`
+ .rec60{padding:9px 0;border-bottom:1px solid var(--border);min-width:0}
+ .rec60 .row60{display:flex;align-items:center;gap:11px;padding:7px 3px;color:inherit;text-decoration:none;line-height:1.35;overflow-wrap:anywhere}
+ .rec60 a.row60:hover strong{text-decoration:underline}
+ .rec60 .tile60{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:var(--action,var(--accent));color:var(--on-action,#fff)}
+ .rec60 small{display:block;opacity:.76;margin-top:3px;font-size:12px}
+ .rec60 .sub60{font-size:13px;color:var(--accent)}
+ .rec60 .sub60 .tile60{background:transparent;color:inherit;border:1px solid var(--border)}
+ .rec60 .arrow60{margin-left:auto;color:var(--accent)}
  #library54{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
  #library54 .top57{position:sticky;top:-16px;z-index:2;background:var(--paper,#fff);padding:10px 0 7px}
  #tabs57{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:24dvh;overflow-y:auto}
@@ -141,6 +149,25 @@ window.library57=(()=>{
  }
  const url=id=>'https://www.youtube.com/watch?v='+id;
  const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim();
+ function recording(r){
+   const item=document.createElement('article');item.className='rec60';
+   function row(href,title,path,main=false){
+     const u=safeScheduleUrl_(href);
+     if(!u&&!main)return;
+     const a=node(item,u?'a':'div','',main?'row60':'row60 sub60');
+     if(u){a.href=u;a.target='_blank';a.rel='noopener noreferrer'}
+     const tile=node(a,'span','','tile60');tile.setAttribute('aria-hidden','true');
+     tile.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="'+(main?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+     const label=node(a,'div');node(label,'strong',title);
+     if(main)node(label,'small',[r.date,r.time].filter(Boolean).join(' · '));
+     if(u)node(a,'span','↗','arrow60').setAttribute('aria-hidden','true');
+   }
+   row(r.url,r.title||'Без названия','M7 4L20 12 7 20Z',true);
+   row(r.presentationUrl,r.presentationLabel||'Презентация','M3 4H21V16H3ZM12 16V21M8 21H16M7 12L11 8 14 11 18 7');
+   row(r.materialsUrl,r.materialsLabel||'Материалы','M5 3H15L20 8V21H5ZM14 3V9H20M8 13H17M8 17H15');
+   item.insertAdjacentHTML('beforeend',rakety53.posterButton(r));
+   return item.outerHTML;
+ }
  function createCards59(){
    const pane=node(modal,'div');pane.id='recognition59';pane.hidden=true;
    styles.textContent+=`
@@ -167,6 +194,13 @@ window.library57=(()=>{
    const ids=[13608,7670,7656,7662,14688,7658,7660,7654,7666,7668,7646,7650,7674,7642,7638,7664,7652,7676,7644,7640];
    const rank=node(pane,'select');rank.id='rank59';rank.setAttribute('aria-label','Ранг или приветствие');
    ranks.forEach((v,i)=>rank.add(new Option(i?'Ранг · '+v:'Новый участник · Welcome',String(i))));rank.value='1';
+   const partner=node(pane,'select');partner.id='partner60';partner.setAttribute('aria-label','Партнёр');
+   let roster=[],selected='';
+   function populate(){
+     roster=(state.data?.participants||[]).filter(p=>p.name?.trim()).slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+     partner.replaceChildren(new Option('Выбрать партнёра…',''));
+     roster.forEach((p,i)=>partner.add(new Option(p.name,String(i))));
+   }
    const fields=node(pane,'div','','pair54');
    function nameField(title,kind){
      const f=node(fields,'input');f.placeholder=title;f.maxLength=50;f.autocomplete=kind;f.setAttribute('aria-label',title);return f;
@@ -188,8 +222,10 @@ window.library57=(()=>{
    const save=button(saveRow,'Сохранить PNG',()=>output(false),'main54');
    const share=button(saveRow,'Поделиться',()=>output(true));
    share.hidden=typeof navigator.share!=='function'||typeof File!=='function';
+   const inTelegram=()=>!!window.Telegram?.WebApp?.initData;
+   const bot=button(pane,'Получить PNG в Telegram',()=>output(false,true));bot.hidden=!inTelegram();
    const result=node(pane,'div','','out59');
-   node(pane,'small','2000 × 2000 · Фото остаётся на устройстве. После закрытия библиотеки черновик исчезнет.');
+   node(pane,'small','2000 × 2000 · Исходное фото обрабатывается на устройстве. Бот получит PNG только с твоего согласия.');
    const src=node(pane,'a','Шаблоны MWR Academy ↗');src.target='_blank';src.rel='noopener noreferrer';
    let img=null,frame=null,angle=0,zoom=1,x=0,y=0,frameKey=0,photoKey=0,revision=0,fileUrl='',pending=false;
    const pointers=new Map();
@@ -220,7 +256,8 @@ window.library57=(()=>{
        c.beginPath();c.ellipse(cx,cy+r*.8,r*.68,r*.59,0,0,Math.PI*2);c.fill();
      }
      c.restore();c.drawImage(frame,0,0,2000,2000);
-     const one=first.value.trim(),two=last.value.trim();
+     const [head,...tail]=selected.split(/\s+/);
+     const one=selected?head:first.value.trim(),two=selected?tail.join(' '):last.value.trim();
      const labels=one||two?[one,two]:['Имя','Фамилия'];
      c.textAlign='center';c.textBaseline='middle';
      function line(str,bx,by,maxSize,maxWidth,color){
@@ -246,7 +283,7 @@ window.library57=(()=>{
    function preview(){
      discard();draw(cv);
      slider.value=String(zoom*100);zlabel.textContent='Масштаб · '+Math.round(zoom*100)+'%';
-     save.disabled=share.disabled=!frame||!img||pending||!first.value.trim()||!last.value.trim();
+     bot.disabled=save.disabled=share.disabled=!frame||!img||pending||(!selected&&(!first.value.trim()||!last.value.trim()));
      pick.textContent=img?'Заменить фотографию':'Выбрать фотографию';
      pick.classList.toggle('main54',!img);
      controls.hidden=!img;cv.classList.toggle('drag59',!!img);
@@ -267,6 +304,28 @@ window.library57=(()=>{
    }
    first.oninput=last.oninput=preview;
    rank.onchange=()=>{pointers.clear();loadFrame()};
+   partner.onchange=async()=>{
+     const p=roster[partner.value],key=++photoKey;
+     selected=p?.name.trim()||'';fields.hidden=!!selected;img=null;pending=!!p;reset();
+     if(!p)return;
+     status.textContent='Загружаю фото профиля…';
+     const sources=getAvatarCandidates(p);
+     if(inTelegram()&&getBoundTgUsernameOnly(p))sources.splice(Math.min(1,sources.length),0,null);
+     for(let url of sources){
+       if(key!==photoKey)return;
+       try{
+         if(url===null)url=(await postAppAction_('card60_photo',{name:p.name})).photo;
+         if(!url||key!==photoKey)continue;
+         const photo=new Image();photo.crossOrigin='anonymous';photo.src=url;
+         let timer;
+         try{await Promise.race([photo.decode(),new Promise((_,fail)=>timer=setTimeout(fail,5000))])}finally{clearTimeout(timer)}
+         if(key!==photoKey)return;
+         if(photo.naturalWidth<2)continue;
+         img=photo;pending=false;reset();return;
+       }catch{}
+     }
+     if(key===photoKey){pending=false;preview();status.textContent='Фото профиля недоступно. Выбери фотографию из галереи.'}
+   };
    picker.onchange=async()=>{
      const f=picker.files[0];picker.value='';if(!f)return;
      const key=++photoKey;pending=true;preview();status.textContent='Открываю фото…';
@@ -310,36 +369,59 @@ window.library57=(()=>{
      preview();
    };
    cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>pointers.delete(e.pointerId);
-   async function output(send){
-     if(save.disabled)return;
-     const rev=revision;
-     const full=document.createElement('canvas');full.width=full.height=2000;
+   let sending=false;
+   async function output(send,toBot=false){
+     if(save.disabled||sending)return;
+     discard();
+     const rev=revision,full=document.createElement('canvas');
+     full.width=full.height=2000;
      try{
        draw(full);
-       const blob=await new Promise(resolve=>full.toBlob(resolve,'image/png'));
-       if(rev!==revision||!blob)return;
        const name='MWR-'+(welcome()?'Welcome':ranks[+rank.value].replaceAll(' ','-'))+'.png';
-       discard();fileUrl=URL.createObjectURL(blob);
-       const a=node(result,'a','Скачать PNG · 2000 × 2000');a.href=fileUrl;a.download=name;
-       const pic=node(result,'img');pic.src=fileUrl;pic.alt='Готовая открытка';
-       node(result,'small','Если загрузка не началась, удерживай готовую картинку для сохранения.');
-       if(send){
-         const data={files:[new File([blob],name,{type:'image/png'})]};
-         if(!navigator.canShare||navigator.canShare(data)){await navigator.share(data);return}
-       }else a.click();
-       result.scrollIntoView({block:'nearest'});
-     }catch(e){if(e.name!=='AbortError')status.textContent='Не удалось отправить. Сохрани картинку через «Сохранить PNG».'}
+       const png=full.toDataURL('image/png').split(',')[1];
+       full.width=full.height=1;
+       const raw=atob(png),bytes=new Uint8Array(raw.length);
+       for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+       const file=new File([bytes],name,{type:'image/png'}),data={files:[file]};
+       const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+       if(!toBot&&(send||mobile||inTelegram())&&navigator.share&&navigator.canShare?.(data)){
+         status.textContent='В меню устройства выбери «Сохранить изображение» или «Сохранить в Файлы».';
+         try{await navigator.share(data);return}catch(e){if(e.name==='AbortError'||send)throw e}
+       }
+       if(send){status.textContent='Передача файлов недоступна. Нажми «Сохранить PNG».';return}
+       if(inTelegram()){
+         node(result,'strong','Получить PNG в личном чате с ботом?');
+         node(result,'small','Бот получит готовую открытку и отправит файл только тебе. Сохрани его из чата без потери качества.');
+         const actions=node(result,'div','','pair54');
+         button(actions,'Отмена',()=>result.replaceChildren());
+         button(actions,'Отправить мне',async()=>{
+           if(rev!==revision||sending)return;
+           sending=true;result.replaceChildren();status.textContent='Отправляю PNG…';
+           try{
+             await postAppAction_('card60_self',{png,confirmed:true});
+             if(rev===revision)status.textContent='PNG отправлен в личный чат с ботом.';
+           }catch(e){if(rev===revision)status.textContent='Не удалось отправить PNG. Открой чат с ботом, нажми «Старт» и повтори.'}
+           finally{sending=false}
+         },'main54');
+         result.scrollIntoView({block:'end'});return;
+       }
+       fileUrl=URL.createObjectURL(file);
+       const a=node(result,'a');a.href=fileUrl;a.download=name;a.hidden=true;
+       a.click();a.remove();
+       status.textContent='Проверь папку загрузок · '+name;
+     }catch(e){if(rev===revision)status.textContent=e.name==='AbortError'?'Действие отменено.':'Не удалось сохранить файл. Попробуй другую фотографию.'}
      finally{full.width=full.height=1}
    }
    modal.addEventListener('close',()=>{
-     frameKey++;photoKey++;frame=img=null;pending=false;first.value=last.value='';picker.value='';reset();rank.value='1';
+     partner.value=selected='';fields.hidden=false;frameKey++;photoKey++;frame=img=null;pending=false;first.value=last.value='';picker.value='';reset();rank.value='1';
    });
    return active=>{
      pane.hidden=back.hidden=!active;modal.classList.toggle('making59',active);
-     if(active&&!frame)loadFrame();
+     if(active&&!frame){if(!selected)populate();loadFrame()}
    };
  }
  const cards59=createCards59();
+ const online60=[["Английский", "English", "english-presentation"], ["Французский", "Français", "presentation-en-francais"], ["Итальянский", "Italiano", "presentazione-italiana"], ["Румынский", "Română", "romanian-presentation"], ["Русский", "Русский", "russian-presentation"], ["Испанский", "Español", "spanish-presentation"], ["Португальский", "Português", "apresentacao-em-portugues"], ["Турецкий", "Türkçe", "turkiye-presentation"], ["Японский", "日本語", "japan-presentation"], ["Корейский", "한국어", "korea-presentation"], ["Албанский", "Shqip", "albanian"], ["Немецкий", "Deutsch", "deutch-presentation"], ["Нидерландский", "Nederlands", "dutch-presentation"], ["Украинский", "Українська", "ukrainian-presentation"], ["Литовский", "Lietuvių", "lithuanian-presentation"], ["Казахский", "Қазақша", "kazakhstan-presentation"], ["Армянский", "Հայերեն", "armenian-presentation"], ["Кыргызский", "Кыргызча", "kyrgyz-presentation"]];
 
  function show(i=0){
    const tabs=[...current().tabs,{type:'cards',name:'Карты признания ранга'}],t=tabs[i]||tabs[0];
@@ -349,6 +431,7 @@ window.library57=(()=>{
      b.setAttribute('aria-pressed',String(v===t));
    });
    const mk=node(nav,'a','Маркетинг MWR Academy ↗','mwr59');mk.href='https://mwracademy.com/marketing/';mk.target='_blank';mk.rel='noopener noreferrer';
+   const gallery=node(nav,'a','Фото с мероприятий ↗','mwr59');gallery.href='https://mwrevents.com/gallery/';gallery.target='_blank';gallery.rel='noopener noreferrer';gallery.style.gridColumn='1/-1';
    cards59(t.type==='cards');
    files.hidden=t.type!=='files';plan.hidden=t.type!=='plan';videos.hidden=t.type!=='video';
    if(files.hidden)$('view54').querySelector('video')?.pause();
@@ -360,13 +443,21 @@ window.library57=(()=>{
    function render(){
      list.replaceChildren();
      const found=t.videos.filter(v=>norm(v.title+(v.group==="course"?" Александр Перевезенцев":"")).includes(norm(q.value)));
-     count.textContent=found.length?'Видео на YouTube · '+found.length:t.videos.length?'Совпадений нет. Измени запрос.':'В этой теме пока нет видео.';
+     const online=t.videos.some(v=>v.group==='languages')||t.name==='Презентации компании'?online60.filter(([ru,native])=>norm(ru+' '+native+' MWR Life Online').includes(norm(q.value))):[];
+     count.textContent=found.length+online.length?'Материалов · '+(found.length+online.length):t.videos.length?'Совпадений нет. Измени запрос.':'В этой теме пока нет видео.';
      const groups={};
      for(const [key,title] of [['languages','🌍 Презентации на разных языках'],['course','Маркетинг MWR Life · Александр Перевезенцев']]){
-       const count=found.filter(v=>v.group===key).length;
+       const count=found.filter(v=>v.group===key).length+(key==='languages'?online.length:0);
        if(!count)continue;
        const section=groups[key]=fold(list,title+' · '+count);
        section.open=!!q.value.trim();
+       if(key==='languages'&&online.length){
+         const web=fold(section,'MWR Life Online · '+online.length);web.open=section.open;
+         for(const [ru,native,slug] of online){
+           const a=node(web,'a','','card57');a.href='https://mwrlife.online/'+slug+'/';a.target='_blank';a.rel='noopener noreferrer';
+           node(a,'span','↗','play57');const label=node(a,'div');node(label,'strong',ru);if(ru!==native)node(label,'small',native);
+         }
+       }
        if(key==='course')external(section,'Смотреть весь курс на YouTube','https://www.youtube.com/playlist?list=PLWu3NKvBo6x46LpKjmilDIs1tHRpGAM3T');
      }
      for(const v of found){
@@ -380,7 +471,7 @@ window.library57=(()=>{
    q.oninput=render;render();
  }
  const root=$('manager57');
- if(!root)return {show,removed};
+ if(!root)return {show,removed,recording};
  const editor=node(document.body,'dialog','','pop53 g54');editor.id='edit57';
  let draft,index=0,busy=false,dirty=false;
  function parse(input){
@@ -507,5 +598,5 @@ window.library57=(()=>{
    button(footer,'Сохранить',()=>sync(true),'main54').disabled=!dirty;
  }
  renderAdmin();
- return {show,removed};
+ return {show,removed,recording};
 })();
