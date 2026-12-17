@@ -3730,6 +3730,23 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
 .row53 button{padding:8px 10px}.row53 button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
 #posterView53{width:min(96vw,850px)}#large53{width:100%;max-height:76dvh;object-fit:contain}
 #plot53{width:100%;border-radius:14px}#days53{white-space:pre-line;font-size:14px;line-height:1.7}
+</style><style>
+#tour47{position:fixed;inset:0;margin:0;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:transparent;color:#fff;font:15px/1.45 system-ui}
+#tour47::backdrop{background:transparent}
+#ring47{position:absolute;box-shadow:0 0 0 3px #8dfbe7,0 0 20px #4bd5ff,0 0 0 200vmax #031428ac;border-radius:14px}
+#step47{position:absolute;left:50%;transform:translateX(-50%);width:min(410px,93vw);box-sizing:border-box;overflow:auto;background:radial-gradient(ellipse at 100% 0%,#274971,transparent 65%),#0a1e35;border:1px solid #88ddff55;border-radius:22px;padding:18px;box-shadow:0 10px 34px #00163377}
+#step47 h2{color:#fff;font:700 21px/1.2 system-ui;margin:9px 0}
+#num47,#hint47{color:#95f6e2;font:650 12px system-ui;letter-spacing:.04em}
+#text47{margin:8px 0 14px;color:#eff8ff}
+#step47 button,#prefs47 button,#prefs47 select{padding:10px 8px;cursor:pointer;border:1px solid #8cacc877;color:inherit;background:transparent;border-radius:12px;font:600 13px system-ui}
+#step47 footer,#prefs47 section{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+#step47 #next47{background:#a3f5e2;color:#083434;flex:1}
+#prefs47{margin-top:16px;border-top:1px solid #81999977;padding-top:12px}
+#prefs47 select{background:var(--paper,#fff);margin-left:8px}
+#sample47,#voiceStatus54,#voiceNote47{font:12px/1.3 system-ui;margin:5px 0}
+#soundControlModal .modal{overflow:auto;max-height:88dvh}
+#mentorOrb.speaking47{box-shadow:0 0 0 3px #89f6fe99,0 0 21px #53deff}
+@media(max-height:570px){#coachChat #coachChips{display:none}}
 </style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -3880,7 +3897,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       <label id="coachCloud" hidden><input type="checkbox" id="coachOnline"> Общий вопрос · в OpenAI уйдёт только этот текст. Не указывай личные данные.</label>
       <div id="voiceBar54" hidden><b id="speaker54"></b><br>
         <button type="button" id="mic54">Говорить</button><button type="button" id="rec54">Запись</button><label><input id="speak54" type="checkbox">Озвучка</label>
-        <div id="voiceStatus54" role="status"></div><audio id="play54" hidden controls></audio></div>
+        <div id="voiceNote47">Диктовка может передавать речь сервису устройства. Проверь текст перед отправкой.</div><div id="voiceStatus54" role="status"></div><audio id="play54" hidden controls></audio></div>
       <form id="coachForm">
         <input id="coachAsk" maxlength="800" aria-label="Задай вопрос" placeholder="Напиши вопрос…" autocomplete="off" required>
         <button id="coachSend" aria-label="Отправить" type="submit">➤</button>
@@ -4311,7 +4328,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.2</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.3</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4319,7 +4336,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v46.2 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v46.3 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -5120,7 +5137,10 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО НАСТРОЙКИ ЗВУКА ПРИЛОЖЕНИЯ -->
-  <div class="modal-backdrop" id="soundControlModal" onclick="onSoundModalBackdropClick(event)">
+  <dialog id="tour47" aria-labelledby="title47"><div id="ring47"></div><section id="step47">
+<div aria-live="polite"><div id="num47"></div><h2 id="title47"></h2><p id="text47"></p></div><div id="hint47"></div>
+<footer><button id="skip47">Пропустить</button><button id="pause47">Без звука</button><button id="next47" autofocus>Далее</button></footer></section></dialog>
+<div class="modal-backdrop" id="soundControlModal"  onclick="onSoundModalBackdropClick(event)">
     <div class="modal">
       <div class="card-title">
         <span id="soundModalTitle">🔊 Звук приложения</span>
@@ -5137,6 +5157,8 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
           🔇 Выключить звук
         </button>
       </div>
+<div id="prefs47"><label>Голос наставника<select id="voice47"><option value="f">Женский</option><option value="m">Мужской</option></select></label>
+<div id="sample47" role="status"></div><section><button id="try47">Послушать</button><button id="repeat47">Экскурсия по приложению</button></section></div>
     </div>
   </div>
 
@@ -10385,7 +10407,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 46.2;
+    const CLIENT_RELEASE_VERSION = 46.3;
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -10444,6 +10466,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       function bubble(text,mine=false){
         const p=document.createElement('p');p.textContent=text;
         if(mine)p.className='mine';
+        else if(scene==='help'&&text&&text!=='Жду ответ…'&&document.getElementById('speak54').checked)window.guide47?.reply(text);
         else if(history.length&&scene!=='help')window.gym54?.speak(text);
         log.append(p);while(log.children.length>40)log.firstElementChild.remove();
         log.scrollTop=log.scrollHeight;return p;
@@ -10532,7 +10555,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         el('Form').hidden=choosing;
         el('Log').hidden=choosing;
         const voice=document.getElementById('voiceBar54');
-        if(voice)voice.hidden=!window.gym54?.playing()||choosing||scene==='help'||stage==='end';
+        if(voice)voice.hidden=scene!=='help'&&(!window.gym54?.playing()||choosing||stage==='end');
         el('Review').disabled=pending;
         el('HintToggle').disabled=pending;
         el('Use').disabled=pending;
@@ -10741,7 +10764,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const wait=bubble('Жду ответ…');
         try{
           const r=await postAppAction_('coach_question46',{question:q});
-          if(turn===id)wait.textContent=r.answer||'Нет ответа. Попробуй позже.';
+          if(turn===id){wait.textContent=r.answer||'Нет ответа. Попробуй позже.';if(document.getElementById('speak54').checked)guide47.reply(wait.textContent);}
         }catch(e){if(turn===id)wait.textContent='Не удалось получить ответ. '+String(e.message||'').slice(0,120);}
         finally{if(turn===id){el('Send').disabled=false;log.scrollTop=log.scrollHeight;}}
       }
@@ -11245,6 +11268,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         startupPreviewVisible_ = false;
         lastSuccessfulDataSync_ = Date.now();
         dailyCoach.refresh();
+        window.guide47?.ready();
         retryDelayV23_=2000;
         checkVersionV23_(json);
         if (notify) showToast('✅ Данные обновлены из таблицы');
@@ -14348,12 +14372,14 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     }
 
     function openSoundControlModal() {
+      guide47.prefs();
       updateSoundMenuUi_();
       const modal = document.getElementById('soundControlModal');
       if (modal) modal.classList.add('open');
     }
 
     function closeSoundControlModal() {
+      guide47.stop();
       const modal = document.getElementById('soundControlModal');
       if (modal) modal.classList.remove('open');
     }
@@ -17763,6 +17789,114 @@ function resetControl40_(){control40Preview=false;applyControl40_(control40Live)
  reduce.addEventListener?.('change',sync);sync();
 })();
 
+window.guide47=(()=>{
+const $=id=>document.getElementById(id),s=window.speechSynthesis,d=$('tour47'),status=$('voiceStatus54');
+let epoch=0,timer,watch,idx=0,started=false,muted=false,back,steps=[],pending=false;
+const key=k=>'rocket47_'+getCurrentTgActor().id+'_'+k;
+function read(k){try{return localStorage.getItem(key(k))}catch{}}
+function save(k,v){try{localStorage.setItem(key(k),v)}catch{}}
+function stop(){
+ epoch++;clearTimeout(timer);clearTimeout(watch);s?.cancel();
+ $('mentorOrb').classList.remove('speaking47');
+}
+function selected(){
+ const male=read('voice')==='m',list=(s?.getVoices()||[]).filter(v=>/^ru\b/i.test(v.lang));
+ const re=male?/yuri|юрий|pavel|павел|dmitr|дмитр|maxim|максим|aleksandr|александр|\bmale\b|мужск/i:/milena|милена|irina|ирина|svetlana|светлана|tatyana|татьяна|maria|мария|katya|катя|yandex jane|alena|алёна|female|женск/i;
+ const exact=list.find(v=>re.test(v.name));
+ return {v:exact||list[0],exact,male};
+}
+function talk(text,out,done){
+ stop();const token=epoch;
+ if(!isGlobalSoundEnabled_()){out.textContent='Звук выключен в меню «Звук».';return}
+ const failed=()=>{if(token===epoch){stop();if(d.open){muted=true;$('pause47').textContent='Озвучить'}out.textContent=d.open?'Нажми «Озвучить» или продолжай по тексту.':'Озвучка недоступна. Проверь голоса устройства.'}};
+ if(!s||!window.SpeechSynthesisUtterance){failed();out.textContent='Озвучка недоступна на этом устройстве.';return}
+ const {v,exact,male}=selected();
+ try{
+ const u=new SpeechSynthesisUtterance(text.replace(/https?:\/\/\S+/g,'ссылка в чате').replace(/\bCRM\b/g,'си эр эм').replace(/MWR Life/g,'эм дабл ю ар лайф'));
+ u.lang='ru-RU';if(v)u.voice=v;
+ u.rate=1;u.pitch=exact?1:male?.86:1.07;
+ out.textContent=exact?'':'Используется системный голос.';
+ u.onstart=()=>{if(token!==epoch)return;clearTimeout(watch);$('mentorOrb').classList.add('speaking47')};
+ u.onerror=failed;
+ u.onend=()=>{if(token!==epoch)return;clearTimeout(watch);$('mentorOrb').classList.remove('speaking47');if(done)timer=setTimeout(done,650)};
+ watch=setTimeout(failed,4500);s.speak(u);
+ }catch{failed()}
+}
+const tour=[
+ ['report','Отчёт','Отмечай действия за день и отправляй отчёт. Здесь же можно открыть чат с наставником.'],
+ ['rating','Рейтинг','Следи за своими баллами и результатами команды.'],
+ ['quests','Задания','Выбирай задания, крути колесо фортуны и помогай команде победить босса.'],
+ ['team','Команда','Здесь ты найдёшь расписание встреч и записи презентаций.'],
+ ['profile','Кабинет','Здесь твоя статистика, достижения, расчёт ранга и личная CRM.'],
+ ['gym','Тренажёры','Тренируй приглашения и ответы на возражения. Здесь же находятся библиотека и экзамены.']
+];
+function place(){
+ if(!d.open)return;
+ const r=$('nav-'+steps[idx][0]).getBoundingClientRect();
+ const ring=$('ring47'),card=$('step47');
+ Object.assign(ring.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+ card.style.bottom=Math.max(10,innerHeight-r.top+16)+'px';
+ card.style.maxHeight=Math.max(100,r.top-26)+'px';
+}
+function finish(){
+ stop();d.close();switchTab(back==='admin'&&!shield46.unlocked?'report':back);
+}
+function advance(){if(idx===steps.length-1)finish();else show(++idx)}
+function speakStep(){
+ talk($('title47').textContent+'. '+$('text47').textContent,$('hint47'),advance);
+}
+function show(i){
+ stop();const [tab,title,text]=steps[i];
+ if(!d.open)d.showModal();
+ $('num47').textContent='РАКЕТЫ   /   '+(i+1)+' ИЗ '+steps.length;
+ $('title47').textContent=i?title:'Добро пожаловать в «Ракеты»!';
+ $('text47').textContent=i?text:'Начнём с раздела «Отчёт». '+text;
+ $('hint47').textContent='';$('next47').textContent=i===steps.length-1?'Готово':'Далее';
+ $('pause47').textContent=muted?'Озвучить':'Без звука';
+ place();requestAnimationFrame(place);
+ if(!muted)speakStep();
+}
+function launch(){
+ if(!shield46.info||d.open)return;
+ steps=tour.filter(([tab])=>$('nav-'+tab)?.getBoundingClientRect().width);
+ if(!steps.length)return;
+ back=document.querySelector('.nav-btn.active')?.id.slice(4)||'report';
+ if($('coachOpen').hidden)steps[0]=[steps[0][0],steps[0][1],'Отмечай действия за день и отправляй отчёт.'];
+ started=true;muted=!isGlobalSoundEnabled_();idx=0;
+ show(0);
+ save('seen','1');
+ if(!shield46.info.tourDone)postAppAction_('tour_done47',{}).catch(()=>{});
+}
+function ready(){
+ if(started||pending||!shield46.info||shield46.info.tourDone||!getCurrentTgActor().id||read('seen')||$('coach45').hidden)return;
+ pending=true;
+ let attempts=0;
+ function wait(){
+ if(started||++attempts>100){pending=false;return}
+ if(document.hidden||!$('splashScreen').classList.contains('hidden')||document.querySelector('dialog[open],.modal-backdrop.open,#headerMenuDropdown.open')||!$('nav-report').getBoundingClientRect().width){setTimeout(wait,500);return}
+ pending=false;launch();
+ }
+ setTimeout(wait,650);
+}
+function prefs(){
+ $('voice47').value=read('voice')||'f';
+ const {v,exact}=selected();
+ $('sample47').textContent=!s?'Озвучка недоступна. Экскурсия доступна в тексте.':exact?'Голос устройства · '+v.name:'Выбранный голос не найден. Используется '+(v?.name||'системный голос')+'.';
+}
+$('voice47').onchange=e=>{stop();save('voice',e.target.value);prefs()};
+$('try47').onclick=()=>talk('Привет! Я твой наставник в команде Ракеты.',$('sample47'));
+$('repeat47').onclick=()=>{closeSoundControlModal();launch()};
+$('next47').onclick=advance;$('skip47').onclick=finish;
+$('pause47').onclick=()=>{if(!isGlobalSoundEnabled_()){$('hint47').textContent='Включи звук в меню приложения.';return}
+ if(!muted){stop();muted=true;$('pause47').textContent='Озвучить';$('hint47').textContent=''}
+ else{muted=false;$('pause47').textContent='Без звука';speakStep()}};
+d.oncancel=e=>{e.preventDefault();finish()};
+window.addEventListener('resize',place);window.visualViewport?.addEventListener('resize',place);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(d.open){muted=true;$('pause47').textContent='Озвучить'}}});
+s?.addEventListener?.('voiceschanged',prefs);
+return {ready,stop,prefs,read,save,reply:text=>{if($('coachChat').open&&text)talk(text,status)}};
+})();
+
 shield46.init();
 </script><script>
 </script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js"></script><dialog class="pop53" id="chart53"><div class="row53"><b>График действий</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div>
@@ -17772,5 +17906,5 @@ shield46.init();
 <canvas id="plot53" width="1080" height="860"></canvas>
 <details><summary>По дням</summary><div id="days53"></div></details>
 <button class="primary-btn" onclick="rakety53.share()">Поделиться</button></dialog>
-<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js?v=462"></script><script src="admin56.js"></script><script src="library57.js?v=60"></script><script src="pilot45.js?v=1"></script></body>
+<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js?v=463"></script><script src="admin56.js"></script><script src="library57.js?v=60"></script><script src="pilot45.js?v=1"></script></body>
 </html>
