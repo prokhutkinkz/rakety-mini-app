@@ -14,6 +14,11 @@ html:not(.joined46) .screen,html:not(.joined46) .nav-btn{visibility:hidden!impor
 #nav-admin[data-inbox]::after{content:attr(data-inbox);position:absolute;top:-3px;right:4%;z-index:5;min-width:19px;border-radius:20px;background:#d62343;color:white;font:800 12px/19px system-ui;box-shadow:0 0 0 2px var(--paper,#fff);padding:0 4px;box-sizing:border-box}
 .s46{font:14px/1.45 system-ui;color:var(--text);overflow-wrap:anywhere;min-width:0}
 .s46 *{box-sizing:border-box;min-width:0;max-width:100%}
+@keyframes spin464{to{transform:rotate(360deg)}}
+.busy464{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2147483647;background:#06182c44}
+.busy464::before{content:"";width:40px;height:40px;box-sizing:border-box;border-radius:50%;border:4px solid #ffffff47;border-top-color:#a6ffec;border-right-color:#59dae7;background:#092637;box-shadow:0 0 0 10px #092637,0 6px 32px 12px #01203260;animation:spin464 .78s linear infinite}
+dialog.busy464[open]{margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:auto}
+dialog.busy464::backdrop{background:#04122644}
 dialog.s46{position:fixed;inset:0;margin:auto;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;width:min(92vw,410px);max-height:90dvh;border:1px solid var(--border,#85989666);border-radius:24px;padding:22px;background:var(--paper,#fbfffc);color:var(--text,#12382f);box-shadow:0 24px 90px #001c2966}
 dialog.s46.pin46{inset:var(--y,50%) auto auto var(--x,50%);transform:translate(-50%,-50%);margin:0;width:min(410px,calc(var(--w,100vw) - 28px));max-height:calc(var(--h,100dvh) - 28px);padding:clamp(14px,5vw,22px)}
 dialog.s46.pin46 h2{color:inherit;text-align:left;font:750 22px/1.2 system-ui;outline:0}
@@ -48,8 +53,23 @@ const banner=make(document.body,'div');banner.id='frozen46';banner.hidden=true;
 const app=$('screen-report');app.before(banner);
 let info=null,last=null,proof='',unlocking=null,checking=false,deadline=0,active=false,selected='home',draw=()=>{},refreshing=false;
 function user(){return window.Telegram?.WebApp?.initData||''}
-async function raw(q){
- const res=await fetch(state.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...q,proof46:proof,initData:user()})});
+let loader464;
+async function loginRequest(q){
+ const pin=q.action==='unlock46';
+ const el=make(document.body,pin?'dialog':'div','','busy464');
+ el.setAttribute('role','status');el.setAttribute('aria-label',pin?'Открываем админ-панель':'Проверяем доступ');
+ const ctrl=new AbortController();
+ if(pin){el.oncancel=ev=>{ev.preventDefault();ctrl.abort()};el.showModal()}
+ else{loader464?.abort();loader464=ctrl}
+ const remove=()=>{if(el.open)el.close();el.remove()};
+ ctrl.signal.addEventListener('abort',remove);
+ const timeout=setTimeout(()=>ctrl.abort(),30000);
+ try{return await raw(q,ctrl.signal)}
+ catch(e){if(ctrl.signal.aborted)throw Error('Проверка прервана. Попробуй ещё раз.');throw e}
+ finally{clearTimeout(timeout);remove();if(loader464===ctrl)loader464=null}
+}
+async function raw(q,signal){
+ const res=await fetch(state.apiUrl,{signal,method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...q,proof46:proof,initData:user()})});
  if(!res.ok)throw Error('Сеть недоступна');return res.json();
 }
 function head(d,title,sub){
@@ -147,7 +167,7 @@ function requirePin(kind,change=false){
     if(!/^\d{6}$/.test((old||next).value)){err.textContent='Введи шесть цифр';return}
     send.disabled=true;
     try{
-     const r=await raw({action:'unlock46',pin:old?.value,nextPin:next?.value});
+     const r=await loginRequest({action:'unlock46',pin:old?.value,nextPin:next?.value});
      if(!r.ok)throw Error(r.error);
      if(!d.open)return;proof=r.proof;deadline=Date.now()+600000;finish(true);
     }catch(e){err.textContent=e.message;send.disabled=false}
@@ -156,7 +176,7 @@ function requirePin(kind,change=false){
   if(!setup&&!change&&bio?.isInited&&bio.isBiometricAvailable&&bio.isAccessGranted&&bio.isBiometricTokenSaved){
     button(d,'Войти по биометрии',()=>bio.authenticate({reason:'Вход в управление Ракетами'},async(ok,token)=>{
       if(!ok||!token||!d.open)return;
-      try{const r=await raw({action:'unlock46',bio:token});if(!r.ok||!d.open)throw Error();proof=r.proof;deadline=Date.now()+600000;finish(true)}catch{err.textContent='Используй PIN'}
+      try{const r=await loginRequest({action:'unlock46',bio:token});if(!r.ok||!d.open)throw Error();proof=r.proof;deadline=Date.now()+600000;finish(true)}catch{err.textContent='Используй PIN'}
     }));
   }
   button(d,'Отмена',()=>finish(false));
@@ -166,18 +186,19 @@ function requirePin(kind,change=false){
  return unlocking;
 }
 let entryId=0;
-function cancelEntry(){entryId++}
+function cancelEntry(){entryId++;loader464?.abort()}
 async function adminEntry(){
+ if(loader464||unlocking)return;
  const id=++entryId;
  if(!active||!isAdminUser())return;
  try{
-  let res=await raw({action:'admin_get_unlock46'});
+  let res=await loginRequest({action:'admin_get_unlock46'});
   if(id!==entryId||!active||!isAdminUser()||document.hidden)return;
   if(res.pin46){if(!await requirePin(res.pin46))return}
   else if(!res.ok)throw Error(res.error);
   if(id!==entryId||!active||!isAdminUser())return;
   deadline=Date.now()+600000;switchTab('admin');draw();$('screen-admin').scrollIntoView({block:'start'});
- }catch(e){showToast(e.message)}
+ }catch(e){if(id===entryId)showToast(e.message)}
 }
 async function request(fn,body,read){
  const sent=proof;
