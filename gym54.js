@@ -502,7 +502,7 @@ window.gym54=(()=>{
  document.head.append(style);document.body.append(dlg);
  const card=$('mentor54').nextElementSibling;
  const open=btn('Психология общения',home);open.id='open55';
- card.querySelector('h2').after(open);
+ (card.querySelector(':scope > summary')||card.querySelector('h2')).after(open);
  const sources=card.querySelector('details');sources.remove();
  sources.querySelector('summary').textContent='Методы и источники';
  const dtNote=document.createElement('small');dtNote.id='dt55';
@@ -571,7 +571,7 @@ window.gym54=(()=>{
    screen(name,back||(()=>group(colorIndex(i))));
    add('small','Пример реплики');add('p','«'+line+'»','quote55');
    add('p',tip);add('small','Попробуй ответить');add('p',example,'quote55');
-   if(!$('practice54').hidden)action('Выбрать для диалога',()=>{choose(i);dlg.close();$('role54').scrollIntoView({block:'center'})},'main54');
+   if(!$('practice54').hidden)action('Выбрать для диалога',()=>{choose(i);dlg.close();card.open=true;$('role54').scrollIntoView({block:'center'})},'main54');
  }
  function objections(){
    screen('Тренажёр возражений',home);
