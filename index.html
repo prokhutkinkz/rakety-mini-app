@@ -3741,6 +3741,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
 #step47 button,#prefs47 button,#prefs47 select{padding:10px 8px;cursor:pointer;border:1px solid #8cacc877;color:inherit;background:transparent;border-radius:12px;font:600 13px system-ui}
 #step47 footer,#prefs47 section{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
 #step47 #next47{background:#a3f5e2;color:#083434;flex:1}
+#system465[hidden]{display:none!important}
 #prefs47{margin-top:16px;border-top:1px solid #81999977;padding-top:12px}
 #prefs47 select{background:var(--paper,#fff);margin-left:8px}
 #sample47,#voiceStatus54,#voiceNote47{font:12px/1.3 system-ui;margin:5px 0}
@@ -4328,7 +4329,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.4</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.5</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4336,7 +4337,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v46.4 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v46.5 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -5157,8 +5158,8 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
           🔇 Выключить звук
         </button>
       </div>
-<div id="prefs47"><label>Голос наставника<select id="voice47"><option value="f">Женский</option><option value="m">Мужской</option></select></label>
-<label style="display:block;margin-top:10px">Голос устройства<select id="variant464" style="display:block;width:100%;max-width:100%;margin:5px 0"></select></label><div id="sample47" role="status"></div><section><button id="try47">Послушать</button><button id="repeat47">Экскурсия по приложению</button></section></div>
+<div id="prefs47"><label>Голос наставника<select id="voice47"><option value="f">Женский · Ирина</option><option value="m">Мужской · Денис</option></select></label>
+<label style="display:block;margin-top:10px" id="system465">Системный голос чата<select id="variant464" style="display:block;width:100%;max-width:100%;margin:5px 0"></select></label><button id="install465" style="margin-top:12px">Загрузить голос для чата</button><div id="sample47" role="status"></div><section><button id="try47">Послушать голос</button><button id="repeat47">Экскурсия по приложению</button></section></div>
     </div>
   </div>
 
@@ -10407,7 +10408,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 46.4;
+    const CLIENT_RELEASE_VERSION = 46.5;
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -17796,18 +17797,96 @@ const key=k=>'rocket47_'+getCurrentTgActor().id+'_'+k;
 function read(k){try{return localStorage.getItem(key(k))}catch{}}
 function save(k,v){try{localStorage.setItem(key(k),v)}catch{}}
 function stop(){
- epoch++;clearTimeout(timer);clearTimeout(watch);s?.cancel();
+ epoch++;clearTimeout(timer);clearTimeout(watch);cut();s?.cancel();
  $('mentorOrb').classList.remove('speaking47');
 }
+let ctx,worker,model,queueAt=0;
+const playing=new Set(),packs=new Map();
+const profile=()=>read('voice')==='m'?'denis':'irina';
+const label=name=>name==='denis'?'Денис':'Ирина';
+const enabled=name=>read('neural465_'+name)==='yes';
+function cut(){
+ if(worker)worker.postMessage({id:epoch,cancel:true});
+ for(const node of playing){node.onended=null;try{node.stop()}catch{}}
+ playing.clear();queueAt=0;
+}
+function context(){
+ if(!ctx||ctx.state==='closed')ctx=new (window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state!=='running')ctx.resume().catch(()=>{});
+ return ctx;
+}
+function play(buffer,id,done,fail,last=true){
+ if(id!==epoch)return;
+ if(ctx.state!=='running'){fail();return}
+ clearTimeout(watch);
+ const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);
+ const start=Math.max(queueAt,ctx.currentTime);
+ queueAt=start+buffer.duration;
+ source.onended=()=>{
+  playing.delete(source);
+  if(id!==epoch||!last)return;
+  $('mentorOrb').classList.remove('speaking47');
+  if(done){
+   if(ctx.currentTime-start<buffer.duration-.15||document.hidden){fail();return}
+   timer=setTimeout(()=>{if(id===epoch&&d.open&&!document.hidden)done()},800);
+  }
+ };
+ playing.add(source);source.start(start);$('mentorOrb').classList.add('speaking47');
+}
+async function clip(name,i,id,out,done,fail){
+ try{
+  context();
+  watch=setTimeout(fail,15000);
+  if(!packs.has(name))packs.set(name,fetch('voice465-'+name+'.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{packs.delete(name);throw e}));
+  const pack=await packs.get(name);
+  if(epoch!==id)return;
+  const bytes=Uint8Array.from(atob(pack[i]),c=>c.charCodeAt(0));
+  const buf=await ctx.decodeAudioData(bytes.buffer);
+  if(epoch!==id)return;
+  if(buf.duration<1.5||done&&buf.duration<3.5)throw Error();
+  out.textContent=done?'':label(name);
+  play(buf,id,done,fail);
+ }catch{fail()}
+}
+function unload(){worker?.terminate();worker=null;model=null}
+function neural(name,text,id,out){
+ const fail=()=>{
+  if(id!==epoch)return;
+  unload();stop();save('neural465_'+name,'no');prefs();
+  out.textContent='Не удалось запустить голос. Проверь интернет и свободную память, затем повтори загрузку в меню «Звук».';
+ };
+ try{
+  context();
+  if(model!==name){unload();worker=new Worker('voice465-worker.js');model=name}
+  out.textContent=text?'Готовлю голосовой ответ…':'Загружаю голос для чата…';
+  watch=setTimeout(fail,120000);
+  worker.onerror=fail;
+  worker.onmessage=({data})=>{
+   if(id!==epoch||data.id!==id)return;
+   if(data.error)return fail();
+   if(data.ready){clearTimeout(watch);save('neural465_'+name,'yes');prefs();out.textContent=label(name)+' · голос для чата готов';return}
+   try{
+    out.textContent='';
+    const b=ctx.createBuffer(1,data.pcm.length,22050);
+    b.copyToChannel(data.pcm,0);
+    play(b,id,null,fail,data.last);
+   }catch{fail()}
+  };
+  worker.postMessage({name,text,id});
+ }catch{fail()}
+}
 function selected(){
- const male=read('voice')==='m',list=(s?.getVoices()||[]).filter(v=>/^ru(?:[-_]|$)/i.test(v.lang));
- const re=male?/yuri|юрий|pavel|павел|dmitr|дмитр|maxim|максим|aleksandr|александр|alexander|мужск|\bmale\b|artem|артём|nikolai|николай/i:/milena|милена|irina|ирина|svetlana|светлана|tatyana|татьяна|maria|мария|katya|катя|yandex jane|alena|алёна|female|женск|ksenia|ксения|elena|елена|dariya|дарья/i;
+ const male=profile()==='denis';
+ const re=male?/yuri|юрий|павел|pavel|dmitr|дмитр|maxim|максим|александр|alexander|мужск|\bmale\b|artem|артём|nikolai|николай/i:/milena|милена|irina|ирина|svetlana|светлана|tatyana|татьяна|maria|мария|katya|катя|yandex jane|alena|алёна|female|женск|ksenia|ксения|elena|елена|dariya|дарья/i;
  const quality=v=>/premium|natural|neural|премиум|нейро/i.test(v.name)?3:/enhanced|улучш|online|wavenet/i.test(v.name)?2:1;
- list.sort((a,b)=>quality(b)-quality(a));
+ const seen=new Set(),list=(s?.getVoices()||[]).filter(v=>/^ru(?:[-_]|$)/i.test(v.lang)&&re.test(v.name)).sort((a,b)=>quality(b)-quality(a)).filter(v=>{
+  const k=v.name.toLowerCase().replace(/милена/g,'milena').replace(/\(.*?\)|premium|natural|enhanced|[\s-]/g,'');
+  if(seen.has(k))return false;
+  seen.add(k);return true;
+ });
  const saved=read(male?'male464':'female464');
  const manual=list.find(v=>(v.voiceURI||v.name)===saved);
- const exact=manual||list.find(v=>re.test(v.name));
- return {v:exact||list[0],exact,male,list,manual};
+ return {v:manual||list[0],male,list,manual};
 }
 function spoken464(text){
  return String(text).replace(/https?:\/\/\S+/gi,'ссылка в чате')
@@ -17816,21 +17895,25 @@ function spoken464(text){
  .replace(/\bCRM\b/g,'си эр эм').replace(/MWR Life/g,'эм дабл ю ар лайф')
  .replace(/\s+([.,!?])/g,'$1').replace(/([!?])\./g,'$1').replace(/\s+/g,' ').trim();
 }
-function talk(text,out,done){
+function talk(text,out,done,preview=false){
  stop();const token=epoch;
  if(!isGlobalSoundEnabled_()){out.textContent='Звук выключен в меню «Звук».';return}
  const failed=()=>{if(token===epoch){stop();if(d.open){muted=true;$('pause47').textContent='Озвучить'}out.textContent=d.open?'Нажми «Озвучить» или продолжай по тексту.':'Озвучка недоступна. Проверь голоса устройства.'}};
- if(!s||!window.SpeechSynthesisUtterance){failed();out.textContent='Озвучка недоступна на этом устройстве.';return}
- const {v,exact,male}=selected();
+ const name=profile(),line=spoken464(text);
+ if(!line)return;
+ const track=done?(steps[idx][0]==='report'&&$('coachOpen').hidden?6:tour.findIndex(t=>t[0]===steps[idx][0])):preview?7:line==='Озвучка ответов включена.'?8:line.startsWith('Что хочешь найти в Ракетах')?9:-1;
+ if(track>=0){out.textContent='Загружаю запись…';return clip(name,track,token,out,done,failed)}
+ if(enabled(name))return neural(name,line,token,out);
+ const {v,male}=selected();
+ if(!v||!s||!window.SpeechSynthesisUtterance){out.textContent='Для ответов голосом '+label(name)+' открой «Меню → Звук» и загрузи голос для чата.';return}
  try{
- const line=spoken464(text);if(!line)return;
  const u=new SpeechSynthesisUtterance(line);
  u.lang='ru-RU';if(v)u.voice=v;
  u.rate=male?.94:.97;u.pitch=male?.94:.98;
- out.textContent=exact?'':'Используется системный голос.';
+ out.textContent='';
  u.onstart=()=>{if(token!==epoch)return;clearTimeout(watch);$('mentorOrb').classList.add('speaking47')};
  u.onerror=failed;
- u.onend=()=>{if(token!==epoch)return;clearTimeout(watch);$('mentorOrb').classList.remove('speaking47');if(done)timer=setTimeout(done,650)};
+ u.onend=()=>{if(token!==epoch)return;clearTimeout(watch);$('mentorOrb').classList.remove('speaking47')};
  watch=setTimeout(failed,4500);s.speak(u);
  }catch{failed()}
 }
@@ -17853,7 +17936,7 @@ function place(){
 function finish(){
  stop();d.close();switchTab(back==='admin'&&!shield46.unlocked?'report':back);
 }
-function advance(){if(idx===steps.length-1)finish();else show(++idx)}
+function advance(){if(!d.open)return;if(idx===steps.length-1)finish();else show(++idx)}
 function speakStep(){
  const [,title,body]=steps[idx];
  talk((idx===0?'Добро пожаловать в команду Ракеты! Начнём с раздела Отчёт. ':title+'. ')+body,$('hint47'),advance);
@@ -17892,17 +17975,23 @@ function ready(){
  setTimeout(wait,650);
 }
 function prefs(){
- $('voice47').value=read('voice')||'f';
- const {v,exact,list,manual}=selected();
- const menu=$('variant464');
- menu.replaceChildren(new Option('Автоматически',''),...list.map(x=>new Option(x.name,x.voiceURI||x.name)));
- menu.value=manual?(manual.voiceURI||manual.name):'';
- menu.disabled=!list.length;
- $('sample47').textContent=!s?'Озвучка недоступна. Экскурсия доступна в тексте.':exact?'Голос устройства · '+v.name:'Выбранный голос не найден. Используется '+(v?.name||'системный голос')+'.';
+ const name=profile();
+ $('voice47').value=name==='denis'?'m':'f';
+ const {list,manual,v}=selected(),menu=$('variant464');
+ menu.replaceChildren(...list.map(x=>new Option(x.name,x.voiceURI||x.name)));
+ if(manual)menu.value=manual.voiceURI||manual.name;
+ $('system465').hidden=list.length<2||enabled(name);
+ $('install465').textContent=enabled(name)?'Отключить голос для чата':'Загрузить голос для чата · ≈90 МБ';
+ $('sample47').textContent='Экскурсия — '+label(name)+'. Чат — '+(enabled(name)?label(name):v?.name||'текст, пока голос не загружен')+'.';
 }
+$('install465').onclick=()=>{
+ stop();const name=profile();
+ if(enabled(name)){unload();save('neural465_'+name,'no');prefs();return}
+ neural(name,'',epoch,$('sample47'));
+};
 $('variant464').onchange=e=>{stop();save(read('voice')==='m'?'male464':'female464',e.target.value);prefs()};
-$('voice47').onchange=e=>{stop();save('voice',e.target.value);prefs()};
-$('try47').onclick=()=>talk('Привет! Я твой наставник в команде Ракеты. Давай вместе выберем цель на сегодня.',$('sample47'));
+$('voice47').onchange=e=>{stop();unload();save('voice',e.target.value);prefs()};
+$('try47').onclick=()=>talk('Привет! Я твой наставник в команде Ракеты. Давай вместе выберем цель на сегодня.',$('sample47'),null,true);
 $('repeat47').onclick=()=>{closeSoundControlModal();launch()};
 $('next47').onclick=advance;$('skip47').onclick=finish;
 $('pause47').onclick=()=>{if(!isGlobalSoundEnabled_()){$('hint47').textContent='Включи звук в меню приложения.';return}
