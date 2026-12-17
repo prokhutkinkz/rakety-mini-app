@@ -4304,7 +4304,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V45.0</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.0</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4312,7 +4312,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v45.0 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v46.0 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -5133,7 +5133,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     </div>
   </div>
 
-    <script src="rakety53.js"></script>
+    <script src="shield46.js?v=1"></script><script src="rakety53.js"></script>
     <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwiu4pC-3g19SQeBlngVwteCXcQ5M5D7K-L_xrzFPaKiHDpNCdYcrAtS3iX4I-5JO1f7A/exec';
 
@@ -5148,7 +5148,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       { key: 'Регистрация', label: 'Регистрация', points: 100, maxPerDay: 8 }
     ];
 
-    const DRAFT_STORAGE_KEY = 'rakety_report_draft_v1';
+    const DRAFT_STORAGE_KEY = 'rakety_report_draft_v1:'+String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||'guest');
 
     function loadSavedDraft() {
       try {
@@ -5217,7 +5217,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     let bossStoreLastSynced_ = '';
 
     function syncBossStoreToServer_() {
-      if (bossStoreSyncInFlight_ || !bossStoreSyncPending_ || !state.data || !isAdminUser()) return;
+      if (!shield46.unlocked || bossStoreSyncInFlight_ || !bossStoreSyncPending_ || !state.data || !isAdminUser()) return;
       const snapshot = bossStoreSyncPending_;
       bossStoreSyncPending_ = '';
       if (snapshot === bossStoreLastSynced_) return;
@@ -5227,7 +5227,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
-          action: 'admin_save_boss_store',
+          action: 'admin_save_boss_store',proof46:shield46.proof,
               initData: tg && tg.initData ? tg.initData : '',
           adminTgId: actor.id,
           adminTgUsername: actor.username,
@@ -5385,6 +5385,11 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     }
 
     function getBoundTg(participant) {
+      if(shield46.info&&participant){
+        const actor=getCurrentTgActor();
+        if(participant.name===shield46.info.member)return actor.id;
+        if([actor.id,actor.username].includes(normalizeTgHandle(participant.tgUsername)))return '';
+      }
       if (!participant) return '';
       return normalizeTgHandle(participant.tgUsername || participant.telegram || participant.tg || '');
     }
@@ -5544,7 +5549,8 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     const core30_={active:0,queue:[],fail:new Map(),timeouts:0,blocked:0,peak:0,history:[]};
     function coreDrain30_(){while(core30_.queue.length && core30_.active<(turboSlow29_()?1:3)){const task=core30_.queue.shift();core30_.active++;core30_.peak=Math.max(core30_.peak,core30_.active);Promise.resolve().then(task.run).then(task.resolve,task.reject).finally(()=>{core30_.active--;coreDrain30_();});}}
     function coreRead30_(run){return new Promise((resolve,reject)=>{if(core30_.queue.length>=20){reject(new Error('Очередь чтения занята'));return;}core30_.queue.push({run,resolve,reject});coreDrain30_();});}
-    function turboFetch29_(body,read){
+    function turboFetch29_(body,read){return shield46.request(send46_,body,read)}
+    function send46_(body,read){
       const key=JSON.stringify([state.apiUrl,body]);
       if(read&&turbo29_.pending.has(key)){turbo29_.dedup++;return turbo29_.pending.get(key);}
       const url=state.apiUrl, action=String(body.action||'unknown'), background=!!body.background;
@@ -6130,10 +6136,11 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     stopOksanaAscensionSound_();
     stopDevProfileSound_();
       }
+      if(tab==='admin'&&isAdminUser()&&!shield46.unlocked){shield46.adminEntry();return}
       if (tab === 'admin' && !isAdminUser()) {
     tab = 'report';
       }
-      if (tab === 'admin') { if(document.querySelector('[data-admin-sec=pilot45].is-expanded'))window.pilot45?.load();renderAdminScheduleEvents(); loadPersonalSchedule(); }
+      if (tab === 'admin') { for(const el of document.querySelectorAll('#screen-admin .is-expanded[data-admin-sec]'))shield46.section(el.dataset.adminSec,true); if(document.querySelector('[data-admin-sec=pilot45].is-expanded'))window.pilot45?.load();renderAdminScheduleEvents(); loadPersonalSchedule(); }
       if(tab==='gym')dailyCoach.refresh();
       window.gym54?.enter(tab==='gym');
       ['report', 'rating', 'quests', 'team', 'profile', 'gym', 'admin'].forEach(t => {
@@ -10370,7 +10377,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 45;
+    const CLIENT_RELEASE_VERSION = 46;
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -10391,7 +10398,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const scope=url+'|'+String(getCurrentTgActor().id||'');
       const u=new URL(url);u.searchParams.set('delta','1');
       if(silent && deltaScopeV25_===scope && deltaHashesV25_)u.searchParams.set('hashes',JSON.stringify(deltaHashesV25_));
-      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); bossBook48.receive(j.book48);monthArt47.receive(j.bossArt47); window.pilot45?.receive(j.pilot45);if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
+      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); if(!shield46.inspect(j))return {access46:true}; if(!j.shield46){shield46.display({access:'blocked',error:j.error||'Обновление сервера. Повтори вход через минуту.'});return {access46:true}}bossBook48.receive(j.book48);monthArt47.receive(j.bossArt47); window.pilot45?.receive(j.pilot45);if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
       if(j.delta){
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
@@ -10971,7 +10978,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const getUrl = actorForTimezone.username ? state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'tgUsername=' + encodeURIComponent(actorForTimezone.username) : state.apiUrl;
         const mainRequest = fetchMainV25_(getUrl,silentBackground);
         mainRequest.catch(() => {});
-        const json = await mainRequest;
+        const json = await mainRequest;if(json.access46)return;
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
         const localSocials = loadPartnerSocialsMap();
@@ -11235,6 +11242,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
         statusEl.textContent = startupPreviewVisible_ ? 'Сохранённые данные · нет связи' : 'Ошибка подключения';
+        if(!state.data&&!shield46.info)shield46.display({access:'blocked',error:'Проверь соединение и открой приложение через Telegram.'});
         scheduleRetryV23_();
         if (!silentBackground || !state.data) showToast('⚠️ Не удалось загрузить данные: ' + err.message);
       } finally {
@@ -11354,7 +11362,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
-              action: 'admin_set_maintenance',
+              action: 'admin_set_maintenance',proof46:shield46.proof,
               initData: tg && tg.initData ? tg.initData : '',
               enabled: false,
               startedAt: 0,
@@ -11570,7 +11578,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
-              action: 'admin_set_maintenance',
+              action: 'admin_set_maintenance',proof46:shield46.proof,
               initData: tg && tg.initData ? tg.initData : '',
               enabled: isOn,
               startedAt: isOn ? nowTs : 0,
@@ -11783,7 +11791,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     // ==================== ВЫДАЧА ВЫБОРОЧНЫХ ПРАВ АДМИНА ПАРТНЁРУ ====================
     const PARTNER_PERMS_KEY = 'rakety_partner_admin_perms_v1';
 
-    const ADMIN_PERMISSION_OPTIONS=[{"id":"library57","label":"Библиотека и видеопрезентации","sectionId":"admin-sec-library57","actions":["admin_save_catalog57","admin_get_catalog57"],"ownerOnly":false},{"id":"maintenance","label":"Технические работы","sectionId":"admin-sec-0","actions":["admin_set_maintenance","admin_run_nightly"],"ownerOnly":false},{"id":"edit_partner","label":"Редактирование партнёров","sectionId":"admin-sec-1","actions":["admin_add_bonus","admin_undo_report","admin_unbind_tg","admin_set_streak_shields"],"ownerOnly":false},{"id":"add_participant","label":"Добавление участников","sectionId":"admin-sec-2","actions":["admin_add_participant"],"ownerOnly":false},{"id":"quests_hub","label":"Задания, боссы и колесо","sectionId":"admin-sec-quests-hub","actions":["admin_boss_book48","admin_boss_art47","admin_save_boss_store","admin_save_season_archive","admin_save_quest_review_chat","admin_save_quest_sections_state","admin_save_custom_quests","admin_save_wheel_sectors","admin_get_wheel_spin_history","admin_set_boss"],"ownerOnly":false},{"id":"team_goal","label":"Цель команды и плашка","sectionId":"admin-sec-5","actions":["admin_set_team_action_goal"],"ownerOnly":true},{"id":"control40","label":"Редактор интерфейса и публикаций","sectionId":"control40","actions":["admin_get_control40","admin_save_control40","admin_restore_control40"],"ownerOnly":false},{"id":"schedule","label":"Расписание","sectionId":"admin-sec-schedule","actions":["admin_save_schedule_events"],"ownerOnly":false},{"id":"recordings","label":"Записи созвонов","sectionId":"admin-sec-recordings","actions":["admin_save_team_recordings","admin_get_team_recordings"],"ownerOnly":false},{"id":"notifications","label":"Уведомления","sectionId":"admin-sec-notifications","actions":["admin_save_notification"],"ownerOnly":false},{"id":"bot_messages","label":"Сообщения бота","sectionId":"admin-sec-bot-messages","actions":["admin_get_meeting_reminder_settings","admin_save_meeting_reminder_settings","admin_send_bot_message","admin_get_bot_messages","admin_get_scheduled_bot_messages","admin_save_scheduled_bot_message","admin_update_scheduled_bot_message","admin_toggle_scheduled_bot_message","admin_edit_bot_message"],"ownerOnly":false},{"id":"menu_order","label":"Порядок меню","sectionId":"admin-sec-menu-order","actions":["admin_save_menu_order"],"ownerOnly":false},{"id":"profile_order","label":"Порядок кабинета","sectionId":"admin-sec-profile-order","actions":[],"ownerOnly":true},{"id":"texts","label":"Редактор заголовков","sectionId":"admin-sec-texts","actions":[],"ownerOnly":true},{"id":"badges","label":"Ролевые плашки","sectionId":"admin-sec-badges","actions":[],"ownerOnly":true},{"id":"technical","label":"Диагностика и восстановление","sectionId":"admin-sec-technical","actions":[],"ownerOnly":true}];
+    const ADMIN_PERMISSION_OPTIONS=[{"id":"library57","label":"Библиотека и видеопрезентации","sectionId":"admin-sec-library57","actions":["admin_save_catalog57","admin_get_catalog57"],"ownerOnly":false},{"id":"maintenance","label":"Технические работы","sectionId":"admin-sec-0","actions":["admin_set_maintenance","admin_run_nightly"],"ownerOnly":false},{"id":"edit_partner","label":"Редактирование партнёров","sectionId":"admin-sec-1","actions":["admin_add_bonus","admin_undo_report","admin_unbind_tg","admin_set_streak_shields"],"ownerOnly":false},{"id":"add_participant","label":"Заявки и добавление участников","sectionId":"admin-sec-2","actions":["admin_add_participant"],"ownerOnly":false},{"id":"quests_hub","label":"Задания, боссы и колесо","sectionId":"admin-sec-quests-hub","actions":["admin_boss_book48","admin_boss_art47","admin_save_boss_store","admin_save_season_archive","admin_save_quest_review_chat","admin_save_quest_sections_state","admin_save_custom_quests","admin_save_wheel_sectors","admin_get_wheel_spin_history","admin_set_boss"],"ownerOnly":false},{"id":"team_goal","label":"Цель команды и плашка","sectionId":"admin-sec-5","actions":["admin_set_team_action_goal"],"ownerOnly":true},{"id":"control40","label":"Редактор интерфейса и публикаций","sectionId":"control40","actions":["admin_get_control40","admin_save_control40","admin_restore_control40"],"ownerOnly":false},{"id":"schedule","label":"Расписание","sectionId":"admin-sec-schedule","actions":["admin_save_schedule_events"],"ownerOnly":false},{"id":"recordings","label":"Записи созвонов","sectionId":"admin-sec-recordings","actions":["admin_save_team_recordings","admin_get_team_recordings"],"ownerOnly":false},{"id":"notifications","label":"Уведомления","sectionId":"admin-sec-notifications","actions":["admin_save_notification"],"ownerOnly":false},{"id":"bot_messages","label":"Сообщения бота","sectionId":"admin-sec-bot-messages","actions":["admin_get_meeting_reminder_settings","admin_save_meeting_reminder_settings","admin_send_bot_message","admin_get_bot_messages","admin_get_scheduled_bot_messages","admin_save_scheduled_bot_message","admin_update_scheduled_bot_message","admin_toggle_scheduled_bot_message","admin_edit_bot_message"],"ownerOnly":false},{"id":"menu_order","label":"Порядок меню","sectionId":"admin-sec-menu-order","actions":["admin_save_menu_order"],"ownerOnly":false},{"id":"profile_order","label":"Порядок кабинета","sectionId":"admin-sec-profile-order","actions":[],"ownerOnly":true},{"id":"texts","label":"Редактор заголовков","sectionId":"admin-sec-texts","actions":[],"ownerOnly":true},{"id":"badges","label":"Ролевые плашки","sectionId":"admin-sec-badges","actions":[],"ownerOnly":true},{"id":"technical","label":"Диагностика и восстановление","sectionId":"admin-sec-technical","actions":[],"ownerOnly":true}];
 
     function loadPartnerPermissionsMap() {
       try {
@@ -11840,11 +11848,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if (isOwnerAdminUser()) {
         return allIds;
       }
+      if(shield46.info?.paused)return [];
       const granted=state.data?.myAdmin56;
-      if(Array.isArray(granted))return ADMIN_PERMISSION_OPTIONS.filter(x=>!x.ownerOnly&&granted.includes(x.id)).map(x=>x.id);
-      const delPartner = getCurrentDelegatedParticipant();
-      if (!delPartner) return [];
-      return getPartnerGrantedPermissions(delPartner.name);
+      return Array.isArray(granted)?ADMIN_PERMISSION_OPTIONS.filter(x=>!x.ownerOnly&&granted.includes(x.id)).map(x=>x.id):[];
     }
 
     function hasAdminPermission(permId) {
@@ -11993,7 +11999,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         root.dataset.access56=signature;
         for(const el of root.querySelectorAll('#acGrid,#acSearch'))el.style.display=allowed.size===1&&!isOwner?'none':'';
         root.querySelector('.ac-hero p').textContent=isOwner?'Настройки команды, интерфейса и приложения':ADMIN_PERMISSION_OPTIONS.filter(o=>ids.includes(o.id)).map(o=>o.label).join(' · ');
-        root.querySelector('[data-group="all"]')?.click();
+        shield46.draw();
         if(!isOwner&&allowed.size===1){
           const card=root.querySelector('.admin-card[data-admin-sec="'+[...allowed][0]+'"]');
           if(card&&!card.classList.contains('is-expanded'))toggleAdminSection(card.dataset.adminSec);
@@ -12001,13 +12007,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
     }
 
-    function isOwnerAdminUser() {
-      const actor = getCurrentTgActor();
-      const allowedUsername = String(ADMIN_TG_USERNAME || '').trim().replace(/^@+/, '').toLowerCase();
-      if (!allowedUsername || !actor.username) return false;
-      return actor.username === allowedUsername;
-    }
-
+    function isOwnerAdminUser() {return shield46.info?.owner===true}
     function isAdminUser() {
       if (isOwnerAdminUser()) return true;
       return getEffectiveAdminPermissions().length > 0;
@@ -14732,6 +14732,16 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const baseSpeed = 11.5 * easeFactor;
         wheelState.angularVelocity = Math.max(baseSpeed, wheelState.angularVelocity * Math.pow(0.28, dt));
         wheelState.angle = (wheelState.angle + wheelState.angularVelocity * dt) % (Math.PI * 2);
+        if(progress>.70&&wheelState.serverSpin){
+          const pool=wheelState.sectors.length?wheelState.sectors:DEFAULT_WHEEL_SECTORS;
+          const i=pool.findIndex(v=>v.task===wheelState.serverSpin.task);
+          if(i>=0){
+            const turn=2*Math.PI,target=turn*(1-(i+.5)/pool.length);
+            if(wheelState.dest46==null)wheelState.dest46=[wheelState.angle,(target-wheelState.angle+turn)%turn];
+            const [base,distance]=wheelState.dest46;
+            wheelState.angle=base+distance*(1-Math.pow(Math.max(0,(1-progress)/.30),3));
+          }
+        }
         renderAngle = wheelState.angle;
 
         const curSectorIdx = getWinningSectorIndex();
@@ -14910,7 +14920,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       return Math.floor(norm / arc) % count;
     }
 
-    function onWheelSpinButtonClick() {
+    async function onWheelSpinButtonClick() {
       if (wheelState.spinning) {
         // Allow up to 2 speed boosts while spinning
         if (wheelState.boostCount < wheelState.maxBoosts) {
@@ -14930,6 +14940,14 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         return;
       }
 
+      if(wheelState.reserving)return;
+      wheelState.reserving=true;const button=document.getElementById('wheelSpinBtn');button.disabled=true;button.textContent='Закрепляю задание…';
+      try{
+        const reply=await postAppAction_('log_wheel_spin',{name:getMyParticipantName(),weekKey:getMondayWeekKey()});
+        if(!reply?.spin)throw Error('Обнови приложение');
+        wheelState.serverSpin=reply.spin;
+      }catch(e){showToast(e.message);updateWheelUiState();return}
+      finally{wheelState.reserving=false}
       ensureWheelAudioContext_();
       wheelAudioState.lastTickSectorIdx = getWinningSectorIndex();
       playWheelBoostSound_(0);
@@ -15003,7 +15021,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
       if (completed && earnedBonus > 0 && record && record.weekKey) {
         const sKey = `rakety_wheel_synced_${getMyParticipantName() || 'guest'}__${record.weekKey}__${earnedBonus}`;
-        if (localStorage.getItem(sKey) !== '1') {
+        if (localStorage.getItem(sKey) !== '1'&&!(wheelState.sync46>Date.now())) {
           setTimeout(() => syncWheelBonusToSheetIfCompleted(record), 0);
         }
       }
@@ -15072,17 +15090,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
     function finishWheelSpin() {
       const sectors = wheelState.sectors.length > 0 ? wheelState.sectors : DEFAULT_WHEEL_SECTORS;
-      const winIdx = getWinningSectorIndex();
-      const wonSector = sectors[winIdx] || sectors[0];
-      const record = {
-        weekKey: getMondayWeekKey(),
-        spunAt: getTodayDdMmYyyy(),
-        task: wonSector.task,
-        reward: wonSector.reward,
-        sectorId: wonSector.id || ''
-      };
+      const record={...wheelState.serverSpin,spunAt:getTodayDdMmYyyy()};
+      const wonSector=record;wheelState.dest46=null;wheelState.serverSpin=null;
       saveWheelSpinRecord(record);
-      syncWheelSpinRecordToServer_(record);
       playWheelWinSound_();
       syncWheelBonusToSheetIfCompleted(record);
       updateWheelUiState();
@@ -15090,38 +15100,12 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       showToast(`🎉 Выпало задание: ${wonSector.task} (${wonSector.reward})`);
     }
 
-    async function syncWheelSpinRecordToServer_(record) {
-      if (!record || !state.apiUrl) return;
-      const actor = getCurrentTgActor();
-      const name = getMyParticipantName();
-      if (!name) return;
-      try {
-        const response = await fetch(state.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'log_wheel_spin',
-              initData: tg && tg.initData ? tg.initData : '',
-            name,
-            weekKey: record.weekKey,
-            task: record.task,
-            reward: record.reward,
-            sectorId: record.sectorId || '',
-            tgUsername: actor.username,
-            tgId: actor.id
-          })
-        });
-        const result = await response.json();
-        if (!result.ok) console.warn('Не удалось записать вращение колеса:', result.error);
-      } catch (error) {
-        console.warn('Ошибка записи вращения колеса:', error);
-      }
-    }
-
     async function syncWheelBonusToSheetIfCompleted(record) {
       if (!record || !state.data || !state.apiUrl) return;
       const myName = getMyParticipantName();
       if (!myName) return;
+      if(wheelState.sync46>Date.now())return;
+      wheelState.sync46=Date.now()+30000;
       const prog = evaluateWheelSpinProgress(record);
       if (!prog || !prog.completed || !(prog.earnedBonus > 0)) return;
 
@@ -15339,7 +15323,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             localStorage.setItem(WHEEL_SPINS_KEY, JSON.stringify(map));
           } catch (e) {}
           updateWheelUiState();
-          showToast('🔄 Спин сброшен — можно крутить снова');
+          showToast('Сервер сохранит прежнее задание');
         }
       });
     }
@@ -16722,7 +16706,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     function toggleAdminSection(secId) {
       if (!secId) return;
       const expanded = new Set(loadSessionExpandedAdminSections());
-      if(secId==='pilot45'&&!expanded.has(secId))window.pilot45?.load();if(secId==='admin-sec-notifications'&&!expanded.has(secId))window.releases56?.load();
+      if(shield46.unlocked)shield46.section(secId,!expanded.has(secId));
+      if(shield46.unlocked&&secId==='pilot45'&&!expanded.has(secId))window.pilot45?.load();if(secId==='admin-sec-notifications'&&!expanded.has(secId))window.releases56?.load();
       if (expanded.has(secId)) {
         expanded.delete(secId);
       } else {
@@ -17600,7 +17585,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     }
     if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
     renderTasks();
-    startupPreviewVisible_ = showStartupPreview_();
+    startupPreviewVisible_ = false;
     const startupGate376_ = event => {
       if (lastSuccessfulDataSync_) return;
       const target = event.target;
@@ -17613,7 +17598,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     };
     document.addEventListener('click', startupGate376_, true);
     document.addEventListener('keydown', startupGate376_, true);
-    turboRestore29_();
+
     loadData(false).finally(()=>{
       loadHeaderMenuOrder_();
       loadGlobalQuestSectionsState_();
@@ -17715,7 +17700,7 @@ async function restoreControl40_(){if(!confirm('Вернуть предыдущ�
 function resetControl40_(){control40Preview=false;applyControl40_(control40Live);control40Draft={rules:[],pages:[],notice:'',order:[],coach46:{...control40Live.coach46},coachReady46:control40Live.coachReady46,holiday:control40Live.holiday,disabledThemes:control40Live.disabledThemes||[]};renderControl40_();control40Status_('Пустой черновик. Для сброса у всех опубликуй.');}
 </script>
 <script>
-(function(){const root=document.getElementById('screen-admin'),grid=document.getElementById('acGrid'),search=document.getElementById('acSearch');if(!root||!grid)return;const groups=[['all','Все разделы','Полный список',[]],['ui','🎨 Интерфейс','ИИ-наставник, тексты, меню',['control40','admin-sec-texts','admin-sec-menu-order','admin-sec-profile-order']],['people','👥 Партнёры','Участники и роли',['admin-sec-1','admin-sec-2','admin-sec-badges']],['game','🏆 Мотивация','Задания и цели',['admin-sec-quests-hub','admin-sec-5']],['content','📢 Коммуникации','Расписание, записи, сообщения',['admin-sec-library57','admin-sec-schedule','admin-sec-recordings','admin-sec-notifications','admin-sec-bot-messages']],['system','🛡️ Система','Диагностика и техработы',['pilot45','admin-sec-technical','admin-sec-0']]];let selected='all';const cards=Array.from(root.querySelectorAll(':scope > .admin-card[data-admin-sec]'));for(const g of groups.slice(1))for(const id of g[3]){const card=cards.find(c=>c.dataset.adminSec===id);if(card)root.appendChild(card);}function refresh(){const q=search.value.trim().toLowerCase();let count=0;for(const c of cards){const g=groups.find(g=>g[3].includes(c.dataset.adminSec));const title=c.querySelector('.admin-card-header')?.textContent||'';const match=(!q?(selected==='all'||g?.[0]===selected):(title+' '+(g?.[1]||'')+' '+(g?.[2]||'')).toLowerCase().includes(q));c.classList.toggle('ac-filtered',!match);if(match&&c.style.display!=='none')count++;}document.getElementById('acEmpty').hidden=!!count;for(const b of grid.children){const g=groups.find(g=>g[0]===b.dataset.group);b.hidden=g[0]!=='all'&&!cards.some(c=>g[3].includes(c.dataset.adminSec)&&c.style.display!=='none');b.setAttribute('aria-pressed',String(selected===g[0]));}}for(const g of groups){const b=document.createElement('button');b.type='button';b.className='ac-tile';b.dataset.group=g[0];const t=document.createElement('b'),d=document.createElement('small');t.textContent=g[1];d.textContent=g[2];b.append(t,d);b.onclick=()=>{selected=g[0];search.value='';refresh();};grid.append(b);}search.addEventListener('input',refresh);new MutationObserver(refresh).observe(root,{subtree:true,attributes:true,attributeFilter:['style']});refresh();})();
+shield46.init();
 </script><script>
 </script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js"></script><dialog class="pop53" id="chart53"><div class="row53"><b>График действий</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div>
 <select id="metric53" aria-label="Действие" onchange="rakety53.chart()"></select>
