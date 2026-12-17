@@ -14,7 +14,9 @@ html:not(.joined46) .screen,html:not(.joined46) .nav-btn{visibility:hidden!impor
 #nav-admin[data-inbox]::after{content:attr(data-inbox);position:absolute;top:-3px;right:4%;z-index:5;min-width:19px;border-radius:20px;background:#d62343;color:white;font:800 12px/19px system-ui;box-shadow:0 0 0 2px var(--paper,#fff);padding:0 4px;box-sizing:border-box}
 .s46{font:14px/1.45 system-ui;color:var(--text);overflow-wrap:anywhere;min-width:0}
 .s46 *{box-sizing:border-box;min-width:0;max-width:100%}
-dialog.s46{width:min(92vw,410px);max-height:90dvh;border:1px solid var(--border,#85989666);border-radius:24px;padding:22px;background:var(--paper,#fbfffc);color:var(--text,#12382f);box-shadow:0 24px 90px #001c2966}
+dialog.s46{position:fixed;inset:0;margin:auto;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;width:min(92vw,410px);max-height:90dvh;border:1px solid var(--border,#85989666);border-radius:24px;padding:22px;background:var(--paper,#fbfffc);color:var(--text,#12382f);box-shadow:0 24px 90px #001c2966}
+dialog.s46.pin46{inset:var(--y,50%) auto auto var(--x,50%);transform:translate(-50%,-50%);margin:0;width:min(410px,calc(var(--w,100vw) - 28px));max-height:calc(var(--h,100dvh) - 28px);padding:clamp(14px,5vw,22px)}
+dialog.s46.pin46 h2{color:inherit;text-align:left;font:750 22px/1.2 system-ui;outline:0}
 dialog.s46::backdrop{background:radial-gradient(ellipse at 30% 14%,#19645e,#061925 75%)}
 .s46 small{display:block;color:var(--accent);font-weight:700;font-size:12px;letter-spacing:.03em}
 .s46 p{margin:8px 0;white-space:pre-line}
@@ -128,6 +130,16 @@ function requirePin(kind,change=false){
   const pin=t=>{const f=field(d,t,'','password');f.maxLength=6;f.inputMode='numeric';return f};
   const old=setup?null:pin('Текущий PIN'),next=setup||change?pin('Новый PIN'):null,again=next?pin('Повтори PIN'):null;
   const err=make(d,'p','','err46');
+  d.classList.add('pin46');
+  const title=d.querySelector('h2'),v=window.visualViewport;
+  title.tabIndex=-1;title.autofocus=true;title.id='pinTitle46';d.setAttribute('aria-labelledby',title.id);
+  function fit(){
+   const w=v?.width||innerWidth,h=v?.height||innerHeight;
+   for(const [k,n] of Object.entries({w,h,x:(v?.offsetLeft||0)+w/2,y:(v?.offsetTop||0)+h/2}))d.style.setProperty('--'+k,n+'px');
+  }
+  fit();
+  v?.addEventListener('resize',fit);v?.addEventListener('scroll',fit);
+  d.onclose=()=>{v?.removeEventListener('resize',fit);v?.removeEventListener('scroll',fit);d.remove();resolve(false)};
   function finish(ok){d.close();d.remove();resolve(ok)}
   d.oncancel=e=>{e.preventDefault();finish(false)};
   const send=button(d,setup||change?'Сохранить PIN':'Продолжить',async()=>{
@@ -149,26 +161,29 @@ function requirePin(kind,change=false){
   }
   button(d,'Отмена',()=>finish(false));
   d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send.click()}};
-  d.showModal();(old||next).focus();
+  d.showModal();title.focus({preventScroll:true});d.scrollTop=0;
  }).finally(()=>unlocking=null);
  return unlocking;
 }
+let entryId=0;
+function cancelEntry(){entryId++}
 async function adminEntry(){
+ const id=++entryId;
  if(!active||!isAdminUser())return;
  try{
   let res=await raw({action:'admin_get_unlock46'});
+  if(id!==entryId||!active||!isAdminUser()||document.hidden)return;
   if(res.pin46){if(!await requirePin(res.pin46))return}
   else if(!res.ok)throw Error(res.error);
+  if(id!==entryId||!active||!isAdminUser())return;
   deadline=Date.now()+600000;switchTab('admin');draw();$('screen-admin').scrollIntoView({block:'start'});
  }catch(e){showToast(e.message)}
 }
 async function request(fn,body,read){
- const run=()=>fn(proof?{...body,proof46:proof}:body,read);
- let j=await run();
- if(j?.pin46){
-  if(!root.classList.contains('active')&&(!navigator.userActivation?.isActive||body.action.startsWith('admin_get_')))return j;
-  if(await requirePin(j.pin46))j=await run();
- }
+ const sent=proof;
+ const j=await fn(sent?{...body,proof46:sent}:body,read);
+ // A background response must never open the admin dialog.
+ if(j?.pin46&&sent&&proof===sent&&root.classList.contains('active'))lock();
  if(j?.access==='blocked')inspect(j);
  return j;
 }
@@ -357,5 +372,5 @@ function section(id,open){
  if(id==='admin-sec-2')review();
  if(id==='shield46')security();
 }
-return {init,receive,inspect,request,get proof(){return proof},section,adminEntry,lock,gate,display,draw,get info(){return info},get unlocked(){return !!proof&&Date.now()<deadline}};
+return {init,receive,inspect,request,get proof(){return proof},section,adminEntry,cancelEntry,lock,gate,display,draw,get info(){return info},get unlocked(){return !!proof&&Date.now()<deadline}};
 })();
