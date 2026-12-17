@@ -37,7 +37,7 @@ window.gym54=(()=>{
  const colors=['Жёлтый · впечатления','Красный · результат','Синий · детали','Зелёный · доверие'];
  const colorIndex=i=>Math.floor(i/8);
  const colorValues=['#ffd05b','#f37571','#51a7f6','#43c598'];
- let current=0,active=false,spoken=false,asked=false,recognition,recorder,stream,audioURL,session=0;
+ let help47=false,current=0,active=false,spoken=false,asked=false,recognition,recorder,stream,audioURL,session=0;
  function choose(i){
    current=i;
    const [name,reply,tip,example]=roles[i];
@@ -60,8 +60,7 @@ window.gym54=(()=>{
  }
  function say(text){
    if(!spoken||!text||!window.speechSynthesis)return;
-   const u=new SpeechSynthesisUtterance(text);
-   u.lang='ru-RU';speechSynthesis.speak(u);
+   window.guide47?.reply(text);
  }
  function clearPlayback(){
    const player=$('play54');
@@ -76,7 +75,7 @@ window.gym54=(()=>{
    recognition?.abort();recognition=null;
    if(recorder?.state==='recording')recorder.stop();
    stream?.getTracks().forEach(t=>t.stop());
-   window.speechSynthesis?.cancel();
+   window.guide47?.stop();
    stream=recorder=null;
    clearPlayback();
    $('mic54').textContent='Говорить';$('voiceStatus54').textContent='';
@@ -84,7 +83,9 @@ window.gym54=(()=>{
  function reset(scene){
    stop();asked=false;
    $('voiceBar54').hidden=!active||scene==='help';
-   $('speak54').checked=spoken;
+   help47=scene==='help';
+   $('speaker54').hidden=$('speaker54').nextElementSibling.hidden=$('rec54').hidden=help47;
+   $('speak54').checked=help47?window.guide47?.read('chat')==='1':spoken;
    $('speaker54').textContent=roles[current][0];
  }
  function launch(voice){
@@ -104,7 +105,7 @@ window.gym54=(()=>{
    stop();
    const token=session;
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-   if(!SR)return localRecord(token);
+   if(!SR&&help47){$('voiceStatus54').textContent='Используй микрофон клавиатуры для диктовки.';$('coachAsk').focus();return}if(!SR)return localRecord(token);
    const r=new SR();recognition=r;
    r.lang='ru-RU';r.interimResults=false;
    r.onstart=()=>{if(token===session)$('mic54').textContent='Завершить';};
@@ -113,9 +114,9 @@ window.gym54=(()=>{
      $('coachAsk').value=e.results[0][0].transcript.slice(0,800);
      $('voiceStatus54').textContent='Проверь текст и отправь.';
    };
-   r.onerror=()=>{if(token===session)$('voiceStatus54').textContent='Речь не распознана. Попробуй запись или диктовку клавиатуры.';};
+   r.onerror=()=>{if(token===session)$('voiceStatus54').textContent='Речь не распознана. Попробуй диктовку клавиатуры.';};
    r.onend=()=>{if(token===session){recognition=null;$('mic54').textContent='Говорить';}};
-   try{r.start();}catch{recognition=null;localRecord(token);}
+   try{r.start();}catch{recognition=null;if(help47)$('voiceStatus54').textContent='Используй диктовку клавиатуры.';else localRecord(token);}
  }
  async function localRecord(token){
    if(recorder?.state==='recording'){recorder.stop();return;}
@@ -657,7 +658,7 @@ window.gym54=(()=>{
    $('random54').onclick=()=>choose((current+1+Math.floor(Math.random()*(roles.length-1)))%roles.length);
    choose(0);
    $('count54').textContent=bank.length;
-   $('speak54').onchange=e=>{spoken=e.target.checked;if(!spoken)window.speechSynthesis?.cancel();};
+   $('speak54').onchange=e=>{if(help47){window.guide47?.save('chat',e.target.checked?'1':'0');if(e.target.checked)window.guide47?.reply('Озвучка ответов включена.');else window.guide47?.stop();return}spoken=e.target.checked;if(!spoken)window.guide47?.stop();};
    $('mic54').onclick=record;
    $('rec54').onclick=()=>localRecord();
    $('coachChat').addEventListener('close',()=>{active=false;stop();});
