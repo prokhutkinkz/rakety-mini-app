@@ -4328,7 +4328,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.3</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.4</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4336,7 +4336,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v46.3 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v46.4 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -5158,11 +5158,11 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         </button>
       </div>
 <div id="prefs47"><label>Голос наставника<select id="voice47"><option value="f">Женский</option><option value="m">Мужской</option></select></label>
-<div id="sample47" role="status"></div><section><button id="try47">Послушать</button><button id="repeat47">Экскурсия по приложению</button></section></div>
+<label style="display:block;margin-top:10px">Голос устройства<select id="variant464" style="display:block;width:100%;max-width:100%;margin:5px 0"></select></label><div id="sample47" role="status"></div><section><button id="try47">Послушать</button><button id="repeat47">Экскурсия по приложению</button></section></div>
     </div>
   </div>
 
-    <script src="shield46.js?v=461"></script><script src="rakety53.js"></script>
+    <script src="shield46.js?v=464"></script><script src="rakety53.js"></script>
     <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwiu4pC-3g19SQeBlngVwteCXcQ5M5D7K-L_xrzFPaKiHDpNCdYcrAtS3iX4I-5JO1f7A/exec';
 
@@ -10407,7 +10407,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 46.3;
+    const CLIENT_RELEASE_VERSION = 46.4;
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -17800,10 +17800,21 @@ function stop(){
  $('mentorOrb').classList.remove('speaking47');
 }
 function selected(){
- const male=read('voice')==='m',list=(s?.getVoices()||[]).filter(v=>/^ru\b/i.test(v.lang));
- const re=male?/yuri|юрий|pavel|павел|dmitr|дмитр|maxim|максим|aleksandr|александр|\bmale\b|мужск/i:/milena|милена|irina|ирина|svetlana|светлана|tatyana|татьяна|maria|мария|katya|катя|yandex jane|alena|алёна|female|женск/i;
- const exact=list.find(v=>re.test(v.name));
- return {v:exact||list[0],exact,male};
+ const male=read('voice')==='m',list=(s?.getVoices()||[]).filter(v=>/^ru(?:[-_]|$)/i.test(v.lang));
+ const re=male?/yuri|юрий|pavel|павел|dmitr|дмитр|maxim|максим|aleksandr|александр|alexander|мужск|\bmale\b|artem|артём|nikolai|николай/i:/milena|милена|irina|ирина|svetlana|светлана|tatyana|татьяна|maria|мария|katya|катя|yandex jane|alena|алёна|female|женск|ksenia|ксения|elena|елена|dariya|дарья/i;
+ const quality=v=>/premium|natural|neural|премиум|нейро/i.test(v.name)?3:/enhanced|улучш|online|wavenet/i.test(v.name)?2:1;
+ list.sort((a,b)=>quality(b)-quality(a));
+ const saved=read(male?'male464':'female464');
+ const manual=list.find(v=>(v.voiceURI||v.name)===saved);
+ const exact=manual||list.find(v=>re.test(v.name));
+ return {v:exact||list[0],exact,male,list,manual};
+}
+function spoken464(text){
+ return String(text).replace(/https?:\/\/\S+/gi,'ссылка в чате')
+ .replace(/\\[nrt]\b/g,' ').replace(/\bback(?:\s*slash)?\b|бэксл[еэ]ш/gi,' ')
+ .replace(/\s*[→›|•]+\s*/g,', ').replace(/[\\/»]+/g,' ').replace(/[«“”„"*_#`]+/g,'')
+ .replace(/\bCRM\b/g,'си эр эм').replace(/MWR Life/g,'эм дабл ю ар лайф')
+ .replace(/\s+([.,!?])/g,'$1').replace(/([!?])\./g,'$1').replace(/\s+/g,' ').trim();
 }
 function talk(text,out,done){
  stop();const token=epoch;
@@ -17812,9 +17823,10 @@ function talk(text,out,done){
  if(!s||!window.SpeechSynthesisUtterance){failed();out.textContent='Озвучка недоступна на этом устройстве.';return}
  const {v,exact,male}=selected();
  try{
- const u=new SpeechSynthesisUtterance(text.replace(/https?:\/\/\S+/g,'ссылка в чате').replace(/\bCRM\b/g,'си эр эм').replace(/MWR Life/g,'эм дабл ю ар лайф'));
+ const line=spoken464(text);if(!line)return;
+ const u=new SpeechSynthesisUtterance(line);
  u.lang='ru-RU';if(v)u.voice=v;
- u.rate=1;u.pitch=exact?1:male?.86:1.07;
+ u.rate=male?.94:.97;u.pitch=male?.94:.98;
  out.textContent=exact?'':'Используется системный голос.';
  u.onstart=()=>{if(token!==epoch)return;clearTimeout(watch);$('mentorOrb').classList.add('speaking47')};
  u.onerror=failed;
@@ -17843,7 +17855,8 @@ function finish(){
 }
 function advance(){if(idx===steps.length-1)finish();else show(++idx)}
 function speakStep(){
- talk($('title47').textContent+'. '+$('text47').textContent,$('hint47'),advance);
+ const [,title,body]=steps[idx];
+ talk((idx===0?'Добро пожаловать в команду Ракеты! Начнём с раздела Отчёт. ':title+'. ')+body,$('hint47'),advance);
 }
 function show(i){
  stop();const [tab,title,text]=steps[i];
@@ -17880,11 +17893,16 @@ function ready(){
 }
 function prefs(){
  $('voice47').value=read('voice')||'f';
- const {v,exact}=selected();
+ const {v,exact,list,manual}=selected();
+ const menu=$('variant464');
+ menu.replaceChildren(new Option('Автоматически',''),...list.map(x=>new Option(x.name,x.voiceURI||x.name)));
+ menu.value=manual?(manual.voiceURI||manual.name):'';
+ menu.disabled=!list.length;
  $('sample47').textContent=!s?'Озвучка недоступна. Экскурсия доступна в тексте.':exact?'Голос устройства · '+v.name:'Выбранный голос не найден. Используется '+(v?.name||'системный голос')+'.';
 }
+$('variant464').onchange=e=>{stop();save(read('voice')==='m'?'male464':'female464',e.target.value);prefs()};
 $('voice47').onchange=e=>{stop();save('voice',e.target.value);prefs()};
-$('try47').onclick=()=>talk('Привет! Я твой наставник в команде Ракеты.',$('sample47'));
+$('try47').onclick=()=>talk('Привет! Я твой наставник в команде Ракеты. Давай вместе выберем цель на сегодня.',$('sample47'));
 $('repeat47').onclick=()=>{closeSoundControlModal();launch()};
 $('next47').onclick=advance;$('skip47').onclick=finish;
 $('pause47').onclick=()=>{if(!isGlobalSoundEnabled_()){$('hint47').textContent='Включи звук в меню приложения.';return}
