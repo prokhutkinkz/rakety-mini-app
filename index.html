@@ -3748,6 +3748,22 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
 #soundControlModal .modal{overflow:auto;max-height:88dvh}
 #mentorOrb.speaking47{box-shadow:0 0 0 3px #89f6fe99,0 0 21px #53deff}
 @media(max-height:570px){#coachChat #coachChips{display:none}}
+</style><style>
+#adminWheelSectorsList .boss-list-item{display:block!important;box-sizing:border-box;min-width:0;width:100%;overflow-wrap:anywhere}
+#adminWheelSectorsList .boss-list-title,#adminWheelSectorsList .boss-list-sub{white-space:normal!important;overflow-wrap:anywhere}
+#adminWheelSectorsList input,#filmDetails53,#films53,#friday53{min-width:0;max-width:100%;box-sizing:border-box;width:100%}
+#screen-admin .grid466{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px;margin:9px 0}
+#screen-admin .grid466 button,#screen-admin #filmSave466,#dialogTrainer .pair54 button{display:flex!important;align-items:center;justify-content:center;text-align:center;min-width:0!important;max-width:100%!important;width:100%!important;min-height:40px!important;height:auto!important;box-sizing:border-box;margin:0!important;padding:8px 5px!important;white-space:normal!important;overflow-wrap:anywhere!important;font:650 13px/1.26 system-ui!important}
+#screen-admin #filmSave466{margin:10px 0 0!important}
+#filmResult466{font-size:13px;margin:7px 0;overflow-wrap:anywhere}
+#practice54 label,#practice54 .start466{display:block;margin:15px 0 4px;font:700 14px/1.35 system-ui}
+#practice54 select{font-size:16px;box-sizing:border-box;max-width:100%;text-overflow:ellipsis}
+#practice54 .pair54{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#practice54 #random54{width:auto;padding:5px 10px;min-height:34px;font-size:12px}
+#learnCard466 #open55{display:flex;justify-content:space-between;align-items:center;text-align:left;background:transparent;color:inherit;margin:0;padding:4px 0;border:none;font-size:18px}
+#learnCard466 small{margin:1px 0}
+#practice54 #roleCard54{margin:8px 0;line-height:1.35}
+#scheduleNote466{display:block;font:12px/1.4 system-ui;margin:-5px 0 10px}
 </style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -4103,7 +4119,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
           <div><label for="personalScheduleTime">Время</label><input type="time" id="personalScheduleTime" step="60" onclick="openNativeTimePicker_(this)"></div>
         </div>
         <div style="margin-bottom:9px;"><label for="personalScheduleTitle">Занятие / задача</label><input type="text" id="personalScheduleTitle" maxlength="160" placeholder="Например: Работа с клиентами"></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><label for="personalScheduleColor" style="margin:0;">Цвет</label><input type="color" id="personalScheduleColor" value="#000000" title="Цвет текста в личном графике" style="width:44px;height:34px;padding:3px;"><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;"><input type="checkbox" id="personalScheduleBold"> Жирный</label><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;"><input type="checkbox" id="personalScheduleItalic"> Курсив</label></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><label for="personalScheduleColor" style="margin:0;">Цвет</label><input type="color" id="personalScheduleColor" value="#000000" title="Цвет текста в личном графике" style="width:44px;height:34px;padding:3px;"><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;"><input type="checkbox" id="personalScheduleBold"> Жирный</label><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;"><input type="checkbox" id="personalScheduleItalic"> Курсив</label></div><small id="scheduleNote466">Выбранный цвет запомнится для новых событий на этом устройстве.</small>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
           <button type="button" class="primary-btn" id="personalScheduleSaveBtn" style="margin-top:0;" onclick="savePersonalScheduleItem()">＋ Добавить в график</button>
           <button type="button" class="secondary-btn" style="width:100%;" onclick="resetPersonalScheduleForm()">Очистить</button>
@@ -4287,13 +4303,13 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
  <details class="card g54" id="dialogTrainer"><summary><h2>Тренажёр диалогов</h2></summary>
   <div id="lock54">Для практики нужен привязанный профиль и включённый чат наставника.</div>
   <div id="practice54" hidden>
-   <label for="scene54">Сценарий</label>
+   <label for="scene54">1. Что будем тренировать?</label>
    <select id="scene54"><option value="invite">Пригласить на встречу</option><option value="explain">Рассказать о клубе</option></select>
-   <label for="color54">Цвет разговора</label><select id="color54"></select>
+   <label for="color54">2. Выбери стиль общения</label><select id="color54"></select>
    <label for="role54">Собеседник · 30 ролей</label><select id="role54"></select>
    <div id="roleCard54"><strong id="response54"></strong><p id="tip54"></p><div id="example54"></div></div>
-   <button id="random54">Другой собеседник ↻</button>
-   <div class="pair54"><button onclick="gym54.launch(false)">Переписка</button><button class="main54" onclick="gym54.launch(true)">Голосом</button></div>
+   <button id="random54">Случайный собеседник ↻</button>
+   <div class="start466">3. Начни диалог</div><div class="pair54"><button class="main54" onclick="gym54.launch(false)">Начать чат</button><button onclick="gym54.launch(true)">Голосом</button></div>
    <small>Голосом — озвучка и диктовка с проверкой текста. При распознавании браузер может передавать речь своему сервису. Запись для самопроверки остаётся на устройстве.</small>
   </div>
   <details><summary>Как выбирать стиль общения</summary>
@@ -4329,7 +4345,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.5</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.6</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4337,7 +4353,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v46.5 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v46.6 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -4703,12 +4719,14 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
           <label for="friday53">Первая пятница по Уральску</label><input type="date" id="friday53">
           <label for="films53">Фильмы по порядку, каждый с новой строки</label>
           <textarea id="films53" rows="5" placeholder="Название первого фильма&#10;Название второго фильма"></textarea>
+          <button type="button" id="filmSave466" class="primary-btn" onclick="adminSaveCustomQuest(true)">Сохранить список фильмов</button>
+          <div class="admin-note">Сохранится всё задание вместе с вопросами и баллами. Для нового задания без действий добавится «Посмотреть фильм „{фильм}“».</div>
           <p>Пустой список отключает расписание. Через неделю после последнего фильма задание скроется.</p>
-        </details>
+        </details><div id="filmResult466" role="status"></div>
         <label for="adminQuestAssigneeSelect">Кому начислить баллы (на пятничном созвоне)</label>
         <select id="adminQuestAssigneeSelect"></select>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div class="grid466">
         <button type="button" class="primary-btn" style="margin-top:0;" id="adminSaveCustomQuestBtn" onclick="adminSaveCustomQuest()">
           ➕ Сохранить задание
         </button>
@@ -4751,7 +4769,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <label for="adminWheelRewardInput">Повышенная оценка баллов / награда</label>
         <input type="text" id="adminWheelRewardInput" placeholder="Например: +15 баллов или ×2 баллов за встречи" />
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div class="grid466">
         <button type="button" class="primary-btn" style="margin-top:0;" onclick="adminAddWheelSector()">
           ➕ Добавить в колесо
         </button>
@@ -5715,6 +5733,22 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       try { if (el && typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
     }
 
+    function scheduleColorKey466(){
+      const id=getCurrentTgActor().id;
+      return id?'rakety_schedule_color_'+id:null;
+    }
+    function scheduleColor466(){
+      try{const key=scheduleColorKey466(),value=key&&localStorage.getItem(key);if(/^#[0-9a-f]{6}$/i.test(value))return value}catch{}
+      return '#000000';
+    }
+    const picker466=document.getElementById('personalScheduleColor');
+    picker466.addEventListener('change',()=>{
+      if(document.getElementById('personalScheduleId').value)return;
+      const key=scheduleColorKey466();
+      try{if(!key)throw Error();localStorage.setItem(key,picker466.value);
+        document.getElementById('scheduleNote466').textContent='Цвет сохранён для новых событий на этом устройстве.';
+      }catch{showToast('Не удалось запомнить цвет на этом устройстве')}
+    });
     function resetPersonalScheduleForm() {
       const id = document.getElementById('personalScheduleId');
       const time = document.getElementById('personalScheduleTime');
@@ -5724,7 +5758,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       if (id) id.value = '';
       if (time) time.value = '';
       if (title) title.value = '';
-      if (color) color.value = '#000000';
+      if (color) color.value = scheduleColor466();
       if (date) date.value = teamScheduleDateKeys_().today;
       const btn = document.getElementById('personalScheduleSaveBtn');
       if (btn) btn.textContent = '＋ Добавить в график';
@@ -5841,14 +5875,14 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     const items = buckets[date].slice().sort((a,b) => String(a.time).localeCompare(String(b.time)));
     const body = items.length ? items.map(item => {
           const conflict = personalConflict_(item);
-          const color = /^#[0-9a-f]{6}$/i.test(item.color||'') && String(item.color).toLowerCase() !== '#e8edf5' ? item.color : '#000000';
+          const color = /^#[0-9a-f]{6}$/i.test(item.color||'') ? item.color : '#000000';
           const fontStyle = (item.bold ? 'font-weight:800;' : '') + (item.italic ? 'font-style:italic;' : '');
           if (personalScheduleBulkEdit_) {
             return `<div class="personal-bulk-row" data-ps-id="${escapeHtml(item.id)}" style="padding:9px 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:7px;">
               <input data-ps-field="date" type="date" value="${escapeHtml(item.date)}" aria-label="Дата события">
               <input data-ps-field="time" type="time" step="60" value="${escapeHtml(item.time)}" aria-label="Время события">
               <input data-ps-field="title" type="text" maxlength="160" value="${escapeHtml(item.title)}" aria-label="Название события" style="grid-column:1 / -1;">
-              <label style="display:flex;align-items:center;gap:7px;font-size:12px;">Цвет текста <input data-ps-field="color" type="color" value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(item.color||'') && String(item.color).toLowerCase() !== '#e8edf5' ? item.color : '#000000')}" style="width:42px;height:30px;padding:2px;"></label><label style="display:flex;align-items:center;gap:5px;font-size:12px;"><input data-ps-field="bold" type="checkbox" ${item.bold?'checked':''}> Жирный</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;"><input data-ps-field="italic" type="checkbox" ${item.italic?'checked':''}> Курсив</label>
+              <label style="display:flex;align-items:center;gap:7px;font-size:12px;">Цвет текста <input data-ps-field="color" type="color" value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(item.color||'') ? item.color : '#000000')}" style="width:42px;height:30px;padding:2px;"></label><label style="display:flex;align-items:center;gap:5px;font-size:12px;"><input data-ps-field="bold" type="checkbox" ${item.bold?'checked':''}> Жирный</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;"><input data-ps-field="italic" type="checkbox" ${item.italic?'checked':''}> Курсив</label>
               <button type="button" class="danger-btn" style="justify-self:end;width:auto;padding:5px 8px;font-size:11px;" onclick="removePersonalScheduleBulkRow_('${escapeHtml(item.id)}')">Удалить запись</button>
               ${conflict ? '<div style="grid-column:1/-1;color:var(--rt44-214,#e04444);font-size:12px;">● Пересечение с общим расписанием</div>' : ''}
             </div>`;
@@ -5944,7 +5978,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
       document.getElementById('personalScheduleDate').value = item.date;
       document.getElementById('personalScheduleTime').value = item.time;
       document.getElementById('personalScheduleTitle').value = item.title;
-      document.getElementById('personalScheduleColor').value = /^#[0-9a-f]{6}$/i.test(item.color||'') && String(item.color).toLowerCase() !== '#e8edf5' ? item.color : '#000000';
+      document.getElementById('personalScheduleColor').value = /^#[0-9a-f]{6}$/i.test(item.color||'') ? item.color : '#000000';
       document.getElementById('personalScheduleBold').checked = Boolean(item.bold);
       document.getElementById('personalScheduleItalic').checked = Boolean(item.italic);
       const btn = document.getElementById('personalScheduleSaveBtn');
@@ -10408,7 +10442,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 46.5;
+    const CLIENT_RELEASE_VERSION = 46.6;
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -15239,14 +15273,12 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             <div class="boss-list-title">${idx + 1}. ${escapeHtml(sector.task)}</div>
             <div class="boss-list-sub">Награда: ${escapeHtml(sector.reward)}</div>
             <input type="text" id="adminWheelSectorName${idx}" value="${escapeHtml(sector.task)}" maxlength="180" aria-label="Название сектора ${idx + 1}" style="width:100%;margin-top:8px;">
-            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px;align-items:stretch;">
-              <button type="button" class="secondary-btn" style="width:100%;min-width:0;padding:5px 3px;min-height:30px;font-size:10px;white-space:nowrap;" onclick="adminMoveWheelSector('${escapeJs(sector.id)}',-1)" ${idx === 0 ? 'disabled' : ''}>⬆️ Вверх</button>
-              <button type="button" class="secondary-btn" style="width:100%;min-width:0;padding:5px 3px;min-height:30px;font-size:10px;white-space:nowrap;" onclick="adminMoveWheelSector('${escapeJs(sector.id)}',1)" ${idx === sectors.length - 1 ? 'disabled' : ''}>⬇️ Вниз</button>
-              <button type="button" class="primary-btn" style="width:100%;min-width:0;padding:5px 3px;min-height:30px;margin-top:0;font-size:10px;white-space:nowrap;" onclick="adminRenameWheelSector('${escapeJs(sector.id)}',${idx})">💾 Сохранить</button>
+            <div class="grid466">
+              <button type="button" class="secondary-btn" onclick="adminMoveWheelSector('${escapeJs(sector.id)}',-1)" ${idx === 0 ? 'disabled' : ''}>↑ Вверх</button>
+              <button type="button" class="secondary-btn" onclick="adminMoveWheelSector('${escapeJs(sector.id)}',1)" ${idx === sectors.length - 1 ? 'disabled' : ''}>↓ Вниз</button>
+              <button type="button" class="primary-btn" onclick="adminRenameWheelSector('${escapeJs(sector.id)}',${idx})">Сохранить</button>
+              <button type="button" class="danger-btn" onclick="adminRemoveWheelSector('${escapeJs(sector.id)}')">Убрать</button>
             </div>
-          </div>
-          <div class="boss-action-row">
-            <button type="button" class="boss-del-btn" onclick="adminRemoveWheelSector('${escapeJs(sector.id)}')">🗑️ Убрать</button>
           </div>
         </div>
       `).join('');
@@ -15557,7 +15589,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const stepsEl = document.getElementById('adminQuestStepsInput');
       const saveBtn = document.getElementById('adminSaveCustomQuestBtn');
 
-      rakety53.filmForm(target);
+      document.getElementById('filmResult466').textContent='';rakety53.filmForm(target);
       if (idEl) idEl.value = target.id;
       if (authorEl) authorEl.value = target.author || '';
       if (ptsEl) ptsEl.value = String(Number(target.points) || 0);
@@ -15567,7 +15599,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     }
 
     function adminResetQuestForm() {
-      rakety53.filmForm();
+      document.getElementById('filmResult466').textContent='';rakety53.filmForm();
       const idEl = document.getElementById('adminEditingQuestId');
       const authorEl = document.getElementById('adminQuestAuthorInput');
       const ptsEl = document.getElementById('adminQuestPointsInput');
@@ -15581,7 +15613,14 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if (saveBtn) saveBtn.textContent = '➕ Сохранить задание';
     }
 
-    async function adminSaveCustomQuest() {
+    async function adminSaveCustomQuest(filmOnly=false) {
+      const result=document.getElementById('filmResult466');
+      const buttons=['filmSave466','adminSaveCustomQuestBtn'].map(id=>document.getElementById(id));
+      if(buttons.some(b=>b.disabled))return;
+      result.textContent='';
+      const feedback=msg=>{if(filmOnly)result.textContent=msg;showToast(msg)};
+      const queue=rakety53.filmData();
+      if(!queue){result.textContent='Выбери пятницу и проверь длину названий (до 160 знаков).';return}
       const idEl = document.getElementById('adminEditingQuestId');
       const authorEl = document.getElementById('adminQuestAuthorInput');
       const ptsEl = document.getElementById('adminQuestPointsInput');
@@ -15595,22 +15634,24 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         .map(s => s.trim())
         .filter(s => s.length > 0);
 
+      if(filmOnly&&!queue.films.length&&!idEl.value)return feedback('Добавь хотя бы один фильм.');
+      if(filmOnly&&queue.films.length&&!steps.length&&!idEl.value)steps.push('Посмотреть фильм «{фильм}»');
       if (steps.length === 0) {
-        showToast('⚠️ Добавь хотя бы одно действие в список');
+        feedback('⚠️ Добавь хотя бы одно действие в список');
         return;
       }
       if (isNaN(points) || points <= 0) {
-        showToast('⚠️ Укажи количество баллов больше 0');
+        feedback('⚠️ Укажи количество баллов больше 0');
         return;
       }
 
-      const queue=rakety53.filmData();
-      if(!queue)return;
+
       const quests = loadCustomQuests().slice();
       const editId = idEl ? String(idEl.value || '').trim() : '';
 
       if (editId) {
         const idx = quests.findIndex(q => q.id === editId);
+        if(idx<0)return feedback('Задание не найдено. Обнови список заданий.');
         if (idx !== -1) {
           quests[idx] = Object.assign({}, quests[idx], { author, points, steps, ...queue });
         }
@@ -15626,12 +15667,15 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
 
       try {
+        buttons.forEach(b=>b.disabled=true);
+        if(filmOnly)result.textContent='Сохраняю список…';
         await saveCustomQuests(quests);
       } catch (e) {
-        showToast('⚠️ Не удалось сохранить задание: ' + (e.message || 'ошибка'));
+        feedback('⚠️ Не удалось сохранить задание: ' + (e.message || 'ошибка'));
         return;
-      }
+      } finally {buttons.forEach(b=>b.disabled=false)}
       adminResetQuestForm();
+      if(filmOnly)result.textContent=queue.films.length?'Список сохранён · '+queue.films.length+' · первая пятница '+queue.firstFriday.split('-').reverse().join('.'):'Расписание фильмов отключено.';
       renderCustomQuests();
       showToast(editId ? '💾 Задание обновлено для всей команды' : '✅ Задание добавлено для всей команды');
     }
@@ -18005,6 +18049,7 @@ return {ready,stop,prefs,read,save,reply:text=>{if($('coachChat').open&&text)tal
 })();
 
 shield46.init();
+picker466.value=scheduleColor466();
 </script><script>
 </script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js"></script><dialog class="pop53" id="chart53"><div class="row53"><b>График действий</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div>
 <select id="metric53" aria-label="Действие" onchange="rakety53.chart()"></select>
@@ -18013,5 +18058,5 @@ shield46.init();
 <canvas id="plot53" width="1080" height="860"></canvas>
 <details><summary>По дням</summary><div id="days53"></div></details>
 <button class="primary-btn" onclick="rakety53.share()">Поделиться</button></dialog>
-<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js?v=463"></script><script src="admin56.js"></script><script src="library57.js?v=60"></script><script src="pilot45.js?v=1"></script></body>
+<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js?v=466"></script><script src="admin56.js"></script><script src="library57.js?v=466"></script><script src="pilot45.js?v=1"></script></body>
 </html>
