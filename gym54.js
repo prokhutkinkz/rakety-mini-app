@@ -41,12 +41,15 @@ window.gym54=(()=>{
  function choose(i){
    current=i;
    const [name,reply,tip,example]=roles[i];
-   $('role54').value=i;
+   const rolesMenu=$('role54');
+   rolesMenu.replaceChildren();
+   roles.forEach(([title],j)=>{if(colorIndex(j)===colorIndex(i))rolesMenu.add(new Option(title,j))});
+   rolesMenu.value=i;
    $('color54').value=colorIndex(i);
    $('roleCard54').style.borderLeftColor=colorValues[colorIndex(i)];
    $('response54').textContent='«'+reply+'»';
    $('tip54').textContent=tip;
-   $('example54').textContent='Попробуй спросить или сказать\n«'+example+'»';
+   $('example54').textContent='Пример твоей реплики\n«'+example+'»';
  }
  function enter(on){
    const mentor=$('coach45');
@@ -503,7 +506,9 @@ window.gym54=(()=>{
  document.head.append(style);document.body.append(dlg);
  const card=$('mentor54').nextElementSibling;
  const open=btn('Психология общения',home);open.id='open55';
- (card.querySelector(':scope > summary')||card.querySelector('h2')).after(open);
+ const study=document.createElement('div');study.className='card g54';study.id='learnCard466';
+ const info=document.createElement('small');info.textContent='Словарь, роли, возражения и экзамен';
+ study.append(open,info);card.after(study);
  const sources=card.querySelector('details');sources.remove();
  sources.querySelector('summary').textContent='Методы и источники';
  const dtNote=document.createElement('small');dtNote.id='dt55';
@@ -650,9 +655,9 @@ window.gym54=(()=>{
 
  function setup(){
    learn55();
-   document.querySelector('label[for=role54]').textContent='Собеседники · '+roles.length;
+   document.querySelector('label[for=role54]').textContent='Кто будет собеседником?';
    colors.forEach((v,i)=>$('color54').add(new Option(v,i)));
-   roles.forEach(([name],i)=>$('role54').add(new Option(name,i)));
+
    $('color54').onchange=e=>choose(+e.target.value*8);
    $('role54').onchange=e=>choose(+e.target.value);
    $('random54').onclick=()=>choose((current+1+Math.floor(Math.random()*(roles.length-1)))%roles.length);
