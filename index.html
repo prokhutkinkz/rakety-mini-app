@@ -3764,6 +3764,26 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
 #learnCard466 small{margin:1px 0}
 #practice54 #roleCard54{margin:8px 0;line-height:1.35}
 #scheduleNote466{display:block;font:12px/1.4 system-ui;margin:-5px 0 10px}
+</style><style>#opsStart47{margin:10px 0 15px;white-space:normal;height:auto}
+#opsStart47[hidden],#exit47[hidden],#timing47[hidden],#ops47 [hidden]{display:none!important}
+#ops47{margin:auto;box-sizing:border-box;width:min(94vw,560px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #47737c;border-radius:22px;padding:0;background:#0d1e2b;color:#effafa;font:15px/1.45 system-ui;overflow-wrap:anywhere;color-scheme:dark}
+#ops47::backdrop{background:#030e1bd1;backdrop-filter:blur(5px)}
+#ops47 header{position:sticky;top:0;z-index:2;padding:14px;background:linear-gradient(125deg,#19414d,#112338);display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:750}
+#ops47 section{padding:14px}
+#ops47 button,#exit47,#ops47 input:not([type=checkbox]){background:#203a4c;color:white;border:1px solid #426170;border-radius:12px;padding:10px;font:600 14px/1.35 system-ui;min-height:42px;width:auto;max-width:100%;box-sizing:border-box;white-space:normal;cursor:pointer}
+#ops47 button:disabled{opacity:.55}
+#ops47 button[aria-pressed=true],#ops47 .yes47,#exit47{background:#81efd1;color:#092332}
+#ops47 .yes47{width:100%;margin:7px 0}
+#ops47 .tabs47{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+#ops47 article,#ops47 label{background:#162e3e;padding:12px;border-radius:14px;margin:6px 0;display:block}
+#ops47 small{color:#a9c5d6;display:block;font:13px/1.45 system-ui;margin:4px 0}
+#ops47 b,#ops47 a{color:#92f2d8}
+#ops47 label{display:flex;align-items:center;gap:12px}
+#ops47 input[type=checkbox]{accent-color:#81efd1;width:20px;height:20px;flex-shrink:0}
+#ops47 .month47{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#ops47 .month47 input{min-width:0;flex:1}
+#ops47 output{display:block;color:#ffdc94;position:sticky;bottom:0;background:#0d1e2b}
+#exit47{position:fixed;top:max(env(safe-area-inset-top),8px);left:50%;transform:translateX(-50%);z-index:2147483640;box-shadow:0 6px 24px #00162766;width:max-content;max-width:90vw}
 </style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -4319,8 +4339,8 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
    <a target="_blank" rel="noopener" href="https://dictionary.apa.org/big-five-personality-model">APA · измерения личности</a>
   </details>
  </details>
- <div class="card g54"><h2>Библиотека MWR Life</h2><p>Поиск по материалам команды и маркетинг-плану.</p><button class="main54" onclick="gym54.library()">Открыть библиотеку</button></div>
- <div class="card g54"><h2>Экзамен по маркетинг-плану</h2>
+ <div id="libCard47" class="card g54"><h2>Библиотека MWR Life</h2><p>Поиск по материалам команды и маркетинг-плану.</p><button class="main54" onclick="gym54.library()">Открыть библиотеку</button></div>
+ <div id="examCard47" class="card g54"><h2>Экзамен по маркетинг-плану</h2>
  <p>15 вопросов из <span id="count54"></span> · MWR Life 26.2</p><p>ET — регистрационная команда, DT — двойная команда. После каждого ответа можно свериться с документом.</p>
  <button class="main54" onclick="gym54.start()">Начать тест</button></div>
 </div>
@@ -4345,7 +4365,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V46.6</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V47.0</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4353,7 +4373,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v46.6 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v47.0 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -4714,7 +4734,9 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <textarea id="adminQuestStepsInput" rows="4" style="width:100%;padding:12px 13px;border-radius:14px;border:1px solid var(--border);background:var(--rt44-22,#f3faf6);color:var(--text);font-size:13px;font-weight:500;outline:none;resize:vertical;font-family:inherit;" placeholder="Прочитать 20 страниц в день.&#10;Посмотреть 3 фильма (....).&#10;Выучить скороговорку."></textarea>
       </div>
       <div style="margin-bottom:10px;">
-        <details class="plan53" id="filmDetails53"><summary>Фильм по пятницам</summary>
+        <label hidden id="timing47">Опубликовать по времени Уральска (UTC+5)
+<input id="publish47" type="datetime-local" style="display:block;width:100%;min-width:0;box-sizing:border-box">
+<small>Оставь поле пустым для публикации сразу.</small></label><details class="plan53" id="filmDetails53"><summary>Фильм по пятницам</summary>
           <p>Оставь вопросы в списке действий. Вместо названия напиши {фильм} или убери строку с прошлым названием. Тогда фильм появится над вопросами.</p>
           <label for="friday53">Первая пятница по Уральску</label><input type="date" id="friday53">
           <label for="films53">Фильмы по порядку, каждый с новой строки</label>
@@ -4751,7 +4773,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         </button>
       </div>
       <div class="boss-section-label">
-        <span>Активные задания</span>
+        <span>Задания и публикации</span>
       </div>
       <div id="adminCustomQuestsList"></div>
 
@@ -4817,10 +4839,10 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
         <label for="adminNotificationTemplate">Быстрый шаблон</label><select id="adminNotificationTemplate" onchange="applyNotificationTemplate_()"><option value="custom">Свой текст</option><option value="reward">🏆 Получение награды</option><option value="rank">🚀 Новый ранг</option><option value="personal">💬 Личное сообщение</option><option value="event">📅 Напоминание о событии</option></select>
         <label for="adminNotificationTitle">Заголовок</label><input id="adminNotificationTitle" type="text" maxlength="120" placeholder="Например: Ты получил награду!">
         <label for="adminNotificationBody">Текст уведомления</label><textarea id="adminNotificationBody" rows="3" maxlength="1200" placeholder="Поздравляем! Тебе начислена награда..."></textarea>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="adminNotificationDate">Дата показа</label><input id="adminNotificationDate" type="date"></div><div><label for="adminNotificationTime">Время показа</label><input id="adminNotificationTime" type="time" step="60"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="adminNotificationDate">Дата показа <small id="zone47"></small></label><input id="adminNotificationDate" type="date"></div><div><label for="adminNotificationTime">Время показа</label><input id="adminNotificationTime" type="time" step="60"></div></div>
         <label for="adminNotificationAudience">Кому</label><select id="adminNotificationAudience" onchange="toggleNotificationPartner_()"><option value="all">Всем партнёрам</option><option value="partner">Одному партнёру</option></select>
         <div id="adminNotificationPartnerWrap" style="display:none;"><label for="adminNotificationPartner">Партнёр</label><select id="adminNotificationPartner"></select></div>
-        <button type="button" class="primary-btn" onclick="saveAdminNotification_()">＋ Создать уведомление</button>
+        <button type="button" class="primary-btn" onclick="saveAdminNotification_()">Опубликовать или запланировать</button>
       </div>
     </div>
     <div class="card admin-card" id="adminBotMessagesCard" data-admin-sec="admin-sec-bot-messages">
@@ -5599,6 +5621,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     function coreRead30_(run){return new Promise((resolve,reject)=>{if(core30_.queue.length>=20){reject(new Error('Очередь чтения занята'));return;}core30_.queue.push({run,resolve,reject});coreDrain30_();});}
     function turboFetch29_(body,read){return shield46.request(send46_,body,read)}
     function send46_(body,read){
+      if(window.ops47?.blocked(body))return Promise.reject(Error('В режиме просмотра изменения недоступны'));
       const key=JSON.stringify([state.apiUrl,body]);
       if(read&&turbo29_.pending.has(key)){turbo29_.dedup++;return turbo29_.pending.get(key);}
       const url=state.apiUrl, action=String(body.action||'unknown'), background=!!body.background;
@@ -6194,7 +6217,7 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
     const menuTz=document.getElementById('menuTimezoneLabel');if(menuTz)menuTz.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);
 
     let ratingDirtyV24_ = true;
-    function switchTab(tab) {
+    function switchTab(tab) {tab=window.ops47?.route(tab)||tab;
       if(tab!=='admin')shield46.cancelEntry?.();
       if (tab !== 'profile') {
     oksanaAscensionState.lastShownName = '';
@@ -8197,7 +8220,7 @@ function crm43Button(txt,fn,parent){const b=crm43Node('button',txt,parent);b.typ
 function crm43Valid(){return crm43Data&&crm43Owner===mwr41Key_();}
 async function crm43Load(){if(crm43Busy||!mwr41Key_())return;const owner=mwr41Key_();crm43Busy=true;c43('body').hidden=true;c43('msg').textContent='Загрузка…';try{const r=await postAppAction_('get_crm43',{});if(owner!==mwr41Key_())return;crm43Owner=owner;crm43Data={rows:r.rows||[],options:r.options||JSON.parse(JSON.stringify(crm43Defaults)),rev:r.rev||0};c43('editor').hidden=true;c43('body').hidden=false;c43('retry').hidden=true;c43('msg').textContent='Личная база контактов';crm43Render();}catch(e){c43('msg').textContent=e.message;c43('retry').hidden=false;}finally{crm43Busy=false;}}
 function crm43Render(){if(!crm43Valid())return;window.pilot45?.crm();const rows=crm43Data.rows, today=new Date(Date.now()+userTzOffset_*3600000).toISOString().slice(0,10), done=['Клиент','Партнёр','Отказ'],work=['В переписке','Назначена встреча','Проведена встреча','Думает'];const due=x=>x.next&&x.next<=today&&!done.some(v=>v.toLowerCase()===(x.status||'').toLowerCase());const stats=[['Всего контактов',rows.length],['В работе',rows.filter(x=>work.some(v=>v.toLowerCase()===(x.status||'').toLowerCase())).length],['Встречи',rows.filter(x=>['назначена встреча','проведена встреча'].includes((x.status||'').toLowerCase())).length],['Клиенты и партнёры',rows.filter(x=>['клиент','партнёр'].includes((x.status||'').toLowerCase())).length],['Сегодня / просрочено',rows.filter(due).length]];c43('stats').replaceChildren();for(const [label,num] of stats){const d=crm43Node('div',null,c43('stats'));d.className='crm43tile';crm43Node('strong',num,d);crm43Node('span',label,d);}const f=c43('filter'),old=f.value;f.replaceChildren();for(const [v,t] of [['','Все статусы'],['@due','Сегодня / просрочено'],...crm43Data.options.status.map(x=>[x,x])]){const o=crm43Node('option',t,f);o.value=v;}f.value=[...f.options].some(o=>o.value===old)?old:'';const q=c43('search').value.toLowerCase();c43('list').replaceChildren();for(const x of rows.filter(x=>(!f.value||(f.value==='@due'?due(x):x.status===f.value))&&Object.values(x).join(' ').toLowerCase().includes(q))){crm43Button(x.name+' · '+(x.status||'Без статуса')+(x.next?' · '+x.next:''),()=>crm43Edit(x),c43('list'));}if(!c43('list').children.length)crm43Node('p','Нет контактов',c43('list'));}
-async function crm43Save(data){if(!crm43Valid()||crm43Busy)return;crm43Busy=true;const owner=crm43Owner;c43('msg').textContent='Сохранение…';try{const r=await postAppAction_('save_crm43',{data});if(owner!==mwr41Key_())return;crm43Data={...data,rev:r.rev};c43('editor').hidden=true;c43('msg').textContent='Сохранено';crm43Render();}catch(e){c43('msg').textContent='Не сохранено: '+e.message;}finally{crm43Busy=false;}}
+async function crm43Save(data){if(window.ops47?.preview)return showToast('Только просмотр');if(!crm43Valid()||crm43Busy)return;crm43Busy=true;const owner=crm43Owner;c43('msg').textContent='Сохранение…';try{const r=await postAppAction_('save_crm43',{data});if(owner!==mwr41Key_())return;crm43Data={...data,rev:r.rev};c43('editor').hidden=true;c43('msg').textContent='Сохранено';crm43Render();}catch(e){c43('msg').textContent='Не сохранено: '+e.message;}finally{crm43Busy=false;}}
 function crm43Edit(x={}){if(!crm43Valid()||crm43Busy)return;const ed=c43('editor');ed.replaceChildren();ed.hidden=false;crm43Node('h3',x.id?'Редактировать контакт':'Новый контакт',ed);const fields={};for(const [k,label] of Object.entries(crm43Fields)){if(k.startsWith('touch')){if(k!=='touch1')continue;const bar=crm43Node('div',null,ed);bar.className='crm43row';crm43Node('strong','История касаний',bar);const holder=crm43Node('div',null,ed);let count=1;for(let i=1;i<=7;i++)if(x['touch'+i]||x['touchDate'+i])count=i;let shown=0;function addTouch(){if(shown>=7)return;const i=++shown;const r=crm43Node('div',null,holder);r.className='crmTouch432';const label=crm43Node('label','Касание '+i,r);const line=crm43Node('div',null,r);line.className='crm43row';const date=crm43Node('input',null,line);date.type='date';date.setAttribute('aria-label','Дата касания '+i);date.value=x['touchDate'+i]||'';fields['touchDate'+i]=date;const n=crm43Node('input',null,line);n.placeholder='Описание общения';n.autocomplete='off';n.value=x['touch'+i]||'';fields['touch'+i]=n;plus.disabled=shown>=7;}const plus=crm43Button('+',addTouch,bar);plus.setAttribute('aria-label','Добавить касание');for(let i=0;i<count;i++)addTouch();continue;}crm43Node('label',label,ed);const n=crm43Node(k==='note'?'textarea':'input',null,ed);n.autocomplete='off';n.placeholder=crm43Examples[k]||(k.startsWith('touch')?'Описание общения':'');if(Object.hasOwn(crm43Defaults,k)){const dl=crm43Node('datalist',null,ed);dl.id='crm43suggest_'+k;n.setAttribute('list',dl.id);for(const v of crm43Data.options[k]||[]){const o=crm43Node('option',null,dl);o.value=v;}}else if(k==='next')n.type='date';else if(k==='phone')n.type='tel';n.value=x[k]||'';fields[k]=n;}window.pilot45?.editor(ed,x,fields,ed.querySelector('[aria-label="Добавить касание"]'));crm43Button('Сохранить',()=>{const row={id:x.id||('c'+Date.now()+Math.random().toString(36).slice(2))};for(const [k,n] of Object.entries(fields))row[k]=n.value.trim();if(!row.name){c43('msg').textContent='Введите имя';return;}for(let i=1;i<=7;i++){if(row['touch'+i]&&!row['touchDate'+i]&&(!x['touch'+i]||x['touch'+i]!==row['touch'+i])){c43('msg').textContent='Укажи дату касания '+i;fields['touchDate'+i].focus();return;}}const options=JSON.parse(JSON.stringify(crm43Data.options));for(const k of Object.keys(crm43Defaults)){const v=row[k];if(!v)continue;const match=options[k].find(a=>a.toLowerCase()===v.toLowerCase());if(match)row[k]=match;else if(options[k].length<100)options[k].push(v);}crm43Save({...crm43Data,options,rows:[...crm43Data.rows.filter(y=>y.id!==row.id),row]});},ed);if(x.id)crm43Button('Удалить контакт',()=>{if(confirm('Удалить контакт?'))crm43Save({...crm43Data,rows:crm43Data.rows.filter(y=>y.id!==x.id)});},ed);crm43Button('Отмена',()=>ed.hidden=true,ed);ed.scrollIntoView({block:'start'});}
 function crm43Settings(){if(!crm43Valid()||crm43Busy)return;const ed=c43('editor');ed.replaceChildren();ed.hidden=false;crm43Node('h3','Настройка списков',ed);crm43Node('p','Удалённые варианты сохраняются в старых контактах. Переименование обновляет контакты.',ed);const data=JSON.parse(JSON.stringify(crm43Data));for(const k of Object.keys(crm43Defaults)){crm43Node('h4',crm43Fields[k],ed);const group=crm43Node('div',null,ed);function draw(){group.replaceChildren();data.options[k].forEach((v,i)=>{const r=crm43Node('div',null,group);r.className='crm43row';const n=crm43Node('input',null,r);n.value=v;n.onchange=()=>{const a=n.value.trim();if(!a||data.options[k].includes(a)){n.value=v;return;}data.options[k][i]=a;data.rows.forEach(x=>{if(x[k]===v)x[k]=a;});draw();};crm43Button('×',()=>{data.options[k].splice(i,1);draw();},r);});const r=crm43Node('div',null,group);r.className='crm43row';const n=crm43Node('input',null,r);n.placeholder='Новый вариант';crm43Button('+',()=>{const v=n.value.trim();if(v&&!data.options[k].includes(v)){data.options[k].push(v);draw();}},r);}draw();}crm43Button('Сохранить списки',()=>crm43Save(data),ed);crm43Button('Отмена',()=>ed.hidden=true,ed);ed.scrollIntoView({block:'start'});}
 
@@ -10442,7 +10465,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 46.6;
+    const CLIENT_RELEASE_VERSION = 47.0;
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -11910,7 +11933,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       return null;
     }
 
-    function getEffectiveAdminPermissions() {
+    function getEffectiveAdminPermissions() {if(window.ops47?.preview)return [];
       const allIds = ADMIN_PERMISSION_OPTIONS.map(o => o.id);
       if (isOwnerAdminUser()) {
         return allIds;
@@ -12074,13 +12097,13 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
     }
 
-    function isOwnerAdminUser() {return shield46.info?.owner===true}
+    function isOwnerAdminUser() {return !window.ops47?.preview && shield46.info?.owner===true}
     function isAdminUser() {
       if (isOwnerAdminUser()) return true;
       return getEffectiveAdminPermissions().length > 0;
     }
 
-    function syncAdminVisibility() {
+    function syncAdminVisibility() {window.ops47?.apply();
       const navAdmin = document.getElementById('nav-admin');
       const allowed = isAdminUser();
       const isOwner = isOwnerAdminUser();
@@ -15418,7 +15441,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if (!state.apiUrl || !isAdminUser()) {
         throw new Error('Сохранять задания может только администратор');
       }
-      const result = await callAdminAction('admin_save_custom_quests', { quests: list });
+      const result = await callAdminAction('admin_save_custom_quests', { quests: list,opsVersion47:1 });
       const saved = Array.isArray(result.customQuests) ? result.customQuests : list;
       if (!state.data) state.data = {};
       state.data.customQuests = saved;
@@ -15466,7 +15489,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     function renderCustomQuests() {
       const listEl = document.getElementById('customQuestsList');
       const pillEl = document.getElementById('customQuestsCountPill');
-      const quests = rakety53.published(loadCustomQuests());
+      const quests = rakety53.published(loadCustomQuests().filter(q=>!q.publishAt||q.publishAt<=Date.now()));
       if (pillEl) pillEl.textContent = String(quests.length);
       if (!listEl) return;
 
@@ -15520,6 +15543,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
               <div class="admin-quest-title">${idx + 1}. ${escapeHtml(q.author || 'Задание:')}</div>
               <span class="admin-quest-pts">+${Number(q.points) || 0} б.</span>
             </div>
+            ${q.publishAt>Date.now()?'<div class="admin-note">По плану · '+ops47.date(q.publishAt)+' (Уральск)</div>':''}
             ${q.films?.length?'<div class="admin-note">Фильмов в очереди · '+q.films.length+' · с '+escapeHtml(q.firstFriday)+'</div>':''}
             <ul class="admin-quest-actions-list">${stepsLi}</ul>
             <div class="admin-quest-btns">
@@ -15589,7 +15613,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const stepsEl = document.getElementById('adminQuestStepsInput');
       const saveBtn = document.getElementById('adminSaveCustomQuestBtn');
 
-      document.getElementById('filmResult466').textContent='';rakety53.filmForm(target);
+      document.getElementById('filmResult466').textContent='';ops47.fill(target);rakety53.filmForm(target);
       if (idEl) idEl.value = target.id;
       if (authorEl) authorEl.value = target.author || '';
       if (ptsEl) ptsEl.value = String(Number(target.points) || 0);
@@ -15599,7 +15623,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     }
 
     function adminResetQuestForm() {
-      document.getElementById('filmResult466').textContent='';rakety53.filmForm();
+      document.getElementById('filmResult466').textContent='';ops47.fill();rakety53.filmForm();
       const idEl = document.getElementById('adminEditingQuestId');
       const authorEl = document.getElementById('adminQuestAuthorInput');
       const ptsEl = document.getElementById('adminQuestPointsInput');
@@ -15620,6 +15644,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       result.textContent='';
       const feedback=msg=>{if(filmOnly)result.textContent=msg;showToast(msg)};
       const queue=rakety53.filmData();
+      const scheduled=document.getElementById('publish47').value;
+      if(scheduled&&(!shield46.info?.ops47||!(Date.parse(scheduled+'+05:00')>Date.now())))return feedback('Выбери дату в будущем или очисти время для публикации сразу.');
+      if(queue)queue.publishAt=scheduled?Date.parse(scheduled+'+05:00'):0;
       if(!queue){result.textContent='Выбери пятницу и проверь длину названий (до 160 знаков).';return}
       const idEl = document.getElementById('adminEditingQuestId');
       const authorEl = document.getElementById('adminQuestAuthorInput');
@@ -16587,8 +16614,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     function renderAdminMenuOrder_(){const el=document.getElementById('adminMenuOrderList');if(!el)return;el.innerHTML=headerMenuOrder_.map((id,i)=>{const m=HEADER_MENU_ITEMS_.find(x=>x.id===id);return `<div class="section-order-item"><div class="section-order-label">${i+1}. ${escapeHtml(m?m.title:id)}</div><div class="section-order-btns"><button class="quest-move-btn" ${i===0?'disabled':''} onclick="moveHeaderMenuItem_('${id}',-1)">↑ Вверх</button><button class="quest-move-btn" ${i===headerMenuOrder_.length-1?'disabled':''} onclick="moveHeaderMenuItem_('${id}',1)">↓ Вниз</button></div></div>`;}).join('');}
     function applyNotificationTemplate_(){const v=document.getElementById('adminNotificationTemplate').value;const templates={reward:{title:'Ты получил награду!',body:'Поздравляем! Тебе начислена награда. Загляни в свой кабинет, чтобы узнать подробности.'},rank:{title:'Поздравляем с новым рангом!',body:'Ты достиг нового ранга! Открой кабинет и посмотри на свои достижения.'},personal:{title:'Личное сообщение для тебя',body:'У тебя новое личное сообщение от команды.'},event:{title:'Напоминание о событии',body:'Не забудь о предстоящем мероприятии. Подробности смотри в расписании.'}};const t=templates[v];if(t){document.getElementById('adminNotificationTitle').value=t.title;document.getElementById('adminNotificationBody').value=t.body;}}
     function toggleNotificationPartner_(){const v=document.getElementById('adminNotificationAudience').value;document.getElementById('adminNotificationPartnerWrap').style.display=v==='partner'?'':'none';}
-    function initAdminNotificationForm_(){const now=getPersonalScheduleNow_();const d=document.getElementById('adminNotificationDate'),t=document.getElementById('adminNotificationTime');if(d&&!d.value)d.value=now.date;if(t&&!t.value)t.value=now.time;const p=document.getElementById('adminNotificationPartner');if(p&&state.data&&Array.isArray(state.data.participants)){p.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');}}
-    async function saveAdminNotification_(){const payload={title:document.getElementById('adminNotificationTitle').value,body:document.getElementById('adminNotificationBody').value,date:document.getElementById('adminNotificationDate').value,time:document.getElementById('adminNotificationTime').value,audience:document.getElementById('adminNotificationAudience').value,partnerName:document.getElementById('adminNotificationPartner').value,timezoneOffset:userTzOffset_};try{await callAdminAction('admin_save_notification',payload);document.getElementById('adminNotificationTitle').value='';document.getElementById('adminNotificationBody').value='';showToast('Уведомление создано');}catch(e){showToast(e.message||'Не удалось создать уведомление');}}
+    function initAdminNotificationForm_(){document.getElementById('zone47').textContent=tzLabel_(userTzOffset_);const now=getPersonalScheduleNow_();const d=document.getElementById('adminNotificationDate'),t=document.getElementById('adminNotificationTime');if(d&&!d.value)d.value=now.date;if(t&&!t.value)t.value=now.time;const p=document.getElementById('adminNotificationPartner');if(p&&state.data&&Array.isArray(state.data.participants)){p.innerHTML=state.data.participants.map(x=>`<option value="${escapeHtml(x.name||'')}">${escapeHtml(x.name||'')}</option>`).join('');}}
+    async function saveAdminNotification_(){const payload={title:document.getElementById('adminNotificationTitle').value,body:document.getElementById('adminNotificationBody').value,date:document.getElementById('adminNotificationDate').value,time:document.getElementById('adminNotificationTime').value,audience:document.getElementById('adminNotificationAudience').value,partnerName:document.getElementById('adminNotificationPartner').value,timezoneOffset:userTzOffset_};try{await callAdminAction('admin_save_notification',payload);document.getElementById('adminNotificationTitle').value='';document.getElementById('adminNotificationBody').value='';showToast(Date.parse(payload.date+'T'+payload.time+'Z')-payload.timezoneOffset*3600000>Date.now()?'Запланировано на '+payload.date+' · '+payload.time:'Уведомление опубликовано');}catch(e){showToast(e.message||'Не удалось создать уведомление');}}
     let adminBotMessagesCache_ = [];
     let selectedAdminBotMessageId_ = '';
     function toggleAdminBotMessagePartner_(){const el=document.getElementById('adminBotMessagePartnerWrap');if(el)el.style.display=document.getElementById('adminBotMessageAudience').value==='partner'?'':'none';}
@@ -18046,6 +18073,167 @@ window.addEventListener('resize',place);window.visualViewport?.addEventListener(
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(d.open){muted=true;$('pause47').textContent='Озвучить'}}});
 s?.addEventListener?.('voiceschanged',prefs);
 return {ready,stop,prefs,read,save,reply:text=>{if($('coachChat').open&&text)talk(text,status)}};
+})();
+
+window.ops47=(()=>{
+const $=id=>document.getElementById(id);
+function el(root,tag,title,cls){
+ const n=document.createElement(tag);if(title!=null)n.textContent=title;if(cls)n.className=cls;root.append(n);return n
+}
+function btn(root,title,fn,cls){
+ const n=el(root,'button',title,cls);n.type='button';n.onclick=fn;return n
+}
+const keys={report:'Отчёты',rating:'Рейтинг',quests:'Задания',team:'Команда',profile:'Кабинет',gym:'Тренажёры',coach:'ИИ-наставник',library:'Библиотека MWR Life',academy:'Материалы и психология',practice:'Тренажёр диалогов',exam:'Экзамен по маркетингу',crm:'CRM',recordings:'Записи презентаций',schedule:'Расписание',wheel:'Колесо фортуны',bosses:'Боссы',tasks:'Задания команды',mwr:'Мой бизнес',medals:'Награды',records:'Рекорды',achievements:'Достижения',hall:'Зал славы',breakdown:'Детализация по действиям', 'average-comparison':'Сравнение',seasons:'История по месяцам',rank:'Расчёт ранга'};
+const main=Object.keys(keys).slice(0,6);
+const selectors={coach:'#coach45,#mentor54,#coachOpen',library:'#libCard47,[onclick*="gym54.library"]',academy:'#learnCard466',practice:'#dialogTrainer,#coachPractice',exam:'#examCard47,[onclick*="gym54.start"]',recordings:'#teamRecordingsCard',schedule:'#teamScheduleCard',wheel:'[data-quest-sec=qsec-wheel]',bosses:'[data-quest-sec=qsec-bosses],[data-quest-sec=qsec-defeated]',tasks:'#customQuestsCard'};
+const kinds={quests:'Задания',events:'Встречи',recordings:'Записи презентаций',catalog:'Вкладки и видео',sections:'Доступность разделов',menu:'Порядок меню',file:'Файл библиотеки'};
+const names={admin_restore47:'Восстановление',admin_undo47:'Отмена изменения',admin_cancel_notice47:'Отмена уведомления',admin_scan47:'Проверка ссылок',admin_save_notification:'Публикация уведомления',admin_security46:'Щит',admin_join46:'Заявки',admin_bio46:'Биометрия',library54:'Библиотека',admin_set_partner_permissions:'Права администратора',admin_save_boss_settings:'Настройки босса'};
+if(typeof ADMIN_PERMISSION_OPTIONS!=='undefined')for(const p of ADMIN_PERMISSION_OPTIONS)for(const a of p.actions||[])names[a]??=p.label;
+const iso=t=>new Date(Number(t)+18000000).toISOString(),date=t=>iso(t).slice(0,10).split('-').reverse().join('.')+' · '+iso(t).slice(11,16);
+let preview=false,hidden=[],version='',month=iso(Date.now()).slice(0,7),serial=0,busy=false;
+function restricted(k){return hidden.includes(k)||hidden.includes('gym')&&['academy','practice','library','exam'].includes(k)}
+function guard(){
+ for(const [k,id] of [['library','library54'],['coach','coachChat'],['exam','exam54'],['academy','learn55']]){
+  const modal=$(id);if(!modal||modal.dataset.guarded47)continue;
+  const open=modal.showModal.bind(modal);modal.dataset.guarded47='1';
+  modal.showModal=()=>restricted(k)?showToast('Раздел временно закрыт'):open()
+ }
+}
+window.addEventListener('load',guard);
+const style=el(document.head,'style'),d=el(document.body,'dialog');d.id='ops47';d.setAttribute('aria-label','Управление');
+const h=el(d,'header','Управление');btn(h,'Закрыть',()=>d.close());
+const panel=el(d,'section'),tabs=el(panel,'div','','tabs47'),body=el(panel,'div'),msg=el(panel,'output');
+msg.setAttribute('aria-live','polite');
+const exit=btn(document.body,'Вид участника · Выйти',()=>{preview=false;exit.hidden=true;syncAdminVisibility();switchTab('admin')});exit.id='exit47';exit.hidden=true;
+const route=t=>hidden.includes(t)||preview&&t==='admin'?main.find(k=>!hidden.includes(k)):t;
+function apply(){
+ const info=shield46.info||{};
+ $('opsStart47').hidden=!isOwnerAdminUser();
+ $('timing47').hidden=!info.ops47;
+ const v=JSON.stringify([info.hidden47,preview]);
+ if(version===v)return;
+ guard();version=v;
+ hidden=(info.hidden47||[]).filter(k=>Object.hasOwn(keys,k));
+ style.textContent=hidden.map(k=>(main.includes(k)?'#nav-'+k+',#screen-'+k:selectors[k]||'#profile-block-'+k)+'{display:none!important}').join('')+(preview?'#nav-admin,#settingsBtn,.hot46{display:none!important}':'');
+ for(const [k,id] of [['library','library54'],['coach','coachChat'],['exam','exam54'],['academy','learn55']])if(restricted(k)&&$(id)?.open)$(id).close();
+ if(hidden.some(k=>main.includes(k)&&$('screen-'+k)?.classList.contains('active')))switchTab(route('report'));
+}
+function blocked(q){
+ return preview&&!/^get_|^(main_data|join_status46|startup_settings_v32|report_status_v31)$/.test(q.action)&&!(q.action==='library54'&&['list','text','read','report58'].includes(q.op))
+}
+const fetch47=window.fetch.bind(window);
+window.fetch=(url,opt)=>{
+ if(preview&&opt?.body&&String(url)===state.apiUrl){
+  let q={};try{q=JSON.parse(opt.body)}catch{}
+  if(blocked(q))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'Только просмотр'})))
+ }
+ return fetch47(url,opt)
+};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a,[onclick]');if(!t)return;
+ const off=hidden.some(k=>selectors[k]&&t.matches(selectors[k]));
+ if(off||preview&&(t.matches('#submitBtn,#wheelSpinBtn,#submitQuestReviewBtn')||t.closest('#profile-block-crm')&&/сохран|удал|добав/i.test(t.innerText))){
+ e.preventDefault();e.stopImmediatePropagation();showToast(off?'Раздел временно закрыт':'Только просмотр')
+ }
+},true);
+function fill(q){$('publish47').value=q?.publishAt>Date.now()?iso(q.publishAt).slice(0,16):''}
+function card(a,b){
+ const item=el(body,'article');el(item,'b',a);el(item,'small',b);return item
+}
+const note=t=>el(body,'small',t);
+async function run(action,args,after,question){
+ if(busy||!isOwnerAdminUser()||!shield46.unlocked)return;
+ if(question&&!confirm(question))return;
+ const seq=serial;busy=true;msg.dataset.write=action.startsWith('get_')?'0':'1';msg.textContent='Загрузка…';
+ try{
+  const result=await callAdminAction('admin_'+action+'47',args);
+  if(!result?.ok)throw Error('Доступ закрыт');
+  if(seq===serial){msg.textContent='';busy=false;after(result)}
+ }catch(e){if(serial===seq)msg.textContent=e.message||'Не удалось загрузить данные'}
+ finally{if(seq===serial)busy=false}
+}
+function calendar(){
+ const bar=el(body,'div','','month47');
+ function shift(n){const dt=new Date(month+'-01T00:00:00Z');dt.setUTCMonth(dt.getUTCMonth()+n);month=dt.toISOString().slice(0,7);show('Календарь')}
+ btn(bar,'‹',()=>shift(-1));const m=el(bar,'input');m.type='month';m.value=month;m.setAttribute('aria-label','Месяц');
+ m.onchange=()=>{if(/^20\d\d-(0[1-9]|1[0-2])$/.test(m.value)){month=m.value;show('Календарь')}};
+ btn(bar,'›',()=>shift(1));note('Уральск · UTC+5. Задания и уведомления планируются в своих разделах.');
+ run('get_calendar',{month},x=>{
+  if(!x.rows.length)note('В этом месяце событий нет.');
+  let day='';
+  for(const r of x.rows){
+   const dt=date(r.at);
+   if(day!==dt.slice(0,10)){day=dt.slice(0,10);el(body,'h3',day)}
+   const c=card(dt.slice(-5)+' · '+r.type,r.title);
+   if(r.type==='Уведомление'&&r.at>Date.now())btn(c,'Отменить публикацию',()=>run('cancel_notice',{item:r.ref},()=>show('Календарь'),'Отменить публикацию «'+r.title+'»?'))
+  }
+ })
+}
+function history(){
+ const search=el(body,'input');search.type='search';search.placeholder='Имя или ID администратора';
+ const filter=()=>{for(const n of body.querySelectorAll('[data-who]'))n.hidden=!n.dataset.who.includes(search.value.trim().toLowerCase())};search.oninput=filter;
+ note('Время Уральска. Поиск по загруженным действиям.');
+ function page(end,more){run('get_history',{end},x=>{
+  more?.remove();
+  if(!end&&x.last){
+   const r=x.last,c=card('Последнее доступное изменение',kinds[r.k]+' · '+r.who+' · '+date(r.at));
+   btn(c,'Отменить изменение',()=>run('undo',{entry:r.id,row:r.row},()=>location.reload(),'Вернуть предыдущую версию раздела «'+kinds[r.k]+'»?'),'yes47')
+  }
+  if(!x.rows.length)note('Записей пока нет.');
+  for(const r of x.rows){
+   const c=card((r.undone?'Отменено · ':r.ok?'':'Ошибка · ')+(names[r.action]||kinds[r.k]||r.action),r.who+' · '+date(r.at)+(r.removed?' · удалено '+r.removed:''));
+   c.dataset.who=(r.who+' '+r.actor).toLowerCase();el(c,'small',r.action+(r.op?' / '+r.op:''))
+  }
+  filter();const last=x.rows.at(-1)?.row;
+  if(last>2){const next=btn(body,'Показать ещё',()=>page(last-1,next),'yes47')}
+ })}
+ page()
+}
+function recycle(){
+ note('Здесь появятся удалённые после обновления задания, встречи, записи, видео и файлы.');
+ run('get_recycle',{},x=>{
+  if(!x.items.length)note('Корзина пуста.');
+  for(const r of x.items)btn(card(r.title,kinds[r.k]+' · '+date(r.at)),'Восстановить',()=>run('restore',{item:r.id,kind:r.k,entry:r.entry,row:r.row,tab:r.tab},()=>location.reload(),'Восстановить «'+r.title+'»?'))
+ })
+}
+function links(scan=false){
+ note('Видео библиотеки, записи, встречи и маркетинг-план. За один проход проверяется до 12 адресов. Внешние сайты вне списка проверяются вручную.');
+ run(scan?'scan':'get_links',{},x=>{
+  card('Проверено '+x.checked+' из '+x.total,x.auto?'Автопроверка каждые два часа':'Автопроверка выключена');
+  btn(body,x.auto?'Проверить следующую группу':'Включить и проверить',()=>{body.replaceChildren();links(true)},'yes47');
+  if(x.last)note('Последний проход · '+date(x.last));
+  if(x.checked&&!x.issues.length)note('Среди проверенных проблем не найдено.');
+  for(const r of x.issues){
+   const c=card(r.status,r.title+' · '+date(r.at));
+   if(/^https?:\/\//i.test(r.url)){const a=el(c,'a',r.url);a.href=r.url;a.target='_blank';a.rel='noopener noreferrer'}
+  }
+ })
+}
+function sections(){
+ note('Галочка показывает раздел в интерфейсе команды. Скрытие сохраняет данные и права администраторов.');
+ for(const [k,name] of Object.entries(keys)){
+  if(main[0]===k||k==='coach'||k==='crm')el(body,'h3',k==='report'?'Основное меню':k==='coach'?'Обучение':'Команда и кабинет');
+  const label=el(body,'label'),cb=el(label,'input');cb.type='checkbox';cb.value=k;cb.checked=!hidden.includes(k);label.append(name)
+ }
+ btn(body,'Сохранить разделы',()=>run('sections',{hidden:[...body.querySelectorAll('input:not(:checked)')].map(n=>n.value)},x=>{
+ shield46.info.hidden47=x.hidden;apply();msg.textContent='Сохранено для команды'
+ },'Применить видимость разделов для всей команды?'),'yes47')
+}
+function view(){
+ d.close();preview=true;exit.hidden=false;syncAdminVisibility();switchTab(route('report'))
+}
+const pages={'Календарь':calendar,'История':history,'Корзина':recycle,'Ссылки':links,'Разделы':sections,'Вид участника':view};
+function show(title){
+ if(!shield46.unlocked||!isOwnerAdminUser()||busy&&msg.dataset.write==='1')return;busy=false;
+ serial++;body.replaceChildren();msg.textContent='';d.scrollTop=0;
+ for(const n of tabs.children)n.setAttribute('aria-pressed',String(n.textContent===title));
+ if(!shield46.info.ops47&&title!=='Вид участника')return note('Обнови приложение после публикации серверной версии.');
+ pages[title]()
+}
+for(const k of Object.keys(pages))btn(tabs,k,()=>show(k));
+d.onclose=()=>{serial++;busy=false;body.replaceChildren()};
+setInterval(()=>{if(d.open&&(!shield46.unlocked||!isOwnerAdminUser()))d.close();apply()},1200);
+return {route,apply,blocked,fill,date,get preview(){return preview},open(){if(!isOwnerAdminUser()||!shield46.unlocked)return;d.showModal();show('Календарь')}};
 })();
 
 shield46.init();
