@@ -40,7 +40,9 @@ window.library57=(()=>{
  const original=[...modal.children].filter(x=>![heading,plan,files,videos,link].includes(x));
  files.append(...original);plan.append(link);link.className='card57';link.textContent='';
  node(link,'span','PDF','play57');const doc=node(link,'div');node(doc,'strong','Компенсационный план MWR Life');node(doc,'small','На русском языке · 26.2 · 15 страниц ↗');
- node(plan,'p','В экзамене после ответа можно перейти к нужной странице этого документа.');
+ const academy=node(plan,'a','','card57');academy.href='https://mwracademy.com/marketing/';academy.target='_blank';academy.rel='noopener noreferrer';
+ node(academy,'span','↗','play57');const academyTitle466=node(academy,'div');node(academyTitle466,'strong','Маркетинг MWR Academy');node(academyTitle466,'small','Полный маркетинг-план на сайте академии');
+ node(plan,'p','После ответа в тесте можно открыть нужную страницу русской версии PDF.');
  button(plan,'Начать тест',()=>{modal.close();gym54.start()},'main54');
  const removed=new Set();
  const head=document.querySelector('.notifications-panel-head');
@@ -430,7 +432,7 @@ window.library57=(()=>{
      const b=button(nav,v.name,()=>{show(j);if(v.type!=='cards')nav.children[j].focus({preventScroll:true})},v===t?'main54':'');
      b.setAttribute('aria-pressed',String(v===t));
    });
-   const mk=node(nav,'a','Маркетинг MWR Academy ↗','mwr59');mk.href='https://mwracademy.com/marketing/';mk.target='_blank';mk.rel='noopener noreferrer';
+
    const gallery=node(nav,'a','Фото с мероприятий ↗','mwr59');gallery.href='https://mwrevents.com/gallery/';gallery.target='_blank';gallery.rel='noopener noreferrer';gallery.style.gridColumn='1/-1';
    cards59(t.type==='cards');
    files.hidden=t.type!=='files';plan.hidden=t.type!=='plan';videos.hidden=t.type!=='video';
