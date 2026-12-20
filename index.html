@@ -3783,7 +3783,8 @@ button.monthPortrait47{position:relative;display:block;cursor:zoom-in;flex:none;
 #ops47 .month47{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #ops47 .month47 input{min-width:0;flex:1}
 #ops47 output{display:block;color:#ffdc94;position:sticky;bottom:0;background:#0d1e2b}
-#exit47{position:fixed;top:max(env(safe-area-inset-top),8px);left:50%;transform:translateX(-50%);z-index:2147483640;box-shadow:0 6px 24px #00162766;width:max-content;max-width:90vw}
+#exit47{display:block;position:static;width:100%;margin:0 auto 14px;min-height:44px;box-shadow:0 3px 14px #00162735}
+
 </style><style>#serviceRow471[hidden],#service471 [hidden]{display:none!important}
 #serviceRow471{border-top:1px solid var(--border);padding:16px 0 2px;margin-top:18px}
 #serviceRow471 small,#service471 p{display:block;line-height:1.45;font-size:14px;margin:9px 0;opacity:.9}
@@ -3816,6 +3817,37 @@ html.paused471 #service471::backdrop{background:radial-gradient(ellipse at top,#
 #splashScreen.orbital472 .splash-progress-track{height:5px;background:#d7e4ff40;box-shadow:0 0 0 1px #0e162a55,0 1px 14px #000b}
 #splashScreen.orbital472 .splash-progress-bar{background:linear-gradient(90deg,#97c6ec,#fff6e3 75%,#f7bd65);box-shadow:0 0 10px #ffe4ab99}
 @media(max-aspect-ratio:40/100),(min-aspect-ratio:7/10){#splashScreen.orbital472 :is(#film472,#still472){object-fit:contain}}
+</style><style>
+/* Telegram draws its controls below the device cutout. Keep the two insets additive. */
+:root{
+ --top-safe-offset:max(var(--min473,12px),calc(max(env(safe-area-inset-top,0px),var(--native473-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--bar473,0px),var(--chrome473-top,0px),var(--tg-content-safe-area-inset-top,0px))));
+ --bottom473:calc(max(env(safe-area-inset-bottom,0px),var(--native473-bottom,0px),var(--tg-safe-area-inset-bottom,0px)) + max(var(--chrome473-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)));
+ --left473:calc(max(env(safe-area-inset-left,0px),var(--native473-left,0px)) + var(--chrome473-left,0px));
+ --right473:calc(max(env(safe-area-inset-right,0px),var(--native473-right,0px)) + var(--chrome473-right,0px));
+ --room473:calc(var(--view473,100vh) - var(--top-safe-offset) - var(--bottom473) - 24px);
+ --floor473:calc(100vh - var(--view473,100vh) - var(--pan473,0px) + var(--bottom473) + 12px);
+ scroll-padding-top:calc(var(--top-safe-offset) + 12px)
+}
+@supports(height:100dvh){:root{--floor473:calc(100dvh - var(--view473,100dvh) - var(--pan473,0px) + var(--bottom473) + 12px)}}
+body{padding-left:calc(14px + var(--left473));padding-right:calc(14px + var(--right473));padding-bottom:calc(104px + var(--bottom473))}
+body .bottom-nav{padding-bottom:calc(8px + var(--bottom473))}
+html body dialog[open]:not(#tour47):not(.busy464){
+ position:fixed!important;box-sizing:border-box!important;
+ inset:calc(var(--pan473,0px) + var(--top-safe-offset) + 12px) var(--right473) var(--floor473) var(--left473)!important;
+ margin:auto!important;max-height:var(--room473)!important;max-width:calc(100vw - var(--left473) - var(--right473) - 22px)!important;
+ overflow-y:auto!important;overscroll-behavior:contain
+}
+html body dialog.s46.pin46[open]{transform:none!important}
+#library54 .top57>.pair54,#exam54>.pair54,#learn55>.pair54{flex-wrap:wrap;row-gap:6px}
+#library54 .top57>.pair54>b,#exam54>.pair54>b,#learn55>.pair54>b{flex:1 1 124px;min-width:0;overflow-wrap:anywhere}
+#library54 .top57>.pair54 button,#exam54>.pair54 button,#learn55>.pair54 button{flex-shrink:0;min-height:40px}
+html body :is(.modal-backdrop,.notification-detail-overlay,.avatar-lightbox-backdrop,.screenshot-overlay){
+ padding-top:calc(var(--top-safe-offset) + 12px + var(--pan473,0px))!important;padding-bottom:var(--floor473)!important;
+ padding-left:calc(12px + var(--left473));padding-right:calc(12px + var(--right473));overflow-y:auto
+}
+html body .modal-backdrop>.modal,html body .notification-detail-modal,html body .avatar-lightbox-backdrop>.avatar-lightbox{max-height:var(--room473)!important;overflow-y:auto}
+html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right:calc(14px + var(--right473));max-width:calc(100vw - var(--left473) - var(--right473) - 28px);max-height:calc(var(--room473) - 60px);overflow-y:auto}
+@media(max-height:550px){html body #library54 .top57{position:static}}
 </style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -5520,25 +5552,24 @@ window.service471=(()=>{
 
 
     function syncTelegramTopOffset_() {
-      try {
-    const root = document.documentElement;
-    if (!root) return;
-    let topPx = 0;
-    if (tg && tg.contentSafeAreaInset && typeof tg.contentSafeAreaInset.top === 'number') {
-          topPx = Math.max(topPx, Number(tg.contentSafeAreaInset.top) || 0);
-        }
-    if (tg && tg.safeAreaInset && typeof tg.safeAreaInset.top === 'number') {
-          topPx = Math.max(topPx, Number(tg.safeAreaInset.top) || 0);
-        }
-    const isFullscreen = Boolean(tg && tg.isFullscreen);
-    if (topPx > 0) {
-          const extra = isFullscreen ? 38 : 6;
-          root.style.setProperty('--top-safe-offset', `${Math.round(topPx + extra)}px`);
-        } else {
-          root.style.setProperty('--top-safe-offset', isFullscreen ? '56px' : '12px');
-        }
-      } catch (e) {}
+      const root=document.documentElement;
+      const v=window.visualViewport;
+      const px=n=>Math.max(0,Math.ceil(Number(n)||0))+'px';
+      const native=tg?.safeAreaInset,content=tg?.contentSafeAreaInset;
+      for(const side of ['top','right','bottom','left']){
+        root.style.setProperty('--native473-'+side,px(native?.[side]));
+        root.style.setProperty('--chrome473-'+side,px(content?.[side]));
+      }
+      root.style.setProperty('--bar473',tg?.isFullscreen?'48px':'0px');
+      root.style.setProperty('--min473',tg?.isFullscreen?'94px':'12px');
+      root.style.setProperty('--view473',px(v?.height||innerHeight));
+      root.style.setProperty('--pan473',px(v?.offsetTop||0));
     }
+    syncTelegramTopOffset_();
+    window.addEventListener('resize',syncTelegramTopOffset_);
+    window.addEventListener('orientationchange',syncTelegramTopOffset_);
+    window.visualViewport?.addEventListener('resize',syncTelegramTopOffset_);
+    window.visualViewport?.addEventListener('scroll',syncTelegramTopOffset_);
 
     if (tg) {
       tg.ready();
@@ -18220,7 +18251,7 @@ function place(){
  const ring=$('ring47'),card=$('step47');
  Object.assign(ring.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
  card.style.bottom=Math.max(10,innerHeight-r.top+16)+'px';
- card.style.maxHeight=Math.max(100,r.top-26)+'px';
+ card.style.maxHeight='max(80px,calc('+Math.floor(r.top-26)+'px - var(--top-safe-offset)))';
 }
 function finish(){
  stop();d.close();switchTab(back==='admin'&&!shield46.unlocked?'report':back);
@@ -18322,7 +18353,7 @@ const style=el(document.head,'style'),d=el(document.body,'dialog');d.id='ops47';
 const h=el(d,'header','Управление');btn(h,'Закрыть',()=>d.close());
 const panel=el(d,'section'),tabs=el(panel,'div','','tabs47'),body=el(panel,'div'),msg=el(panel,'output');
 msg.setAttribute('aria-live','polite');
-const exit=btn(document.body,'Вид участника · Выйти',()=>{preview=false;exit.hidden=true;syncAdminVisibility();switchTab('admin')});exit.id='exit47';exit.hidden=true;
+const exit=btn(document.body,'Вид участника · Выйти',()=>{preview=false;exit.hidden=true;syncAdminVisibility();switchTab('admin')});exit.id='exit47';exit.hidden=true;document.querySelector('.header').after(exit);
 const route=t=>hidden.includes(t)||preview&&t==='admin'?main.find(k=>!hidden.includes(k)):t;
 function apply(){
  const info=shield46.info||{};
@@ -18438,7 +18469,7 @@ function sections(){
  },'Применить видимость разделов для всей команды?'),'yes47')
 }
 function view(){
- d.close();preview=true;exit.hidden=false;syncAdminVisibility();switchTab(route('report'))
+ d.close();preview=true;exit.hidden=false;syncAdminVisibility();switchTab(route('report'));window.scrollTo(0,0)
 }
 const pages={'Календарь':calendar,'История':history,'Корзина':recycle,'Ссылки':links,'Разделы':sections,'Вид участника':view};
 function show(title){
