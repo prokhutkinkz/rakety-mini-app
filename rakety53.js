@@ -38,7 +38,7 @@ const rakety53=(()=>{
     });
   }
   function tip(record){
-    if(!/^auto-/.test(record.sectorId||record.id||''))return '';
+    if(!record||typeof (record.sectorId||record.id)!=='string'||!/^auto-\d{4}-\d{2}-\d{2}-[0-6]$/.test(record.sectorId||record.id))return '';
     const id=record.sectorId||record.id;
     const week=Math.floor(Date.parse(id.slice(5,15))/604800000);
     const prompts=[
@@ -50,7 +50,7 @@ const rakety53=(()=>{
       ['Познакомь гостя с наставником.','Согласуй удобное время для всех троих.','Подготовь главный вопрос гостя.','Представь партнёра и обозначь цель встречи.'],
       ['Начни с вопросов гостя.','Объясни стоимость и условия продления.','Обсуди интересы гостя до презентации.','В конце уточни, какие вопросы остались.']
     ];
-    return ' · '+prompts[Number(id.at(-1))][week%4];
+    const text=prompts[Number(id.at(-1))]?.[week%4];return text?' · '+text:'';
   }
   function preview(){
     const list=byId('wheelPreview53');
