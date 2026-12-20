@@ -15735,10 +15735,22 @@ function playDawn472(splash){
       return next;
     }
 
+    function teamDate474(t){
+      const d=new Date(Number(t)+18000000);
+      if(!Number.isFinite(d.getTime()))return 'Дата недоступна';
+      const iso=d.toISOString();
+      return iso.slice(0,10).split('-').reverse().join('.')+' · '+iso.slice(11,16);
+    }
+    function displayQuest474(q){
+      if(!q||typeof q!=='object'||!Array.isArray(q.steps))return null;
+      const steps=q.steps.filter(x=>typeof x==='string');
+      if(!steps.length||q.films!=null&&!Array.isArray(q.films))return null;
+      return {...q,steps,author:String(q.author||'Задание команды:')};
+    }
     function renderCustomQuests() {
       const listEl = document.getElementById('customQuestsList');
       const pillEl = document.getElementById('customQuestsCountPill');
-      const quests = rakety53.published(loadCustomQuests().filter(q=>!q.publishAt||q.publishAt<=Date.now()));
+      const quests = rakety53.published(loadCustomQuests().map(displayQuest474).filter(q=>q&&(!q.publishAt||q.publishAt<=Date.now())));
       if (pillEl) pillEl.textContent = String(quests.length);
       if (!listEl) return;
 
@@ -15783,7 +15795,9 @@ function playDawn472(splash){
       }
 
       listEl.innerHTML = quests.map((q, idx) => {
-        const stepsLi = (q.steps || []).map(st => `<li>${escapeHtml(st)}</li>`).join('');
+        q=displayQuest474(q);
+        if(!q)return '<div class="admin-note">Задание № '+(idx+1)+' не удалось отобразить. Проверь список действий.</div>';
+        const stepsLi = q.steps.map(st => `<li>${escapeHtml(st)}</li>`).join('');
         const isFirst = idx === 0;
         const isLast = idx === quests.length - 1;
         return `
@@ -15792,7 +15806,7 @@ function playDawn472(splash){
               <div class="admin-quest-title">${idx + 1}. ${escapeHtml(q.author || 'Задание:')}</div>
               <span class="admin-quest-pts">+${Number(q.points) || 0} б.</span>
             </div>
-            ${q.publishAt>Date.now()?'<div class="admin-note">По плану · '+ops47.date(q.publishAt)+' (Уральск)</div>':''}
+            ${q.publishAt>Date.now()?'<div class="admin-note">По плану · '+teamDate474(q.publishAt)+' (Уральск)</div>':''}
             ${q.films?.length?'<div class="admin-note">Фильмов в очереди · '+q.films.length+' · с '+escapeHtml(q.firstFriday)+'</div>':''}
             <ul class="admin-quest-actions-list">${stepsLi}</ul>
             <div class="admin-quest-btns">
@@ -17165,7 +17179,7 @@ function playDawn472(splash){
     syncAdminVisibility();
     applyQuestsSectionOrder();
     applyProfileSectionOrder();
-    renderCustomQuests();
+    // renderQuests() renders the list after main_data. Cached tasks must never gate startup.
     renderMaintenanceBanner();
     renderAdminWheelManager();
     updateWheelUiState();
@@ -18338,7 +18352,7 @@ const selectors={coach:'#coach45,#mentor54,#coachOpen',library:'#libCard47,[oncl
 const kinds={quests:'Задания',events:'Встречи',recordings:'Записи презентаций',catalog:'Вкладки и видео',sections:'Доступность разделов',menu:'Порядок меню',file:'Файл библиотеки'};
 const names={admin_service471:'Пауза приложения',admin_restore47:'Восстановление',admin_undo47:'Отмена изменения',admin_cancel_notice47:'Отмена уведомления',admin_scan47:'Проверка ссылок',admin_save_notification:'Публикация уведомления',admin_security46:'Щит',admin_join46:'Заявки',admin_bio46:'Биометрия',library54:'Библиотека',admin_set_partner_permissions:'Права администратора',admin_save_boss_settings:'Настройки босса'};
 if(typeof ADMIN_PERMISSION_OPTIONS!=='undefined')for(const p of ADMIN_PERMISSION_OPTIONS)for(const a of p.actions||[])names[a]??=p.label;
-const iso=t=>new Date(Number(t)+18000000).toISOString(),date=t=>iso(t).slice(0,10).split('-').reverse().join('.')+' · '+iso(t).slice(11,16);
+const iso=t=>new Date(Number(t)+18000000).toISOString(),date=teamDate474;
 let preview=false,hidden=[],version='',month=iso(Date.now()).slice(0,7),serial=0,busy=false;
 function restricted(k){return hidden.includes(k)||hidden.includes('gym')&&['academy','practice','library','exam'].includes(k)}
 function guard(){
