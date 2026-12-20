@@ -4917,7 +4917,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
       </div>
       <div id="art47Panel">
         <b>Портрет босса месяца</b>
-        <div class="admin-note">Общая картинка для всех боссов месяца. Для увеличения нажми на портрет.</div>
+        <div class="admin-note">Этот портрет используется для пограничника и боссов вне базы. У персонажей из базы свои портреты.</div>
         <input id="art47File" type="file" accept="image/jpeg,image/png,image/webp" hidden>
         <div class="controls47">
           <button type="button" class="monthPortrait47" aria-label="Открыть предпросмотр" onclick="monthArt47.view(this)"><img id="art47Preview" alt="Предпросмотр" loading="lazy" src="boss-kz.webp"><span>⤢</span></button>
@@ -9254,7 +9254,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if (titleEl) titleEl.textContent = item.name;
       if (phraseEl) {
         const id=item.character?.description && item.character.id;
-        phraseEl.textContent=item.character?.name==='Наглый таксист'?'Счётчик обнулён! Таксист довёз всю команду до отеля по честной цене. Чемоданы в номер — и на пляж!':id==='guard'?'Граница открыта! Вместе вы одолели пограничника. Пора на посадку, команда!':id==='clerk'?'Заявление нашлось, паспорт в руках! Поздравляем, команда, вы сделали это вместе!':'Вы справились вместе! Каждое действие приближало команду к победе. Поздравляем!';
+        phraseEl.textContent=item.character?.name==='Твоя лень'?'Пульт отложен, золотая ракета снова на старте! Команда, вы победили Лень и сдержали обещание, которое дали себе.':item.character?.name==='Барон Полночь'?'Часы снова идут, куранты бьют двенадцать! Вы вернули золотую ракету на ёлку и спасли праздник. С Новым годом, команда!':item.character?.name==='Наглый таксист'?'Счётчик обнулён! Таксист довёз всю команду до отеля по честной цене. Чемоданы в номер — и на пляж!':id==='guard'?'Граница открыта! Вместе вы одолели пограничника. Пора на посадку, команда!':id==='clerk'?'Заявление нашлось, паспорт в руках! Поздравляем, команда, вы сделали это вместе!':'Вы справились вместе! Каждое действие приближало команду к победе. Поздравляем!';
       }
       if (statsEl) {
         statsEl.innerHTML = `
@@ -9403,27 +9403,35 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         {id:'clerk',name:'Злая сотрудница',description:'Злая сотрудница госучреждения потеряла твоё заявление на оформление паспорта и даже не собирается его искать. Давай вместе дадим ей «втык» за бумажную волокиту! Победи её, найди заявление и забери свой паспорт.'}
       ];
       const taxi={id:'taxi477',name:'Наглый таксист',description:'Добро пожаловать в Анталью! Чемоданы в багажнике, кондиционер работает, до отеля рукой подать. Но такси ещё не тронулось, а на счётчике уже 9 999 лир! «Для тебя, друг, особая цена», — подмигивает водитель. Собери команду, добейся, чтобы таксист обнулил счётчик, и доберись до отеля по честному тарифу!'};
-      const isTaxi=x=>x?.name?.trim().toLowerCase()===taxi.name.toLowerCase();
+      const lazy={id:'lazy478',name:'Твоя лень',description:'«Ещё одну серию — и точно за работу!» Узнаёшь этот голос? Твоя лень уже устроилась на диване и спрятала золотую ракету под подушку. Встречи она перенесла на завтра, а новый статус — на какой-нибудь понедельник. Перехвати пульт! Отправь приглашение, проведи встречу и вместе с командой верни ракету на старт. Каждое действие отнимает у Лени силы!'};
+      const baron={id:'baron478',name:'Барон Полночь',description:'До Нового года осталась минута, а стрелки замерли. Барон Полночь украл с ёлки золотую ракету и запер праздничное настроение в карманных часах! «Начнёшь после праздников», — шепчет он. Не дай ему испортить Новый год! Каждое действие команды запускает одну шестерёнку. Верните ракету на ёлку и заставьте куранты пробить двенадцать!'};
+      const presets=[taxi,lazy,baron];
+      const files=new Map([[taxi.id,'boss-taxi.webp'],[lazy.id,'boss-lazy.webp'],[baron.id,'boss-baron.webp']]);
+      const norm=name=>String(name||'').trim().toLowerCase();
       let config={items:[],weeks:{},rev:''},editing='',pending='',busy=false,dirty=false;
       const cache=new Map(),fetches=new Set();
       const monday=()=>config.monday||getMondayWeekKey();
       const date=(day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10);
       const format=day=>day.split('-').reverse().join('.');
       const range=day=>format(day)+' – '+format(date(day,6));
-      const all=()=>[...new Map([...built,...(config.items.some(isTaxi)?[]:[taxi]),...config.items].map(x=>[x.id,x])).values()];
+      const all=()=>[...new Map([...built,...presets.filter(p=>!config.items.some(x=>norm(x.name)===norm(p.name))),...config.items].map(x=>[x.id,x])).values()];
       const get=id=>all().find(x=>x.id===id);
       function card(b,kind,day){
         const week=day||b.weekKey||monday();
         const scheduled=kind==='week'&&config.weeks[week];
         const base=get(scheduled||(kind==='week'?'clerk':'guard'));
         const custom=String(b.name||'').trim();
+        if(kind==='month'&&custom){
+          const matched=all().find(x=>norm(x.name)===norm(custom));
+          if(matched)return matched;
+        }
         if(!scheduled&&custom&&!/^(month|week)-(1|\d{4}-\d{2}(-\d{2})?)$/.test(b.id||'')&&!/^(босс месяца|месячный босс|недельный босс|босс недели|пограничник казахстана|босс)$/i.test(custom)&&custom!==base.name)
           return {...base,name:custom,description:''};
         return base;
       }
       function image(x){
         if(x.id==='guard')return monthArt47.src;
-        if(x.id===taxi.id)return 'boss-taxi.webp';
+        if(files.has(x.id))return files.get(x.id);
         if(!x.art)return 'boss-clerk.webp';
         if(!cache.has(x.art)&&!fetches.has(x.art)){
           fetches.add(x.art);
@@ -9455,7 +9463,18 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           const row=document.createElement('div');row.className='row48';
           row.innerHTML=portrait(x)+'<div><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.description)+'</small></div>';
           const edit=document.createElement('button');edit.type='button';edit.className='secondary-btn';edit.textContent='Изменить';edit.onclick=()=>begin(x);
-          row.lastChild.append(edit);$('Cards').append(row);
+          const month=document.createElement('button');
+          month.type='button';month.className='secondary-btn';month.textContent='Выбрать на месяц';
+          month.onclick=()=>{
+            if(busy||dirty){showToast('Сначала заверши редактирование карточки');return}
+            document.getElementById('adminBossTypeSelect').value='month';
+            renderAdminBossManager(true);
+            const field=document.getElementById('adminBossNameInput');
+            field.value=x.name;
+            field.scrollIntoView({block:'center'});
+            showToast('Проверь HP и нажми «Обновить босса» или «Добавить босса»');
+          };
+          row.lastChild.append(edit,month);$('Cards').append(row);
           $('Pick').add(new Option(x.name,x.id));
         }
         for(let i=0;i<=52;i++){
@@ -9501,15 +9520,16 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         lock(true);$('Status').textContent='Сохраняю…';
         try{
           // Save the preset as a regular card before using its server-issued ID.
-          if(cardId===taxi.id){
+          const preset=presets.find(x=>x.id===cardId);
+          if(preset){
             let image=data.image;
             if(!image){
-              const res=await fetch('boss-taxi.webp');
-              if(!res.ok)throw Error('Не удалось загрузить портрет таксиста. Повтори попытку.');
+              const res=await fetch(files.get(preset.id));
+              if(!res.ok)throw Error('Не удалось загрузить портрет персонажа. Повтори попытку.');
               image=await encodeBoss47(await res.blob());
             }
             const created=await callAdminAction('admin_boss_book48',{
-              ...data,command:'edit',cardId:'',title:data.title||taxi.name,story:data.story||taxi.description,image
+              ...data,command:'edit',cardId:'',title:data.title||preset.name,story:data.story||preset.description,image
             });
             const saved=created?.book?.items?.find(x=>!config.items.some(y=>y.id===x.id));
             if(!saved)throw Error('Нет подтверждения сохранения карточки. Обнови базу.');
