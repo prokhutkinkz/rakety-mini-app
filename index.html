@@ -30,18 +30,41 @@ window.recovery475=(()=>{
  if(previous)config().forEach((v,i)=>{
    if(!valid(v,i)&&put(keys[i],previous[i]))log('Восстановлено · '+['тема','заставка','порядок заданий','порядок кабинета'][i]);
  });
- function error(label,e){
-   const type=/^(Type|Reference|Syntax|Range|URI|Eval)?Error$/.test(e?.name)?e.name:'Ошибка';
-   const m=String(e?.stack||'').match(/(?:\/|\b)([\w.-]*\.(?:js|html))?(?:\?[^\s:)]*)?:(\d+):(\d+)/);
-   const site=m?(m[1]||'index.html')+':'+m[2]+':'+m[3]:'';
-   log(label+' · '+type+' '+site);failed.add(label);
+ function details(ev,reason){
+   const msg=typeof ev?.message==='string'?ev.message:'';
+   const inferred=msg.match(/^(?:Uncaught(?: \(in promise\))? )?(TypeError|ReferenceError|SyntaxError|RangeError|SecurityError|AbortError|NotAllowedError|NotSupportedError|NetworkError|Error)\b/)?.[1];
+   const type=reason?.name||inferred||'unknown';
+   const masked=/^Script error\.?$/i.test(msg)&&!ev?.filename&&!ev?.lineno;
+   const stack=typeof reason?.stack==='string'?reason.stack:'';
+   const frame=stack.match(/(https?:\/\/[^\s()]+?):(\d+):(\d+)(?:\s|\)|$)/);
+   let file='',origin='unknown';
+   const src=ev?.filename||frame?.[1];
+   if(src)try{
+     const u=new URL(src,location.href);
+     origin=/^(data:|blob:)$/.test(u.protocol)?'inline':u.origin===location.origin?'same-origin':'external';
+     const base=u.pathname.split('/').pop()||'index.html';
+     if(/^(?:index\.html|(?:shield46|rakety53|gym54|library57|admin56|pilot45|languages49|telegram-web-app)\.js)$/.test(base))file=base;
+   }catch{}
+   const line=Number(ev?.lineno||frame?.[2]),col=Number(ev?.colno||frame?.[3]);
+   return {type,origin,masked,site:masked?'Браузер скрыл детали':(file||src&&origin||'')+(line>0?':'+line+(col>0?':'+col:''):'')};
+ }
+ function context(){
+   if($('art47Dialog')?.open)return 'Боссы · портрет';
+   if($('screen-admin')?.classList.contains('active')&&$('adminQuestsHubCard')?.classList.contains('is-expanded')&&$('book48')?.open)return 'База боссов';
+   if($('screen-quests')?.classList.contains('active'))return 'Задания';
+   return done?'Приложение':phase;
+ }
+ function error(label,e,ev){
+   const info=details(ev,e);
+   const type=/^(Type|Reference|Syntax|Range|URI|Eval|Abort|Network|Security|NotSupported|NotAllowed)?Error$/.test(info.type)?info.type:'Ошибка';
+   log(label+' · '+type+' '+info.site);failed.add(label);
    show();
  }
  addEventListener('error',ev=>{
    if(ev.target?.tagName==='SCRIPT')log('Модуль недоступен · '+ev.target.src.split('/').pop().split('?')[0].replace(/[^\w.-]/g,'').slice(0,40));
-   else if(ev.target===window)error(phase,ev.error||{stack:'/index.html:'+ev.lineno+':'+ev.colno});
+   else if(ev.target===window)error(context(),ev.error,ev);
  },true);
- addEventListener('unhandledrejection',ev=>error(phase,ev.reason));
+ addEventListener('unhandledrejection',ev=>error(context(),ev.reason,ev));
  function run(label,fn){
    try{return fn()}catch(e){
      const first=!failed.has(label);
@@ -134,13 +157,13 @@ window.recovery475=(()=>{
    const r=$('restart475');if(r)r.textContent=safe?'Вернуться к обычному запуску':'Резервный запуск';
    check();
  });
- return {safe,run,check,validate,restart,restore,response,complete,error,request(){if(!done)phase='Связь с сервером'}};
+ return {safe,run,check,validate,restart,restore,response,complete,error,details,request(){if(!done)phase='Связь с сервером'}};
 })();
 </script>
 <style>
 #health475{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 </style>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script crossorigin="anonymous" src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-top:var(--rt44-0,#f5fbf7);
@@ -4579,7 +4602,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V47.2</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V47.2.1</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4587,7 +4610,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v47.2 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v47.2.1 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -5977,11 +6000,11 @@ window.service471=(()=>{
       return Array.from(groups,([action,a])=>{const t=a.map(x=>x.ms).sort((a,b)=>a-b);return {action,count:a.length,errors:a.filter(x=>!x.ok).length,p95:t[Math.ceil(t.length*.95)-1],bytes:a.reduce((n,x)=>n+x.bytes,0)};}).sort((a,b)=>b.p95-a.p95);
     }
     function nextReport37_(){const el=document.getElementById('nextResult37'),a=nextStats37_();el.textContent=a.length?a.map(x=>`${x.action}: P95 ${x.p95} мс · ${x.count} запросов · ошибок ${x.errors}`).join('\n\n'):'Нет замеров';}
-    async function nextExport37_(){const el=document.getElementById('nextResult37');const raw=JSON.stringify({version:CLIENT_RELEASE_VERSION,generated:new Date().toISOString(),operations:nextStats37_()},null,2);try{await navigator.clipboard.writeText(raw);el.textContent='Замеры скопированы';}catch(_){el.textContent=raw;}}
+    async function nextExport37_(){const el=document.getElementById('nextResult37');const raw=JSON.stringify({version:CLIENT_BUILD479,generated:new Date().toISOString(),operations:nextStats37_()},null,2);try{await navigator.clipboard.writeText(raw);el.textContent='Замеры скопированы';}catch(_){el.textContent=raw;}}
     async function nextReceipt37_(){const el=document.getElementById('nextResult37'),id=prompt('ID операции отчёта');if(!id)return;if(!/^[a-zA-Z0-9-]{16,80}$/.test(id)){el.textContent='Некорректный ID';return;}try{const r=await postAppAction_('report_status_v31',{reportRequestId:id});el.textContent=({confirmed:'Подтверждён',rejected:'Отклонён',pending:'Ожидает подтверждения',unknown:'Статус неизвестен — не отправляйте повторно без проверки'})[r.status]||'Статус неизвестен';}catch(e){el.textContent='Не удалось проверить статус';}}
     function coreHistory31_(){
       const a=turbo29_.samples;if(!a.length)return [];
-      const sorted=a.map(x=>x.ms).sort((a,b)=>a-b), row={version:CLIENT_RELEASE_VERSION,day:new Date().toISOString().slice(0,10),platform:String(tg&&tg.platform||'unknown').slice(0,24),count:a.length,ok:a.filter(x=>x.ok).length,p95:sorted[Math.ceil(sorted.length*.95)-1]};
+      const sorted=a.map(x=>x.ms).sort((a,b)=>a-b), row={version:CLIENT_BUILD479,day:new Date().toISOString().slice(0,10),platform:String(tg&&tg.platform||'unknown').slice(0,24),count:a.length,ok:a.filter(x=>x.ok).length,p95:sorted[Math.ceil(sorted.length*.95)-1]};
       try{let rows=JSON.parse(localStorage.getItem('rakety_core_history31')||'[]');if(!Array.isArray(rows))rows=[];rows=rows.filter(x=>x&&!(x.day===row.day&&x.version===row.version&&x.platform===row.platform));rows.push(row);rows=rows.slice(-60);localStorage.setItem('rakety_core_history31',JSON.stringify(rows));return rows;}catch(_){return [row];}
     }
     function coreReport31_(){const rows=coreHistory31_(),el=document.getElementById('coreResult30');if(!el)return;el.textContent=rows.length?rows.map(x=>`${x.day} · v${x.version} · ${x.platform} · ${x.ok}/${x.count} OK · P95 ${x.p95} мс`).join('\n'):'Нет замеров';}
@@ -9343,10 +9366,12 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
       function view(button){
         const d=byId('Dialog');
-        byId('Large').src=button.querySelector('img').src;
+        const img=button?.querySelector('img');
+        if(!img?.getAttribute('src')||!d?.isConnected){showToast('Портрет пока недоступен');return}
+        byId('Large').src=img.src;
         byId('Title').textContent=button.dataset.caption||'Босс месяца';
         byId('Story').textContent=button.dataset.story||'';
-        d.showModal();
+        if(!d.open)d.showModal();
       }
       async function select(){
         const file=byId('File').files[0];byId('File').value='';
@@ -9409,6 +9434,15 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const files=new Map([[taxi.id,'boss-taxi.webp'],[lazy.id,'boss-lazy.webp'],[baron.id,'boss-baron.webp']]);
       const norm=name=>String(name||'').trim().toLowerCase();
       let config={items:[],weeks:{},rev:''},editing='',pending='',busy=false,dirty=false;
+      const missing={id:'missing479',name:'Босс недели',description:'Карточка временно недоступна. Обнови приложение, чтобы повторить загрузку.'};
+      function normalizeBook(next){
+        if(!next||!Array.isArray(next.items)||!next.weeks||typeof next.weeks!=='object'||Array.isArray(next.weeks))return null;
+        const items=next.items.filter(x=>x&&typeof x.id==='string'&&x.id&&typeof x.name==='string'&&x.name.trim());
+        const day=next.monday;
+        const monday=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&new Date(day).getUTCDay()===1?day:undefined;
+        if(items.length!==next.items.length)recovery475.error('База боссов · неполная карточка',new TypeError());
+        return {...next,items,monday};
+      }
       const cache=new Map(),fetches=new Set();
       const monday=()=>config.monday||getMondayWeekKey();
       const date=(day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10);
@@ -9420,6 +9454,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         const week=day||b.weekKey||monday();
         const scheduled=kind==='week'&&config.weeks[week];
         const base=get(scheduled||(kind==='week'?'clerk':'guard'));
+        if(!base)return missing;
         const custom=String(b.name||'').trim();
         if(kind==='month'&&custom){
           const matched=all().find(x=>norm(x.name)===norm(custom));
@@ -9446,12 +9481,18 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         return cache.get(x.art)||'';
       }
       function portrait(x){
+        if(!x||x===missing||x.id===missing.id)return '';
         const src=image(x);
         return '<button type="button" class="monthPortrait47" aria-label="Увеличить портрет · '+escapeHtml(x.name)+'" data-caption="'+escapeHtml(x.name)+'" data-story="'+escapeHtml(x.description)+'" onclick="monthArt47.view(this)" '+(src?'':'disabled')+'><img '+(x.id==='guard'?'data-month-portrait':'')+' data-picture48="'+escapeHtml(x.art||'')+'" '+(src?'src="'+src+'"':'hidden')+' alt="Портрет босса"><span aria-hidden="true">⤢</span></button>';
       }
       function selectWeek(){
+        $('Pick').querySelector('option[disabled][value=""]')?.remove();
         const id=config.weeks[$('Week').value];
         $('Pick').value=id||'clerk';
+        if(id&&!get(id)){
+          const placeholder=new Option('Карточка недоступна · выбери замену','');
+          placeholder.disabled=true;$('Pick').add(placeholder,0);$('Pick').value='';
+        }
         $('Clear').hidden=!id;
         $('Assign').textContent=id?'Изменить назначение':'Назначить на неделю';
       }
@@ -9478,11 +9519,11 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           $('Pick').add(new Option(x.name,x.id));
         }
         for(let i=0;i<=52;i++){
-          const day=date(monday(),i*7),chosen=get(config.weeks[day]);
+          const day=date(monday(),i*7),key=config.weeks[day],chosen=get(key)||(key?missing:null);
           $('Week').add(new Option((i===0?'Сейчас · ':i===1?'Следующая · ':'')+range(day)+(chosen?' ✓':''),day));
           if(!chosen)continue;
           const link=document.createElement('button');link.type='button';link.className='secondary-btn';
-          link.textContent=range(day)+' · '+chosen.name;
+          link.textContent=range(day)+' · '+(chosen===missing?'Карточка недоступна':chosen.name);
           link.onclick=()=>{$('Week').value=day;selectWeek();$('Week').focus();};
           $('Plans').append(link);
         }
@@ -9490,7 +9531,9 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         selectWeek();
       }
       function receive(next){
-        if(!next||!next.items||!next.weeks||busy)return;
+        if(busy)return;
+        next=normalizeBook(next);
+        if(!next)return;
         const changed=config.rev!==next.rev||config.monday!==next.monday;
         if(changed&&dirty){$('Status').textContent='База обновлена другим администратором. Открой карточку заново.';cancel();}
         config=next;if(changed)draw();
@@ -9531,17 +9574,19 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             const created=await callAdminAction('admin_boss_book48',{
               ...data,command:'edit',cardId:'',title:data.title||preset.name,story:data.story||preset.description,image
             });
-            const saved=created?.book?.items?.find(x=>!config.items.some(y=>y.id===x.id));
+            const updated=normalizeBook(created?.book);
+            const saved=updated?.items.find(x=>!config.items.some(y=>y.id===x.id));
             if(!saved)throw Error('Нет подтверждения сохранения карточки. Обнови базу.');
-            config=created.book;cancel();draw();$('Pick').value=saved.id;
+            config=updated;cancel();draw();$('Pick').value=saved.id;
             if(command==='edit'){
               $('Status').textContent='Персонаж сохранён.';showToast($('Status').textContent);return;
             }
             data.cardId=saved.id;data.revision=config.rev;
           }
           const r=await callAdminAction('admin_boss_book48',data);
-          if(!r?.book)throw Error('Нет подтверждения от сервера');
-          config=r.book;cancel();draw();renderQuests();renderAdminBossManager(true);
+          const updated=normalizeBook(r?.book);
+          if(!updated)throw Error('Нет подтверждения от сервера');
+          config=updated;cancel();draw();renderQuests();renderAdminBossManager(true);
           $('Status').textContent=command==='edit'?'Персонаж сохранён.':(cardId?'Назначено · ':'Назначение снято · ')+range(week);
           showToast($('Status').textContent);
         }catch(e){$('Status').textContent=e.message;showToast(e.message);}
@@ -9557,7 +9602,10 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         finally{lock(false);}
       };
       $('Save').onclick=()=>save('edit',editing);
-      $('Assign').onclick=()=>save('assign',$('Pick').value);
+      $('Assign').onclick=()=>{
+        if(!get($('Pick').value)){showToast('Выбери персонажа для этой недели');return}
+        save('assign',$('Pick').value);
+      };
       $('Clear').onclick=()=>save('assign','');
       return {card,portrait,monday,date,receive};
     })();
@@ -10901,6 +10949,7 @@ function playDawn472(splash){
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
     const CLIENT_RELEASE_VERSION = 47.2;
+    const CLIENT_BUILD479 = '47.2.1';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -12617,13 +12666,14 @@ function playDawn472(splash){
       const resourceType=kind==='resource'?String(e.target&&e.target.tagName||'OTHER').toUpperCase():'';
       const reason=kind==='promise'?e.reason:e.error;
       const mediaError=resourceType==='AUDIO'&&e.target.error;
-      const errorType=String(reason?.name||(mediaError&&['','AbortError','NetworkError','Error','NotSupportedError'][mediaError.code])||'unknown');
-      let resourceOrigin='unknown';
+      const info=kind==='resource'?null:recovery475.details(e,reason);
+      const errorType=String(info?.type||reason?.name||(mediaError&&['','AbortError','NetworkError','Error','NotSupportedError'][mediaError.code])||'unknown');
+      let resourceOrigin=info?.origin||'unknown';
       if(kind==='resource'){try{const target=e.target;const src=target&&(target.currentSrc||target.src||target.href);if(src){const u=new URL(src,location.href);resourceOrigin=/^(data:|blob:)$/.test(u.protocol)?'inline':u.origin===location.origin?'same-origin':'external';}}catch(_){}}
       const key=kind+':'+resourceType+':'+errorType+':'+resourceOrigin;
       if(Date.now()-(lastClientErrorV28_.get(key)||0)<300000)return;
       lastClientErrorV28_.set(key,Date.now());
-      if(clientErrorQueue377_.length<32)clientErrorQueue377_.push({kind,resourceType,errorType,resourceOrigin,clientVersion:String(CLIENT_RELEASE_VERSION)});
+      if(clientErrorQueue377_.length<32)clientErrorQueue377_.push({kind,resourceType,errorType,resourceOrigin,clientVersion:CLIENT_BUILD479});
       if(clientErrorTimer377_===null)clientErrorTimer377_=setTimeout(flushClientErrors377_,12000);
     }
     window.addEventListener('error',e=>clientErrorV28_(e.target===window?'script':'resource',e),true);
@@ -12633,7 +12683,7 @@ function playDawn472(splash){
       const el=document.getElementById('systemV25');el.textContent='Загрузка…';
       try{if(kind==='restore'){if(!confirm('Восстановить только отсутствующие системные настройки?')){el.textContent='Отменено';return;}await callAdminAction('admin_restore_settings_v25',{});}if(kind==='health')await callAdminAction('admin_enable_health_v25',{});
       const r=await callAdminAction('admin_get_system_v25',{});const n=r.samples.length, good=r.samples.filter(x=>x.ok).length;
-      el.textContent=['Клиент v'+CLIENT_RELEASE_VERSION+' · сервер v'+r.version+' · протокол '+r.protocol,'Совместимость: '+(CLIENT_RELEASE_VERSION>=r.minClient?'OK':'Требуется обновление'),'Часовой пояс: '+r.timezone,'Техработы: '+(r.maintenance?'да':'нет'),'Проверка таблицы: '+(r.health.ok?'OK':'Ошибка')+' · '+r.health.ms+' мс','Мониторинг: '+(r.monitorEnabled?'включён':'выключен'),'Успешные проверки: '+good+'/'+n+' (не непрерывный uptime)','Последняя фоновая проверка: '+(n?r.samples[n-1].at:'нет'),'Ячеек выделено: '+r.allocated+' / 10000000'+(r.warning?' · ВНИМАНИЕ':''),'Отсутствующие настройки: '+(r.missingSettings.join(', ')||'нет'),...r.sheets.map(x=>x.name+': '+x.rows+' × '+x.columns+' · выделено '+x.allocated)].join('\n');}catch(e){el.textContent='Ошибка: '+e.message;}
+      el.textContent=['Клиент v'+CLIENT_BUILD479+' · сервер v'+r.version+' · протокол '+r.protocol,'Совместимость: '+(CLIENT_RELEASE_VERSION>=r.minClient?'OK':'Требуется обновление'),'Часовой пояс: '+r.timezone,'Техработы: '+(r.maintenance?'да':'нет'),'Проверка таблицы: '+(r.health.ok?'OK':'Ошибка')+' · '+r.health.ms+' мс','Мониторинг: '+(r.monitorEnabled?'включён':'выключен'),'Успешные проверки: '+good+'/'+n+' (не непрерывный uptime)','Последняя фоновая проверка: '+(n?r.samples[n-1].at:'нет'),'Ячеек выделено: '+r.allocated+' / 10000000'+(r.warning?' · ВНИМАНИЕ':''),'Отсутствующие настройки: '+(r.missingSettings.join(', ')||'нет'),...r.sheets.map(x=>x.name+': '+x.rows+' × '+x.columns+' · выделено '+x.allocated)].join('\n');}catch(e){el.textContent='Ошибка: '+e.message;}
     }
     let technicalDiagnosticsChecked_ = false;
     async function techExtraV23_(kind){
