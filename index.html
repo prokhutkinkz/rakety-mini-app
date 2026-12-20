@@ -4602,7 +4602,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V47.4</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V47.5</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4610,7 +4610,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v47.4 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v47.5 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -10949,8 +10949,8 @@ function playDawn472(splash){
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 47.4;
-    const CLIENT_BUILD479 = '47.4';
+    const CLIENT_RELEASE_VERSION = 47.5;
+    const CLIENT_BUILD479 = '47.5';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -19046,10 +19046,10 @@ refresh();
 #orbit481 [hidden],#launch481[hidden]{display:none!important}
 #orbit481 header{display:flex;align-items:center;justify-content:space-between;position:static;background:none;padding:0;margin:0;font:700 19px system-ui;color:white}
 #orbit481 button{display:block;color:#071627;background:linear-gradient(115deg,#abffe1,#9bdaff);font:700 15px system-ui;border-radius:15px;width:100%;min-height:45px;padding:8px;cursor:pointer;border:none}
-#orbit481 #exit481,#orbit481 #cancel481{background:#152338;color:white;border:1px solid #ffffff30}
+#orbit481 #exit481,#orbit481 #redo481,#orbit481 #cancel481{background:#152338;color:white;border:1px solid #ffffff30}
 #orbit481 #exit481{width:44px;font-size:23px}
 #orbit481 button:disabled{opacity:.5}
-#orbit481 #cancel481{margin-top:7px}
+#orbit481 #redo481,#orbit481 #cancel481{margin-top:7px}#orbit481:has(#redo481:not([hidden])) #shell481{height:clamp(150px,calc(var(--room473) - 370px),370px)}
 #orbit481 p{margin:10px auto;color:#e5f1ff;white-space:pre-line;font-size:14px;line-height:1.4;background:#071224dc;border-radius:16px;padding:10px}
 #orbit481 .date481{font-size:11px;letter-spacing:1.5px;color:#bdeafa;margin:7px auto 15px}
 #shell481{height:clamp(160px,calc(var(--room473) - 342px),400px);aspect-ratio:10/18;max-width:90%;margin:auto;border-radius:32px;background:linear-gradient(125deg,#435874,#f5faff 18%,#465e80 30%,#162337 55%,#f2dcaa 78%,#527c93);padding:4px;box-shadow:0 12px 28px #000b,0 0 32px #92dfff4d;position:relative}
@@ -19075,7 +19075,7 @@ refresh();
 <g transform="rotate(32 80 90)"><rect x="44" y="12" width="72" height="156" rx="36" fill="url(#t481)" stroke="#d7efff"/><path d="M44 56H116V122H44Z" fill="#041122" opacity=".8"/><path d="M44 55H116M44 122H116" stroke="#eac385" stroke-width="5"/><circle cx="80" cy="88" r="26" fill="url(#t481)"/><circle cx="80" cy="88" r="20" fill="url(#w481)"/><path d="M75 79L89 88 75 97Z" fill="white"/></g></svg>
 <video id="film481" hidden playsinline webkit-playsinline preload="auto" controlslist="nodownload" disablepictureinpicture></video>
 <output id="clock481" hidden></output></div></div>
-<p id="msg481" role="status"></p><button id="act481"></button><button id="cancel481" hidden>Вернуться к видео</button>
+<p id="msg481" role="status"></p><button id="act481"></button><button type="button" id="redo481" hidden>Перезаписать</button><button id="cancel481" hidden>Вернуться к видео</button>
 </dialog>
 <script>
 (()=>{
@@ -19090,7 +19090,7 @@ function disk(mode,val){
   db.onupgradeneeded=()=>db.result.createObjectStore('take');
   db.onerror=()=>no(db.error);
   db.onsuccess=()=>{
-   const conn=db.result,t=conn.transaction('take',mode==='get'?'readonly':'readwrite'),s=t.objectStore('take'),req=mode==='add'?s.add(val,key):s[mode](key);
+   const conn=db.result,t=conn.transaction('take',mode==='get'?'readonly':'readwrite'),s=t.objectStore('take'),req=mode==='put'?s.put(val,key):s[mode](key);
    t.oncomplete=()=>{conn.close();ok(req.result)};
    t.onabort=()=>{conn.close();no(t.error)};
   };
@@ -19098,7 +19098,7 @@ function disk(mode,val){
 }
 function show(msg,label,fn,lock=false){
  busy=lock;x.disabled=lock;a.disabled=false;shell.hidden=false;el('head').textContent='Капсула времени';el('msg').textContent=msg;
- back.hidden=true;a.hidden=!label;a.textContent=label||'';a.onclick=fn||null;
+ el('redo').hidden=true;back.hidden=true;a.hidden=!label;a.textContent=label||'';a.onclick=fn||null;
 }
 function clear(){
  clearInterval(timer);clock.hidden=true;
@@ -19112,11 +19112,18 @@ function video(blob){
 }
 function preview(note=''){
  video(draft);
- show(note||'Посмотри запись со звуком. Это твой единственный дубль. До отправки он хранится на этом устройстве.','Отправить в космос',()=>{
+ show(note||'До отправки можно пересмотреть видео и записать новый дубль.','Отправить в космос',()=>{
   v.pause();show('Вы точно хотите отправить именно это видео в капсулу времени?\nОтменить отправку или заменить запись будет невозможно. До 20.12.2027 просмотр в приложении закрыт. Файл сохранится на Google Диске приложения. Владелец Диска имеет к нему доступ.','Да, отправить',seal);
   shell.hidden=true;el('head').textContent='Отправить видео?';back.hidden=false;back.onclick=()=>preview();back.focus();d.scrollTop=0;
   a.disabled=true;setTimeout(()=>{if(a.onclick===seal)a.disabled=false},1100);
  });
+ el('redo').hidden=false;
+ el('redo').onclick=()=>{clear();camera()};
+}
+function cameraError(msg){
+ clear();
+ if(draft)return preview(msg+' Предыдущая запись сохранена.');
+ show(msg,'Повторить',camera)
 }
 async function seal(){
  show('Отправляем послание. Не закрывай приложение…',null,null,true);clear();
@@ -19131,7 +19138,7 @@ async function status(r,fresh=false){
  if(r.phase==='empty'){
   if(!draft)draft=await disk('get');if(!d.open)return;
   if(draft)return preview();
-  show('Что ты хочешь сказать себе в будущем?\nОдин дубль до 30 секунд со звуком. Сначала проверь кадр. Запись начнётся только по нажатию.','Включить камеру',camera);return
+  show('Что ты хочешь сказать себе в будущем?\nДо 30 секунд со звуком. Видео можно перезаписать. Сначала проверь кадр. Запись начнётся только по нажатию.','Включить камеру',camera);return
  }
  if(!['closed','sealed','returned'].includes(r.phase))throw Error();
  draft=null;await disk('delete').catch(()=>{});
@@ -19171,7 +19178,7 @@ async function open(){
  }catch{if(token===serial)show('Не удалось проверить капсулу. Проверь подключение и доступ к хранилищу Telegram.','Повторить',open)}
 }
 async function camera(){
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return show('Запись недоступна. Открой приложение в обновлённом Telegram на телефоне.','В кабинет',close);
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return cameraError('Запись недоступна. Обнови Telegram.');
  const token=serial;show('Разреши доступ к камере и микрофону.');
  try{
   const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:/iPad|iPhone|Android/i.test(navigator.userAgent)?{exact:'user'}:{ideal:'user'},width:{ideal:480},height:{ideal:640},frameRate:{ideal:24,max:30}},audio:true});
@@ -19179,8 +19186,11 @@ async function camera(){
   stream=s;
   if(s.getVideoTracks()[0].getSettings?.().facingMode==='environment'||!s.getAudioTracks().length)throw Error();
   v.hidden=false;v.classList.add('live481');v.controls=false;v.muted=true;v.srcObject=stream;await v.play();
-  if(token===serial)show('Проверь кадр. Когда будешь готов, нажми «Записать». Переснять видео нельзя.','Записать · 30 сек',record)
- }catch{if(token===serial){clear();show('Проверь разрешения Telegram на фронтальную камеру и микрофон. Дубль не использован.','Повторить',camera)}}
+  if(token===serial){
+   show(draft?'Новый дубль заменит предыдущий после успешной записи.':'Проверь кадр. Когда будешь готов, нажми «Записать».','Записать · 30 сек',record);
+   if(draft){back.hidden=false;back.onclick=()=>preview()}
+  }
+ }catch{if(token===serial){cameraError('Проверь разрешения Telegram на камеру и микрофон.')}}
 }
 function record(){
  const parts=[];let size=0,failed=false;
@@ -19192,25 +19202,25 @@ function record(){
   rec.onerror=()=>{failed=true;stop()};
   rec.onstop=async()=>{
    clear();rec=null;show('Готовим видео…',null,null,true);
-   if(failed||size<400||size>8388608)return show('Запись прервалась или превышает 8 МБ. Дубль не сохранён.','Включить камеру',camera);
-   draft=new Blob(parts,{type:mimeType.split(';')[0]});
-   try{await disk('add',draft);preview()}catch{
-    const old=await disk('get').catch(()=>null);
-    if(old)draft=old;
-    preview(old?'':'Видео доступно только до закрытия приложения. Проверь его и отправь сейчас.')
+   if(failed||size<400||size>8388608)return cameraError('Запись прервалась или превышает 8 МБ.');
+   const take=new Blob(parts,{type:mimeType.split(';')[0]});
+   try{await disk('put',take)}catch{
+    if(draft)return preview('Новый дубль не сохранился. Проверь свободное место. Показываем предыдущую запись.');
+    draft=take;return preview('Видео доступно только до закрытия приложения. Проверь его и отправь сейчас.')
    }
+   draft=take;preview()
   };
   rec.start(500);
   show('Идёт запись. Говори прямо в камеру.','Остановить запись',stop,true);
   const start=performance.now();clock.hidden=false;clock.textContent='● 00:30';
   timer=setInterval(()=>{const n=Math.ceil(30-(performance.now()-start)/1000);if(n<=0)stop();else clock.textContent='● 00:'+String(n).padStart(2,'0')},150)
- }catch{rec=null;clear();show('Не удалось начать запись. Проверь камеру и микрофон.','Повторить',camera)}
+ }catch{rec=null;cameraError('Не удалось начать запись. Проверь камеру и микрофон.')}
 }
 function stop(){if(rec?.state==='recording'){clearInterval(timer);rec.stop();show('Сохраняем дубль…',null,null,true)}}
 function close(){if(!busy){++serial;clear();d.close()}}
 d.oncancel=e=>{e.preventDefault();close()};
 d.onclose=()=>{if(!d.open){++serial;stop();clear()}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&d.open){v.pause();if(rec)stop();else if(stream)close()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&d.open){v.pause();if(rec){if(draft)rec.onerror();else stop()}else if(stream)close()}});
 launch.onclick=open;x.onclick=close;
 })();
 </script></body>
