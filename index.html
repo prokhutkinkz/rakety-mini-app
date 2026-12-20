@@ -9254,7 +9254,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if (titleEl) titleEl.textContent = item.name;
       if (phraseEl) {
         const id=item.character?.description && item.character.id;
-        phraseEl.textContent=id==='guard'?'Граница открыта! Вместе вы одолели пограничника. Пора на посадку, команда!':id==='clerk'?'Заявление нашлось, паспорт в руках! Поздравляем, команда, вы сделали это вместе!':'Вы справились вместе! Каждое действие приближало команду к победе. Поздравляем!';
+        phraseEl.textContent=item.character?.name==='Наглый таксист'?'Счётчик обнулён! Таксист довёз всю команду до отеля по честной цене. Чемоданы в номер — и на пляж!':id==='guard'?'Граница открыта! Вместе вы одолели пограничника. Пора на посадку, команда!':id==='clerk'?'Заявление нашлось, паспорт в руках! Поздравляем, команда, вы сделали это вместе!':'Вы справились вместе! Каждое действие приближало команду к победе. Поздравляем!';
       }
       if (statsEl) {
         statsEl.innerHTML = `
@@ -9402,13 +9402,15 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         {id:'guard',name:'Злой пограничник',description:'Билеты куплены, гостиница забронирована, до вылета совсем чуть-чуть. Но злой пограничник отказывается выпускать тебя из страны! Сможешь победить его и отправиться в отпуск?'},
         {id:'clerk',name:'Злая сотрудница',description:'Злая сотрудница госучреждения потеряла твоё заявление на оформление паспорта и даже не собирается его искать. Давай вместе дадим ей «втык» за бумажную волокиту! Победи её, найди заявление и забери свой паспорт.'}
       ];
+      const taxi={id:'taxi477',name:'Наглый таксист',description:'Добро пожаловать в Анталью! Чемоданы в багажнике, кондиционер работает, до отеля рукой подать. Но такси ещё не тронулось, а на счётчике уже 9 999 лир! «Для тебя, друг, особая цена», — подмигивает водитель. Собери команду, добейся, чтобы таксист обнулил счётчик, и доберись до отеля по честному тарифу!'};
+      const isTaxi=x=>x?.name?.trim().toLowerCase()===taxi.name.toLowerCase();
       let config={items:[],weeks:{},rev:''},editing='',pending='',busy=false,dirty=false;
       const cache=new Map(),fetches=new Set();
       const monday=()=>config.monday||getMondayWeekKey();
       const date=(day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10);
       const format=day=>day.split('-').reverse().join('.');
       const range=day=>format(day)+' – '+format(date(day,6));
-      const all=()=>[...new Map([...built,...config.items].map(x=>[x.id,x])).values()];
+      const all=()=>[...new Map([...built,...(config.items.some(isTaxi)?[]:[taxi]),...config.items].map(x=>[x.id,x])).values()];
       const get=id=>all().find(x=>x.id===id);
       function card(b,kind,day){
         const week=day||b.weekKey||monday();
@@ -9421,6 +9423,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       }
       function image(x){
         if(x.id==='guard')return monthArt47.src;
+        if(x.id===taxi.id)return 'boss-taxi.webp';
         if(!x.art)return 'boss-clerk.webp';
         if(!cache.has(x.art)&&!fetches.has(x.art)){
           fetches.add(x.art);
@@ -9497,6 +9500,25 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         }else if(dirty){showToast('Сначала сохрани персонажа или нажми «Отмена»');return;}
         lock(true);$('Status').textContent='Сохраняю…';
         try{
+          // Save the preset as a regular card before using its server-issued ID.
+          if(cardId===taxi.id){
+            let image=data.image;
+            if(!image){
+              const res=await fetch('boss-taxi.webp');
+              if(!res.ok)throw Error('Не удалось загрузить портрет таксиста. Повтори попытку.');
+              image=await encodeBoss47(await res.blob());
+            }
+            const created=await callAdminAction('admin_boss_book48',{
+              ...data,command:'edit',cardId:'',title:data.title||taxi.name,story:data.story||taxi.description,image
+            });
+            const saved=created?.book?.items?.find(x=>!config.items.some(y=>y.id===x.id));
+            if(!saved)throw Error('Нет подтверждения сохранения карточки. Обнови базу.');
+            config=created.book;cancel();draw();$('Pick').value=saved.id;
+            if(command==='edit'){
+              $('Status').textContent='Персонаж сохранён.';showToast($('Status').textContent);return;
+            }
+            data.cardId=saved.id;data.revision=config.rev;
+          }
           const r=await callAdminAction('admin_boss_book48',data);
           if(!r?.book)throw Error('Нет подтверждения от сервера');
           config=r.book;cancel();draw();renderQuests();renderAdminBossManager(true);
