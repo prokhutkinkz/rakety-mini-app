@@ -4602,7 +4602,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V47.6</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V47.8</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4610,7 +4610,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v47.6 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v47.8 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -10949,8 +10949,8 @@ function playDawn472(splash){
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 47.6;
-    const CLIENT_BUILD479 = '47.6';
+    const CLIENT_RELEASE_VERSION = 47.8;
+    const CLIENT_BUILD479 = '47.8';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -18596,7 +18596,7 @@ const keys={report:'Отчёты',rating:'Рейтинг',quests:'Задания
 const main=Object.keys(keys).slice(0,6);
 const selectors={coach:'#coach45,#mentor54,#coachOpen',library:'#libCard47,[onclick*="gym54.library"]',academy:'#learnCard466',practice:'#dialogTrainer,#coachPractice',exam:'#examCard47,[onclick*="gym54.start"]',recordings:'#teamRecordingsCard',schedule:'#teamScheduleCard',wheel:'[data-quest-sec=qsec-wheel]',bosses:'[data-quest-sec=qsec-bosses],[data-quest-sec=qsec-defeated]',tasks:'#customQuestsCard'};
 const kinds={quests:'Задания',events:'Встречи',recordings:'Записи презентаций',catalog:'Вкладки и видео',sections:'Доступность разделов',menu:'Порядок меню',file:'Файл библиотеки'};
-const names={admin_service471:'Пауза приложения',admin_restore47:'Восстановление',admin_undo47:'Отмена изменения',admin_cancel_notice47:'Отмена уведомления',admin_scan47:'Проверка ссылок',admin_save_notification:'Публикация уведомления',admin_security46:'Щит',admin_join46:'Заявки',admin_bio46:'Биометрия',library54:'Библиотека',admin_set_partner_permissions:'Права администратора',admin_save_boss_settings:'Настройки босса'};
+const names={admin_reset_capsule482:'Управление капсулой',admin_service471:'Пауза приложения',admin_restore47:'Восстановление',admin_undo47:'Отмена изменения',admin_cancel_notice47:'Отмена уведомления',admin_scan47:'Проверка ссылок',admin_save_notification:'Публикация уведомления',admin_security46:'Щит',admin_join46:'Заявки',admin_bio46:'Биометрия',library54:'Библиотека',admin_set_partner_permissions:'Права администратора',admin_save_boss_settings:'Настройки босса'};
 if(typeof ADMIN_PERMISSION_OPTIONS!=='undefined')for(const p of ADMIN_PERMISSION_OPTIONS)for(const a of p.actions||[])names[a]??=p.label;
 const iso=t=>new Date(Number(t)+18000000).toISOString(),date=teamDate474;
 let preview=false,hidden=[],version='',month=iso(Date.now()).slice(0,7),serial=0,busy=false;
@@ -18617,7 +18617,7 @@ const exit=btn(document.body,'Вид участника · Выйти',()=>{prev
 const route=t=>hidden.includes(t)||preview&&t==='admin'?main.find(k=>!hidden.includes(k)):t;
 function apply(){
  const info=shield46.info||{};
- $('opsStart47').hidden=!isOwnerAdminUser();
+ $('opsStart47').hidden=$('manage482').hidden=!isOwnerAdminUser();
  $('timing47').hidden=!info.ops47;
  const v=JSON.stringify([info.hidden47,preview]);
  if(version===v)return;
@@ -19049,7 +19049,13 @@ refresh();
 #orbit481 #exit481,#orbit481 #redo481,#orbit481 #cancel481{background:#152338;color:white;border:1px solid #ffffff30}
 #orbit481 #exit481{width:44px;font-size:23px}
 #orbit481 button:disabled{opacity:.5}
-#orbit481 #redo481,#orbit481 #cancel481{margin-top:7px}#orbit481:has(#redo481:not([hidden])) #shell481{height:clamp(150px,calc(var(--room473) - 370px),370px)}
+#orbit481 #cancel481{margin-top:7px}
+#orbit481 #actions481{min-width:0}
+#orbit481.review481 #actions481{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 1.15fr;gap:7px;padding:4px 0;background:#071224;border-radius:16px;box-shadow:0 6px 0 #071224}
+#orbit481.review481 #actions481 button{min-width:0;min-height:54px;height:auto;white-space:normal;line-height:1.2;font-size:clamp(12px,3.8vw,15px);padding:6px 3px;letter-spacing:normal}
+#orbit481.review481 #redo481{background:#1c334d;color:#dcf4ff;border:1px solid #80c4ea}
+#orbit481.review481 #shell481{height:clamp(130px,calc(var(--room473) - 300px),370px)}
+@media(max-height:520px) and (min-width:540px){#orbit481.review481 #shell481{height:clamp(130px,calc(var(--room473) - 46px),295px)}#orbit481.review481 #actions481 button{font-size:13px}}
 #orbit481 p{margin:10px auto;color:#e5f1ff;white-space:pre-line;font-size:14px;line-height:1.4;background:#071224dc;border-radius:16px;padding:10px}
 #orbit481 .date481{font-size:11px;letter-spacing:1.5px;color:#bdeafa;margin:7px auto 15px}
 #shell481{height:clamp(160px,calc(var(--room473) - 378px),400px);aspect-ratio:10/18;max-width:90%;margin:auto;border-radius:32px;background:linear-gradient(125deg,#435874,#f5faff 18%,#465e80 30%,#162337 55%,#f2dcaa 78%,#527c93);padding:4px;box-shadow:0 12px 28px #000b,0 0 32px #92dfff4d;position:relative}
@@ -19075,7 +19081,7 @@ refresh();
 <g transform="rotate(32 80 90)"><rect x="44" y="12" width="72" height="156" rx="36" fill="url(#t481)" stroke="#d7efff"/><path d="M44 56H116V122H44Z" fill="#041122" opacity=".8"/><path d="M44 55H116M44 122H116" stroke="#eac385" stroke-width="5"/><circle cx="80" cy="88" r="26" fill="url(#t481)"/><circle cx="80" cy="88" r="20" fill="url(#w481)"/><path d="M75 79L89 88 75 97Z" fill="white"/></g></svg>
 <video id="film481" hidden playsinline webkit-playsinline preload="auto" controlslist="nodownload" disablepictureinpicture></video>
 <output id="clock481" hidden></output></div></div>
-<p id="msg481" role="status"></p><button id="act481"></button><button type="button" id="redo481" hidden>Перезаписать</button><button id="cancel481" hidden>Вернуться к видео</button>
+<p id="msg481" role="status"></p><div id="actions481"><button type="button" id="redo481" hidden>Перезаписать</button><button type="button" id="act481"></button></div><button id="cancel481" hidden>Вернуться к видео</button>
 </dialog>
 <script>
 (()=>{
@@ -19098,7 +19104,7 @@ function disk(mode,val){
 }
 function show(msg,label,fn,lock=false){
  busy=lock;x.disabled=lock;a.disabled=false;shell.hidden=false;el('head').textContent='Капсула времени';el('msg').textContent=msg;
- el('redo').hidden=true;back.hidden=true;a.hidden=!label;a.textContent=label||'';a.onclick=fn||null;
+ d.classList.remove('review481');el('redo').hidden=true;back.hidden=true;a.hidden=!label;a.textContent=label||'';a.onclick=fn||null;
 }
 function clear(){
  clearInterval(timer);clock.hidden=true;
@@ -19112,12 +19118,12 @@ function video(blob){
 }
 function preview(note=''){
  video(draft);
- show(note||'До отправки можно пересмотреть видео и записать новый дубль.','Отправить в космос',()=>{
-  v.pause();show('Вы точно хотите отправить именно это видео в капсулу времени?\nОтменить отправку или заменить запись будет невозможно. Ты сможешь посмотреть видео ровно через год после отправки. Файл сохранится на Google Диске приложения. Владелец Диска имеет к нему доступ.','Да, отправить',seal);
+ show(note||'Посмотри видео или запиши новый дубль.','Отправить во Вселенную',()=>{
+  v.pause();show('Вы точно хотите отправить именно это видео в капсулу времени?\nПосле отправки самостоятельно отменить её или заменить видео нельзя. Ты сможешь посмотреть видео ровно через год после отправки. Файл сохранится на Google Диске приложения. Владелец Диска имеет к нему доступ.','Да, отправить',seal);
   shell.hidden=true;el('head').textContent='Отправить видео?';back.hidden=false;back.onclick=()=>preview();back.focus();d.scrollTop=0;
   a.disabled=true;setTimeout(()=>{if(a.onclick===seal)a.disabled=false},1100);
  });
- el('redo').hidden=false;
+ d.classList.add('review481');el('redo').hidden=false;d.scrollTop=0;
  el('redo').onclick=()=>{clear();camera()};
 }
 function cameraError(msg){
@@ -19224,6 +19230,87 @@ d.oncancel=e=>{e.preventDefault();close()};
 d.onclose=()=>{if(!d.open){++serial;stop();clear()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&d.open){v.pause();if(rec){if(draft)rec.onerror();else stop()}else if(stream)close()}});
 launch.onclick=open;x.onclick=close;
+})();
+</script><style>
+#manage482[hidden]{display:none!important}
+#manage482{width:100%;margin:6px 0;min-height:44px}
+#panel482{background:#09162a;color:white;width:min(420px,94vw);padding:16px;border:1px solid #536880;border-radius:22px;font:15px/1.45 system-ui;overflow-wrap:anywhere}
+#panel482::backdrop{background:#020a17cc}
+#panel482 button,#panel482 input,#panel482 a{box-sizing:border-box;display:block;width:100%;min-height:44px;border-radius:13px;border:1px solid #7396b75c;background:#192a43;color:#fff;text-align:center;padding:9px;font:600 14px system-ui;margin:9px 0;white-space:normal;height:auto}
+#panel482 input{text-align:left}
+#panel482 a{color:#9ff4de}
+#panel482 #exit482{width:44px;font-size:19px;margin:0}
+#panel482 section{padding:10px 0;border-bottom:1px solid #ffffff26}
+#panel482 small{color:#c6d5e9;display:block}
+#panel482 .warn482{background:#a82d41}
+#panel482 button:disabled{opacity:.55}
+</style><dialog id="panel482" aria-label="Капсулы времени"><div style="display:flex;align-items:center;justify-content:space-between"><strong>Капсулы времени</strong><button id="exit482" aria-label="Закрыть">×</button></div><div id="box482"></div></dialog><script>(()=>{
+ const $=id=>document.getElementById(id+'482'),d=$('panel'),box=$('box'),exit=$('exit');
+ let timer,seq=0,busy=false;
+ function reset(){
+  clearInterval(timer);box.replaceChildren();d.scrollTop=0;exit.disabled=busy=false;return ++seq
+ }
+ function node(tag,text,parent=box){
+  const n=document.createElement(tag);n.textContent=text;parent.append(n);return n
+ }
+ function button(label,fn,parent){
+  const b=node('button',label,parent);b.type='button';b.onclick=fn;return b
+ }
+ function failure(e){
+  reset();node('p',e?.message||'Проверь соединение и обнови список.');button('Обновить список',()=>list())
+ }
+ async function list(note=''){
+  const n=reset();node('p',note||'Проверяем отправки…');
+  try{
+   const r=await callAdminAction('admin_get_capsules482',{});
+   if(n!==seq||!d.open)return;
+   reset();
+   if(note)node('p',note);
+   const link=node('a','Найти видео на Google Диске ↗');link.href='https://drive.google.com/drive/search?q=Orbit-';link.target='_blank';link.rel='noopener noreferrer';
+   const search=node('input','');search.placeholder='Имя или фамилия';search.type='search';
+   const items=node('div','');
+   function render(){
+    items.replaceChildren();
+    for(const row of r.rows.filter(x=>x.name.toLowerCase().includes(search.value.trim().toLowerCase())).sort((a,b)=>Number(!!b.version)-Number(!!a.version)||a.name.localeCompare(b.name,'ru'))){
+     const line=node('section','',items);node('strong',row.name,line);
+     if(row.version){
+      node('small',row.sentAt?'Отправлено '+new Date(row.sentAt).toLocaleString('ru-RU'):'Отправлено',line);
+      button('Отменить отправку',()=>prepare(row),line)
+     }else node('small','Нет отправленной капсулы',line)
+    }
+    if(!items.childElementCount)node('p','Нет совпадений',items)
+   }
+   search.oninput=render;render()
+  }catch(e){if(n===seq)failure(e)}
+ }
+ async function prepare(row){
+  const n=reset(),payload={target:row.id,name:row.name,version:row.version};
+  node('h3',row.name);node('p','Отменить отправку капсулы? Видео останется на Google Диске. Участник потеряет доступ к этой записи в приложении и сможет отправить новую капсулу на год.');
+  const no=button('Назад без изменений',()=>list()),yes=button('Проверяем запись…',async()=>{
+   if(yes.disabled||busy||n!==seq||performance.now()<until)return;
+   busy=true;exit.disabled=no.disabled=yes.disabled=true;yes.textContent='Отменяем…';
+   try{
+    const r=await callAdminAction('admin_reset_capsule482',{...payload,op:'confirm',ticket,confirm:true});
+    if(!r?.ok)throw Error('Проверь статус капсулы');
+    if(n===seq)list('Отправка отменена. Видео сохранено. Участник может записать новое послание.')
+   }catch(e){if(n===seq)failure(e)}
+  });
+  let ticket,until;yes.disabled=true;yes.className='warn482';no.focus();
+  try{
+   const r=await callAdminAction('admin_reset_capsule482',{...payload,op:'prepare'});
+   if(n!==seq||!d.open)return;
+   ticket=r.ticket;if(!ticket)throw Error('Не удалось подготовить подтверждение');
+   until=performance.now()+10000;
+   function tick(){
+    const sec=Math.ceil((until-performance.now())/1000);
+    if(sec>0)yes.textContent='Подтвердить через '+sec+' с';
+    else{clearInterval(timer);yes.textContent='Да, отменить отправку';yes.disabled=false}
+   }
+   timer=setInterval(tick,120);tick()
+  }catch(e){if(n===seq)failure(e)}
+ }
+ $('manage').onclick=()=>{if(isOwnerAdminUser()){d.showModal();list()}};
+ exit.onclick=()=>{if(!busy)d.close()};d.oncancel=e=>{if(busy)e.preventDefault()};d.onclose=reset;
 })();
 </script></body>
 </html>
