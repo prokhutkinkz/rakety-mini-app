@@ -3807,10 +3807,11 @@ html.paused471 #service471::backdrop{background:radial-gradient(ellipse at top,#
 #prefs47 #introChoice472{display:block;width:100%;margin:6px 0 12px;box-sizing:border-box}
 #film472,#still472{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #splashScreen.orbital472{background:#010610;transition:opacity .32s ease,visibility .32s ease;padding-bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
-#splashScreen.orbital472 :is(#splashCanvas,.orbit-brand,.splash-title,.splash-subtitle){display:none!important}
+#splashScreen.orbital472 :is(#splashCanvas,.orbit-brand,.splash-title){display:none!important}
+#splashScreen.orbital472 #splashStatusText{display:block;color:#fff;font:500 clamp(13px,3.55vw,15px)/1.4 system-ui;text-align:center;text-wrap:balance;margin:0 -4vw 13px;text-shadow:0 1px 5px #000,0 1px 12px #020617}
 #splashScreen.orbital472 :is(#film472,#still472){display:block;opacity:0}
 #splashScreen.orbital472.still472 #still472{opacity:1}
-#splashScreen.orbital472::after{content:"";position:absolute;inset:76% 0 0;background:linear-gradient(transparent,rgba(0,5,16,.8));pointer-events:none}
+#splashScreen.orbital472::after{content:"";position:absolute;inset:70% 0 0;background:linear-gradient(transparent,rgba(0,5,16,.8) 70%,rgba(0,5,16,.9));pointer-events:none}
 #splashScreen.orbital472 .splash-hud{width:min(72vw,330px);margin:0;padding:0}
 #splashScreen.orbital472 .splash-progress-track{height:5px;background:#d7e4ff40;box-shadow:0 0 0 1px #0e162a55,0 1px 14px #000b}
 #splashScreen.orbital472 .splash-progress-bar{background:linear-gradient(90deg,#97c6ec,#fff6e3 75%,#f7bd65);box-shadow:0 0 10px #ffe4ab99}
