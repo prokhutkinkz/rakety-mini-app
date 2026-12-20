@@ -4007,6 +4007,14 @@ html body :is(.modal-backdrop,.notification-detail-overlay,.avatar-lightbox-back
 html body .modal-backdrop>.modal,html body .notification-detail-modal,html body .avatar-lightbox-backdrop>.avatar-lightbox{max-height:var(--room473)!important;overflow-y:auto}
 html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right:calc(14px + var(--right473));max-width:calc(100vw - var(--left473) - var(--right473) - 28px);max-height:calc(var(--room473) - 60px);overflow-y:auto}
 @media(max-height:550px){html body #library54 .top57{position:static}}
+</style><style>
+#report48:empty,#control48[hidden]{display:none!important}
+#report48,#monitor48{font-size:14px;line-height:1.55;overflow-wrap:anywhere;min-width:0}
+#report48 button,#monitor48 button,#wheelResultMeta button{background:var(--accent,#80dfcc);color:#152029;min-height:44px;max-width:100%;margin:6px 6px 0 0;padding:8px 14px;border:0;border-radius:13px;font-weight:700;white-space:normal}
+#monitor48 input{width:100%;max-width:100%;box-sizing:border-box}
+#monitor48>div:last-of-type{max-height:42vh;overflow:auto}
+#report48 summary{padding:10px 0;cursor:pointer}
+#screen-admin .tech-actions button,#screen-admin .secondary-btn{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%;height:auto}
 </style></head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -4150,7 +4158,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
     <div class="caption47"><strong id="art47Title">Босс месяца</strong><button type="button" aria-label="Закрыть портрет" onclick="this.closest('dialog').close()">×</button></div>
     <img id="art47Large" alt="Портрет босса"><div id="art47Story"></div>
   </dialog>
-  <div id="screen-report" class="screen active">
+  <div id="screen-report" class="screen active"><section class="card" id="report48" aria-live="polite"></section>
     <div id="home54"></div>
     <dialog id="coachChat" aria-labelledby="coachTitle">
       <header><canvas id="mentorOrb" width="100" height="100" aria-hidden="true"></canvas><b id="coachTitle">Чат с наставником</b><button type="button" id="coachClose" aria-label="Закрыть чат">×</button></header>
@@ -4602,7 +4610,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V47.9</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.0</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4610,7 +4618,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v47.9 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v48.0 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -5445,7 +5453,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
     </div>
   </div>
 
-    <script src="shield46.js?v=464"></script><script src="rakety53.js"></script>
+    <script src="shield46.js?v=464"></script><script src="rakety53.js?v=480"></script>
     <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwiu4pC-3g19SQeBlngVwteCXcQ5M5D7K-L_xrzFPaKiHDpNCdYcrAtS3iX4I-5JO1f7A/exec';
 
@@ -5462,9 +5470,141 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
 
     const DRAFT_STORAGE_KEY = 'rakety_report_draft_v1:'+String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||'guest');
 
-    function loadSavedDraft() {
+function tr48(ru,en,kk){const l=document.documentElement.lang;return l==='en'?en:/^k/.test(l)?kk:ru}
+function reportDay48(){return String(state.data?.todayDate||'').split('.').reverse().join('-')}
+function pending48(){return 'rakety_pending_report_v22:'+getCurrentTgActor().id+':'+state.apiUrl}
+const drafts48=DRAFT_STORAGE_KEY+':history';
+let activeDay48='',checking48=false,issue48='',draftError48=false;
+const read48=k=>{const raw=localStorage.getItem(k);try{return JSON.parse(raw||'null')}catch{draftError48=true;return null}};
+const seen48=new Set();
+new MutationObserver(()=>{if(activeDay48){draw48();updateWheelUiState()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+function migrate48(){
+ document.getElementById('control48').hidden=!isOwnerAdminUser();
+ const day=reportDay48();if(reportSendInFlight_)return;
+ if(!/^\d{4}-\d\d-\d\d$/.test(day))return;
+ const key=pending48(),p=read48(key);
+ if(p&&p.day!==day){
+  localStorage.setItem(key+':'+p.id,JSON.stringify(p));localStorage.removeItem(key);
+ }
+ if(activeDay48!==day){
+  const d=read48(DRAFT_STORAGE_KEY);
+  if(d?.counts){
+   const old=d.reportDay||(Number.isFinite(d.savedAt)?new Date(d.savedAt+userTzOffset_*3600000).toISOString().slice(0,10):'?');
+   if(old!==day||d.partner&&getMyParticipantName()&&d.partner!==getMyParticipantName()){
+    const history=read48(drafts48)||{};
+    history[old]={...d,reportDay:old};
+    localStorage.setItem(drafts48,JSON.stringify(history));localStorage.removeItem(DRAFT_STORAGE_KEY);
+   }
+  }
+  if(activeDay48)closeConfirmReport();
+  activeDay48=day;state.counts=loadSavedDraft();renderTasks();
+ }
+ draw48();check48();
+}
+function fingerprint48(p,d){
+ if(!d)return false;
+ const [name,items]=JSON.parse(p.fingerprint);
+ return (!d.partner||d.partner===name)&&(!d.reportDay||d.reportDay===p.day)&&JSON.stringify(d.counts)===JSON.stringify(items);
+}
+function pendingList48(){
+ const k=pending48();
+ return [k,...Object.keys(localStorage).filter(x=>x.startsWith(k+':'))].map(key=>[key,read48(key)]).filter(x=>x[1]?.id);
+}
+async function check48(entry){
+ if(checking48||reportSendInFlight_)return;
+ const entries=entry?[entry]:pendingList48().filter(([,p])=>!seen48.has(p.id));
+ if(!entries.length)return;
+ checking48=true;draw48();
+ let refresh=false;
+ try{
+ for(const [key,p] of entries){
+  seen48.add(p.id);let status='offline';
+  try{status=(await postAppAction_('report_status_v31',{reportRequestId:p.id})).status}catch{}
+  if(reportSendInFlight_||read48(key)?.id!==p.id)continue;
+  if(['confirmed','rejected'].includes(status)){
+   if(status==='confirmed'){
+    const hist=read48(drafts48)||{};
+    if(fingerprint48(p,hist[p.day])){delete hist[p.day];localStorage.setItem(drafts48,JSON.stringify(hist))}
+    if(p.day===activeDay48&&fingerprint48(p,read48(DRAFT_STORAGE_KEY)))clearReportDraft(false);
+    refresh=true;
+   }
+   localStorage.removeItem(key);
+   issue48=status==='confirmed'?tr48('Отчёт принят','Report accepted','Есеп қабылданды'):tr48('Отчёт отклонён. Проверь черновик','Report rejected. Check your draft','Есеп қабылданбады. Жобаны тексеріңіз');
+  }else localStorage.setItem(key,JSON.stringify({...p,status,checked48:true}));
+ }
+ }finally{checking48=false;draw48();if(refresh)loadData(false,{silent:true})}
+}
+window.addEventListener('online',()=>{if(activeDay48&&!checking48&&!reportSendInFlight_){seen48.clear();check48()}});
+function action48(box,label,fn){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){showToast(e.message)}finally{b.disabled=false}};box.append(b);
+}
+function line48(box,text){const div=document.createElement('div');div.textContent=text;box.append(div);return div}
+function draw48(){
+ const el=document.getElementById('report48');if(!el)return;
+ el.replaceChildren();
+ if(issue48)line48(el,issue48);
+ if(draftError48)line48(el,tr48('Не удалось сохранить черновик','Draft could not be saved','Жоба сақталмады'));
+ else if(localStorage.getItem(DRAFT_STORAGE_KEY))line48(el,tr48('Черновик сохранён','Draft saved','Жоба сақталды')+' · '+activeDay48);
+ const pending=pendingList48();
+ for(const [key,p] of pending){
+  const title=checking48?tr48('Проверяем отправку…','Checking delivery…','Тексерілуде…'):p.status==='pending'?tr48('В обработке. При задержке передай номер администратору','Processing. If delayed, send the ID to an admin','Өңделуде. Кешіксе, нөмірді әкімшіге жіберіңіз'):p.status==='unknown'?tr48('Отчёт не найден на сервере','Report not found on server','Есеп серверде табылмады'):tr48('Отправка не подтверждена','Delivery unconfirmed','Жіберу расталмады');
+  line48(el,title+' · '+p.day+' · '+p.id);
+  if(checking48||reportSendInFlight_)continue;
+  action48(el,tr48('Проверить','Check','Тексеру'),()=>check48([key,p]));
+  if(p.status==='unknown'){
+   action48(el,tr48('Отменить отправку','Cancel submission','Жіберуден бас тарту'),async()=>{
+    if(!confirm(tr48('Отменить эту отправку и оставить черновик?','Cancel submission and keep draft?','Жіберуден бас тартып, жобаны сақтайсыз ба?')))return;
+    await postAppAction_('cancel_unknown48',{reportRequestId:p.id});
+    if(read48(key)?.id===p.id)localStorage.removeItem(key);draw48();
+   });
+   if(p.day===activeDay48)action48(el,tr48('Вернуть данные','Restore entries','Деректерді қайтару'),()=>{
+    const [name,items]=JSON.parse(p.fingerprint);
+    if(name!==getMyParticipantName()||!confirm(tr48('Заменить текущий черновик?','Replace current draft?','Ағымдағы жобаны ауыстырасыз ба?')))return;
+    state.counts=items;saveReportDraft();renderTasks();
+   });
+  }
+ }
+ for(const [day,d] of Object.entries(read48(drafts48)||{})){
+  const details=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent=tr48('Черновик','Draft','Жоба')+' · '+day+' · '+(d.partner||'');details.append(summary);el.append(details);
+  for(const [key,v] of Object.entries(d.counts))line48(details,key+' × '+v);
+  if(checking48||reportSendInFlight_||pending.some(([,p])=>p.day===day))continue;
+  if(!d.partner||d.partner===getMyParticipantName())action48(details,tr48('Перенести','Transfer','Көшіру'),()=>{
+   if(!confirm(tr48('Заменить сегодняшний черновик этими действиями?','Replace today’s draft with these entries?','Бүгінгі жобаны осы әрекеттермен ауыстырасыз ба?')))return;
+   state.counts=loadSavedDraft(JSON.stringify(d));saveReportDraft();renderTasks();
+   if(!draftError48)remove48(day);
+  });
+  action48(details,tr48('Удалить','Delete','Жою'),()=>{if(confirm(tr48('Удалить черновик?','Delete draft?','Жобаны жою керек пе?')))remove48(day)});
+ }
+}
+function remove48(day){const h=read48(drafts48)||{};delete h[day];localStorage.setItem(drafts48,JSON.stringify(h));draw48()}
+async function monitor48(end=0){
+ const box=document.getElementById('monitor48');
+ if(!isOwnerAdminUser())return;
+ box.textContent='…';
+ try{
+ const r=await callAdminAction('admin_get_monitor48',{end});
+ box.replaceChildren();
+ const kb=n=>Math.ceil(n/1024);
+ line48(box,(r.stats.bytes>=409600?'⚠ ':'')+tr48('Свойства сервера','Server properties','Сервер сипаттары')+' ≈ '+kb(r.stats.bytes)+' / 500 KB · '+tr48('Квитанции','Receipts','Түбіртектер')+' '+r.stats.receipts);
+ if(r.trend.length)line48(box,r.trend.map(x=>x.day.slice(5)+' · '+kb(x.bytes)+' KB').join(' → '));
+ const filter=document.createElement('input');filter.type='search';filter.placeholder=tr48('Имя или дата на странице','Name or date on page','Беттегі аты немесе күні');box.append(filter);
+ const list=document.createElement('div');box.append(list);
+ filter.oninput=()=>{
+ list.replaceChildren();
+ for(const [time,name,actor,reason,points] of r.rows){
+ if(![time,name].join(' ').toLowerCase().includes(filter.value.toLowerCase()))continue;
+ line48(list,[time,name,points,reason,actor].join(' · ')).style.padding='8px 0';
+ }
+ if(!list.children.length)line48(list,tr48('Нет записей','No entries','Жазбалар жоқ'));
+ };
+ filter.oninput();
+ if(r.next)action48(box,tr48('Ранее','Older','Бұрынғы'),()=>monitor48(r.next));
+ }catch(e){box.textContent=e.message}
+}
+
+    function loadSavedDraft(raw=localStorage.getItem(DRAFT_STORAGE_KEY)) {
       try {
-    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || !parsed.counts) return {};
@@ -5485,6 +5625,8 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
     }
 
     function saveReportDraft() {
+      if(!activeDay48||activeDay48!==reportDay48())return;
+      issue48='';draftError48=false;
       try {
     const hasAny = Object.values(state.counts || {}).some(v => Number(v) > 0);
     if (!hasAny) {
@@ -5494,17 +5636,18 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
           counts: state.counts,
           partner: state.selectedPartner || '',
-          savedAt: Date.now()
+          savedAt: Date.now(),reportDay:activeDay48
         }));
-      } catch (e) {}
+      } catch (e) {draftError48=true}finally{try{draw48()}catch{}}
     }
 
     function clearReportDraft(notify) {
+      if(notify&&reportSendInFlight_)return;
       state.counts = {};
       try {
     localStorage.removeItem(DRAFT_STORAGE_KEY);
       } catch (e) {}
-      renderTasks();
+      renderTasks();try{draw48()}catch{}
       if (notify) {
     showToast('🧹 Черновик отчёта очищен');
       }
@@ -5593,7 +5736,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
     let state = {
       apiUrl: localStorage.getItem('rakety_api_url') || DEFAULT_API_URL,
       selectedPartner: localStorage.getItem('rakety_selected_partner') || '',
-      counts: loadSavedDraft(),
+      counts: {},
       data: null,
       bossStore: loadLocalBosses()
     };
@@ -5879,6 +6022,7 @@ window.service471=(()=>{
     }
 
     function changeCount(key, delta) {
+      if(reportSendInFlight_||!activeDay48){showToast('Дождись синхронизации');return}
       const taskObj = TASKS.find(t => t.key === key);
       const maxCap = (taskObj && Number(taskObj.maxPerDay) > 0) ? Number(taskObj.maxPerDay) : Infinity;
       const cur = state.counts[key] || 0;
@@ -6653,7 +6797,6 @@ window.service471=(()=>{
       if (val) {
     state.selectedPartner = val;
     localStorage.setItem('rakety_selected_partner', val);
-    saveReportDraft();
     const profSel = document.getElementById('profileSelect');
     if (profSel) {
           profSel.value = val;
@@ -6665,12 +6808,9 @@ window.service471=(()=>{
 
     function getStatusDotClass(lastDateStr) {
       if (!lastDateStr) return 'dot-gray';
-      const parts = lastDateStr.split('.');
-      if (parts.length !== 3) return 'dot-gray';
-      const d = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffDays = Math.floor((today - d) / 86400000);
+      const day=value=>Date.parse(String(value).slice(0,10).split('.').reverse().join('-'));
+      const diffDays=(day(getTodayDdMmYyyy())-day(lastDateStr))/86400000;
+      if(!Number.isFinite(diffDays)||diffDays<0)return 'dot-gray';
       if (diffDays <= 1) return 'dot-green';
       if (diffDays <= 3) return 'dot-yellow';
       return 'dot-red';
@@ -8644,7 +8784,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           <div class="kpi-lbl">Место в рейтинге</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-val">${Number((Number(p.totalPoints || 0) + getPartnerPriorMonthsPoints_(p.name) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0) + getPartnerCustomQuestPoints(p.name)).toFixed(1))} б.</div>
+          <div class="kpi-val">${Number((Number(p.totalPoints || 0) + getPartnerPriorMonthsPoints_(p.name)).toFixed(1))} б.</div>
           <div class="kpi-lbl">Всего баллов (${p.progressPct}%)</div>
         </div>
         <div class="kpi-box">
@@ -8725,7 +8865,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       });
 
       const customAwardedPts = getPartnerCustomQuestPoints(p.name);
-      const finalWheelVal = Number((Math.max(wheelSheetMaxVal, isMyProf ? myWheelBonus : 0) + customAwardedPts).toFixed(1));
+      const finalWheelVal = wheelRowIndex!==-1?wheelSheetMaxVal:Number((Math.max(wheelSheetMaxVal, isMyProf ? myWheelBonus : 0) + customAwardedPts).toFixed(1));
       if (wheelRowIndex !== -1) {
         displayRows[wheelRowIndex].value = `${finalWheelVal}`;
       } else {
@@ -10950,8 +11090,8 @@ function playDawn472(splash){
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 47.9;
-    const CLIENT_BUILD479 = '47.9';
+    const CLIENT_RELEASE_VERSION = 48.0;
+    const CLIENT_BUILD479 = '48.0';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -10977,7 +11117,7 @@ function playDawn472(splash){
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
         for(const k of Object.keys(j.hashes)){if(Object.prototype.hasOwnProperty.call(j.changed,k))full[k]=j.changed[k];else if(base&&deltaHashesV25_[k]===j.hashes[k])full[k]=base[k];else {deltaRawV25_=null;deltaHashesV25_=null;return fetchMainV25_(url,false);}}
-        deltaRawV25_=JSON.parse(JSON.stringify(full));deltaHashesV25_=j.hashes;deltaScopeV25_=scope;full.partnerPermissions=j.partnerPermissions||{};full.myAdmin56=j.myAdmin56;full.catalog57=j.catalog57;return full;
+        deltaRawV25_=JSON.parse(JSON.stringify(full));deltaHashesV25_=j.hashes;deltaScopeV25_=scope;full.partnerPermissions=j.partnerPermissions||{};full.myAdmin56=j.myAdmin56;full.catalog57=j.catalog57;full.spin49=j.spin49;return full;
       }
       deltaRawV25_=null;deltaHashesV25_=null;return j;
     }
@@ -11696,6 +11836,10 @@ function playDawn472(splash){
 
         // Сектора колеса едины для всех устройств: используем серверный список.
         try {
+          if(json.spin49?.weekKey===getMondayWeekKey()&&!wheelState.spinning){
+            const saved=getCurrentWeekSpinRecord();
+            saveWheelSpinRecord({...json.spin49,spunAt:saved?.task===json.spin49.task?saved.spunAt:json.spin49.weekKey});
+          }
           const serverWheelSectors = Array.isArray(json.wheelSectors) ? json.wheelSectors : [];
           const wheelMigrationKey = 'rakety_wheel_sectors_server_migrated_v1';
           if (serverWheelSectors.length >= 2) {
@@ -11814,7 +11958,7 @@ function playDawn472(splash){
         if (typeof applyCustomTextsToDom === 'function') recovery475.run('Тексты',()=>applyCustomTextsToDom());
         saveStartupPreview_(json); turboStore29_(json);
         startupPreviewVisible_ = false;
-        lastSuccessfulDataSync_ = Date.now();
+        lastSuccessfulDataSync_ = Date.now();recovery475.run('Черновики',migrate48);
         recovery475.complete(true);
         recovery475.run('Наставник',()=>dailyCoach.refresh());
         recovery475.run('Наставник',()=>window.guide47?.ready());
@@ -12269,7 +12413,8 @@ function playDawn472(splash){
 
     let reportSendInFlight_ = false;
     async function confirmAndSendReport() {
-      if (reportSendInFlight_) return;
+      if (reportSendInFlight_)return;
+      if(checking48||!activeDay48||activeDay48!==reportDay48()){closeConfirmReport();showToast(tr48('Дождись проверки отчёта','Wait for the report check','Есеп тексерілгенше күтіңіз'));return}
       const checked = validateReportBeforeConfirm();
       if (!checked) {
         closeConfirmReport();
@@ -12297,24 +12442,30 @@ function playDawn472(splash){
       reportSendInFlight_ = true;
       let pendingKey = '';
       try {
-        const day = new Date(Date.now() + userTzOffset_ * 3600000).toISOString().slice(0,10);
+        const day = activeDay48;
+        if(day!==new Date(Date.now()+userTzOffset_*3600000).toISOString().slice(0,10)){
+          await loadData(false,{silent:true});
+          if(reportDay48()!==day)throw Error('Дата изменилась. Проверь черновик');
+        }
         pendingKey = 'rakety_pending_report_v22:' + actor.id + ':' + state.apiUrl;
         const items = Object.assign({}, state.counts);
         const fingerprint = JSON.stringify([name, items]);
         let pending = JSON.parse(localStorage.getItem(pendingKey) || 'null');
-        if (pending && pending.fingerprint !== fingerprint) throw new Error('Есть неподтверждённый отчёт. Восстанови его исходные значения или обратись к администратору.');
+        if(pending&&(pending.status!=='unknown'||pending.day!==day||pending.fingerprint!==fingerprint)) throw new Error('Есть неподтверждённый отчёт. Восстанови его исходные значения или обратись к администратору.');
         if (!pending) {
           pending = {id: (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('')), fingerprint, day};
           localStorage.setItem(pendingKey, JSON.stringify(pending));
         }
+        seen48.delete(pending.id);delete pending.status;localStorage.setItem(pendingKey,JSON.stringify(pending));
         saveReportDraft();
         const res = await fetch(state.apiUrl, {
+          signal:typeof window.AbortSignal?.timeout==='function'?AbortSignal.timeout(35000):undefined,
           method: 'POST', headers: {'Content-Type':'text/plain;charset=utf-8'},
           body: JSON.stringify({action:'submit_report', initData:tg && tg.initData ? tg.initData : '', name, items, tgUser, tgUsername:actor.username, tgId:actor.id, photoUrl:tgPhotoUrl, reportRequestId:pending.id, reportDay:pending.day})
         });
         const json = await res.json();
         if (!json.ok) { if (json.reportRejected) localStorage.removeItem(pendingKey); throw new Error(json.error || 'Ошибка сохранения'); }
-        localStorage.removeItem(pendingKey);
+        localStorage.removeItem(pendingKey);issue48="";
 
         window.pilot45?.receipt(name);closeConfirmReport();
         clearReportDraft(false);
@@ -12325,6 +12476,7 @@ function playDawn472(splash){
         showToast('⚠️ Ошибка: ' + err.message);
       } finally {
         reportSendInFlight_ = false;
+        closeConfirmReport();try{migrate48()}catch{}
         if (btn) {
           btn.disabled = false;
           btn.textContent = 'Отправить отчёт';
@@ -14081,7 +14233,7 @@ function playDawn472(splash){
         ctx.fillText(displayName, leftCenterX, 256, 245);
 
         // Points summary pill
-        const ptsValue = Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1));
+        const ptsValue = Number((Number(p.totalPoints || 0)).toFixed(1));
         const ptsText = `${ptsValue} баллов`;
         ctx.font = '800 17px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
         const pillW = Math.max(150, ctx.measureText(ptsText).width + 34);
@@ -14282,7 +14434,7 @@ function playDawn472(splash){
       return {
         name: String(p.name || '').trim(),
         rank: Number(p.rank) || (idx + 1),
-        points: Number((Number(p.totalPoints || 0) + (p.name === getMyParticipantName() ? getMyWheelBonusPoints() : 0)).toFixed(1)),
+        points: Number((Number(p.totalPoints || 0)).toFixed(1)),
         actionsCount: getPartnerTotalActionsCount_(p),
         categoryCounts: catCounts,
         actions: Object.fromEntries(Object.entries((p && p.actions) || {}).map(([k, v]) => [String(k), Number(v) || 0])),
@@ -14507,9 +14659,7 @@ function playDawn472(splash){
         store.activeMonthId = nextMonthBoss.id;
         saveLocalBosses(store);
 
-        try {
-          localStorage.removeItem(DRAFT_STORAGE_KEY);
-        } catch (e) {}
+
       }
 
       const archive = loadSeasonArchive();
@@ -15584,7 +15734,7 @@ function playDawn472(splash){
       return { targetTaskKey, targetCount, bonusPoints };
     }
 
-    function evaluateWheelSpinProgress(record) {
+    function evaluateWheelSpinProgress(record,auto=true) {
       if (!record) return { completed: false, currentCount: 0, targetCount: 0, earnedBonus: 0, statusText: '' };
       const req = parseWheelRequirement(record);
       if (!req) {
@@ -15605,25 +15755,20 @@ function playDawn472(splash){
         const end=Date.parse(record.weekKey)+6*86400000;
         currentCount=rakety53.totals(myName||'',req.targetTaskKey,7,end).reduce((sum,r)=>sum+(r.value||0),0);
       }
-      const completed = currentCount >= req.targetCount;
-      const earnedBonus = completed ? req.bonusPoints : 0;
-
-      if (completed && earnedBonus > 0 && record && record.weekKey) {
-        const sKey = `rakety_wheel_synced_${getMyParticipantName() || 'guest'}__${record.weekKey}__${earnedBonus}`;
-        if (localStorage.getItem(sKey) !== '1'&&!(wheelState.sync46>Date.now())) {
-          setTimeout(() => syncWheelBonusToSheetIfCompleted(record), 0);
-        }
-      }
-
+      const credited=record.done===true;
+      const completed=credited||currentCount>=req.targetCount;
+      const earnedBonus=credited?req.bonusPoints:0;
+      if(auto&&completed&&!credited&&!wheelState.busy48&&!(wheelState.sync46>Date.now()))
+        setTimeout(()=>syncWheelBonusToSheetIfCompleted(record),0);
       return {
-        completed,
+        completed,credited,
         currentCount,
         targetCount: req.targetCount,
         bonusPoints: req.bonusPoints,
         earnedBonus,
-        statusText: completed
-          ? `✅ Выполнено до воскресенья: ${currentCount}/${req.targetCount} (${req.targetTaskKey}) — начислено +${earnedBonus} б. в «Колесо фортуны»`
-          : `⏳ Прогресс до воскресенья: ${currentCount}/${req.targetCount} (${req.targetTaskKey}) — нужно ещё ${Math.max(0, Number((req.targetCount - currentCount).toFixed(1)))} для +${req.bonusPoints} б.`
+        statusText: completed&&!credited?(wheelState.failed48?tr48('Начисление не подтверждено','Credit unconfirmed','Ұпай расталмады'):tr48('Проверяем начисление…','Checking reward…','Ұпай тексерілуде…')):credited
+          ? '✅ '+tr48('Начислено','Credited','Есептелді')+' +'+earnedBonus
+          : '⏳ '+tr48('До воскресенья','By Sunday','Жексенбіге дейін')+' · '+currentCount+'/'+req.targetCount+' · '+req.targetTaskKey
       };
     }
 
@@ -15689,41 +15834,19 @@ function playDawn472(splash){
       showToast(`🎉 Выпало задание: ${wonSector.task} (${wonSector.reward})`);
     }
 
-    async function syncWheelBonusToSheetIfCompleted(record) {
-      if (!record || !state.data || !state.apiUrl) return;
-      const myName = getMyParticipantName();
-      if (!myName) return;
-      if(wheelState.sync46>Date.now())return;
-      wheelState.sync46=Date.now()+30000;
-      const prog = evaluateWheelSpinProgress(record);
-      if (!prog || !prog.completed || !(prog.earnedBonus > 0)) return;
-
-      const syncKey = `rakety_wheel_synced_${myName}__${record.weekKey}__${prog.earnedBonus}`;
-      if (localStorage.getItem(syncKey) === '1') return;
-
-      const actor = getCurrentTgActor();
-      try {
-        const response = await fetch(state.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'sync_wheel_bonus',
-            initData: tg && tg.initData ? tg.initData : '',
-            name: myName,
-            weekKey: record.weekKey,
-            task: record.task,
-            bonusPoints: prog.earnedBonus,
-            tgUsername: actor.username,
-            tgId: actor.id
-          })
-        });
-        const result = await response.json();
-        if (result && result.ok) {
-          localStorage.setItem(syncKey, '1');
-        } else {
-          console.warn('Не удалось начислить бонус колеса:', result && result.error);
+    async function syncWheelBonusToSheetIfCompleted(record,retry=false){
+      if(window.ops47?.preview||!record||record.done||wheelState.busy48||!state.data||record.weekKey!==getMondayWeekKey()||(!retry&&wheelState.sync46>Date.now()))return;
+      const name=getMyParticipantName(),prog=evaluateWheelSpinProgress(record,false);
+      if(!name||!prog.completed||!(prog.bonusPoints>0))return;
+      wheelState.busy48=true;wheelState.failed48=false;
+      try{
+        await Promise.race([postAppAction_('sync_wheel_bonus',{name,weekKey:record.weekKey,task:record.task,bonusPoints:prog.bonusPoints}),new Promise((_,fail)=>setTimeout(()=>fail(Error('timeout')),35000))]);
+        if(record.weekKey===getMondayWeekKey()&&record.task===getCurrentWeekSpinRecord()?.task){
+          saveWheelSpinRecord({...record,done:true});
+          setTimeout(()=>loadData(false,{silent:true}),350);
         }
-      } catch (e) {}
+      }catch(e){wheelState.failed48=true}
+      finally{wheelState.sync46=Date.now()+30000;wheelState.busy48=false;updateWheelUiState()}
     }
 
     function updateWheelUiState() {
@@ -15753,19 +15876,20 @@ function playDawn472(splash){
 
       if (record) {
         btn.disabled = true;
-        btn.textContent = `🔒 Доступно с понедельника (${nextMon})`;
-        if (pill) pill.textContent = 'Задание получено';
+        btn.textContent = '🔒 '+tr48('Доступно с понедельника','Available Monday','Дүйсенбіде қолжетімді')+' ('+nextMon+')';
+        if (pill) pill.textContent = tr48('Задание получено','Task assigned','Тапсырма берілді');
         if (resCard) {
           const prog = evaluateWheelSpinProgress(record);
           resCard.style.display = 'block';
           if (resTask) resTask.textContent = record.task+rakety53.tip(record);
           if (resReward) {
-            resReward.textContent = prog.completed
-              ? `🏆 Засчитано: +${prog.earnedBonus} б. в «Колесо фортуны» (${record.reward})`
-              : `🎯 Награда при выполнении до воскресенья: ${record.reward}`;
+            resReward.textContent = prog.completed&&!prog.credited?tr48('Выполнено','Completed','Орындалды')+' · '+record.reward:prog.credited
+              ? '🏆 '+tr48('Задание выполнено','Task completed','Тапсырма орындалды')
+              : '🎯 '+tr48('Награда','Reward','Сыйақы')+' · '+record.reward;
           }
           if (resMeta) {
-            resMeta.textContent = `${prog.statusText} · Сброс в понедельник ${nextMon}`;
+            resMeta.textContent = prog.statusText+' · '+tr48('Сброс в понедельник','Resets Monday','Дүйсенбіде жаңарады')+' '+nextMon;
+            if(prog.completed&&!prog.credited&&wheelState.failed48)action48(resMeta,tr48('Повторить проверку','Retry','Қайта тексеру'),()=>syncWheelBonusToSheetIfCompleted(record,true));
           }
         }
       } else {
@@ -16266,8 +16390,8 @@ function playDawn472(splash){
         confirmLabel: 'Засчитать баллы',
         danger: false,
         onConfirm: async () => {
-          addPartnerCustomQuestPoints(assigneeName, awardPts);
           try {
+            if(!state.apiUrl||!isAdminUser())throw Error('Нет доступа');
             if (state.apiUrl && isAdminUser()) {
               await callAdminAction('sync_wheel_bonus', {
                 name: assigneeName,
@@ -16277,7 +16401,9 @@ function playDawn472(splash){
                 additive: true
               });
             }
-          } catch (e) {}
+          } catch (e) {showToast('Начисление не подтверждено. Проверь журнал');return}
+          addPartnerCustomQuestPoints(assigneeName, awardPts);
+          await loadData(false,{silent:true});
           renderProfile();
           showToast(`🏁 Начислено +${awardPts} б. для ${assigneeName} в «Задания»`);
         }
@@ -18750,7 +18876,7 @@ return {route,apply,blocked,fill,date,get preview(){return preview},open(){if(!i
 shield46.init();
 picker466.value=scheduleColor466();
 </script><script>
-</script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js"></script><dialog class="pop53" id="chart53"><div class="row53"><b>График действий</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div>
+</script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js?v=480"></script><dialog class="pop53" id="chart53"><div class="row53"><b>График действий</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div>
 <select id="metric53" aria-label="Действие" onchange="rakety53.chart()"></select>
 <div class="row53"><button id="week53" onclick="rakety53.change(7)">За неделю</button><button id="month53" onclick="rakety53.change(30)">За месяц</button></div>
 <div class="row53"><button onclick="rakety53.move(1)" aria-label="Раньше">‹</button><span id="dates53"></span><button id="next53" onclick="rakety53.move(-1)" aria-label="Позже">›</button></div>
