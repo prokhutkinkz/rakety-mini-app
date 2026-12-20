@@ -4,6 +4,153 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ракеты — Личный кабинет</title>
+  <script>
+window.recovery475=(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id), start=performance.now();
+ const keys=['rakety_theme_v404','rocketIntro472','rakety_quests_blocks_order_v1','rakety_profile_blocks_order_v1'];
+ function read(k,session=false){try{return (session?sessionStorage:localStorage).getItem(k)}catch{return null}}
+ function put(k,v,session=false){try{const s=session?sessionStorage:localStorage;v===null?s.removeItem(k):s.setItem(k,v);return true}catch{return false}}
+ const parse=s=>{try{return JSON.parse(s)}catch{return null}};
+ const safe=read('restart475',true)==='safe';
+ put('restart475',null,true);
+ const valid=(v,i)=>v===null||typeof v==='string'&&(i===0?['classic','light','dark','gold','black','sky','ruby','winter','christmas'].includes(v):i===1?['classic','movie'].includes(v):v.length<5000&&Array.isArray(parse(v))&&parse(v).every(s=>typeof s==='string'&&/^[\w-]+$/.test(s)));
+ const config=()=>keys.map(k=>read(k));
+ function saved(k){
+   const a=parse(read(k));return Array.isArray(a)&&a.length===keys.length&&a.every(valid)?a:null;
+ }
+ const previous=saved('good475');
+ let phase='Запуск',done=false,ready=false,seen=false,serverTime=0,loaded=0,overlay,failed=new Set();
+ const readLog=()=>{const a=parse(read('journal475'));return Array.isArray(a)?a.slice(-10).filter(s=>typeof s==='string'):[]};
+ function log(msg){
+   const a=readLog();if(a.at(-1)?.slice(17)===msg)return;
+   put('journal475',JSON.stringify([...a,new Date().toISOString().slice(5,19).replace('T',' ')+'Z  '+msg].slice(-10)));
+ }
+ // Recover only malformed display preferences, never user or team records.
+ if(previous)config().forEach((v,i)=>{
+   if(!valid(v,i)&&put(keys[i],previous[i]))log('Восстановлено · '+['тема','заставка','порядок заданий','порядок кабинета'][i]);
+ });
+ function error(label,e){
+   const type=/^(Type|Reference|Syntax|Range|URI|Eval)?Error$/.test(e?.name)?e.name:'Ошибка';
+   const m=String(e?.stack||'').match(/(?:\/|\b)([\w.-]*\.(?:js|html))?(?:\?[^\s:)]*)?:(\d+):(\d+)/);
+   const site=m?(m[1]||'index.html')+':'+m[2]+':'+m[3]:'';
+   log(label+' · '+type+' '+site);failed.add(label);
+   show();
+ }
+ addEventListener('error',ev=>{
+   if(ev.target?.tagName==='SCRIPT')log('Модуль недоступен · '+ev.target.src.split('/').pop().split('?')[0].replace(/[^\w.-]/g,'').slice(0,40));
+   else if(ev.target===window)error(phase,ev.error||{stack:'/index.html:'+ev.lineno+':'+ev.colno});
+ },true);
+ addEventListener('unhandledrejection',ev=>error(phase,ev.reason));
+ function run(label,fn){
+   try{return fn()}catch(e){
+     const first=!failed.has(label);
+     error(label,e);
+     if(first)try{clientErrorV28_('script',{error:e})}catch{}
+     return undefined
+   }
+ }
+ function remember(){
+   const a=config();
+   if(safe||failed.size||!a.every(valid))return;
+   if(previous&&JSON.stringify(previous)!==JSON.stringify(a))put('prior475',JSON.stringify(previous));
+   put('good475',JSON.stringify(a));
+ }
+ function restore(){
+   const a=saved('good475'),b=JSON.stringify(a)===JSON.stringify(config())?saved('prior475'):a;
+   if(!b)return alert('Пока нет другой рабочей копии. Попробуй резервный запуск.');
+   if(!confirm('Вернуть сохранённые тему, заставку и порядок блоков на этом устройстве? Приложение перезапустится. Несохранённые изменения формы будут потеряны.'))return;
+   const old=config();
+   if(!keys.every((k,i)=>put(k,b[i]))){keys.forEach((k,i)=>put(k,old[i]));return alert('Хранилище недоступно. Настройки не удалось восстановить.')}
+   log('Возврат настроек интерфейса');location.reload();
+ }
+ function restart(){
+   if(ready&&!confirm('Перезапустить приложение? Сохрани изменения в открытых формах перед перезапуском.'))return;
+   if(!safe&&!put('restart475','safe',true))return alert('Для резервного режима нужно доступное хранилище. Повтори обычный запуск.');
+   location.reload();
+ }
+ function panel(){
+   if(done||overlay||window.service471?.paused)return;
+   if(document.hidden){setTimeout(panel,2000);return}
+   if(!document.body){setTimeout(panel,500);return}
+   overlay=document.createElement('dialog');
+   overlay.id='rescue475';overlay.setAttribute('aria-labelledby','wait475');
+   overlay.innerHTML='<strong id="wait475">Запуск затянулся</strong><p></p><button type="button"></button><button type="button">Вернуть настройки</button><button type="button">Подождать</button>';
+   overlay.querySelector('p').textContent=(navigator.onLine===false?'Нет сети. Проверь подключение. ':phase+' занимает больше времени, чем обычно. ')+(safe?'Можно повторить обычный запуск.':'Можно запустить без видео и с базовой раскладкой. Данные сохранятся.');
+   const [retry,back,wait]=overlay.querySelectorAll('button');
+   retry.textContent=safe?'Обычный запуск':'Резервный запуск';retry.onclick=restart;
+   back.onclick=restore;back.hidden=!saved('good475');
+   wait.onclick=()=>overlay.close();
+   overlay.onclose=()=>{overlay?.remove();overlay=null;if(!done)setTimeout(panel,15000)};
+   document.body.append(overlay);overlay.showModal();
+   log('Задержка · '+phase);
+ }
+ const timer=setTimeout(panel,15000);
+ function show(){
+   const el=$('health475');
+   if(el)el.textContent=(safe?'Резервный режим':'Обычный режим')+' · '+phase+
+    (serverTime?'\nОтвет сервера через '+serverTime+' с':'')+(loaded?' · открытие за '+loaded+' с':'')+
+    (failed.size?'\nПроверь разделы · '+[...failed].join(', '):'')+'\n'+readLog().reverse().join('\n');
+ }
+ function check(){
+   const missing=['screen-report','screen-quests','screen-rating','screen-profile','screen-gym','screen-team','nav-report','splashScreen','partnerSelect'].filter(id=>!$(id));
+   for(const name of ['shield46','gym54','ops47'])if(!window[name])missing.push(name);
+   if(typeof rakety53==='undefined')missing.push('rakety53');
+   if(missing.length){log('Не загружены · '+missing.join(', '));failed.add('Компоненты')}
+   const t=$('test475');if(t)t.textContent=missing.length?'Недоступны · '+missing.join(', '):'Экраны и основные модули загружены';
+   show();
+ }
+ function finish(){
+   if(done)return;
+   done=true;clearTimeout(timer);overlay?.close();
+   loaded=((performance.now()-start)/1000).toFixed(1);
+   if(ready){phase='Приложение открыто';check();remember()}
+   if(ready&&failed.size)try{showToast('Часть функций недоступна · '+[...failed].slice(0,2).join(', '))}catch{}
+   log(phase+' · '+loaded+' с'+(safe?' · резервный режим':''));show();
+ }
+ function complete(member){
+   if(done)return;
+   ready=member;phase=member?'Открытие экранов':'Проверка доступа';
+   if(!member||window.service471?.paused)return finish();
+   const poll=setInterval(()=>{
+     const s=$('splashScreen');
+     if(!s||s.classList.contains('hidden')){clearInterval(poll);finish()}
+   },160);
+   setTimeout(()=>{
+     clearInterval(poll);
+     if(!done){log('Заставка остановлена после получения данных');$('splashScreen')?.classList.add('hidden');finish()}
+   },5200);
+ }
+ function response(){if(!seen){seen=true;serverTime=((performance.now()-start)/1000).toFixed(1);phase='Подготовка экранов'}}
+ function validate(action,x){
+   const str=v=>typeof v==='string'&&!!v.trim();
+   function list(a,ok,min=0){
+     if(!Array.isArray(a)||a.length<min)throw Error('Проверь количество записей');
+     const ids=new Set();
+     a.forEach((v,i)=>{if(!v||!v.id||ids.has(String(v.id))||!ok(v))throw Error('Проверь запись № '+(i+1)+' · данные неполные или повторяются');ids.add(String(v.id))});
+   }
+   if(action==='admin_save_custom_quests')list(x.quests,q=>Array.isArray(q.steps)&&q.steps.length&&q.steps.every(str)&&Number.isFinite(+q.points)&&+q.points>0&&
+    (q.publishAt==null||Number.isFinite(new Date(+q.publishAt).getTime()))&&
+    (q.films==null||Array.isArray(q.films)&&(!q.films.length||/^\d{4}-\d{2}-\d{2}$/.test(q.firstFriday)&&new Date(q.firstFriday).getUTCDay()===5&&new Date(q.firstFriday).toISOString().slice(0,10)===q.firstFriday&&q.films.every(s=>str(s)&&s.length<=160))));
+   if(action==='admin_save_wheel_sectors')list(x.sectors,s=>str(s.task)&&str(s.reward),2);
+   if(action==='admin_save_boss_store')for(const k of ['monthBosses','weekBosses'])list(x.bossStore[k],b=>str(b.name)&&Number.isFinite(+b.hp)&&+b.hp>0);
+ }
+ addEventListener('DOMContentLoaded',()=>{
+   const r=$('restart475');if(r)r.textContent=safe?'Вернуться к обычному запуску':'Резервный запуск';
+   check();
+ });
+ return {safe,run,check,validate,restart,restore,response,complete,error,request(){if(!done)phase='Связь с сервером'}};
+})();
+</script>
+<style>
+#rescue475{box-sizing:border-box;width:min(90vw,360px);margin:auto;max-height:65dvh;overflow:auto;background:#11252a;color:#fff;padding:22px;border:1px solid #688586;border-radius:22px;font:16px/1.45 system-ui}
+#rescue475::backdrop{background:#04121bd9}
+#rescue475 strong{font-size:21px}#rescue475 p{color:#d8e6e9}
+#rescue475 button{color:white;border:1px solid #678184;background:transparent;font:600 16px system-ui;width:100%;margin-top:8px;min-height:46px;border-radius:14px}
+#rescue475 button:first-of-type{background:#85ead3;color:#0a2528}
+#health475{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
+#prefs47 details{margin-top:14px}#prefs47 details button{width:100%;margin-top:6px;min-height:44px}
+</style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -3410,7 +3557,7 @@ var themes={
     "Глубокие зелёные оттенки"
   ]
 };
-var policy={holiday:true,disabled:[]};try{policy=JSON.parse(localStorage.getItem('rocketAppearance437')||'null')||policy}catch(e){};window.rocketHoliday437=policy.holiday!==false;window.receiveAppearance437=function(c){policy={holiday:c.holiday!==false,disabled:Array.isArray(c.disabledThemes)?c.disabledThemes.filter(x=>x!=='ruby'):[]};const changed=window.rocketHoliday437!==policy.holiday;window.rocketHoliday437=policy.holiday;if(changed)window.dispatchEvent(new Event('rocket-holiday-change'));try{localStorage.setItem('rocketAppearance437',JSON.stringify(policy))}catch(e){};apply(document.documentElement.getAttribute('data-rocket-theme'));document.getElementById('rocketThemePicker')?.remove()};function apply(v){if((policy.disabled||[]).includes(v))v='ruby';if(!Object.prototype.hasOwnProperty.call(themes,v))v='light';document.documentElement.setAttribute('data-rocket-theme',v);try{localStorage.setItem(key,v)}catch(e){}var b=document.getElementById('rocketThemeLabel');if(b)b.textContent=themes[v][0];
+var policy={holiday:true,disabled:[]};try{policy=JSON.parse(localStorage.getItem('rocketAppearance437')||'null')||policy}catch(e){};if(!Array.isArray(policy.disabled))policy={holiday:true,disabled:[]};window.rocketHoliday437=policy.holiday!==false;window.receiveAppearance437=function(c){policy={holiday:c.holiday!==false,disabled:Array.isArray(c.disabledThemes)?c.disabledThemes.filter(x=>x!=='ruby'):[]};const changed=window.rocketHoliday437!==policy.holiday;window.rocketHoliday437=policy.holiday;if(changed)window.dispatchEvent(new Event('rocket-holiday-change'));try{localStorage.setItem('rocketAppearance437',JSON.stringify(policy))}catch(e){};apply(document.documentElement.getAttribute('data-rocket-theme'));document.getElementById('rocketThemePicker')?.remove()};function apply(v){if((policy.disabled||[]).includes(v))v='ruby';if(!Object.prototype.hasOwnProperty.call(themes,v))v='light';document.documentElement.setAttribute('data-rocket-theme',v);try{localStorage.setItem(key,v)}catch(e){}var b=document.getElementById('rocketThemeLabel');if(b)b.textContent=themes[v][0];
 try{var t=window.Telegram&&window.Telegram.WebApp;if(t){t.setHeaderColor(themes[v][1]);t.setBackgroundColor(themes[v][2])}}catch(e){}}
 window.toggleRocketTheme = function () {
   document.getElementById('rocketThemePicker')?.remove();
@@ -3854,7 +4001,8 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
     <script>window.dawn472=(()=>{
  let classic=false;
  try{classic=localStorage.getItem('rocketIntro472')==='classic'}catch{}
- const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!navigator.connection?.saveData;
+ if(recovery475.safe)classic=false;
+ const still=recovery475.safe||matchMedia('(prefers-reduced-motion: reduce)').matches||!!navigator.connection?.saveData;
  const controller=new AbortController();
  const clip=classic||still?null:fetch('orbital472.b64?v=472',{signal:controller.signal,cache:'force-cache'}).then(async r=>{
    if(!r.ok)throw Error();
@@ -4451,6 +4599,10 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
       </div>
       <div class="admin-card-body tech-layout">
 <div class="tech-version">Версия клиента: v47.2 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<section class="tech-group"><h3>Восстановление приложения</h3>
+<p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
+<div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restart()">Перезапустить</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
+<div class="admin-note" id="test475"></div><div class="admin-note" id="health475"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
           <label class="switch-toggle" for="technicalAlertsSwitch"><input type="checkbox" id="technicalAlertsSwitch" onchange="setTechnicalAlertsEnabled_(this.checked)"/><span class="switch-slider"></span></label>
@@ -5276,7 +5428,11 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         </button>
       </div>
 <div id="prefs47"><label>Заставка при запуске<select id="introChoice472"><option value="movie">Космический рассвет · без звука</option><option value="classic">Прежняя ракета · по сезону</option></select></label><label>Голос наставника<select id="voice47"><option value="f">Женский · Ирина</option><option value="m">Мужской · Денис</option></select></label>
-<label style="display:block;margin-top:10px" id="system465">Системный голос чата<select id="variant464" style="display:block;width:100%;max-width:100%;margin:5px 0"></select></label><button id="install465" style="margin-top:12px">Загрузить голос для чата</button><div id="sample47" role="status"></div><section><button id="try47">Послушать голос</button><button id="repeat47">Экскурсия по приложению</button></section></div>
+<label style="display:block;margin-top:10px" id="system465">Системный голос чата<select id="variant464" style="display:block;width:100%;max-width:100%;margin:5px 0"></select></label><button id="install465" style="margin-top:12px">Загрузить голос для чата</button><div id="sample47" role="status"></div><section><button id="try47">Послушать голос</button><button id="repeat47">Экскурсия по приложению</button></section>
+<details><summary>Восстановление приложения</summary>
+<p>Резервный запуск на один раз отключает видео и возвращает стандартный порядок блоков. Восстановление возвращает тему, заставку и порядок блоков из рабочей копии на устройстве.</p>
+<button type="button" id="restart475" onclick="recovery475.restart()">Резервный запуск</button>
+<button type="button" onclick="recovery475.restore()">Вернуть настройки</button></details></div>
     </div>
   </div>
 
@@ -5353,6 +5509,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
+    if(!['weekBosses','monthBosses'].every(k=>Array.isArray(parsed[k])&&parsed[k].every(b=>b&&typeof b==='object')))return null;
     return parsed;
       } catch (e) {
     return null;
@@ -5364,10 +5521,11 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
     let bossStoreLastSynced_ = '';
 
     function syncBossStoreToServer_() {
-      if (!shield46.unlocked || bossStoreSyncInFlight_ || !bossStoreSyncPending_ || !state.data || !isAdminUser()) return;
+      if (state?.badBoss475 || !shield46.unlocked || bossStoreSyncInFlight_ || !bossStoreSyncPending_ || !state.data || !isAdminUser()) return;
       const snapshot = bossStoreSyncPending_;
       bossStoreSyncPending_ = '';
       if (snapshot === bossStoreLastSynced_) return;
+      try{recovery475.validate('admin_save_boss_store',{bossStore:JSON.parse(snapshot)})}catch(e){recovery475.error('Боссы',e);showToast(e.message);return}
       bossStoreSyncInFlight_ = true;
       const actor = getCurrentTgActor();
       fetch(state.apiUrl, {
@@ -5400,7 +5558,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
           bossStoreLastSynced_ = snapshot;
           return;
         }
-    if (state && state.data && isAdminUser()) {
+    if (state && state.data && !state.badBoss475 && isAdminUser()) {
           bossStoreSyncPending_ = snapshot;
           syncBossStoreToServer_();
         }
@@ -6423,8 +6581,8 @@ window.service471=(()=>{
     tab = 'report';
       }
       if (tab === 'admin') { for(const el of document.querySelectorAll('#screen-admin .is-expanded[data-admin-sec]'))shield46.section(el.dataset.adminSec,true); if(document.querySelector('[data-admin-sec=pilot45].is-expanded'))window.pilot45?.load();renderAdminScheduleEvents(); loadPersonalSchedule(); }
-      if(tab==='gym')dailyCoach.refresh();
-      window.gym54?.enter(tab==='gym');
+      if(tab==='gym')recovery475.run('Наставник',()=>dailyCoach.refresh());
+      recovery475.run('Тренажёры',()=>window.gym54?.enter(tab==='gym'));
       ['report', 'rating', 'quests', 'team', 'profile', 'gym', 'admin'].forEach(t => {
     const scr = document.getElementById('screen-' + t);
     const nav = document.getElementById('nav-' + t);
@@ -6435,9 +6593,9 @@ window.service471=(()=>{
     initAdminBotMessageForm_();
     if(document.getElementById('adminNotificationsCard').classList.contains('is-expanded'))window.releases56?.load();
       }
-      if (tab === 'rating' && ratingDirtyV24_) renderRating();
-      if (tab === 'profile') renderMotivation38_();
-      if (tab === 'report' && state.data) dailyCoach.refresh();
+      if (tab === 'rating' && ratingDirtyV24_) recovery475.run('Рейтинг',()=>renderRating());
+      if (tab === 'profile') recovery475.run('Кабинет',()=>renderMotivation38_());
+      if (tab === 'report' && state.data) recovery475.run('Наставник',()=>dailyCoach.refresh());
     }
 
     function updateReportAvailability() {
@@ -11314,9 +11472,9 @@ function playDawn472(splash){
       try {
         const actorForTimezone = getCurrentTgActor();
         const getUrl = actorForTimezone.username ? state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'tgUsername=' + encodeURIComponent(actorForTimezone.username) : state.apiUrl;
-        if(service471.paused)return;const mainRequest = fetchMainV25_(getUrl,silentBackground);
+        if(service471.paused){recovery475.complete(false);return}recovery475.request();const mainRequest = fetchMainV25_(getUrl,silentBackground);
         mainRequest.catch(() => {});
-        const json = await mainRequest;if(service471.paused||json.access46)return;
+        const json = await mainRequest;recovery475.response();if(service471.paused||json.access46){recovery475.complete(false);return}
         if (!json.ok) throw new Error(json.error || 'Ошибка ответа сервера');
 
         const localSocials = loadPartnerSocialsMap();
@@ -11383,7 +11541,10 @@ function playDawn472(splash){
         json.seasonArchive = mergedArchive;
 
         const localBossStoreBeforeMerge = loadLocalBosses();
-        const serverBossStoreValid = json.bossStore && typeof json.bossStore === 'object' &&
+        const malformedBossStore=json.bossStore&&['monthBosses','weekBosses'].some(k=>Array.isArray(json.bossStore[k])&&json.bossStore[k].some(b=>!b||typeof b!=='object'));
+        if(malformedBossStore){recovery475.error('Боссы',new TypeError());state.badBoss475=true}
+        else state.badBoss475=false;
+        const serverBossStoreValid = !malformedBossStore && json.bossStore && typeof json.bossStore === 'object' &&
           Array.isArray(json.bossStore.monthBosses) && Array.isArray(json.bossStore.weekBosses);
         const localBossStoreValid = localBossStoreBeforeMerge &&
           Array.isArray(localBossStoreBeforeMerge.monthBosses) && Array.isArray(localBossStoreBeforeMerge.weekBosses);
@@ -11429,7 +11590,7 @@ function playDawn472(splash){
               console.warn('Не удалось синхронизировать объединённую историю боссов:', bossMergeError);
             }
           }
-        } else if (hasAdminPermission('quests_hub') && localBossStoreValid) {
+        } else if (!malformedBossStore && hasAdminPermission('quests_hub') && localBossStoreValid) {
           // Миграция старого локального состояния, если серверное хранилище ещё пустое.
           state.bossStore = localBossStoreBeforeMerge;
           try {
@@ -11449,19 +11610,20 @@ function playDawn472(splash){
         seasonArchiveAck374_ = archiveSignature374_(serverArchive);
         // A single deferred writer handles migration and current-month snapshots.
         if (hasAdminPermission('quests_hub')) syncSeasonArchiveToServer_();
-        initAdminNotificationForm_();
-    initAdminBotMessageForm_();
-        renderTeamSchedule();
-        if (!document.getElementById('adminScheduleDate').value) adminResetScheduleForm();
+        recovery475.run('Уведомления',()=>initAdminNotificationForm_());
+    recovery475.run('Уведомления',()=>initAdminBotMessageForm_());
+        recovery475.run('Расписание',()=>renderTeamSchedule());
+        if (!document.getElementById('adminScheduleDate').value) recovery475.run('Расписание',()=>adminResetScheduleForm());
 
         // Сектора колеса едины для всех устройств: используем серверный список.
         try {
           const serverWheelSectors = Array.isArray(json.wheelSectors) ? json.wheelSectors : [];
           const wheelMigrationKey = 'rakety_wheel_sectors_server_migrated_v1';
           if (serverWheelSectors.length >= 2) {
+            recovery475.validate('admin_save_wheel_sectors',{sectors:serverWheelSectors});
             wheelState.sectors = serverWheelSectors;
             saveWheelSectorsLocal_(serverWheelSectors);
-          } else if (hasAdminPermission('quests_hub') && localStorage.getItem(wheelMigrationKey) !== '1') {
+          } else if (!recovery475.safe && hasAdminPermission('quests_hub') && localStorage.getItem(wheelMigrationKey) !== '1') {
             const legacyWheelSectors = loadWheelSectors();
             if (legacyWheelSectors.length >= 2) {
               const savedWheel = await callAdminAction('admin_save_wheel_sectors', { sectors: legacyWheelSectors });
@@ -11470,9 +11632,9 @@ function playDawn472(splash){
             }
             localStorage.setItem(wheelMigrationKey, '1');
           }
-          updateWheelUiState();
+          recovery475.run('Колесо',()=>updateWheelUiState());
           renderAdminWheelManager();
-        } catch (wheelSyncError) {
+        } catch (wheelSyncError) {recovery475.error('Колесо',wheelSyncError);
           console.warn('Не удалось синхронизировать сектора колеса:', wheelSyncError);
         }
 
@@ -11480,7 +11642,7 @@ function playDawn472(splash){
         // в общий серверный список. Задания с одинаковым id не дублируются.
         try {
           const migrationKey = 'rakety_custom_quests_server_migrated_v2';
-          if (hasAdminPermission('quests_hub') && localStorage.getItem(migrationKey) !== '1') {
+          if (!recovery475.safe && hasAdminPermission('quests_hub') && localStorage.getItem(migrationKey) !== '1') {
             const legacyQuests = (() => {
               try {
                 const parsed = JSON.parse(localStorage.getItem(CUSTOM_QUESTS_KEY) || '[]');
@@ -11559,29 +11721,35 @@ function playDawn472(splash){
         statusEl.textContent = `Обновлено: ${json.updatedAt}`;
 
         populateSelects(json.participants);
-        renderRating();
-        renderQuests();
-        renderStats();
-        renderProfile();
-        updateWheelUiState();
-        updateSoundMenuUi_();
+        recovery475.run('Рейтинг',()=>renderRating());
+        recovery475.run('Задания',()=>renderQuests());
+        recovery475.run('Кабинет',()=>renderStats());
+        recovery475.run('Кабинет',()=>renderProfile());
+        recovery475.run('Колесо',()=>updateWheelUiState());
+        recovery475.run('Звук',()=>updateSoundMenuUi_());
         renderMaintenanceBanner();
-        renderTeamActionGoalBanner();
-        populateTeamGoalActionSelect();
-        checkAndQueueBossVictories();
-        checkAndShowNewAwardPopups();
-        if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
+        recovery475.run('Цель команды',()=>renderTeamActionGoalBanner());
+        recovery475.run('Цель команды',()=>populateTeamGoalActionSelect());
+        recovery475.run('Боссы',()=>checkAndQueueBossVictories());
+        recovery475.run('Уведомления',()=>checkAndShowNewAwardPopups());
+        if (typeof applyCustomTextsToDom === 'function') recovery475.run('Тексты',()=>applyCustomTextsToDom());
         saveStartupPreview_(json); turboStore29_(json);
         startupPreviewVisible_ = false;
         lastSuccessfulDataSync_ = Date.now();
-        dailyCoach.refresh();
-        window.guide47?.ready();
+        recovery475.complete(true);
+        recovery475.run('Наставник',()=>dailyCoach.refresh());
+        recovery475.run('Наставник',()=>window.guide47?.ready());
         retryDelayV23_=2000;
         checkVersionV23_(json);
         if (notify) showToast('✅ Данные обновлены из таблицы');
       } catch (err) {
+        recovery475.error('Загрузка данных',err);
         statusEl.textContent = startupPreviewVisible_ ? 'Сохранённые данные · нет связи' : 'Ошибка подключения';
-        if(!state.data&&!shield46.info)shield46.display({access:'blocked',error:'Проверь соединение и открой приложение через Telegram.'});
+        if(!state.data&&!shield46.info){
+          shield46.display({access:'blocked',error:'Проверь соединение и открой приложение через Telegram.'});
+          const d=document.querySelector('dialog.s46[open]');
+          if(d){const b=document.createElement('button');b.textContent=recovery475.safe?'Обычный запуск':'Резервный запуск';b.onclick=recovery475.restart;d.append(b)}
+        }
         scheduleRetryV23_();
         if (!silentBackground || !state.data) showToast('⚠️ Не удалось загрузить данные: ' + err.message);
       } finally {
@@ -12523,6 +12691,7 @@ function playDawn472(splash){
 
     let adminQueueV25_=Promise.resolve();
     function callAdminAction(action, extraPayload){
+      try{recovery475.validate(action,extraPayload||{})}catch(e){return Promise.reject(e)}
       if(/^admin_get_/.test(action))return callAdminActionDirectV25_(action,extraPayload);
       const snapshot=JSON.parse(JSON.stringify(extraPayload||{}));
       const run=adminQueueV25_.then(()=>callAdminActionDirectV25_(action,snapshot));adminQueueV25_=run.catch(()=>{});return run;
@@ -14498,7 +14667,7 @@ function playDawn472(splash){
         const raw = localStorage.getItem(WHEEL_SECTORS_KEY);
         if (!raw) return [...DEFAULT_WHEEL_SECTORS];
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length >= 2) return parsed;
+        if (!recovery475.safe && Array.isArray(parsed) && parsed.length >= 2) {recovery475.validate('admin_save_wheel_sectors',{sectors:parsed});return parsed;}
         return [...DEFAULT_WHEEL_SECTORS];
       } catch (e) {
         return [...DEFAULT_WHEEL_SECTORS];
@@ -15821,8 +15990,8 @@ function playDawn472(splash){
     }
 
     async function adminMoveCustomQuest(questId, delta) {
-      const quests = loadCustomQuests();
-      const idx = quests.findIndex(q => q.id === questId);
+      const quests = loadCustomQuests().slice();
+      const idx = quests.findIndex(q => q?.id === questId);
       if (idx === -1) return;
       const targetIdx = idx + Number(delta || 0);
       if (targetIdx < 0 || targetIdx >= quests.length) return;
@@ -16249,7 +16418,7 @@ function playDawn472(splash){
     function loadQuestsSectionOrder() {
       const validIds = DEFAULT_QUESTS_BLOCKS.map(b => b.id);
       try {
-        const raw = localStorage.getItem(QUESTS_ORDER_KEY);
+        const raw = recovery475.safe?null:localStorage.getItem(QUESTS_ORDER_KEY);
         if (!raw) return normalizeProfileOrder435_([...validIds]);
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return normalizeProfileOrder435_([...validIds]);
@@ -16356,7 +16525,7 @@ function playDawn472(splash){
       discoverProfileSectionBlocks_();
       const validIds = DEFAULT_PROFILE_BLOCKS.map(b => b.id);
       try {
-        const raw = localStorage.getItem(PROFILE_ORDER_KEY);
+        const raw = recovery475.safe?null:localStorage.getItem(PROFILE_ORDER_KEY);
         if (!raw) return normalizeProfileOrder435_([...validIds]);
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return normalizeProfileOrder435_([...validIds]);
@@ -17174,18 +17343,18 @@ function playDawn472(splash){
       } catch (e) { showToast(e.message || 'Не удалось сохранить настройку'); }
     }
 
-    applyQuestSectionsState();
+    recovery475.run('Задания',()=>applyQuestSectionsState());
     applyAdminSectionsState();
     syncAdminVisibility();
-    applyQuestsSectionOrder();
-    applyProfileSectionOrder();
+    recovery475.run('Задания',()=>applyQuestsSectionOrder());
+    recovery475.run('Кабинет',()=>applyProfileSectionOrder());
     // renderQuests() renders the list after main_data. Cached tasks must never gate startup.
     renderMaintenanceBanner();
-    renderAdminWheelManager();
-    updateWheelUiState();
-    startWheelCanvasLoop();
+    recovery475.run('Колесо',()=>renderAdminWheelManager());
+    recovery475.run('Колесо',()=>updateWheelUiState());
+    recovery475.run('Колесо',()=>startWheelCanvasLoop());
 
-    renderAdminBossManager();
+    recovery475.run('Боссы',()=>renderAdminBossManager());
     // ==================== АВТОСИНХРОНИЗАЦИЯ КАЖДЫЕ 10 МИНУТ ====================
     let lastActivityV28_=Date.now();
     document.addEventListener('pointerdown',()=>{lastActivityV28_=Date.now();},{passive:true});
@@ -17953,7 +18122,7 @@ function playDawn472(splash){
       overlay.classList.add('open');
     }
     if (typeof applyCustomTextsToDom === 'function') applyCustomTextsToDom();
-    renderTasks();
+    recovery475.run('Отчёт',()=>renderTasks());
     startupPreviewVisible_ = false;
     const startupGate376_ = event => {
       if (lastSuccessfulDataSync_) return;
