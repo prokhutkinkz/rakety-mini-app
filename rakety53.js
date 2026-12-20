@@ -25,14 +25,15 @@ const rakety53=(()=>{
   }
   function published(quests){
     return quests.flatMap(q=>{
-      if(!q.films?.length)return [q];
+      if(!Array.isArray(q?.films)||!q.films.length)return [q];
+      if(!Array.isArray(q.steps)||!Number.isFinite(Date.parse(q.firstFriday)))return [];
       const index=Math.floor((Date.parse(today())-Date.parse(q.firstFriday))/(7*day));
-      if(index<0)return q.steps.some(s=>s.includes('{фильм}'))?[]:[q];
+      if(index<0)return [];
       const film=q.films[index];
       if(!film)return [];
-      const replace=s=>s.replaceAll('{фильм}',()=>film);
+      const replace=s=>String(s||'').replaceAll('{фильм}',()=>film);
       const steps=q.steps.map(replace);
-      if(![q.author,...q.steps].some(s=>s.includes('{фильм}')))steps.unshift('Фильм недели · '+film);
+      if(![q.author,...q.steps].some(s=>String(s||'').includes('{фильм}')))steps.unshift('Фильм недели · '+film);
       return [{...q,author:replace(q.author),steps}];
     });
   }
@@ -86,9 +87,16 @@ const rakety53=(()=>{
   function chart(){
     const canvas=byId('plot53'),ctx=canvas.getContext('2d');
     const key=getBossReportDateKey_(state.data.todayDate);
-    const end=Date.parse(key?key.slice(0,4)+'-'+key.slice(4,6)+'-'+key.slice(6):today())-offset*period*day;
+    let end=Date.parse(key?key.slice(0,4)+'-'+key.slice(4,6)+'-'+key.slice(6):today())-offset*period*day;
+    let count=period;
+    if(period===30){
+      const now=new Date(end+offset*period*day);
+      const start=Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-offset,1);
+      end=offset?Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-offset+1,0):end;
+      count=1+Math.round((end-start)/day);
+    }
     const action=byId('metric53').value;
-    const rows=totals(partner,action,period,end);
+    const rows=totals(partner,action,count,end);
     const values=rows.filter(r=>r.value!==undefined).map(r=>r.value);
     const sum=values.reduce((a,b)=>a+b,0);
     const range=dateLabel(rows[0].date)+' — '+dateLabel(rows.at(-1).date);
@@ -106,7 +114,7 @@ const rakety53=(()=>{
     }
     write('РАКЕТЫ   /   '+range,58,74,32,color);
     write(partner,58,151,51);
-    write(action,58,225,42,'#e1ebff','left',680);
+    write(byId('metric53').selectedOptions[0]?.textContent||action,58,225,42,'#e1ebff','left',680);
     write(values.length?sum:'—',1010,222,70,color,'right',245);
     const step=Math.max(1,Math.ceil(Math.max(...values,0)/4));
     for(let i=0;i<=4;i++){
@@ -114,7 +122,7 @@ const rakety53=(()=>{
       ctx.fillStyle='#ffffff25';ctx.fillRect(100,y,930,2);
       write(i*step,86,y+10,27,'#c7d7e3','right',75);
     }
-    const width=930/period;
+    const width=930/count;
     rows.forEach(({date,value},i)=>{
       const x=100+width*(i+.5);
       if(value===undefined)write('–',x,675,26,'#95a4b6','center');
@@ -124,10 +132,12 @@ const rakety53=(()=>{
         ctx.beginPath();ctx.roundRect(x-width*.32,685-h,width*.64,Math.max(h,3),Math.min(10,h/2));ctx.fill();
         if(period===7)write(value,x,670-h,31,color,'center');
       }
-      if(period===7||i%5===0||i===29)write(dateLabel(date).slice(0,5),x,737,26,'#e0eaf8','center');
+      if(period===7||i%5===0||i===count-1&&i%5>=4)write(dateLabel(date).slice(0,5),x,737,26,'#e0eaf8','center');
     });
-    write(values.length?'Дней с отчётом · '+values.length+' из '+period+'       –  нет отчёта':'Нет засчитанных отчётов за период',58,816,31,color);
-    byId('days53').textContent=rows.map(r=>dateLabel(r.date)+' · '+(r.value??'нет отчёта')).join('\n');
+    const lang=document.documentElement.lang;
+    const missing=lang==='kk'?'есеп жоқ':lang==='en'?'no report':'нет отчёта';
+    write((lang==='kk'?'Есеп берілген күндер':lang==='en'?'Days reported':'Дней с отчётом')+' · '+values.length+' / '+count+'       –  '+missing,58,816,31,color);
+    byId('days53').textContent=rows.map(r=>dateLabel(r.date)+' · '+(r.value??missing)).join('\n');
   }
   function openChart(){
     partner=byId('profileSelect').value;
