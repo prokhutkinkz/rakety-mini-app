@@ -20,7 +20,7 @@ window.recovery475=(()=>{
    const a=parse(read(k));return Array.isArray(a)&&a.length===keys.length&&a.every(valid)?a:null;
  }
  const previous=saved('good475');
- let phase='Запуск',done=false,ready=false,seen=false,serverTime=0,loaded=0,overlay,failed=new Set();
+ let phase='Запуск',done=false,ready=false,seen=false,serverTime=0,loaded=0,failed=new Set();
  const readLog=()=>{const a=parse(read('journal475'));return Array.isArray(a)?a.slice(-10).filter(s=>typeof s==='string'):[]};
  function log(msg){
    const a=readLog();if(a.at(-1)?.slice(17)===msg)return;
@@ -56,7 +56,11 @@ window.recovery475=(()=>{
    if(previous&&JSON.stringify(previous)!==JSON.stringify(a))put('prior475',JSON.stringify(previous));
    put('good475',JSON.stringify(a));
  }
+ function inTechnicalPanel(){
+   return !!(window.shield46?.unlocked && $('screen-admin')?.classList.contains('active') && hasAdminPermission('technical'));
+ }
  function restore(){
+   if(!inTechnicalPanel())return;
    const a=saved('good475'),b=JSON.stringify(a)===JSON.stringify(config())?saved('prior475'):a;
    if(!b)return alert('Пока нет другой рабочей копии. Попробуй резервный запуск.');
    if(!confirm('Вернуть сохранённые тему, заставку и порядок блоков на этом устройстве? Приложение перезапустится. Несохранённые изменения формы будут потеряны.'))return;
@@ -65,25 +69,16 @@ window.recovery475=(()=>{
    log('Возврат настроек интерфейса');location.reload();
  }
  function restart(){
+   if(!inTechnicalPanel())return;
    if(ready&&!confirm('Перезапустить приложение? Сохрани изменения в открытых формах перед перезапуском.'))return;
    if(!safe&&!put('restart475','safe',true))return alert('Для резервного режима нужно доступное хранилище. Повтори обычный запуск.');
    location.reload();
  }
  function panel(){
-   if(done||overlay||window.service471?.paused)return;
-   if(document.hidden){setTimeout(panel,2000);return}
-   if(!document.body){setTimeout(panel,500);return}
-   overlay=document.createElement('dialog');
-   overlay.id='rescue475';overlay.setAttribute('aria-labelledby','wait475');
-   overlay.innerHTML='<strong id="wait475">Запуск затянулся</strong><p></p><button type="button"></button><button type="button">Вернуть настройки</button><button type="button">Подождать</button>';
-   overlay.querySelector('p').textContent=(navigator.onLine===false?'Нет сети. Проверь подключение. ':phase+' занимает больше времени, чем обычно. ')+(safe?'Можно повторить обычный запуск.':'Можно запустить без видео и с базовой раскладкой. Данные сохранятся.');
-   const [retry,back,wait]=overlay.querySelectorAll('button');
-   retry.textContent=safe?'Обычный запуск':'Резервный запуск';retry.onclick=restart;
-   back.onclick=restore;back.hidden=!saved('good475');
-   wait.onclick=()=>overlay.close();
-   overlay.onclose=()=>{overlay?.remove();overlay=null;if(!done)setTimeout(panel,15000)};
-   document.body.append(overlay);overlay.showModal();
+   if(done||window.service471?.paused)return;
    log('Задержка · '+phase);
+   const el=$('splashStatusText');
+   if(el)el.textContent=navigator.onLine===false?'Нет сети. Проверь подключение.':'Загрузка занимает больше времени, чем обычно…';
  }
  const timer=setTimeout(panel,15000);
  function show(){
@@ -102,7 +97,7 @@ window.recovery475=(()=>{
  }
  function finish(){
    if(done)return;
-   done=true;clearTimeout(timer);overlay?.close();
+   done=true;clearTimeout(timer);
    loaded=((performance.now()-start)/1000).toFixed(1);
    if(ready){phase='Приложение открыто';check();remember()}
    if(ready&&failed.size)try{showToast('Часть функций недоступна · '+[...failed].slice(0,2).join(', '))}catch{}
@@ -143,13 +138,7 @@ window.recovery475=(()=>{
 })();
 </script>
 <style>
-#rescue475{box-sizing:border-box;width:min(90vw,360px);margin:auto;max-height:65dvh;overflow:auto;background:#11252a;color:#fff;padding:22px;border:1px solid #688586;border-radius:22px;font:16px/1.45 system-ui}
-#rescue475::backdrop{background:#04121bd9}
-#rescue475 strong{font-size:21px}#rescue475 p{color:#d8e6e9}
-#rescue475 button{color:white;border:1px solid #678184;background:transparent;font:600 16px system-ui;width:100%;margin-top:8px;min-height:46px;border-radius:14px}
-#rescue475 button:first-of-type{background:#85ead3;color:#0a2528}
 #health475{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
-#prefs47 details{margin-top:14px}#prefs47 details button{width:100%;margin-top:6px;min-height:44px}
 </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -4601,7 +4590,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
 <div class="tech-version">Версия клиента: v47.2 RAKETY AURA</div><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
-<div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restart()">Перезапустить</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
+<div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
 <div class="admin-note" id="test475"></div><div class="admin-note" id="health475"></div></section>
 <section class="tech-group"><h3>Диагностика системы</h3><p class="tech-desc">Проверка сервера, таблицы, Telegram и триггеров без изменения данных.</p><div class="tech-actions"><button type="button" class="primary-btn" onclick="loadTechnicalDiagnostics_()">🔍 Проверить систему</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techV28Result'));techV28_('health')">Карта состояния и тесты</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('systemV25'));systemUiV25_('get')">🛰 Паспорт системы и рост базы</button></div><div id="technicalDiagnosticsResult" class="admin-note" style="margin-top:12px;">Нажми «Проверить систему», чтобы получить актуальный статус.</div><div id="systemV25" class="admin-note" style="white-space:pre-wrap"></div></section><section class="tech-group"><h3>Аналитика и журналы</h3><p class="tech-desc">Скорость запросов, целостность данных и история действий.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('perf')">📊 Производительность</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('integrity')">🔎 Проверить данные</button><button type="button" class="secondary-btn" onclick="this.closest('.tech-group').appendChild(document.getElementById('techExtraV23'));techExtraV23_('audit')">📋 Действия администраторов</button><button type="button" class="secondary-btn" onclick="loadTechnicalLog_()">📋 Обновить журнал ошибок</button></div><button type="button" class="secondary-btn" onclick="turboProfile29_()">⚡ TURBO: замеры клиента</button><div class="tech-actions"><button type="button" class="secondary-btn" onclick="corePanel30_()">🚀 Rocket Control Center</button><button type="button" class="secondary-btn" onclick="coreReport31_()">История замеров</button><button type="button" class="secondary-btn" onclick="coreSelfTest31_()">Локальные тесты</button></div><div id="coreResult30" class="admin-note" style="white-space:pre-wrap"></div><div id="turboResult29" class="admin-note" style="white-space:pre-wrap"></div><div id="techExtraV23" class="admin-note" style="white-space:pre-wrap"></div><div id="technicalLogResult" class="admin-note" style="margin-top:10px;"></div></section><section class="tech-group"><h3>Мониторинг и уведомления</h3>        <div class="tech-switch-row">
           <div><b style="display:block;">Уведомлять меня об ошибках</b><small style="opacity:.72;">Критические ошибки будут приходить в Telegram владельцу</small></div>
@@ -5429,10 +5418,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
       </div>
 <div id="prefs47"><label>Заставка при запуске<select id="introChoice472"><option value="movie">Космический рассвет · без звука</option><option value="classic">Прежняя ракета · по сезону</option></select></label><label>Голос наставника<select id="voice47"><option value="f">Женский · Ирина</option><option value="m">Мужской · Денис</option></select></label>
 <label style="display:block;margin-top:10px" id="system465">Системный голос чата<select id="variant464" style="display:block;width:100%;max-width:100%;margin:5px 0"></select></label><button id="install465" style="margin-top:12px">Загрузить голос для чата</button><div id="sample47" role="status"></div><section><button id="try47">Послушать голос</button><button id="repeat47">Экскурсия по приложению</button></section>
-<details><summary>Восстановление приложения</summary>
-<p>Резервный запуск на один раз отключает видео и возвращает стандартный порядок блоков. Восстановление возвращает тему, заставку и порядок блоков из рабочей копии на устройстве.</p>
-<button type="button" id="restart475" onclick="recovery475.restart()">Резервный запуск</button>
-<button type="button" onclick="recovery475.restore()">Вернуть настройки</button></details></div>
+</div>
     </div>
   </div>
 
@@ -11747,8 +11733,6 @@ function playDawn472(splash){
         statusEl.textContent = startupPreviewVisible_ ? 'Сохранённые данные · нет связи' : 'Ошибка подключения';
         if(!state.data&&!shield46.info){
           shield46.display({access:'blocked',error:'Проверь соединение и открой приложение через Telegram.'});
-          const d=document.querySelector('dialog.s46[open]');
-          if(d){const b=document.createElement('button');b.textContent=recovery475.safe?'Обычный запуск':'Резервный запуск';b.onclick=recovery475.restart;d.append(b)}
         }
         scheduleRetryV23_();
         if (!silentBackground || !state.data) showToast('⚠️ Не удалось загрузить данные: ' + err.message);
