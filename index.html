@@ -4689,7 +4689,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.4</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.5</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4697,7 +4697,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v48.4 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v48.5 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -11195,8 +11195,8 @@ function playDawn472(splash){
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 48.4;
-    const CLIENT_BUILD479 = '48.4';
+    const CLIENT_RELEASE_VERSION = 48.5;
+    const CLIENT_BUILD479 = '48.5';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -19018,7 +19018,7 @@ picker466.value=scheduleColor466();
 <canvas id="plot53" width="1080" height="860"></canvas>
 <details><summary>По дням</summary><div id="days53"></div></details>
 <button class="primary-btn" onclick="rakety53.share()">Поделиться</button></dialog>
-<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js?v=483"></script><script src="admin56.js"></script><script src="library57.js?v=483"></script><script src="pilot45.js?v=1"></script><style>
+<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js?v=483"></script><script src="admin56.js"></script><script src="library57.js?v=485"></script><script src="pilot45.js?v=1"></script><style>
 #open480,#ready480{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:48px;margin:10px 0;border-radius:15px;border:1px solid #8da3c766;background:linear-gradient(90deg,#081020 12%,#06172e66),url('orbit480.webp') center 53%/cover;color:#fff;font:700 15px system-ui;cursor:pointer}
 #ready480[hidden],#story480 [hidden]{display:none!important}
 #open480:before{content:'';border:1.6px solid currentColor;width:18px;height:18px;transform:rotate(-25deg) scaleX(1.35);border-radius:50%;box-shadow:inset 4px 1px 0 #f6db94}
