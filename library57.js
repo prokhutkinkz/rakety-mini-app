@@ -14,7 +14,7 @@ window.library57=(()=>{
  #library54 .top57{position:sticky;top:-16px;z-index:2;background:var(--paper,#fff);padding:10px 0 7px}
  #tabs57{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:36dvh;overflow-y:auto}
  #tabs57 button{margin:0;width:auto;padding:8px 7px;min-height:38px;font-size:12px;border-radius:20px;overflow-wrap:anywhere;max-width:100%}
- #library54 a.card57{display:flex;gap:12px;align-items:center;text-decoration:none;padding:13px 5px;border-bottom:1px solid #87978b55;line-height:1.35}
+ #library54 .card57{display:flex;gap:12px;align-items:center;text-decoration:none;padding:13px 5px;border-bottom:1px solid #87978b55;line-height:1.35}
  #library54 .play57{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;color:var(--on-action);background:var(--action);font-size:13px}
  #library54 .card57 small{margin:4px 0 0}
  #manager57 .tools57{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -439,21 +439,28 @@ window.library57=(()=>{
    }catch{}
    return '';
  }
+ function bookLabel(b){
+   if(b.title||b.author)return b.title||b.author;
+   const href=bookURL(b.href);
+   if(!href)return 'Книга';
+   const u=new URL(href);
+   return u.hostname+u.pathname.replace(/\/$/,'');
+ }
  function bookList(books){
    const q=node(videos,'input');q.type='search';q.placeholder='Название книги или автор';q.setAttribute('aria-label',q.placeholder);
    const count=node(videos,'small'),list=node(videos,'div');count.setAttribute('role','status');
    function render(){
      list.replaceChildren();
-     const found=books.filter(b=>norm(b.title+' '+b.author).includes(norm(q.value)));
+     const found=books.filter(b=>norm(bookLabel(b)+' '+b.author+' '+b.href).includes(norm(q.value)));
      count.textContent=found.length?'Книг · '+found.length:books.length?'Совпадений нет. Измени запрос.':'Здесь пока нет книг.';
      for(const book of found){
-       const href=bookURL(book.href);if(!href)continue;
-       const a=node(list,'a','','card57');a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+       const href=bookURL(book.href);
+       const a=node(list,href?'a':'div','','card57');if(href){a.href=href;a.target='_blank';a.rel='noopener noreferrer'}
        const icon=node(a,'span','','play57');icon.setAttribute('aria-hidden','true');
        icon.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>';
-       const label=node(a,'div');label.style.minWidth='0';node(label,'strong',book.title);
-       if(book.author)node(label,'small',book.author);
-       node(a,'span','↗','arrow60').style.marginLeft='auto';
+       const label=node(a,'div');label.style.minWidth='0';node(label,'strong',bookLabel(book));
+       if(book.title&&book.author)node(label,'small',book.author);
+       if(href)node(a,'span','↗','arrow60').style.marginLeft='auto';
      }
    }
    q.oninput=render;render();
@@ -548,15 +555,16 @@ window.library57=(()=>{
    function field(label,key,max){
      const f=node(node(editor,'label',label),'input');f.maxLength=max;f.value=old?.[key]||'';return f;
    }
-   const name=field('Название','title',180),by=field('Автор (необязательно)','author',120),link=field('Ссылка на книгу или PDF','href',2048);
+   node(editor,'small',tr48('Достаточно заполнить одно поле.','Fill in at least one field.','Бір өрісті толтырсаңыз жеткілікті.'));
+   const name=field(tr48('Название (необязательно)','Title (optional)','Атауы (міндетті емес)'),'title',180),by=field('Автор (необязательно)','author',120),link=field(tr48('Ссылка на книгу или PDF (необязательно)','Book or PDF link (optional)','Кітапқа немесе PDF файлына сілтеме (міндетті емес)'),'href',2048);
    link.type='url';link.placeholder='https://';
    const error=node(editor,'p');error.setAttribute('role','alert');
    const row=node(editor,'div','','pair54');button(row,'Отмена',()=>editor.close());
    button(row,'Применить',()=>{
      const title=name.value.trim(),author=by.value.trim(),href=bookURL(link.value.trim());
-     if(!title)return error.textContent='Укажи название';
-     if(!href)return error.textContent='Вставь ссылку, начинающуюся с https://';
-     if(list.some(x=>x!==old&&bookURL(x.href)===href))return error.textContent='Такая ссылка уже есть';
+     if(!title&&!author&&!link.value.trim())return error.textContent=tr48('Заполни хотя бы одно поле','Fill in at least one field','Кемінде бір өрісті толтырыңыз');
+     if(link.value.trim()&&!href)return error.textContent='Вставь ссылку, начинающуюся с https://';
+     if(href&&list.some(x=>x!==old&&bookURL(x.href)===href))return error.textContent='Такая ссылка уже есть';
      if(old)Object.assign(old,{title,author,href});else list.push({title,author,href});
      editor.close();changed();
    },'main54');
@@ -572,7 +580,7 @@ window.library57=(()=>{
  function arrows(bar,arr,i){
    for(const step of [-1,1]){
      const b=button(bar,step<0?'↑':'↓',()=>move(arr,i,step));
-     b.setAttribute('aria-label',(step<0?'Выше':'Ниже')+' · '+(arr[i].title||arr[i].name));
+     b.setAttribute('aria-label',(step<0?'Выше':'Ниже')+' · '+(arr[i].title||arr[i].name||bookLabel(arr[i])));
      b.disabled=!arr[i+step];
    }
  }
@@ -623,12 +631,12 @@ window.library57=(()=>{
      button(box,'＋ Добавить книгу',()=>editBook(list),'main54');
      node(box,'small','Книг · '+list.length);
      list.forEach((v,i)=>{
-       const row=node(box,'div','','record57'),link=node(row,'a',(i+1)+'. '+v.title);
-       link.href=bookURL(v.href);link.target='_blank';link.rel='noopener noreferrer';
-       if(v.author)node(row,'small',v.author);
+       const href=bookURL(v.href),row=node(box,'div','','record57'),link=node(row,href?'a':'strong',(i+1)+'. '+bookLabel(v));
+       if(href){link.href=href;link.target='_blank';link.rel='noopener noreferrer'}
+       if(v.title&&v.author)node(row,'small',v.author);
        const tools=node(row,'div','','tools57');arrows(tools,list,i);
        button(tools,'Изменить',()=>editBook(list,v));
-       button(tools,'Удалить',()=>{if(confirm('Убрать «'+v.title+'» из списка?')){list.splice(i,1);changed()}});
+       button(tools,'Удалить',()=>{if(confirm('Убрать «'+bookLabel(v)+'» из списка?')){list.splice(i,1);changed()}});
      });
    }else if(t.type==='video'){
      const list=t.videos;
