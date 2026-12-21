@@ -12,7 +12,7 @@ window.library57=(()=>{
  .rec60 .arrow60{margin-left:auto;color:var(--accent)}
  #library54{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
  #library54 .top57{position:sticky;top:-16px;z-index:2;background:var(--paper,#fff);padding:10px 0 7px}
- #tabs57{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:24dvh;overflow-y:auto}
+ #tabs57{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:36dvh;overflow-y:auto}
  #tabs57 button{margin:0;width:auto;padding:8px 7px;min-height:38px;font-size:12px;border-radius:20px;overflow-wrap:anywhere;max-width:100%}
  #library54 a.card57{display:flex;gap:12px;align-items:center;text-decoration:none;padding:13px 5px;border-bottom:1px solid #87978b55;line-height:1.35}
  #library54 .play57{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;color:var(--on-action);background:var(--action);font-size:13px}
@@ -143,10 +143,17 @@ window.library57=(()=>{
 
  const defaultCatalog={"version":0,"tabs":[{"type":"video","name":"Презентации компании","videos":[{"id":"-vswydEHom4","title":"Николай Стомер | Презентация MWR и Travel Advantage"},{"id":"uqhzzHL5EnQ","title":"Вадим Фурдей | Новая презентация MWR и Travel Advantage"},{"id":"6iD7pJOUOE8","title":"Александр Перевезенцев | Презентация MWR и Travel Advantage"},{"id":"KPG7zaLafrw","title":"Артемий Медани | Презентация MWR и Travel Advantage"},{"id":"34NYHY2Wp7Q","title":"Илья Татару | Презентация MWR и Travel Advantage"},{"id":"nYETtI8hxzY","title":"Нурлан Ахметов | Презентация MWR и Travel Advantage"},{"id":"54gXikSvZSk","title":"Григорий Елисеев | Презентация MWR и Travel Advantage"},{"id":"0OYClWAwZAM","title":"Тимур Акимжанов | Презентация MWR и Travel Advantage"},{"id":"Jq0Iz9GJenY","title":"Гульнара Сейфулина | Презентация MWR и Travel Advantage"},{"id":"UyFouc_SRL8","title":"Роман Мишук | Презентация MWR и Travel Advantage"},{"id":"gJ3zsMxf7Wc","title":"Алексей Мишин | Презентация MWR и Travel Advantage"},{"id":"FnVkPkYNoTI","title":"Фариза Бекмаханбет | Презентация MWR и Travel Advantage"},{"id":"oEXLHzyoA4k","title":"Игорь Чермашенцев | Презентация MWR и Travel Advantage"},{"id":"h4OMEpDTiWY","title":"Елена Соловьева | Презентация MWR и Travel Advantage"},{"id":"nmLF637SrSE","title":"Максима Маркисеев | Презентация MWR и Travel Advantage"},{"id":"nD-rlFkNPlg","title":"Виктор Высоцкий | Презентация MWR и Travel Advantage"},{"id":"cbJcoIyjR4g","title":"Ренат Искаков | Презентация MWR и Travel Advantage"},{"id":"eEtyUhMu9xg","title":"Нуржамал Акматалиева | Презентация MWR и Travel Advantage"},{"id":"6MsNnEjE3eg","title":"Евгений Нагиев | Презентация MWR и Travel Advantage"},{"id":"hRBKNWXUaKU","title":"Светлана Немцова | Презентация MWR и Travel Advantage"},{"id":"jKmCrNXf4ts","title":"Дмитрий Тишанский | Презентация MWR Life"},{"id":"QxcmnaEOByE","title":"Малайзия","group":"languages"},{"id":"ZbJUoFAvwZ4","title":"Испанский","group":"languages"},{"id":"kT1hSaaXFSY","title":"Индия","group":"languages"},{"id":"zJ15Ae8k1nc","title":"Арабский","group":"languages"},{"id":"bZQgKF-9eLA","title":"Японский","group":"languages"},{"id":"Kn6eg39bBbQ","title":"Корейский","group":"languages"},{"id":"13HD4KcbzDQ","title":"Английский","group":"languages"},{"id":"AR5cA0bAZkk","title":"Индонезийский","group":"languages"},{"id":"whOPiWgyMUw","title":"Китайский · кантонский","group":"languages"},{"id":"0rfpJbYSg64","title":"Польский","group":"languages"},{"id":"HyBTJIV7K1c","title":"Китайский · мандарин","group":"languages"},{"id":"SGxHTOMJw0w","title":"Румынский","group":"languages"},{"id":"JZNG8wbmlA4","title":"Итальянский","group":"languages"},{"id":"s6DgcPxFT80","title":"Португальский","group":"languages"},{"id":"mL7V_Mv8KeY","title":"Вьетнамский","group":"languages"},{"id":"nGFbA4Esal8","title":"Немецкий","group":"languages"},{"id":"e6pax2I1cM8","title":"Русский","group":"languages"},{"id":"QFAd9sDn-bA","title":"Филиппинский","group":"languages"},{"id":"lBAyGUObzhU","title":"Греческий","group":"languages"},{"id":"r8xVUm1OV_k","title":"Шведский","group":"languages"},{"id":"GTQb2ola2iU","title":"Тайский","group":"languages"},{"id":"fFQ6aruk_Qw","title":"Турецкий","group":"languages"},{"id":"QFfLzbrDUWE","title":"Маркетинг MWR · Серия 1 из 7","group":"course"},{"id":"3-zj-LLBxM8","title":"Маркетинг MWR · Серия 2 из 7","group":"course"},{"id":"ZzeXO08Dbw0","title":"Маркетинг MWR · Серия 3 из 7","group":"course"},{"id":"jgH9YvBgxlk","title":"Маркетинг MWR · Серия 4 из 7","group":"course"},{"id":"HrxwyjLlNCw","title":"Маркетинг MWR · Серия 5 из 7","group":"course"},{"id":"vpvapre0SjI","title":"Маркетинг MWR · Серия 6 из 7","group":"course"},{"id":"KmkRGySSVZ4","title":"Маркетинг MWR · Серия 7 из 7","group":"course"}]},{"type":"plan","name":"Маркетинг-план"},{"type":"files","name":"Материалы команды"},{"type":"legal","name":"Правовая часть компании"}],"schema58":true}
 ;
- let saved=defaultCatalog;
+ function shelves483(cat){
+   if(cat.schema483)return cat;
+   const tabs=cat.tabs.slice();
+   if(!tabs.some(t=>t.type==='books'))tabs.push({type:'books',name:'Литература',books:[]});
+   if(!tabs.some(t=>t.type==='video'&&t.name.trim().toLowerCase()==='полезные видео'))tabs.push({type:'video',name:'Полезные видео',videos:[]});
+   return {...cat,tabs,schema483:true};
+ }
+ let saved=shelves483(defaultCatalog);
  function current(){
    const remote=state.data?.catalog57;
-   if(remote?.schema58&&remote.version>=saved.version)saved=remote;
+   if(remote?.schema58&&remote.version>=saved.version)saved=shelves483(remote);
    return saved;
  }
  const url=id=>'https://www.youtube.com/watch?v='+id;
@@ -425,6 +432,32 @@ window.library57=(()=>{
  const cards59=createCards59();
  const online60=[["Английский", "English", "english-presentation"], ["Французский", "Français", "presentation-en-francais"], ["Итальянский", "Italiano", "presentazione-italiana"], ["Румынский", "Română", "romanian-presentation"], ["Русский", "Русский", "russian-presentation"], ["Испанский", "Español", "spanish-presentation"], ["Португальский", "Português", "apresentacao-em-portugues"], ["Турецкий", "Türkçe", "turkiye-presentation"], ["Японский", "日本語", "japan-presentation"], ["Корейский", "한국어", "korea-presentation"], ["Албанский", "Shqip", "albanian"], ["Немецкий", "Deutsch", "deutch-presentation"], ["Нидерландский", "Nederlands", "dutch-presentation"], ["Украинский", "Українська", "ukrainian-presentation"], ["Литовский", "Lietuvių", "lithuanian-presentation"], ["Казахский", "Қазақша", "kazakhstan-presentation"], ["Армянский", "Հայերեն", "armenian-presentation"], ["Кыргызский", "Кыргызча", "kyrgyz-presentation"]];
 
+ function bookURL(raw){
+   try{
+     const u=new URL(raw);
+     if(u.protocol==='https:'&&!u.username&&!u.password&&u.href.length<=2048)return u.href;
+   }catch{}
+   return '';
+ }
+ function bookList(books){
+   const q=node(videos,'input');q.type='search';q.placeholder='Название книги или автор';q.setAttribute('aria-label',q.placeholder);
+   const count=node(videos,'small'),list=node(videos,'div');count.setAttribute('role','status');
+   function render(){
+     list.replaceChildren();
+     const found=books.filter(b=>norm(b.title+' '+b.author).includes(norm(q.value)));
+     count.textContent=found.length?'Книг · '+found.length:books.length?'Совпадений нет. Измени запрос.':'Здесь пока нет книг.';
+     for(const book of found){
+       const href=bookURL(book.href);if(!href)continue;
+       const a=node(list,'a','','card57');a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+       const icon=node(a,'span','','play57');icon.setAttribute('aria-hidden','true');
+       icon.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>';
+       const label=node(a,'div');label.style.minWidth='0';node(label,'strong',book.title);
+       if(book.author)node(label,'small',book.author);
+       node(a,'span','↗','arrow60').style.marginLeft='auto';
+     }
+   }
+   q.oninput=render;render();
+ }
  function show(i=0){
    const tabs=[...current().tabs,{type:'cards',name:'Карты признания ранга'}],t=tabs[i]||tabs[0];
    nav.replaceChildren();
@@ -438,6 +471,7 @@ window.library57=(()=>{
    files.hidden=t.type!=='files';plan.hidden=t.type!=='plan';videos.hidden=t.type!=='video';
    if(files.hidden)$('view54').querySelector('video')?.pause();
    videos.replaceChildren();modal.scrollTop=0;
+   if(t.type==='books'){videos.hidden=false;bookList(t.books);return}
    if(t.type==='legal'){videos.hidden=false;legal();return}
    if(t.type!=='video')return;
    const q=node(videos,'input');q.type='search';q.placeholder='Спикер, язык или видео';q.setAttribute('aria-label',q.placeholder);
@@ -509,6 +543,25 @@ window.library57=(()=>{
    },'main54');
    editor.showModal();
  }
+ function editBook(list,old){
+   editor.replaceChildren();node(editor,'h2',old?'Изменить книгу':'Добавить книгу');
+   function field(label,key,max){
+     const f=node(node(editor,'label',label),'input');f.maxLength=max;f.value=old?.[key]||'';return f;
+   }
+   const name=field('Название','title',180),by=field('Автор (необязательно)','author',120),link=field('Ссылка на книгу или PDF','href',2048);
+   link.type='url';link.placeholder='https://';
+   const error=node(editor,'p');error.setAttribute('role','alert');
+   const row=node(editor,'div','','pair54');button(row,'Отмена',()=>editor.close());
+   button(row,'Применить',()=>{
+     const title=name.value.trim(),author=by.value.trim(),href=bookURL(link.value.trim());
+     if(!title)return error.textContent='Укажи название';
+     if(!href)return error.textContent='Вставь ссылку, начинающуюся с https://';
+     if(list.some(x=>x!==old&&bookURL(x.href)===href))return error.textContent='Такая ссылка уже есть';
+     if(old)Object.assign(old,{title,author,href});else list.push({title,author,href});
+     editor.close();changed();
+   },'main54');
+   editor.showModal();
+ }
  function move(arr,i,delta){
    const j=i+delta;
    [arr[i],arr[j]]=[arr[j],arr[i]];
@@ -534,7 +587,7 @@ window.library57=(()=>{
    try{
      const r=await callAdminAction(save?'admin_save_catalog57':'admin_get_catalog57',save?draft:{});
      if(!r?.catalog)throw Error('Не удалось получить библиотеку');
-     saved=r.catalog;
+     saved=shelves483(r.catalog);
      if(state.data)state.data.catalog57=saved;
      draft=JSON.parse(JSON.stringify(saved));
      dirty=false;index=Math.min(index,draft.tabs.length-1);
@@ -564,8 +617,20 @@ window.library57=(()=>{
        arr.splice(index,1);index=Math.max(0,index-1);changed();
      }
    });
-   button(box,'＋ Новая вкладка',()=>topic()).disabled=arr.length>=30;
-   if(t.type==='video'){
+   button(box,'＋ Новая вкладка',()=>topic()).disabled=arr.length>=34;
+   if(t.type==='books'){
+     const list=t.books;
+     button(box,'＋ Добавить книгу',()=>editBook(list),'main54');
+     node(box,'small','Книг · '+list.length);
+     list.forEach((v,i)=>{
+       const row=node(box,'div','','record57'),link=node(row,'a',(i+1)+'. '+v.title);
+       link.href=bookURL(v.href);link.target='_blank';link.rel='noopener noreferrer';
+       if(v.author)node(row,'small',v.author);
+       const tools=node(row,'div','','tools57');arrows(tools,list,i);
+       button(tools,'Изменить',()=>editBook(list,v));
+       button(tools,'Удалить',()=>{if(confirm('Убрать «'+v.title+'» из списка?')){list.splice(i,1);changed()}});
+     });
+   }else if(t.type==='video'){
      const list=t.videos;
      function movie(v){
        edit(v?'Изменить видео':'Добавить видео',v?.title||'',(title,id,group)=>{
