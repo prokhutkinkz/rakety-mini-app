@@ -491,6 +491,7 @@ window.gym54=(()=>{
  style.textContent=`
  #learn55{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;max-height:min(86dvh,780px);padding:16px}
  #learn55 .pair54 button{width:auto;min-width:44px}
+ #learn55 #title55:focus{outline:none!important;box-shadow:none!important}
  #learn55 h2{margin:12px 0}
  #learn55 p{margin:10px 0}
  #learn55 .quote55{background:color-mix(in srgb,var(--action) 10%,transparent);padding:14px;border-radius:14px;border-inline-start:4px solid var(--action);font-weight:600}
@@ -561,9 +562,9 @@ window.gym54=(()=>{
    action('Что такое черта личности',()=>lesson(10,observe));
  }
  function palette(){
-   screen('Цвета и роли',home);
+   screen('Цвета и роли · '+roles.length,home);
    add('p','Выбирай по тому, что важно человеку сейчас. Цвета — подсказки для упражнения. У одного человека могут сочетаться разные интересы.');
-   colors.forEach((v,i)=>action(v,()=>group(i)).style.borderLeft='6px solid '+colorValues[i]);
+   colors.forEach((v,i)=>action(v+' · '+roles.filter((_,j)=>colorIndex(j)===i).length,()=>group(i)).style.borderLeft='6px solid '+colorValues[i]);
    action('Как проверить догадку',observe);
  }
  function group(i,back){
