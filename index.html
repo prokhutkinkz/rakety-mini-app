@@ -4689,7 +4689,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.3</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.4</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4697,7 +4697,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v48.3 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v48.4 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -6230,12 +6230,12 @@ window.service471=(()=>{
     function turboFetch29_(body,read){return shield46.request(send46_,body,read)}
     function send46_(body,read){
       if(window.ops47?.blocked(body))return Promise.reject(Error('В режиме просмотра изменения недоступны'));
-      const key=JSON.stringify([state.apiUrl,body]);
+      const key=read?JSON.stringify([state.apiUrl,body]):null;
       if(read&&turbo29_.pending.has(key)){turbo29_.dedup++;return turbo29_.pending.get(key);}
       const url=state.apiUrl, action=String(body.action||'unknown'), background=!!body.background;
       const run=async()=>{const start=performance.now();let bytes=0,ok=false,timer,controller;
     const f=core30_.fail.get(action);if(read&&background&&f&&f.until>Date.now()){core30_.blocked++;throw new Error('Фоновое обновление временно отложено');}
-    try{if(read&&typeof AbortController!=='undefined'){controller=new AbortController();timer=setTimeout(()=>{core30_.timeouts++;controller.abort();},25000);}
+    try{if((read||action==='capsule481')&&typeof AbortController!=='undefined'){controller=new AbortController();timer=setTimeout(()=>{core30_.timeouts++;controller.abort();},action==='capsule481'&&body.op!=='status'?120000:25000);}
           const r=await (window.pilot45?.reader(action,read)||fetch)(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),...(controller?{signal:controller.signal}:{})});const raw=await r.text();bytes=new Blob([raw]).size;if(!r.ok)throw new Error('HTTP '+r.status);const j=JSON.parse(raw);if(j.offline471===true)service471.suspend(j.creator471);ok=!!j.ok;if(read&&ok)core30_.fail.delete(action);return j;
         }catch(e){if(read){const n=(core30_.fail.get(action)?.n||0)+1;core30_.fail.set(action,{n,until:n>=3?Date.now()+60000:0});}throw e;}
     finally{clearTimeout(timer);const sample={action,ms:Math.round(performance.now()-start),bytes,ok};turbo29_.samples.push(sample);if(turbo29_.samples.length>60)turbo29_.samples.shift();}
@@ -6273,7 +6273,7 @@ window.service471=(()=>{
       }
 
       const actor=getCurrentTgActor();
-      return turboFetch29_(Object.assign({action,tgUsername:actor.username,tgId:actor.id,adminTgUsername:actor.username,adminTgId:actor.id,initData:tg&&tg.initData?tg.initData:''},extra||{}),['get_notifications','get_my_timezone','get_my_personal_schedule','get_menu_order','report_status_v31'].includes(action)).then(j=>{if(!j.ok) throw new Error(j.error||'Ошибка запроса'); return j;});
+      return turboFetch29_(Object.assign({action,tgUsername:actor.username,tgId:actor.id,adminTgUsername:actor.username,adminTgId:actor.id,initData:tg&&tg.initData?tg.initData:''},extra||{}),['get_notifications','get_my_timezone','get_my_personal_schedule','get_menu_order','report_status_v31'].includes(action)).then(j=>{if(!j.ok) throw Object.assign(new Error(j.error||'Ошибка запроса'),{capsuleRejected:action==='capsule481'&&j.ok===false}); return j;});
     }
     function offsetDateTime_(date,time,offset) {
       const a=String(date||'').split('-').map(Number), b=String(time||'00:00').split(':').map(Number);
@@ -11195,8 +11195,8 @@ function playDawn472(splash){
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 48.3;
-    const CLIENT_BUILD479 = '48.3';
+    const CLIENT_RELEASE_VERSION = 48.4;
+    const CLIENT_BUILD479 = '48.4';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -19382,7 +19382,7 @@ function video(blob){
 function preview(note=''){
  video(draft);
  show(note||'Посмотри видео или запиши новый дубль.','Отправить во Вселенную',()=>{
-  v.pause();show('Вы точно хотите отправить именно это видео в капсулу времени?\nПосле отправки самостоятельно отменить её или заменить видео нельзя. Ты сможешь посмотреть видео ровно через год после отправки. Файл сохранится на Google Диске приложения. Владелец Диска имеет к нему доступ.','Да, отправить',seal);
+  v.pause();show('Вы точно хотите отправить именно это видео в капсулу времени?\nПосле отправки самостоятельно отменить её или заменить видео нельзя. Ты сможешь посмотреть видео ровно через год после отправки. Видео сохранится в отдельном архиве Google Таблиц на Диске приложения. Владелец Диска имеет к нему доступ.','Да, отправить',seal);
   shell.hidden=true;el('head').textContent='Отправить видео?';back.hidden=false;back.onclick=()=>preview();back.focus();d.scrollTop=0;
   a.disabled=true;setTimeout(()=>{if(a.onclick===seal)a.disabled=false},1100);
  });
@@ -19395,13 +19395,49 @@ function cameraError(msg){
  show(msg,'Повторить',camera)
 }
 async function seal(){
+ if(busy||!draft||uid!==getCurrentTgActor().id)return;
+ const token=serial;
  show('Отправляем послание. Не закрывай приложение…',null,null,true);clear();
+ let video;
  try{
-  const video=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=no;reader.readAsDataURL(draft)});
-  const r=await call('seal',{video,mime:draft.type,confirm:true});
-  if(!['sealed','closed','returned'].includes(r.phase))throw Error();
+  video=await new Promise((ok,no)=>{
+   const reader=new FileReader();
+   reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=reader.onabort=no;reader.readAsDataURL(draft);
+  });
+ }catch{return preview('Не удалось прочитать запись. Проверь, воспроизводится ли видео.')}
+ if(token!==serial||!d.open)return;
+ const mime=draft.type.toLowerCase().split(';')[0];
+ try{
+  const r=await call('seal',{video,mime,confirm:true});
+  if(token!==serial||!d.open)return;
+  if(r.phase!=='sealed'&&r.phase!=='returned')throw Error();
   await status(r,true);
- }catch{show('Нет подтверждения от сервера. Проверим, успело ли видео сохраниться.','Проверить отправку',open)}
+ }catch(e){
+  if(token!==serial||!d.open)return;
+  if(e.capsuleRejected)return preview('Сервер отклонил отправку. '+e.message+' Видео осталось в приложении.');
+  await verify484(token);
+ }
+}
+async function verify484(token){
+ if(token!==serial||!d.open)return;
+ show('Проверяем, сохранилось ли видео. Повторно его не отправляем.',null,null,true);
+ let empty=false;
+ for(const pause of [1000,3500,7000]){
+  await new Promise(resolve=>setTimeout(resolve,pause));
+  if(token!==serial||!d.open)return;
+  try{
+   const r=await call('status');
+   if(token!==serial||!d.open)return;
+   if(['sealed','returned'].includes(r.phase))return await status(r,true);
+   empty=r.phase==='empty';
+  }catch(e){
+   empty=false;
+   if(e.capsuleRejected)break;
+  }
+ }
+ if(token!==serial||!d.open)return;
+ if(empty&&draft)return preview('Сервер пока не нашёл капсулу. Можно снова отправить эту запись без перезаписи.');
+ show('Статус пока неизвестен. Проверь связь и повтори проверку. Видео остаётся в приложении.','Проверить отправку',()=>verify484(token));
 }
 async function status(r,fresh=false){
  if(r.phase==='empty'){
@@ -19409,7 +19445,7 @@ async function status(r,fresh=false){
   if(draft)return preview();
   show('Загадай желание. Запиши его на видео, отправь во Вселенную и жди, когда оно сбудется. Через год ты увидишь себя в этот момент и узнаешь, как далеко тебя привела мечта.\nДо 30 секунд · Можно перезаписать','Включить камеру',camera);return
  }
- if(!['closed','sealed','returned'].includes(r.phase))throw Error();
+ if(!['sealed','returned'].includes(r.phase)||!Number.isFinite(r.unlock)||!Number.isFinite(r.now)||!Number.isFinite(new Date(r.unlock).getTime())||(r.phase==='sealed'&&r.unlock<=r.now))throw Error();
  draft=null;await disk('delete').catch(()=>{});
  if(!d.open)return;
  clear();
@@ -19427,7 +19463,7 @@ async function status(r,fresh=false){
   timer=setInterval(update,1000);update()
  }else if(r.phase==='returned'){
   el('date').textContent='КАПСУЛА ВЕРНУЛАСЬ';show('Прошёл год. Помнишь, какое желание ты загадал? Пора узнать, что сбылось.','Открыть послание',play)
- }else show('Капсулы вернулись. Приём новых записей завершён.','В кабинет',close)
+ }
 }
 async function play(){
  const token=serial;show('Получаем видео…');
@@ -19446,7 +19482,7 @@ async function open(){
   const id=getCurrentTgActor().id;if(!id)throw Error();
   if(id!==uid)draft=null;uid=id;
   const r=await call('status');if(token===serial)await status(r)
- }catch{if(token===serial)show('Не удалось проверить капсулу. Проверь подключение и доступ к хранилищу Telegram.','Повторить',open)}
+ }catch(e){if(token===serial)show(e.capsuleRejected?e.message:'Не удалось проверить капсулу. Проверь подключение и доступ к хранилищу Telegram.','Повторить',open)}
 }
 async function camera(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return cameraError('Запись недоступна. Обнови Telegram.');
@@ -19529,7 +19565,7 @@ launch.onclick=open;x.onclick=close;
    if(n!==seq||!d.open)return;
    reset();
    if(note)node('p',note);
-   const link=node('a','Найти видео на Google Диске ↗');link.href='https://drive.google.com/drive/search?q=Orbit-';link.target='_blank';link.rel='noopener noreferrer';
+   const link=node('a','Найти архивы на Google Диске ↗');link.href='https://drive.google.com/drive/search?q=Orbit-';link.target='_blank';link.rel='noopener noreferrer';
    const search=node('input','');search.placeholder='Имя или фамилия';search.type='search';
    const items=node('div','');
    function render(){
