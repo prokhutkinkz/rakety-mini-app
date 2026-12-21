@@ -4689,7 +4689,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.5</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.6</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4697,7 +4697,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v48.5 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v48.6 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -11195,8 +11195,8 @@ function playDawn472(splash){
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 48.5;
-    const CLIENT_BUILD479 = '48.5';
+    const CLIENT_RELEASE_VERSION = 48.6;
+    const CLIENT_BUILD479 = '48.6';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -19382,7 +19382,7 @@ function video(blob){
 function preview(note=''){
  video(draft);
  show(note||'Посмотри видео или запиши новый дубль.','Отправить во Вселенную',()=>{
-  v.pause();show('Вы точно хотите отправить именно это видео в капсулу времени?\nПосле отправки самостоятельно отменить её или заменить видео нельзя. Ты сможешь посмотреть видео ровно через год после отправки. Видео сохранится в отдельном архиве Google Таблиц на Диске приложения. Владелец Диска имеет к нему доступ.','Да, отправить',seal);
+  v.pause();show('Вы точно хотите отправить именно это видео в капсулу времени?\nПосле отправки самостоятельно отменить её или заменить видео нельзя. Ты сможешь посмотреть видео ровно через год после отправки. Видео сохранится на Google Диске приложения в папке «Капсулы времени — Ракеты». Владелец Диска имеет к нему доступ.','Да, отправить',seal);
   shell.hidden=true;el('head').textContent='Отправить видео?';back.hidden=false;back.onclick=()=>preview();back.focus();d.scrollTop=0;
   a.disabled=true;setTimeout(()=>{if(a.onclick===seal)a.disabled=false},1100);
  });
@@ -19565,7 +19565,7 @@ launch.onclick=open;x.onclick=close;
    if(n!==seq||!d.open)return;
    reset();
    if(note)node('p',note);
-   const link=node('a','Найти архивы на Google Диске ↗');link.href='https://drive.google.com/drive/search?q=Orbit-';link.target='_blank';link.rel='noopener noreferrer';
+   const link=node('a',r.folder?'Открыть папку с видео ↗':'Найти архивы на Google Диске ↗');link.href=r.folder?'https://drive.google.com/drive/folders/'+encodeURIComponent(r.folder):'https://drive.google.com/drive/search?q=Orbit-';link.target='_blank';link.rel='noopener noreferrer';
    const search=node('input','');search.placeholder='Имя или фамилия';search.type='search';
    const items=node('div','');
    function render(){
