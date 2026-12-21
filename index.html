@@ -5,12 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ракеты — Личный кабинет</title>
   <script>
+// Some WebViews expose Storage but throw even on reads. Keep changes in memory in that case.
+function storage482(kind){
+ let native=null,limited=false;
+ const shadow=new Map();
+ try{native=window[kind];native.getItem('rakety_probe482')}catch{native=null;limited=true}
+ const api={
+   get temporary(){return limited},
+   getItem(key){
+     key=String(key);
+     if(shadow.has(key))return shadow.get(key);
+     try{return native?.getItem(key)??null}catch{limited=true;return null}
+   },
+   setItem(key,value){
+     key=String(key);value=String(value);
+     if(native)try{native.setItem(key,value);shadow.delete(key);return}catch{limited=true}
+     shadow.set(key,value);
+   },
+   removeItem(key){
+     key=String(key);
+     if(native)try{native.removeItem(key);shadow.delete(key);return}catch{limited=true}
+     shadow.set(key,null);
+   },
+   keys(){
+     const keys=new Set();
+     try{if(native)Object.keys(native).forEach(k=>keys.add(k))}catch{limited=true}
+     for(const [k,v] of shadow)if(v===null)keys.delete(k);else keys.add(k);
+     return [...keys];
+   }
+ };
+ return api;
+}
+const local482=storage482('localStorage'),session482=storage482('sessionStorage');
+function plural482(n,one,few,many){
+ const v=Math.abs(Number(n));if(!Number.isInteger(v))return few;
+ if(v%100>=11&&v%100<=14)return many;
+ return v%10===1?one:v%10>=2&&v%10<=4?few:many;
+}
+function points482(n){return n+' '+plural482(n,'балл','балла','баллов')}
+
 window.recovery475=(()=>{
  'use strict';
  const $=id=>document.getElementById(id), start=performance.now();
  const keys=['rakety_theme_v404','rocketIntro472','rakety_quests_blocks_order_v1','rakety_profile_blocks_order_v1'];
- function read(k,session=false){try{return (session?sessionStorage:localStorage).getItem(k)}catch{return null}}
- function put(k,v,session=false){try{const s=session?sessionStorage:localStorage;v===null?s.removeItem(k):s.setItem(k,v);return true}catch{return false}}
+ function read(k,session=false){try{return (session?session482:local482).getItem(k)}catch{return null}}
+ function put(k,v,session=false){try{const s=session?session482:local482;v===null?s.removeItem(k):s.setItem(k,v);return true}catch{return false}}
  const parse=s=>{try{return JSON.parse(s)}catch{return null}};
  const safe=read('restart475',true)==='safe';
  put('restart475',null,true);
@@ -3569,7 +3608,7 @@ var themes={
     "Глубокие зелёные оттенки"
   ]
 };
-var policy={holiday:true,disabled:[]};try{policy=JSON.parse(localStorage.getItem('rocketAppearance437')||'null')||policy}catch(e){};if(!Array.isArray(policy.disabled))policy={holiday:true,disabled:[]};window.rocketHoliday437=policy.holiday!==false;window.receiveAppearance437=function(c){policy={holiday:c.holiday!==false,disabled:Array.isArray(c.disabledThemes)?c.disabledThemes.filter(x=>x!=='ruby'):[]};const changed=window.rocketHoliday437!==policy.holiday;window.rocketHoliday437=policy.holiday;if(changed)window.dispatchEvent(new Event('rocket-holiday-change'));try{localStorage.setItem('rocketAppearance437',JSON.stringify(policy))}catch(e){};apply(document.documentElement.getAttribute('data-rocket-theme'));document.getElementById('rocketThemePicker')?.remove()};function apply(v){if((policy.disabled||[]).includes(v))v='ruby';if(!Object.prototype.hasOwnProperty.call(themes,v))v='light';document.documentElement.setAttribute('data-rocket-theme',v);try{localStorage.setItem(key,v)}catch(e){}var b=document.getElementById('rocketThemeLabel');if(b)b.textContent=themes[v][0];
+var policy={holiday:true,disabled:[]};try{policy=JSON.parse(local482.getItem('rocketAppearance437')||'null')||policy}catch(e){};if(!Array.isArray(policy.disabled))policy={holiday:true,disabled:[]};window.rocketHoliday437=policy.holiday!==false;window.receiveAppearance437=function(c){policy={holiday:c.holiday!==false,disabled:Array.isArray(c.disabledThemes)?c.disabledThemes.filter(x=>x!=='ruby'):[]};const changed=window.rocketHoliday437!==policy.holiday;window.rocketHoliday437=policy.holiday;if(changed)window.dispatchEvent(new Event('rocket-holiday-change'));try{local482.setItem('rocketAppearance437',JSON.stringify(policy))}catch(e){};apply(document.documentElement.getAttribute('data-rocket-theme'));document.getElementById('rocketThemePicker')?.remove()};function apply(v){if((policy.disabled||[]).includes(v))v='ruby';if(!Object.prototype.hasOwnProperty.call(themes,v))v='light';document.documentElement.setAttribute('data-rocket-theme',v);try{local482.setItem(key,v)}catch(e){}var b=document.getElementById('rocketThemeLabel');if(b)b.textContent=themes[v][0];
 try{var t=window.Telegram&&window.Telegram.WebApp;if(t){t.setHeaderColor(themes[v][1]);t.setBackgroundColor(themes[v][2])}}catch(e){}}
 window.toggleRocketTheme = function () {
   document.getElementById('rocketThemePicker')?.remove();
@@ -3618,7 +3657,7 @@ window.toggleRocketTheme = function () {
   preview(document.documentElement.dataset.rocketTheme);
   dialog.showModal();
 };
-var v='light';try{v=localStorage.getItem(key)||v}catch(e){}apply(v);document.addEventListener('DOMContentLoaded',function(){apply(document.documentElement.getAttribute('data-rocket-theme'))});})();</script><style>.mwrTile{border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);border-radius:16px;padding:12px;display:grid;gap:10px}.mwrTile label[hidden]{display:none!important}.mwrTile label{display:grid;gap:5px}.mwrTile label:has(input[type=checkbox]){display:flex;align-items:center}.mwrTile select,.mwrTile input:not([type=checkbox]){width:100%;min-height:42px}.mwrTile button{min-height:42px}</style><style>
+var v='light';try{v=local482.getItem(key)||v}catch(e){}apply(v);document.addEventListener('DOMContentLoaded',function(){apply(document.documentElement.getAttribute('data-rocket-theme'))});})();</script><style>.mwrTile{border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);border-radius:16px;padding:12px;display:grid;gap:10px}.mwrTile label[hidden]{display:none!important}.mwrTile label{display:grid;gap:5px}.mwrTile label:has(input[type=checkbox]){display:flex;align-items:center}.mwrTile select,.mwrTile input:not([type=checkbox]){width:100%;min-height:42px}.mwrTile button{min-height:42px}</style><style>
 #profileMenu42{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 8px}
 #profileMenu42 button{font:inherit;text-align:left;min-height:44px;padding:6px;border:1px solid var(--border);border-radius:10px;background:var(--rt44-18,#fff);color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
 #profileMenu42 button[aria-expanded=true]{outline:2px solid currentColor;outline-offset:-2px}
@@ -4020,7 +4059,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
     <script>window.dawn472=(()=>{
  let classic=false;
- try{classic=localStorage.getItem('rocketIntro472')==='classic'}catch{}
+ try{classic=local482.getItem('rocketIntro472')==='classic'}catch{}
  if(recovery475.safe)classic=false;
  const still=recovery475.safe||matchMedia('(prefers-reduced-motion: reduce)').matches||!!navigator.connection?.saveData;
  const controller=new AbortController();
@@ -4571,7 +4610,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
    <label for="scene54">1. Что будем тренировать?</label>
    <select id="scene54"><option value="invite">Пригласить на встречу</option><option value="explain">Рассказать о клубе</option></select>
    <label for="color54">2. Выбери стиль общения</label><select id="color54"></select>
-   <label for="role54">Собеседник · 30 ролей</label><select id="role54"></select>
+   <label for="role54">Кто будет собеседником?</label><select id="role54"></select>
    <div id="roleCard54"><strong id="response54"></strong><p id="tip54"></p><div id="example54"></div></div>
    <button id="random54">Случайный собеседник ↻</button>
    <div class="start466">3. Начни диалог</div><div class="pair54"><button class="main54" onclick="gym54.launch(false)">Начать чат</button><button onclick="gym54.launch(true)">Голосом</button></div>
@@ -4610,7 +4649,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.1</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.2</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4618,7 +4657,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v48.1 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v48.2 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -4914,7 +4953,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
         <div>
-          <label for="adminBossTypeSelect">Тип босса</label>
+          <label for="adminBossTypeSelect">Тип босса · <span id="adminBossCurrentPill"></span></label>
           <select id="adminBossTypeSelect" onchange="renderAdminBossManager(true)">
             <option value="month">🗓️ Босс месяца</option>
             <option value="week">⚡ Недельный босс</option>
@@ -4967,20 +5006,25 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         <div class="admin-note">
         Создавай, меняй или удаляй задания. Каждое действие пиши с новой строки — оно отобразится списком. Баллы настраиваются здесь и зачисляются по итогам проверки на <strong>пятничном созвоне</strong> в колонку <strong>«Задания»</strong> (вместе с колесом фортуны).
       </div>
-      <input type="hidden" id="adminEditingQuestId" value="" />
+      <style>
+      .meter482{display:block;font-size:12px;line-height:1.55;overflow-wrap:anywhere;margin:4px 0 8px;opacity:.85}
+      .meter482.bad482{font-weight:700;opacity:1;border-left:3px solid #e48242;padding-inline-start:8px}
+      #adminQuestAuthorInput,#adminQuestPointsInput,#adminQuestStepsInput{max-width:100%;min-width:0;box-sizing:border-box}
+      </style>
+      <input type="hidden" id="adminEditingQuestId"  value="" />
       <div style="display:grid;grid-template-columns:1.6fr 0.9fr;gap:8px;margin-bottom:8px;">
         <div>
           <label for="adminQuestAuthorInput">Заголовок / от кого задание</label>
-          <input type="text" id="adminQuestAuthorInput" placeholder="Например: Задание от Оксаны Акимовой:" />
+          <input type="text" id="adminQuestAuthorInput" placeholder="Например: Задание от Оксаны Акимовой:" /><small class="meter482" id="titleMeter482" aria-live="polite"></small>
         </div>
         <div>
-          <label for="adminQuestPointsInput">Баллы за задание</label>
+          <label for="adminQuestPointsInput">Баллы (0,01–100)</label>
           <input type="text" id="adminQuestPointsInput" placeholder="Например: 25" value="15" />
         </div>
       </div>
       <div style="margin-bottom:8px;">
-        <label for="adminQuestStepsInput">Список действий (каждое действие с новой строки)</label>
-        <textarea id="adminQuestStepsInput" rows="4" style="width:100%;padding:12px 13px;border-radius:14px;border:1px solid var(--border);background:var(--rt44-22,#f3faf6);color:var(--text);font-size:13px;font-weight:500;outline:none;resize:vertical;font-family:inherit;" placeholder="Прочитать 20 страниц в день.&#10;Посмотреть 3 фильма (....).&#10;Выучить скороговорку."></textarea>
+        <label for="adminQuestStepsInput">Действия · по одному на строку</label>
+        <textarea aria-describedby="stepsMeter482" id="adminQuestStepsInput" rows="4" style="width:100%;padding:12px 13px;border-radius:14px;border:1px solid var(--border);background:var(--rt44-22,#f3faf6);color:var(--text);font-size:13px;font-weight:500;outline:none;resize:vertical;font-family:inherit;" placeholder="Прочитать 20 страниц в день.&#10;Посмотреть 3 фильма (....).&#10;Выучить скороговорку."></textarea><small class="meter482" id="stepsMeter482" aria-live="polite"></small>
       </div>
       <div style="margin-bottom:10px;">
         <label hidden id="timing47">Опубликовать по времени Уральска (UTC+5)
@@ -4989,7 +5033,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
           <p>Оставь вопросы в списке действий. Вместо названия напиши {фильм} или убери строку с прошлым названием. Тогда фильм появится над вопросами.</p>
           <label for="friday53">Первая пятница по Уральску</label><input type="date" id="friday53">
           <label for="films53">Фильмы по порядку, каждый с новой строки</label>
-          <textarea id="films53" rows="5" placeholder="Название первого фильма&#10;Название второго фильма"></textarea>
+          <textarea id="films53" rows="5" placeholder="Название первого фильма&#10;Название второго фильма"></textarea><small class="meter482" id="filmMeter482" aria-live="polite"></small>
           <button type="button" id="filmSave466" class="primary-btn" onclick="adminSaveCustomQuest(true)">Сохранить список фильмов</button>
           <div class="admin-note">Сохранится всё задание вместе с вопросами и баллами. Для нового задания без действий добавится «Посмотреть фильм „{фильм}“».</div>
           <p>Пустой список отключает расписание. Через неделю после последнего фильма задание скроется.</p>
@@ -5024,7 +5068,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         </button>
       </div>
       <div class="boss-section-label">
-        <span>Задания и публикации</span>
+        <span>Задания и публикации</span><strong id="adminQuestsCountPill"></strong>
       </div>
       <div id="adminCustomQuestsList"></div>
 
@@ -5036,11 +5080,11 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
       </div>
       <div style="margin-bottom:8px;">
         <label for="adminWheelTaskInput">Текст задания</label>
-        <input type="text" id="adminWheelTaskInput" placeholder="Например: Сделать 30 касаний" />
+        <input type="text" id="adminWheelTaskInput" placeholder="Например: Сделать 30 касаний" /><small class="meter482" id="wheelTaskMeter482" aria-live="polite"></small>
       </div>
       <div style="margin-bottom:8px;">
         <label for="adminWheelRewardInput">Повышенная оценка баллов / награда</label>
-        <input type="text" id="adminWheelRewardInput" placeholder="Например: +15 баллов или ×2 баллов за встречи" />
+        <input type="text" id="adminWheelRewardInput" placeholder="Например: +15 баллов или ×2 за встречи" /><small class="meter482" id="wheelRewardMeter482" aria-live="polite"></small>
       </div>
       <div class="grid466">
         <button type="button" class="primary-btn" style="margin-top:0;" onclick="adminAddWheelSector()">
@@ -5051,7 +5095,7 @@ html body :is(.header-menu-dropdown,.notifications-panel,.support-popover){right
         </button>
       </div>
       <div class="boss-section-label">
-        <span>Сектора колеса</span>
+        <span>Секторы колеса</span><strong id="adminWheelCountPill"></strong>
       </div>
       <details class="plan53"><summary>План колеса на 4 недели</summary><p>Каждый понедельник по Уральску появляется новый набор. Ручные правки действуют до следующего понедельника.</p><div id="wheelPreview53"></div></details>
       <div id="adminWheelSectorsList"></div>
@@ -5477,7 +5521,11 @@ function reportDay48(){return String(state.data?.todayDate||'').split('.').rever
 function pending48(){return 'rakety_pending_report_v22:'+getCurrentTgActor().id+':'+state.apiUrl}
 const drafts48=DRAFT_STORAGE_KEY+':history';
 let activeDay48='',checking48=false,issue48='',draftError48=false;
-const read48=k=>{const raw=localStorage.getItem(k);try{return JSON.parse(raw||'null')}catch{draftError48=true;return null}};
+const read48=k=>{const raw=local482.getItem(k);try{
+ const v=JSON.parse(raw||'null');if(!v||typeof v!=='object'||Array.isArray(v))return null;
+ if(k===drafts48)return Object.fromEntries(Object.entries(v).filter(([,d])=>d?.counts&&typeof d.counts==='object'));
+ return v
+}catch{draftError48=true;return null}};
 const seen48=new Set();
 new MutationObserver(()=>{if(activeDay48){draw48();updateWheelUiState()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 function migrate48(){
@@ -5486,7 +5534,7 @@ function migrate48(){
  if(!/^\d{4}-\d\d-\d\d$/.test(day))return;
  const key=pending48(),p=read48(key);
  if(p&&p.day!==day){
-  localStorage.setItem(key+':'+p.id,JSON.stringify(p));localStorage.removeItem(key);
+  local482.setItem(key+':'+p.id,JSON.stringify(p));local482.removeItem(key);
  }
  if(activeDay48!==day){
   const d=read48(DRAFT_STORAGE_KEY);
@@ -5495,7 +5543,7 @@ function migrate48(){
    if(old!==day||d.partner&&getMyParticipantName()&&d.partner!==getMyParticipantName()){
     const history=read48(drafts48)||{};
     history[old]={...d,reportDay:old};
-    localStorage.setItem(drafts48,JSON.stringify(history));localStorage.removeItem(DRAFT_STORAGE_KEY);
+    local482.setItem(drafts48,JSON.stringify(history));local482.removeItem(DRAFT_STORAGE_KEY);
    }
   }
   if(activeDay48)closeConfirmReport();
@@ -5510,7 +5558,7 @@ function fingerprint48(p,d){
 }
 function pendingList48(){
  const k=pending48();
- return [k,...Object.keys(localStorage).filter(x=>x.startsWith(k+':'))].map(key=>[key,read48(key)]).filter(x=>x[1]?.id);
+ return [k,...local482.keys().filter(x=>x.startsWith(k+':'))].map(key=>[key,read48(key)]).filter(x=>x[1]?.id);
 }
 async function check48(entry){
  if(checking48||reportSendInFlight_)return;
@@ -5526,13 +5574,13 @@ async function check48(entry){
   if(['confirmed','rejected'].includes(status)){
    if(status==='confirmed'){
     const hist=read48(drafts48)||{};
-    if(fingerprint48(p,hist[p.day])){delete hist[p.day];localStorage.setItem(drafts48,JSON.stringify(hist))}
+    if(fingerprint48(p,hist[p.day])){delete hist[p.day];local482.setItem(drafts48,JSON.stringify(hist))}
     if(p.day===activeDay48&&fingerprint48(p,read48(DRAFT_STORAGE_KEY)))clearReportDraft(false);
     refresh=true;
    }
-   localStorage.removeItem(key);
+   local482.removeItem(key);
    issue48=status==='confirmed'?tr48('Отчёт принят','Report accepted','Есеп қабылданды'):tr48('Отчёт отклонён. Проверь черновик','Report rejected. Check your draft','Есеп қабылданбады. Жобаны тексеріңіз');
-  }else localStorage.setItem(key,JSON.stringify({...p,status,checked48:true}));
+  }else local482.setItem(key,JSON.stringify({...p,status,checked48:true}));
  }
  }finally{checking48=false;draw48();if(refresh)loadData(false,{silent:true})}
 }
@@ -5544,9 +5592,10 @@ function line48(box,text){const div=document.createElement('div');div.textConten
 function draw48(){
  const el=document.getElementById('report48');if(!el)return;
  el.replaceChildren();
+ if(local482.temporary)line48(el,tr48('Хранилище недоступно. Черновики и настройки могут исчезнуть после закрытия приложения.','Storage unavailable. Drafts and settings may be lost when you close the app.','Сақтау орны қолжетімсіз. Қолданбаны жапқанда жобалар мен баптаулар жоғалуы мүмкін.'));
  if(issue48)line48(el,issue48);
  if(draftError48)line48(el,tr48('Не удалось сохранить черновик','Draft could not be saved','Жоба сақталмады'));
- else if(localStorage.getItem(DRAFT_STORAGE_KEY))line48(el,tr48('Черновик сохранён','Draft saved','Жоба сақталды')+' · '+activeDay48);
+ else if(!local482.temporary&&local482.getItem(DRAFT_STORAGE_KEY))line48(el,tr48('Черновик сохранён','Draft saved','Жоба сақталды')+' · '+activeDay48);
  const pending=pendingList48();
  for(const [key,p] of pending){
   const title=checking48?tr48('Проверяем отправку…','Checking delivery…','Тексерілуде…'):p.status==='pending'?tr48('В обработке. При задержке передай номер администратору','Processing. If delayed, send the ID to an admin','Өңделуде. Кешіксе, нөмірді әкімшіге жіберіңіз'):p.status==='unknown'?tr48('Отчёт не найден на сервере','Report not found on server','Есеп серверде табылмады'):tr48('Отправка не подтверждена','Delivery unconfirmed','Жіберу расталмады');
@@ -5557,7 +5606,7 @@ function draw48(){
    action48(el,tr48('Отменить отправку','Cancel submission','Жіберуден бас тарту'),async()=>{
     if(!confirm(tr48('Отменить эту отправку и оставить черновик?','Cancel submission and keep draft?','Жіберуден бас тартып, жобаны сақтайсыз ба?')))return;
     await postAppAction_('cancel_unknown48',{reportRequestId:p.id});
-    if(read48(key)?.id===p.id)localStorage.removeItem(key);draw48();
+    if(read48(key)?.id===p.id)local482.removeItem(key);draw48();
    });
    if(p.day===activeDay48)action48(el,tr48('Вернуть данные','Restore entries','Деректерді қайтару'),()=>{
     const [name,items]=JSON.parse(p.fingerprint);
@@ -5579,7 +5628,7 @@ function draw48(){
   action48(details,tr48('Удалить','Delete','Жою'),()=>{if(confirm(tr48('Удалить черновик?','Delete draft?','Жобаны жою керек пе?')))remove48(day)});
  }
 }
-function remove48(day){const h=read48(drafts48)||{};delete h[day];localStorage.setItem(drafts48,JSON.stringify(h));draw48()}
+function remove48(day){const h=read48(drafts48)||{};delete h[day];local482.setItem(drafts48,JSON.stringify(h));draw48()}
 async function monitor48(end=0){
  const box=document.getElementById('monitor48');
  if(!isOwnerAdminUser())return;
@@ -5605,7 +5654,7 @@ async function monitor48(end=0){
  }catch(e){box.textContent=e.message}
 }
 
-    function loadSavedDraft(raw=localStorage.getItem(DRAFT_STORAGE_KEY)) {
+    function loadSavedDraft(raw=local482.getItem(DRAFT_STORAGE_KEY)) {
       try {
     if (!raw) return {};
     const parsed = JSON.parse(raw);
@@ -5632,10 +5681,10 @@ async function monitor48(end=0){
       try {
     const hasAny = Object.values(state.counts || {}).some(v => Number(v) > 0);
     if (!hasAny) {
-          localStorage.removeItem(DRAFT_STORAGE_KEY);
+          local482.removeItem(DRAFT_STORAGE_KEY);
           return;
         }
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+    local482.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
           counts: state.counts,
           partner: state.selectedPartner || '',
           savedAt: Date.now(),reportDay:activeDay48
@@ -5647,7 +5696,7 @@ async function monitor48(end=0){
       if(notify&&reportSendInFlight_)return;
       state.counts = {};
       try {
-    localStorage.removeItem(DRAFT_STORAGE_KEY);
+    local482.removeItem(DRAFT_STORAGE_KEY);
       } catch (e) {}
       renderTasks();try{draw48()}catch{}
       if (notify) {
@@ -5659,7 +5708,7 @@ async function monitor48(end=0){
 
     function loadLocalBosses() {
       try {
-    const raw = localStorage.getItem(BOSS_STORE_KEY);
+    const raw = local482.getItem(BOSS_STORE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
@@ -5707,7 +5756,7 @@ async function monitor48(end=0){
     function saveLocalBosses(store, skipServerSync) {
       try {
     const snapshot = JSON.stringify(store || {});
-    localStorage.setItem(BOSS_STORE_KEY, snapshot);
+    local482.setItem(BOSS_STORE_KEY, snapshot);
     if (skipServerSync) {
           bossStoreLastSynced_ = snapshot;
           return;
@@ -5736,8 +5785,8 @@ async function monitor48(end=0){
     }
 
     let state = {
-      apiUrl: localStorage.getItem('rakety_api_url') || DEFAULT_API_URL,
-      selectedPartner: localStorage.getItem('rakety_selected_partner') || '',
+      apiUrl: local482.getItem('rakety_api_url') || DEFAULT_API_URL,
+      selectedPartner: local482.getItem('rakety_selected_partner') || '',
       counts: {},
       data: null,
       bossStore: loadLocalBosses()
@@ -5766,7 +5815,7 @@ window.service471=(()=>{
  function suspend(owner){
   if(paused){if(owner&&!creator){creator=true;if(!editing)idle()}return}
   paused=true;creator=!!owner;
-  try{sessionStorage.setItem('paused471','1')}catch{}
+  try{session482.setItem('paused471','1')}catch{}
   document.documentElement.classList.add('paused471');
   for(const other of document.querySelectorAll('dialog[open]'))if(other!==d)other.close();
   document.querySelectorAll('video,audio').forEach(n=>n.pause());
@@ -5776,7 +5825,7 @@ window.service471=(()=>{
   idle();if(!creator)probe()
  }
  function resume(){
-  try{sessionStorage.removeItem('paused471')}catch{}
+  try{session482.removeItem('paused471')}catch{}
   location.reload()
  }
  async function request(action,data={}){
@@ -5858,7 +5907,7 @@ window.service471=(()=>{
  d.oncancel=e=>{e.preventDefault();if(!busy)idle()};
  d.addEventListener('close',()=>{if(paused&&!d.open)idle()});
  document.addEventListener('visibilitychange',probe);setInterval(probe,15000);
- try{if(sessionStorage.getItem('paused471')==='1'&&state.apiUrl===DEFAULT_API_URL)suspend(false)}catch{}
+ try{if(session482.getItem('paused471')==='1'&&state.apiUrl===DEFAULT_API_URL)suspend(false)}catch{}
  return {suspend,get paused(){return paused},settings(){$('serviceRow471').hidden=!(shield46.info?.creator471&&isOwnerAdminUser()&&state.apiUrl===DEFAULT_API_URL)}}
 })();
 
@@ -6083,7 +6132,7 @@ window.service471=(()=>{
     // ==================== РАСПИСАНИЕ И ЧАСОВЫЕ ПОЯСА ====================
     const DEFAULT_TZ_OFFSET_ = 5;
     const TZ_OPTIONS_ = Array.from({length:27}, (_,i) => i-12);
-    const savedTzOffset_ = localStorage.getItem('rakety_tz_offset');
+    const savedTzOffset_ = local482.getItem('rakety_tz_offset');
     let userTzOffset_ = savedTzOffset_ === null ? DEFAULT_TZ_OFFSET_ : Number(savedTzOffset_);
     if (!Number.isFinite(userTzOffset_) || userTzOffset_ < -12 || userTzOffset_ > 14) userTzOffset_ = DEFAULT_TZ_OFFSET_;
     let personalScheduleItems_ = [];
@@ -6095,7 +6144,7 @@ window.service471=(()=>{
       '-7':'Денвер, Финикс', '-6':'Чикаго, Мехико', '-5':'Нью-Йорк, Торонто', '-4':'Сантьяго, Каракас',
       '-3':'Буэнос-Айрес, Сан-Паулу', '-2':'Южная Георгия', '-1':'Азорские острова', '0':'Лондон, Лиссабон, Рейкьявик',
       '1':'Париж, Берлин, Рим, Мадрид', '2':'Афины, Каир, Хельсинки', '3':'Москва, Стамбул, Минск, Эр-Рияд',
-      '4':'Самара, Дубай, Баку, Тбилиси', '5':'Астана, Пермь, Екатеринбург, Ташкент', '6':'Алматы, Дакка',
+      '4':'Самара, Дубай, Баку, Тбилиси', '5':'Астана, Алматы, Пермь, Екатеринбург, Ташкент', '6':'Дакка',
       '7':'Бангкок, Джакарта', '8':'Пекин, Сингапур, Гонконг', '9':'Токио, Сеул', '10':'Сидней, Мельбурн',
       '11':'Нумеа', '12':'Окленд, Фиджи', '13':'Тонга', '14':'Кирибати'
     };
@@ -6121,7 +6170,7 @@ window.service471=(()=>{
       try{
         const r=await postAppAction_('save_user_timezone',{timezoneOffset:v});
         if(Number(r.timezoneOffset)!==v)throw Error('Проверь часовой пояс');
-        userTzOffset_=v;try{localStorage.setItem('rakety_tz_offset',String(v))}catch{}
+        userTzOffset_=v;try{local482.setItem('rakety_tz_offset',String(v))}catch{}
         const lab=document.getElementById('menuTimezoneLabel');
         if(lab)lab.textContent=tzLabel_(v)+' · '+tzCityLabel_(v);
         personalScheduleLastApplied_=null;
@@ -6163,10 +6212,10 @@ window.service471=(()=>{
     function coreHistory31_(){
       const a=turbo29_.samples;if(!a.length)return [];
       const sorted=a.map(x=>x.ms).sort((a,b)=>a-b), row={version:CLIENT_BUILD479,day:new Date().toISOString().slice(0,10),platform:String(tg&&tg.platform||'unknown').slice(0,24),count:a.length,ok:a.filter(x=>x.ok).length,p95:sorted[Math.ceil(sorted.length*.95)-1]};
-      try{let rows=JSON.parse(localStorage.getItem('rakety_core_history31')||'[]');if(!Array.isArray(rows))rows=[];rows=rows.filter(x=>x&&!(x.day===row.day&&x.version===row.version&&x.platform===row.platform));rows.push(row);rows=rows.slice(-60);localStorage.setItem('rakety_core_history31',JSON.stringify(rows));return rows;}catch(_){return [row];}
+      try{let rows=JSON.parse(local482.getItem('rakety_core_history31')||'[]');if(!Array.isArray(rows))rows=[];rows=rows.filter(x=>x&&!(x.day===row.day&&x.version===row.version&&x.platform===row.platform));rows.push(row);rows=rows.slice(-60);local482.setItem('rakety_core_history31',JSON.stringify(rows));return rows;}catch(_){return [row];}
     }
     function coreReport31_(){const rows=coreHistory31_(),el=document.getElementById('coreResult30');if(!el)return;el.textContent=rows.length?rows.map(x=>`${x.day} · v${x.version} · ${x.platform} · ${x.ok}/${x.count} OK · P95 ${x.p95} мс`).join('\n'):'Нет замеров';}
-    function coreSelfTest31_(){const el=document.getElementById('coreResult30');if(!el)return;const checks=[['JSON',()=>JSON.parse(JSON.stringify({x:1})).x===1],['Очередь',()=>core30_.active>=0&&core30_.queue.length<=20],['Кэш',()=>turbo29_.pending instanceof Map],['Заставка и панель',()=>!!document.querySelector('.tech-version')],['Хранилище',()=>{const k='rakety_test31';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok;}]];el.textContent=checks.map(([n,f])=>{try{return n+': '+(f()?'OK':'Ошибка');}catch(_){return n+': недоступно';}}).join('\n');}
+    function coreSelfTest31_(){const el=document.getElementById('coreResult30');if(!el)return;const checks=[['JSON',()=>JSON.parse(JSON.stringify({x:1})).x===1],['Очередь',()=>core30_.active>=0&&core30_.queue.length<=20],['Кэш',()=>turbo29_.pending instanceof Map],['Заставка и панель',()=>!!document.querySelector('.tech-version')],['Хранилище',()=>{const k='rakety_test31';local482.setItem(k,'1');const ok=local482.getItem(k)==='1';local482.removeItem(k);return ok;}]];el.textContent=checks.map(([n,f])=>{try{return n+': '+(f()?'OK':'Ошибка');}catch(_){return n+': недоступно';}}).join('\n');}
     document.addEventListener('visibilitychange',()=>{if(document.hidden)coreHistory31_();});
     function corePanel30_(){const el=document.getElementById('coreResult30');if(!el)return;const a=turbo29_.samples, sorted=a.map(x=>x.ms).sort((a,b)=>a-b), slow=[...a].sort((a,b)=>b.ms-a.ms)[0];el.textContent=['Версия v'+CLIENT_RELEASE_VERSION+' · замеры текущего сеанса','Запросов: '+a.length,'Успешных: '+a.filter(x=>x.ok).length,'P95: '+(sorted.length?sorted[Math.ceil(sorted.length*.95)-1]+' мс':'нет данных'),'Самый медленный: '+(slow?slow.action+' · '+slow.ms+' мс':'нет данных'),'Тайм-ауты чтения: '+core30_.timeouts,'Отложено фоновых запросов: '+core30_.blocked,'Очередь фонового чтения: '+core30_.queue.length,'Активно: '+core30_.active,'Пик параллельного фонового чтения: '+core30_.peak,'Повторы устранены: '+turbo29_.dedup,'Платформа Telegram: '+(tg&&tg.platform||'неизвестна')].join('\n');}
     function turboSlow29_(){const c=navigator.connection;return !!(c&&(c.saveData||['slow-2g','2g','3g'].includes(c.effectiveType)));}
@@ -6280,14 +6329,14 @@ window.service471=(()=>{
       return id?'rakety_schedule_color_'+id:null;
     }
     function scheduleColor466(){
-      try{const key=scheduleColorKey466(),value=key&&localStorage.getItem(key);if(/^#[0-9a-f]{6}$/i.test(value))return value}catch{}
+      try{const key=scheduleColorKey466(),value=key&&local482.getItem(key);if(/^#[0-9a-f]{6}$/i.test(value))return value}catch{}
       return '#000000';
     }
     const picker466=document.getElementById('personalScheduleColor');
     picker466.addEventListener('change',()=>{
       if(document.getElementById('personalScheduleId').value)return;
       const key=scheduleColorKey466();
-      try{if(!key)throw Error();localStorage.setItem(key,picker466.value);
+      try{if(!key)throw Error();local482.setItem(key,picker466.value);
         document.getElementById('scheduleNote466').textContent='Цвет сохранён для новых событий на этом устройстве.';
       }catch{showToast('Не удалось запомнить цвет на этом устройстве')}
     });
@@ -6320,7 +6369,7 @@ window.service471=(()=>{
     personalScheduleItems_ = Array.isArray(result.items) ? result.items : [];
     if (zoneRev===zoneRevision481&&!savingZone481&&result.timezoneOffset !== undefined && result.timezoneOffset !== null && Number.isFinite(Number(result.timezoneOffset))) {
           userTzOffset_ = Number(result.timezoneOffset);
-          localStorage.setItem('rakety_tz_offset', String(userTzOffset_));
+          local482.setItem('rakety_tz_offset', String(userTzOffset_));
           const label = document.getElementById('menuTimezoneLabel');
           if (label) label.textContent = tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);
         }
@@ -6811,7 +6860,7 @@ window.service471=(()=>{
       const val = document.getElementById('partnerSelect').value;
       if (val) {
     state.selectedPartner = val;
-    localStorage.setItem('rakety_selected_partner', val);
+    local482.setItem('rakety_selected_partner', val);
     const profSel = document.getElementById('profileSelect');
     if (profSel) {
           profSel.value = val;
@@ -6882,7 +6931,7 @@ window.service471=(()=>{
       if (myBoundProfiles.length > 0) {
     const boundName = myBoundProfiles[0].name;
     state.selectedPartner = boundName;
-    localStorage.setItem('rakety_selected_partner', boundName);
+    local482.setItem('rakety_selected_partner', boundName);
     if (available.some(p => p.name === boundName)) {
           repSel.value = boundName;
         } else {
@@ -7234,7 +7283,7 @@ window.service471=(()=>{
 
     function loadPartnerAwardsLedger() {
       try {
-    const raw = localStorage.getItem(PARTNER_AWARDS_LEDGER_KEY);
+    const raw = local482.getItem(PARTNER_AWARDS_LEDGER_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -7245,13 +7294,13 @@ window.service471=(()=>{
 
     function savePartnerAwardsLedger(map) {
       try {
-    localStorage.setItem(PARTNER_AWARDS_LEDGER_KEY, JSON.stringify(map || {}));
+    local482.setItem(PARTNER_AWARDS_LEDGER_KEY, JSON.stringify(map || {}));
       } catch (e) {}
     }
 
     function loadShownAwardPopupsSet() {
       try {
-    const raw = localStorage.getItem(AWARD_POPUP_SHOWN_KEY);
+    const raw = local482.getItem(AWARD_POPUP_SHOWN_KEY);
     if (!raw) return new Set();
     const arr = JSON.parse(raw);
     return new Set(Array.isArray(arr) ? arr.map(String) : []);
@@ -7265,7 +7314,7 @@ window.service471=(()=>{
       const s = loadShownAwardPopupsSet();
       s.add(String(uniqueKey));
       try {
-    localStorage.setItem(AWARD_POPUP_SHOWN_KEY, JSON.stringify(Array.from(s)));
+    local482.setItem(AWARD_POPUP_SHOWN_KEY, JSON.stringify(Array.from(s)));
       } catch (e) {}
     }
 
@@ -7683,7 +7732,7 @@ window.service471=(()=>{
 
     function loadRemovedAwardsMap_() {
       try {
-    const raw = localStorage.getItem(AWARD_REMOVED_KEYS_KEY);
+    const raw = local482.getItem(AWARD_REMOVED_KEYS_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -7694,7 +7743,7 @@ window.service471=(()=>{
 
     function saveRemovedAwardsMap_(map) {
       try {
-    localStorage.setItem(AWARD_REMOVED_KEYS_KEY, JSON.stringify(map || {}));
+    local482.setItem(AWARD_REMOVED_KEYS_KEY, JSON.stringify(map || {}));
       } catch (e) {}
     }
 
@@ -7947,7 +7996,7 @@ window.service471=(()=>{
 
     function loadRoleBadgesCatalog() {
       try {
-    const raw = localStorage.getItem(ROLE_BADGES_CATALOG_KEY);
+    const raw = local482.getItem(ROLE_BADGES_CATALOG_KEY);
     if (!raw) return [...DEFAULT_ROLE_BADGES];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) return [...DEFAULT_ROLE_BADGES];
@@ -7959,13 +8008,13 @@ window.service471=(()=>{
 
     function saveRoleBadgesCatalog(list) {
       try {
-    localStorage.setItem(ROLE_BADGES_CATALOG_KEY, JSON.stringify(list || []));
+    local482.setItem(ROLE_BADGES_CATALOG_KEY, JSON.stringify(list || []));
       } catch (e) {}
     }
 
     function loadRoleBadgeAssignments() {
       try {
-    const raw = localStorage.getItem(ROLE_BADGES_ASSIGNMENTS_KEY);
+    const raw = local482.getItem(ROLE_BADGES_ASSIGNMENTS_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return (parsed && typeof parsed === 'object') ? parsed : null;
@@ -7976,7 +8025,7 @@ window.service471=(()=>{
 
     function saveRoleBadgeAssignments(map) {
       try {
-    localStorage.setItem(ROLE_BADGES_ASSIGNMENTS_KEY, JSON.stringify(map || {}));
+    local482.setItem(ROLE_BADGES_ASSIGNMENTS_KEY, JSON.stringify(map || {}));
       } catch (e) {}
     }
 
@@ -8208,7 +8257,7 @@ window.service471=(()=>{
 
     function loadPartnerSocialsMap() {
       try {
-    const raw = localStorage.getItem(PARTNER_SOCIALS_KEY);
+    const raw = local482.getItem(PARTNER_SOCIALS_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -8219,7 +8268,7 @@ window.service471=(()=>{
 
     function savePartnerSocialsMap(map) {
       try {
-    localStorage.setItem(PARTNER_SOCIALS_KEY, JSON.stringify(map || {}));
+    local482.setItem(PARTNER_SOCIALS_KEY, JSON.stringify(map || {}));
       } catch (e) {}
     }
 
@@ -8904,7 +8953,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
               <div class="breakdown-row" style="align-items:center;gap:8px;flex-wrap:wrap;">
                 <span>${escapeHtml(h.label)}</span>
                 <span style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-                  <strong>${escapeHtml(String(h.rank))} место · ${escapeHtml(String(h.points))} баллов</strong>
+                  <strong>${escapeHtml(String(h.rank))} место · ${escapeHtml(points482(h.points))}</strong>
                   <button type="button" class="secondary-btn month-stats-open-btn" style="padding:7px 9px;font-size:11px;" data-month="${escapeHtml(h.monthKey)}" data-partner="${escapeHtml(p.name)}">📊 Статистика месяца</button>
                 </span>
               </div>
@@ -9193,8 +9242,8 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       if (!d || isNaN(d.getTime())) return 999;
       const refStr = getTodayDdMmYyyy();
       const refD = parseDdMmYyyyToDate(refStr) || new Date();
-      const t1 = new Date(refD.getFullYear(), refD.getMonth(), refD.getDate()).getTime();
-      const t2 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const t1 = Date.UTC(refD.getFullYear(), refD.getMonth(), refD.getDate());
+      const t2 = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
       return Math.floor((t1 - t2) / 86400000);
     }
 
@@ -9256,7 +9305,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
 
     function getSeenBossVictories() {
       try {
-        const raw = localStorage.getItem(BOSS_VICTORY_SEEN_KEY + ":" + String(getCurrentTgActor().id || "guest"));
+        const raw = local482.getItem(BOSS_VICTORY_SEEN_KEY + ":" + String(getCurrentTgActor().id || "guest"));
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -9270,7 +9319,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const seen = getSeenBossVictories();
       seen[bossId] = getTodayDdMmYyyy();
       try {
-        localStorage.setItem(BOSS_VICTORY_SEEN_KEY + ":" + String(getCurrentTgActor().id || "guest"), JSON.stringify(seen));
+        local482.setItem(BOSS_VICTORY_SEEN_KEY + ":" + String(getCurrentTgActor().id || "guest"), JSON.stringify(seen));
       } catch (e) {}
     }
 
@@ -9911,6 +9960,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
       const damage = Number((state.data && state.data.teamTotalPoints) || 0);
 
       if(changeType){
+        document.getElementById('adminBossCurrentPill').textContent=(list[0]?.hp||1000)+' б.';
         document.getElementById('adminBossNameInput').value=list[0]?bossBook48.card(list[0],bossType).name:'';
         document.getElementById('adminBossHpInput').value=list[0]?.hp||1000;
         document.getElementById('adminBossRemainingHpInput').value='';
@@ -10033,7 +10083,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
     let splashCleanup = null;
     const pref472=document.getElementById('introChoice472');
 pref472.value=dawn472.classic?'classic':'movie';
-pref472.onchange=()=>{try{localStorage.setItem('rocketIntro472',pref472.value);showToast('Заставка изменится при следующем запуске')}catch{showToast('Не удалось сохранить выбор')}};
+pref472.onchange=()=>{try{local482.setItem('rocketIntro472',pref472.value);showToast('Заставка изменится при следующем запуске')}catch{showToast('Не удалось сохранить выбор')}};
 let endDawn472=null;
 function playDawn472(splash){
  const film=document.getElementById('film472');
@@ -10826,7 +10876,7 @@ function playDawn472(splash){
 
     function loadSelectedBannerMetrics() {
       try {
-        const raw = localStorage.getItem(BANNER_METRICS_KEY);
+        const raw = local482.getItem(BANNER_METRICS_KEY);
         if (!raw) return getDefaultBannerMetrics();
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return getDefaultBannerMetrics();
@@ -10842,7 +10892,7 @@ function playDawn472(splash){
       try {
         const validIds = new Set(BANNER_METRIC_OPTIONS.map(m => m.id));
         const clean = Array.from(new Set((metricIds || []).filter(id => validIds.has(id))));
-        localStorage.setItem(BANNER_METRICS_KEY, JSON.stringify(clean.length > 0 ? clean : getDefaultBannerMetrics()));
+        local482.setItem(BANNER_METRICS_KEY, JSON.stringify(clean.length > 0 ? clean : getDefaultBannerMetrics()));
       } catch (e) {}
     }
 
@@ -10855,7 +10905,7 @@ function playDawn472(splash){
 
     function loadTeamActionGoal() {
       try {
-        const raw = localStorage.getItem(TEAM_ACTION_GOAL_KEY);
+        const raw = local482.getItem(TEAM_ACTION_GOAL_KEY);
         if (!raw) return getDefaultTeamActionGoal();
         const parsed = JSON.parse(raw);
         const validKeys = new Set(TASKS.map(t => t.key));
@@ -10870,7 +10920,7 @@ function playDawn472(splash){
 
     function saveTeamActionGoal(goalObj) {
       try {
-        localStorage.setItem(TEAM_ACTION_GOAL_KEY, JSON.stringify({
+        local482.setItem(TEAM_ACTION_GOAL_KEY, JSON.stringify({
           actionKey: goalObj.actionKey,
           targetCount: Number(goalObj.targetCount) || 100
         }));
@@ -11011,7 +11061,7 @@ function playDawn472(splash){
         statBlocks.push({ val: String(doneCount), lbl: 'Выполнено командой' });
       }
       if (selectedMetrics.includes('active_count')) {
-        statBlocks.push({ val: `${state.data.activeCount}/${state.data.totalCount}`, lbl: 'Активных' });
+        statBlocks.push({ val: `${state.data.activeCount??'—'}/${state.data.totalCount??'—'}`, lbl: 'Активных' });
       }
       if (selectedMetrics.includes('action_goal')) {
         statBlocks.push({ val: String(targetCount), lbl: 'Цель команды' });
@@ -11058,17 +11108,17 @@ function playDawn472(splash){
         if (!scope) return;
         const values = [json.teamTotalPoints, json.activeCount, json.totalCount].map(Number);
         if (!values.every(Number.isFinite)) return;
-        localStorage.setItem(STARTUP_PREVIEW_KEY_, JSON.stringify({scope, at: Date.now(), values}));
+        local482.setItem(STARTUP_PREVIEW_KEY_, JSON.stringify({scope, at: Date.now(), values}));
       } catch (_) {}
     }
     function showStartupPreview_() {
       try {
         const scope = startupPreviewScope_();
-        const snap = JSON.parse(localStorage.getItem(STARTUP_PREVIEW_KEY_) || 'null');
+        const snap = JSON.parse(local482.getItem(STARTUP_PREVIEW_KEY_) || 'null');
         if (!scope || !snap || snap.scope !== scope || !Number.isFinite(snap.at) ||
             Date.now() < snap.at || Date.now() - snap.at > STARTUP_PREVIEW_TTL_ ||
             !Array.isArray(snap.values) || snap.values.length !== 3 || !snap.values.every(Number.isFinite)) {
-          localStorage.removeItem(STARTUP_PREVIEW_KEY_);
+          local482.removeItem(STARTUP_PREVIEW_KEY_);
           return false;
         }
         const banner = document.querySelector('.team-banner');
@@ -11081,7 +11131,7 @@ function playDawn472(splash){
       } catch (_) { return false; }
     }
     function turboStore29_(json){try{const scope=startupPreviewScope_();if(!scope||!window.indexedDB)return;const values=[json.teamTotalPoints,json.activeCount,json.totalCount].map(Number);if(!values.every(Number.isFinite))return;const r=indexedDB.open('rakety_turbo29',1);r.onupgradeneeded=()=>r.result.createObjectStore('preview');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('preview','readwrite');tx.objectStore('preview').put({scope,at:Date.now(),values},'latest');tx.oncomplete=tx.onabort=()=>db.close();};}catch(_){}}
-    function turboRestore29_(){try{if(!window.indexedDB||startupPreviewVisible_)return;const r=indexedDB.open('rakety_turbo29',1);r.onupgradeneeded=()=>r.result.createObjectStore('preview');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('preview','readonly');const q=tx.objectStore('preview').get('latest');q.onsuccess=()=>{const v=q.result;if(!state.data&&!startupPreviewVisible_&&v&&v.scope===startupPreviewScope_()&&Date.now()>=v.at&&Date.now()-v.at<STARTUP_PREVIEW_TTL_){try{localStorage.setItem(STARTUP_PREVIEW_KEY_,JSON.stringify(v));startupPreviewVisible_=showStartupPreview_();openInstantPreview376_();}catch(_){}}};tx.oncomplete=tx.onabort=()=>db.close();};}catch(_){}}
+    function turboRestore29_(){try{if(!window.indexedDB||startupPreviewVisible_)return;const r=indexedDB.open('rakety_turbo29',1);r.onupgradeneeded=()=>r.result.createObjectStore('preview');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('preview','readonly');const q=tx.objectStore('preview').get('latest');q.onsuccess=()=>{const v=q.result;if(!state.data&&!startupPreviewVisible_&&v&&v.scope===startupPreviewScope_()&&Date.now()>=v.at&&Date.now()-v.at<STARTUP_PREVIEW_TTL_){try{local482.setItem(STARTUP_PREVIEW_KEY_,JSON.stringify(v));startupPreviewVisible_=showStartupPreview_();openInstantPreview376_();}catch(_){}}};tx.oncomplete=tx.onabort=()=>db.close();};}catch(_){}}
     let startupPreviewVisible_ = false;
     // Only the aggregate preview is restored; never hydrate permissions or business state.
     let instantPreviewTimer376_ = null;
@@ -11105,8 +11155,8 @@ function playDawn472(splash){
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 48.1;
-    const CLIENT_BUILD479 = '48.1';
+    const CLIENT_RELEASE_VERSION = 48.2;
+    const CLIENT_BUILD479 = '48.2';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -11128,7 +11178,7 @@ function playDawn472(splash){
       const scope=url+'|'+String(getCurrentTgActor().id||'');
       const u=new URL(url);u.searchParams.set('delta','1');
       if(silent && deltaScopeV25_===scope && deltaHashesV25_)u.searchParams.set('hashes',JSON.stringify(deltaHashesV25_));
-      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); if(service471.paused||!shield46.inspect(j))return {access46:true}; if(!j.shield46){shield46.display({access:'blocked',error:j.error||'Обновление сервера. Повтори вход через минуту.'});return {access46:true}}bossBook48.receive(j.book48);monthArt47.receive(j.bossArt47); window.pilot45?.receive(j.pilot45);if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(zoneRev===zoneRevision481&&!savingZone481&&tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{localStorage.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
+      let j=await turboFetch29_({action:'main_data',initData:tg && tg.initData ? tg.initData : '',background:!!silent,hashes:deltaScopeV25_===scope && deltaHashesV25_ ? deltaHashesV25_ : {},includeTimezone:true},true); if(service471.paused||!shield46.inspect(j))return {access46:true}; if(!j.shield46){shield46.display({access:'blocked',error:j.error||'Обновление сервера. Повтори вход через минуту.'});return {access46:true}}bossBook48.receive(j.book48);monthArt47.receive(j.bossArt47); window.pilot45?.receive(j.pilot45);if(j.control40)receiveControl40_(j.control40); turbo29_.server=j.turboProfile||null; const tz=j.timezoneOffset; if(zoneRev===zoneRevision481&&!savingZone481&&tz!==undefined&&tz!==null){userTzOffset_=Number(tz);try{local482.setItem('rakety_tz_offset',String(userTzOffset_));}catch(_){}const label=document.getElementById('menuTimezoneLabel');if(label)label.textContent=tzLabel_(userTzOffset_)+' · '+tzCityLabel_(userTzOffset_);}
       if(j.delta){
         const base=deltaScopeV25_===scope?deltaRawV25_:null, full={};
         if(j.protocol!==1)throw new Error('Несовместимый протокол синхронизации');
@@ -11502,7 +11552,7 @@ function playDawn472(splash){
         return {p,date,hour:now.getUTCHours(),key:'rocket_coach45_'+actor.id+'_'+encodeURIComponent(p.name)};
       }
       function save(me) {
-        try {localStorage.setItem(me.key,JSON.stringify({date:me.date,minutes,marks}));} catch {}
+        try {local482.setItem(me.key,JSON.stringify({date:me.date,minutes,marks}));} catch {}
       }
       function vector(p) {
         return ['Касание','Предложения','Встреча / Зум','Регистрация'].map(k=>{
@@ -11569,7 +11619,7 @@ function playDawn472(splash){
           el('Steps').replaceChildren();
           for(const k of ['Private','Hi','Focus','Stats','Why','Sample','Done','Count'])el(k).textContent='';
           if(me)try{
-            const last=JSON.parse(localStorage.getItem(me.key)||'{}');
+            const last=JSON.parse(local482.getItem(me.key)||'{}');
             if([15,30,60].includes(last.minutes))minutes=last.minutes;
             if(last.date===me.date && Array.isArray(last.marks))marks=last.marks;
           }catch{}
@@ -11840,7 +11890,7 @@ function playDawn472(splash){
           }
         }
 
-        // Архив, который раньше существовал только в localStorage администратора,
+        // Архив, который раньше существовал только в local482 администратора,
         // теперь переносится в общую таблицу даже без смены месяца.
         seasonArchiveAck374_ = archiveSignature374_(serverArchive);
         // A single deferred writer handles migration and current-month snapshots.
@@ -11862,14 +11912,14 @@ function playDawn472(splash){
             recovery475.validate('admin_save_wheel_sectors',{sectors:serverWheelSectors});
             wheelState.sectors = serverWheelSectors;
             saveWheelSectorsLocal_(serverWheelSectors);
-          } else if (!recovery475.safe && hasAdminPermission('quests_hub') && localStorage.getItem(wheelMigrationKey) !== '1') {
+          } else if (!recovery475.safe && hasAdminPermission('quests_hub') && local482.getItem(wheelMigrationKey) !== '1') {
             const legacyWheelSectors = loadWheelSectors();
             if (legacyWheelSectors.length >= 2) {
               const savedWheel = await callAdminAction('admin_save_wheel_sectors', { sectors: legacyWheelSectors });
               wheelState.sectors = Array.isArray(savedWheel.wheelSectors) ? savedWheel.wheelSectors : legacyWheelSectors;
               saveWheelSectorsLocal_(wheelState.sectors);
             }
-            localStorage.setItem(wheelMigrationKey, '1');
+            local482.setItem(wheelMigrationKey, '1');
           }
           recovery475.run('Колесо',()=>updateWheelUiState());
           renderAdminWheelManager();
@@ -11881,10 +11931,10 @@ function playDawn472(splash){
         // в общий серверный список. Задания с одинаковым id не дублируются.
         try {
           const migrationKey = 'rakety_custom_quests_server_migrated_v2';
-          if (!recovery475.safe && hasAdminPermission('quests_hub') && localStorage.getItem(migrationKey) !== '1') {
+          if (!recovery475.safe && hasAdminPermission('quests_hub') && local482.getItem(migrationKey) !== '1') {
             const legacyQuests = (() => {
               try {
-                const parsed = JSON.parse(localStorage.getItem(CUSTOM_QUESTS_KEY) || '[]');
+                const parsed = JSON.parse(local482.getItem(CUSTOM_QUESTS_KEY) || '[]');
                 return Array.isArray(parsed) ? parsed : [];
               } catch (e) {
                 return [];
@@ -11907,7 +11957,7 @@ function playDawn472(splash){
               }
             }
             // Флаг ставится только после успешной миграции (или если переносить нечего).
-            localStorage.setItem(migrationKey, '1');
+            local482.setItem(migrationKey, '1');
           }
         } catch (migrationError) {
           console.warn('Не удалось перенести старые задания на сервер:', migrationError);
@@ -12045,7 +12095,7 @@ function playDawn472(splash){
         if (!isNaN(v) && v > 0) return v;
       }
       try {
-        const raw = localStorage.getItem(MAINT_STARTED_AT_KEY);
+        const raw = local482.getItem(MAINT_STARTED_AT_KEY);
         const v = Number(raw);
         if (!isNaN(v) && v > 0) return v;
       } catch (e) {}
@@ -12055,8 +12105,8 @@ function playDawn472(splash){
     function setMaintenanceStartedAtMs_(tsMs) {
       const val = Number(tsMs) || 0;
       try {
-        if (val > 0) localStorage.setItem(MAINT_STARTED_AT_KEY, String(val));
-        else localStorage.removeItem(MAINT_STARTED_AT_KEY);
+        if (val > 0) local482.setItem(MAINT_STARTED_AT_KEY, String(val));
+        else local482.removeItem(MAINT_STARTED_AT_KEY);
       } catch (e) {}
       if (state.data) {
         state.data.maintenanceStartedAt = val;
@@ -12089,9 +12139,9 @@ function playDawn472(splash){
       if (!getMaintenanceEnabled()) return;
       const nonce = String(Date.now());
       try {
-        localStorage.setItem(MAINT_ENABLED_KEY, '0');
-        localStorage.setItem(MAINT_SERVER_STATE_KEY, '0');
-        localStorage.removeItem(MAINT_STARTED_AT_KEY);
+        local482.setItem(MAINT_ENABLED_KEY, '0');
+        local482.setItem(MAINT_SERVER_STATE_KEY, '0');
+        local482.removeItem(MAINT_STARTED_AT_KEY);
       } catch (e) {}
       if (state.data) {
         state.data.maintenanceMode = false;
@@ -12146,10 +12196,10 @@ function playDawn472(splash){
       if (state.data && typeof state.data.maintenanceMode === 'boolean') {
         return state.data.maintenanceMode;
       }
-      if (localStorage.getItem(MAINT_SERVER_STATE_KEY) === '1') {
+      if (local482.getItem(MAINT_SERVER_STATE_KEY) === '1') {
         return true;
       }
-      return localStorage.getItem(MAINT_ENABLED_KEY) === '1';
+      return local482.getItem(MAINT_ENABLED_KEY) === '1';
     }
 
     let maintToggleInFlightUntil_ = 0;
@@ -12158,9 +12208,9 @@ function playDawn472(splash){
       if (!json || typeof json.maintenanceMode !== 'boolean') return;
       if (Date.now() < maintToggleInFlightUntil_) {
         if (state.data) {
-          const localEnabled = localStorage.getItem(MAINT_ENABLED_KEY) === '1';
-          const localStarted = Number(localStorage.getItem(MAINT_STARTED_AT_KEY) || '0') || 0;
-          const localNonce = String(localStorage.getItem(MAINT_SEEN_NONCE_KEY) || '');
+          const localEnabled = local482.getItem(MAINT_ENABLED_KEY) === '1';
+          const localStarted = Number(local482.getItem(MAINT_STARTED_AT_KEY) || '0') || 0;
+          const localNonce = String(local482.getItem(MAINT_SEEN_NONCE_KEY) || '');
           state.data.maintenanceMode = localEnabled;
           state.data.maintenanceStartedAt = localStarted;
           if (localNonce) state.data.maintenanceUpdatedAt = localNonce;
@@ -12172,21 +12222,21 @@ function playDawn472(splash){
       const serverNonce = String(json.maintenanceUpdatedAt || (serverFlag ? 'on' : 'off'));
       const serverStartedAt = Number(json.maintenanceStartedAt) || 0;
       try {
-        localStorage.setItem(MAINT_SERVER_STATE_KEY, serverFlag ? '1' : '0');
-        localStorage.setItem(MAINT_ENABLED_KEY, serverFlag ? '1' : '0');
+        local482.setItem(MAINT_SERVER_STATE_KEY, serverFlag ? '1' : '0');
+        local482.setItem(MAINT_ENABLED_KEY, serverFlag ? '1' : '0');
         if (serverFlag) {
           if (serverStartedAt > 0) {
-            localStorage.setItem(MAINT_STARTED_AT_KEY, String(serverStartedAt));
+            local482.setItem(MAINT_STARTED_AT_KEY, String(serverStartedAt));
           } else if (!getMaintenanceStartedAtMs_()) {
-            localStorage.setItem(MAINT_STARTED_AT_KEY, String(Date.now()));
+            local482.setItem(MAINT_STARTED_AT_KEY, String(Date.now()));
           }
-          const prevNonce = localStorage.getItem(MAINT_SEEN_NONCE_KEY) || '';
+          const prevNonce = local482.getItem(MAINT_SEEN_NONCE_KEY) || '';
           if (serverNonce !== prevNonce) {
-            localStorage.removeItem(MAINT_DISMISSED_KEY);
-            localStorage.setItem(MAINT_SEEN_NONCE_KEY, serverNonce);
+            local482.removeItem(MAINT_DISMISSED_KEY);
+            local482.setItem(MAINT_SEEN_NONCE_KEY, serverNonce);
           }
         } else {
-          localStorage.removeItem(MAINT_STARTED_AT_KEY);
+          local482.removeItem(MAINT_STARTED_AT_KEY);
           if (maintAutoOffTimerId) {
             clearTimeout(maintAutoOffTimerId);
             maintAutoOffTimerId = null;
@@ -12220,7 +12270,7 @@ function playDawn472(splash){
         return;
       }
 
-      const dismissed = localStorage.getItem(MAINT_DISMISSED_KEY) === '1';
+      const dismissed = local482.getItem(MAINT_DISMISSED_KEY) === '1';
       const shouldBeActive = !dismissed;
       const wasActive = lastRenderedMaintBannerActive_;
       banner.classList.toggle('active', shouldBeActive);
@@ -12229,9 +12279,9 @@ function playDawn472(splash){
       if (shouldBeActive && !wasActive) {
         const nonce = String((state.data && state.data.maintenanceUpdatedAt) || getMaintenanceStartedAtMs_() || 'active');
         let playedNonce = '';
-        try { playedNonce = localStorage.getItem(MAINT_BEEP_PLAYED_NONCE_KEY) || ''; } catch (e) {}
+        try { playedNonce = local482.getItem(MAINT_BEEP_PLAYED_NONCE_KEY) || ''; } catch (e) {}
         if (playedNonce !== nonce) {
-          try { localStorage.setItem(MAINT_BEEP_PLAYED_NONCE_KEY, nonce); } catch (e) {}
+          try { local482.setItem(MAINT_BEEP_PLAYED_NONCE_KEY, nonce); } catch (e) {}
           playMaintenanceBeepBeepSound_();
         }
       }
@@ -12239,7 +12289,7 @@ function playDawn472(splash){
 
     function dismissMaintenanceBanner() {
       try {
-        localStorage.setItem(MAINT_DISMISSED_KEY, '1');
+        local482.setItem(MAINT_DISMISSED_KEY, '1');
       } catch (e) {}
       const banner = document.getElementById('maintenanceBanner');
       if (banner) banner.classList.remove('active');
@@ -12290,14 +12340,14 @@ function playDawn472(splash){
       }
 
       try {
-        localStorage.setItem(MAINT_ENABLED_KEY, isOn ? '1' : '0');
-        localStorage.setItem(MAINT_SERVER_STATE_KEY, isOn ? '1' : '0');
+        local482.setItem(MAINT_ENABLED_KEY, isOn ? '1' : '0');
+        local482.setItem(MAINT_SERVER_STATE_KEY, isOn ? '1' : '0');
         if (isOn) {
-          localStorage.setItem(MAINT_STARTED_AT_KEY, String(nowTs));
-          localStorage.removeItem(MAINT_DISMISSED_KEY);
-          localStorage.setItem(MAINT_SEEN_NONCE_KEY, nonce);
+          local482.setItem(MAINT_STARTED_AT_KEY, String(nowTs));
+          local482.removeItem(MAINT_DISMISSED_KEY);
+          local482.setItem(MAINT_SEEN_NONCE_KEY, nonce);
         } else {
-          localStorage.removeItem(MAINT_STARTED_AT_KEY);
+          local482.removeItem(MAINT_STARTED_AT_KEY);
           if (maintAutoOffTimerId) {
             clearTimeout(maintAutoOffTimerId);
             maintAutoOffTimerId = null;
@@ -12466,13 +12516,13 @@ function playDawn472(splash){
         pendingKey = 'rakety_pending_report_v22:' + actor.id + ':' + state.apiUrl;
         const items = Object.assign({}, state.counts);
         const fingerprint = JSON.stringify([name, items]);
-        let pending = JSON.parse(localStorage.getItem(pendingKey) || 'null');
+        let pending = JSON.parse(local482.getItem(pendingKey) || 'null');
         if(pending&&(pending.status!=='unknown'||pending.day!==day||pending.fingerprint!==fingerprint)) throw new Error('Есть неподтверждённый отчёт. Восстанови его исходные значения или обратись к администратору.');
         if (!pending) {
           pending = {id: (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('')), fingerprint, day};
-          localStorage.setItem(pendingKey, JSON.stringify(pending));
+          local482.setItem(pendingKey, JSON.stringify(pending));
         }
-        seen48.delete(pending.id);delete pending.status;localStorage.setItem(pendingKey,JSON.stringify(pending));
+        seen48.delete(pending.id);delete pending.status;local482.setItem(pendingKey,JSON.stringify(pending));
         saveReportDraft();
         const res = await fetch(state.apiUrl, {
           signal:typeof window.AbortSignal?.timeout==='function'?AbortSignal.timeout(35000):undefined,
@@ -12480,8 +12530,8 @@ function playDawn472(splash){
           body: JSON.stringify({action:'submit_report', initData:tg && tg.initData ? tg.initData : '', name, items, tgUser, tgUsername:actor.username, tgId:actor.id, photoUrl:tgPhotoUrl, reportRequestId:pending.id, reportDay:pending.day})
         });
         const json = await res.json();
-        if (!json.ok) { if (json.reportRejected) localStorage.removeItem(pendingKey); throw new Error(json.error || 'Ошибка сохранения'); }
-        localStorage.removeItem(pendingKey);issue48="";
+        if (!json.ok) { if (json.reportRejected) local482.removeItem(pendingKey); throw new Error(json.error || 'Ошибка сохранения'); }
+        local482.removeItem(pendingKey);issue48="";
 
         window.pilot45?.receipt(name);closeConfirmReport();
         clearReportDraft(false);
@@ -12525,7 +12575,7 @@ function playDawn472(splash){
       if (!isAdminUser()) return;
       const url = document.getElementById('apiUrlInput').value.trim() || DEFAULT_API_URL;
       state.apiUrl = url;
-      localStorage.setItem('rakety_api_url', url);
+      local482.setItem('rakety_api_url', url);
       closeSettings();
       loadData(true);
     }
@@ -12547,7 +12597,7 @@ function playDawn472(splash){
 
     function loadPartnerPermissionsMap() {
       try {
-        const raw = localStorage.getItem(PARTNER_PERMS_KEY);
+        const raw = local482.getItem(PARTNER_PERMS_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -12558,7 +12608,7 @@ function playDawn472(splash){
 
     function savePartnerPermissionsMap(map) {
       try {
-        localStorage.setItem(PARTNER_PERMS_KEY, JSON.stringify(map || {}));
+        local482.setItem(PARTNER_PERMS_KEY, JSON.stringify(map || {}));
       } catch (e) {}
     }
 
@@ -12848,7 +12898,7 @@ function playDawn472(splash){
     }
     window.addEventListener('error',e=>clientErrorV28_(e.target===window?'script':'resource',e),true);
     window.addEventListener('unhandledrejection',e=>clientErrorV28_('promise',e));
-    function clearCacheV25_(){if(!confirm('Очистить только кэш загрузки? Черновики сохранятся.'))return;deltaRawV25_=null;deltaHashesV25_=null;try{localStorage.removeItem(STARTUP_PREVIEW_KEY_);if(window.indexedDB)indexedDB.deleteDatabase('rakety_turbo29');}catch(_){}loadData(true);}
+    function clearCacheV25_(){if(!confirm('Очистить только кэш загрузки? Черновики сохранятся.'))return;deltaRawV25_=null;deltaHashesV25_=null;try{local482.removeItem(STARTUP_PREVIEW_KEY_);if(window.indexedDB)indexedDB.deleteDatabase('rakety_turbo29');}catch(_){}loadData(true);}
     async function systemUiV25_(kind){
       const el=document.getElementById('systemV25');el.textContent='Загрузка…';
       try{if(kind==='restore'){if(!confirm('Восстановить только отсутствующие системные настройки?')){el.textContent='Отменено';return;}await callAdminAction('admin_restore_settings_v25',{});}if(kind==='health')await callAdminAction('admin_enable_health_v25',{});
@@ -13215,7 +13265,7 @@ function playDawn472(splash){
 
     function loadAdminStreakOverrideMap_() {
       try {
-        const raw = localStorage.getItem(ADMIN_STREAK_OVERRIDE_KEY);
+        const raw = local482.getItem(ADMIN_STREAK_OVERRIDE_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -13226,7 +13276,7 @@ function playDawn472(splash){
 
     function saveAdminStreakOverrideMap_(map) {
       try {
-        localStorage.setItem(ADMIN_STREAK_OVERRIDE_KEY, JSON.stringify(map || {}));
+        local482.setItem(ADMIN_STREAK_OVERRIDE_KEY, JSON.stringify(map || {}));
       } catch (e) {}
     }
 
@@ -13470,7 +13520,7 @@ function playDawn472(splash){
 
     function loadPartnerAppPhotosMap() {
       try {
-        const raw = localStorage.getItem(PARTNER_APP_PHOTOS_KEY);
+        const raw = local482.getItem(PARTNER_APP_PHOTOS_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -13481,7 +13531,7 @@ function playDawn472(splash){
 
     function savePartnerAppPhotosMap(map) {
       try {
-        localStorage.setItem(PARTNER_APP_PHOTOS_KEY, JSON.stringify(map || {}));
+        local482.setItem(PARTNER_APP_PHOTOS_KEY, JSON.stringify(map || {}));
       } catch (e) {}
     }
 
@@ -13684,7 +13734,7 @@ function playDawn472(splash){
 
       const existingAppPhoto = getPartnerAppPhotoSrc(target);
       const cacheKey = `rakety_tg_photo_synced_${target.name.toLowerCase()}`;
-      const lastSyncedUrl = localStorage.getItem(cacheKey) || '';
+      const lastSyncedUrl = local482.getItem(cacheKey) || '';
 
       const isAdminUploadedDataPhoto = Boolean(existingAppPhoto && existingAppPhoto.startsWith('data:image/'));
       if (!isAdminUploadedDataPhoto && (!existingAppPhoto || existingAppPhoto.startsWith('http'))) {
@@ -13692,7 +13742,7 @@ function playDawn472(splash){
           setPartnerAppPhotoSrc(target.name, resolvedPhoto);
         }
         if (lastSyncedUrl !== resolvedPhoto) {
-          localStorage.setItem(cacheKey, resolvedPhoto);
+          local482.setItem(cacheKey, resolvedPhoto);
           syncPartnerPhotoToServer_(target.name, resolvedPhoto);
         }
       }
@@ -14250,7 +14300,7 @@ function playDawn472(splash){
 
         // Points summary pill
         const ptsValue = Number((Number(p.totalPoints || 0)).toFixed(1));
-        const ptsText = `${ptsValue} баллов`;
+        const ptsText = points482(ptsValue);
         ctx.font = '800 17px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
         const pillW = Math.max(150, ctx.measureText(ptsText).width + 34);
         const pillH = 36;
@@ -14410,7 +14460,7 @@ function playDawn472(splash){
     function loadSeasonArchive() {
       let localArchive = {};
       try {
-        const raw = localStorage.getItem(SEASON_ARCHIVE_KEY);
+        const raw = local482.getItem(SEASON_ARCHIVE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) localArchive = parsed;
       } catch (e) {}
@@ -14438,7 +14488,7 @@ function playDawn472(splash){
 
     function saveSeasonArchive(archiveObj) {
       try {
-        localStorage.setItem(SEASON_ARCHIVE_KEY, JSON.stringify(archiveObj));
+        local482.setItem(SEASON_ARCHIVE_KEY, JSON.stringify(archiveObj));
       } catch (e) {}
     }
 
@@ -14500,7 +14550,7 @@ function playDawn472(splash){
 
     function loadSeenBossFailedNotices_() {
       try {
-        const raw = localStorage.getItem(BOSS_FAILED_NOTICES_KEY);
+        const raw = local482.getItem(BOSS_FAILED_NOTICES_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -14514,7 +14564,7 @@ function playDawn472(splash){
       const map = loadSeenBossFailedNotices_();
       map[noticeKey] = getTodayDdMmYyyy();
       try {
-        localStorage.setItem(BOSS_FAILED_NOTICES_KEY, JSON.stringify(map));
+        local482.setItem(BOSS_FAILED_NOTICES_KEY, JSON.stringify(map));
       } catch (e) {}
     }
 
@@ -14575,7 +14625,7 @@ function playDawn472(splash){
       const currentWeekKey = bossBook48.monday();
       let prevWeekKey = '';
       try {
-        prevWeekKey = localStorage.getItem(BOSS_CYCLE_LAST_WEEK_KEY) || '';
+        prevWeekKey = local482.getItem(BOSS_CYCLE_LAST_WEEK_KEY) || '';
       } catch (e) {}
 
       const store = ensureBossStore();
@@ -14628,14 +14678,14 @@ function playDawn472(splash){
       }
 
       try {
-        localStorage.setItem(BOSS_CYCLE_LAST_WEEK_KEY, currentWeekKey);
+        local482.setItem(BOSS_CYCLE_LAST_WEEK_KEY, currentWeekKey);
       } catch (e) {}
     }
 
     function syncMonthlySeasonLifecycle(json) {
       if (!json || !Array.isArray(json.participants)) return;
       const currentMonthKey = getCurrentSeasonMonthKey();
-      const prevMonthKey = localStorage.getItem(SEASON_LAST_MONTH_KEY);
+      const prevMonthKey = local482.getItem(SEASON_LAST_MONTH_KEY);
 
       if (prevMonthKey && prevMonthKey !== currentMonthKey) {
         const store = ensureBossStore();
@@ -14690,7 +14740,7 @@ function playDawn472(splash){
         };
         saveSeasonArchive(archive);
       }
-      localStorage.setItem(SEASON_LAST_MONTH_KEY, currentMonthKey);
+      local482.setItem(SEASON_LAST_MONTH_KEY, currentMonthKey);
       syncSeasonArchiveToServer_();
     }
 
@@ -14900,16 +14950,16 @@ function playDawn472(splash){
 
     const DEFAULT_WHEEL_SECTORS = [
       { id: 'ws-1', task: 'Сделать 30 касаний', reward: '+15 баллов дополнительно' },
-      { id: 'ws-2', task: 'Провести 1 встречу / зум', reward: '×2 баллов за встречи на неделе' },
+      { id: 'ws-2', task: 'Провести 1 встречу / зум', reward: '×2 за встречи на этой неделе' },
       { id: 'ws-3', task: 'Сделать 20 предложений', reward: '+12 баллов дополнительно' },
       { id: 'ws-4', task: 'Провести 2 трёшки', reward: '+25 баллов дополнительно' },
       { id: 'ws-5', task: 'Выложить 5 единиц контента', reward: '+10 баллов дополнительно' },
-      { id: 'ws-6', task: 'Пройти 3 обучения за неделю', reward: '×2 баллов за обучение' }
+      { id: 'ws-6', task: 'Пройти 3 обучения за неделю', reward: '×2 за обучение' }
     ];
 
     function loadWheelSectors() {
       try {
-        const raw = localStorage.getItem(WHEEL_SECTORS_KEY);
+        const raw = local482.getItem(WHEEL_SECTORS_KEY);
         if (!raw) return [...DEFAULT_WHEEL_SECTORS];
         const parsed = JSON.parse(raw);
         if (!recovery475.safe && Array.isArray(parsed) && parsed.length >= 2 && parsed.every(x=>typeof x?.id==='string'&&typeof x.task==='string'&&typeof x.reward==='string')) {recovery475.validate('admin_save_wheel_sectors',{sectors:parsed});return parsed;}
@@ -14921,11 +14971,13 @@ function playDawn472(splash){
 
     function saveWheelSectorsLocal_(sectors) {
       try {
-        localStorage.setItem(WHEEL_SECTORS_KEY, JSON.stringify(sectors));
+        local482.setItem(WHEEL_SECTORS_KEY, JSON.stringify(sectors));
       } catch (e) {}
     }
 
     async function saveWheelSectors(sectors) {
+      if(sectors.length>40)throw Error('Максимум 40 секторов');
+      if(sectors.some(x=>x.task.length>180||x.reward.length>180))throw Error('В задании и награде допускается до 180 символов');
       if(sectors.some(x=>!parseWheelRequirement(x)))throw Error(tr48('Укажи действие, числовую цель и награду от 0,01 до 100 баллов или ×2','Set an action, a numeric target and 0.01–100 points or ×2','Әрекет, сандық мақсат және 0,01–100 ұпай немесе ×2 көрсетіңіз'));
       const result = await callAdminAction('admin_save_wheel_sectors', { sectors });
       const saved = Array.isArray(result.wheelSectors) ? result.wheelSectors : sectors;
@@ -14954,19 +15006,9 @@ function playDawn472(splash){
     }
 
     function getNextMondayLabel() {
-      let baseDate = new Date();
-      if (state.data && state.data.todayDate) {
-        const parsed = parseDdMmYyyyToDate(state.data.todayDate);
-        if (parsed && !isNaN(parsed.getTime())) baseDate = parsed;
-      }
-      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-      const day = d.getDay();
-      const daysUntilNextMon = day === 0 ? 1 : (8 - day);
-      d.setDate(d.getDate() + daysUntilNextMon);
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
-      return `${dd}.${mm}.${yyyy}`;
+      const start=Date.parse(getMondayWeekKey()+'T00:00:00Z');
+      if(!Number.isFinite(start))return '—';
+      return new Date(start+604800000).toISOString().slice(0,10).split('-').reverse().join('.');
     }
 
     function getWheelActorKey() {
@@ -14980,7 +15022,7 @@ function playDawn472(splash){
 
     function loadWheelSpinsMap() {
       try {
-        const raw = localStorage.getItem(WHEEL_SPINS_KEY);
+        const raw = local482.getItem(WHEEL_SPINS_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -14994,7 +15036,7 @@ function playDawn472(splash){
       const key = `${getWheelActorKey()}__${getMondayWeekKey()}`;
       map[key] = record;
       try {
-        localStorage.setItem(WHEEL_SPINS_KEY, JSON.stringify(map));
+        local482.setItem(WHEEL_SPINS_KEY, JSON.stringify(map));
       } catch (e) {}
     }
 
@@ -15059,7 +15101,7 @@ function playDawn472(splash){
 
     function isGlobalSoundEnabled_() {
       try {
-        const raw = localStorage.getItem(GLOBAL_SOUND_ENABLED_KEY);
+        const raw = local482.getItem(GLOBAL_SOUND_ENABLED_KEY);
         if (raw === '0' || raw === 'false') return false;
         return true;
       } catch (e) {
@@ -15070,7 +15112,7 @@ function playDawn472(splash){
     function setGlobalSoundEnabled(enabled) {
       const flag = Boolean(enabled);
       try {
-        localStorage.setItem(GLOBAL_SOUND_ENABLED_KEY, flag ? '1' : '0');
+        local482.setItem(GLOBAL_SOUND_ENABLED_KEY, flag ? '1' : '0');
       } catch (e) {}
       if (!flag) {
         stopSplashRocketSpaceSound_();
@@ -15926,7 +15968,7 @@ function playDawn472(splash){
       const listEl = document.getElementById('adminWheelSectorsList');
       const pillEl = document.getElementById('adminWheelCountPill');
       const sectors = wheelState.sectors || [];
-      if (pillEl) pillEl.textContent = `${sectors.length} сект.`;
+      if (pillEl) pillEl.textContent = sectors.length+' / 40';
       if (!listEl) return;
       if (sectors.length === 0) {
         listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Секторов пока нет</div>`;
@@ -15988,7 +16030,7 @@ function playDawn472(splash){
       try {
         await saveWheelSectors(next);
         if (taskInp) taskInp.value = '';
-        if (rewardInp) rewardInp.value = '';
+        if (rewardInp) rewardInp.value = '';meters482();
         renderAdminWheelManager();
         showToast('🎡 Сектор добавлен и сохранён для всех участников');
       } catch (err) { showToast('⚠️ Не удалось сохранить сектор: ' + err.message); }
@@ -16054,7 +16096,7 @@ function playDawn472(splash){
           const key = `${getWheelActorKey()}__${getMondayWeekKey()}`;
           delete map[key];
           try {
-            localStorage.setItem(WHEEL_SPINS_KEY, JSON.stringify(map));
+            local482.setItem(WHEEL_SPINS_KEY, JSON.stringify(map));
           } catch (e) {}
           updateWheelUiState();
           showToast('Сервер сохранит прежнее задание');
@@ -16072,7 +16114,7 @@ function playDawn472(splash){
         return state.data.customQuests;
       }
       try {
-        const raw = localStorage.getItem(CUSTOM_QUESTS_KEY);
+        const raw = local482.getItem(CUSTOM_QUESTS_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
@@ -16090,14 +16132,14 @@ function playDawn472(splash){
       if (!state.data) state.data = {};
       state.data.customQuests = saved;
       try {
-        localStorage.setItem(CUSTOM_QUESTS_KEY, JSON.stringify(saved));
+        local482.setItem(CUSTOM_QUESTS_KEY, JSON.stringify(saved));
       } catch (e) {}
       return saved;
     }
 
     function loadCustomQuestAwards() {
       try {
-        const raw = localStorage.getItem(CUSTOM_QUEST_AWARDS_KEY);
+        const raw = local482.getItem(CUSTOM_QUEST_AWARDS_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -16108,7 +16150,7 @@ function playDawn472(splash){
 
     function saveCustomQuestAwards(map) {
       try {
-        localStorage.setItem(CUSTOM_QUEST_AWARDS_KEY, JSON.stringify(map));
+        local482.setItem(CUSTOM_QUEST_AWARDS_KEY, JSON.stringify(map));
       } catch (e) {}
     }
 
@@ -16182,7 +16224,7 @@ function playDawn472(splash){
       const listEl = document.getElementById('adminCustomQuestsList');
       const pillEl = document.getElementById('adminQuestsCountPill');
       const quests = loadCustomQuests();
-      if (pillEl) pillEl.textContent = `${quests.length} шт.`;
+      if (pillEl) pillEl.textContent = quests.length+' / 100';
       if (!listEl) return;
 
       if (quests.length === 0) {
@@ -16276,11 +16318,28 @@ function playDawn472(splash){
       if (idEl) idEl.value = target.id;
       if (authorEl) authorEl.value = target.author || '';
       if (ptsEl) ptsEl.value = String(Number(target.points) || 0);
-      if (stepsEl) stepsEl.value = (target.steps || []).join('\n');
+      if (stepsEl) stepsEl.value = (target.steps || []).join('\n');meters482();
       if (saveBtn) saveBtn.textContent = '💾 Обновить задание';
       showToast('✏️ Редактирование задания');
     }
 
+    function meters482(){
+      const field=id=>document.getElementById(id);
+      const put=(id,msg,bad)=>{const box=field(id);box.textContent=(bad?'⚠ ':'')+msg;box.classList.toggle('bad482',bad)};
+      for(const [id,out,limit] of [['adminQuestAuthorInput','titleMeter482',160],['adminWheelTaskInput','wheelTaskMeter482',180],['adminWheelRewardInput','wheelRewardMeter482',180]]){
+        const n=field(id).value.trim().length;put(out,n+' / '+limit,n>limit);
+      }
+      for(const [id,out,max] of [['adminQuestStepsInput','stepsMeter482',500],['films53','filmMeter482',160]]){
+        const lines=field(id).value.split('\n').map(x=>x.trim()),count=lines.filter(Boolean).length;
+        const tooLong=lines.findIndex(x=>x.length>max),steps=max===500;
+        const n=tooLong===-1?lines.reduce((m,x)=>Math.max(m,x.length),0):lines[tooLong].length;
+        const label=tooLong<0?tr48('Длина самой длинной строки','Longest line','Ең ұзын жол'):tr48('Строка','Line','Жол')+' '+(tooLong+1);
+        put(out,(steps?tr48('Действия','Actions','Әрекеттер'):tr48('Фильмы','Films','Фильмдер'))+' · '+count+(steps?' / 30':'')+' · '+label+' · '+n+' / '+max,tooLong!==-1||steps&&count>30);
+      }
+    }
+    document.addEventListener('input',e=>{if(['adminQuestStepsInput','adminQuestAuthorInput','films53','adminWheelTaskInput','adminWheelRewardInput'].includes(e.target.id))meters482()});
+    document.addEventListener('DOMContentLoaded',meters482);
+    new MutationObserver(meters482).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     function adminResetQuestForm() {
       document.getElementById('filmResult466').textContent='';ops47.fill();rakety53.filmForm();
       const idEl = document.getElementById('adminEditingQuestId');
@@ -16292,7 +16351,7 @@ function playDawn472(splash){
       if (idEl) idEl.value = '';
       if (authorEl) authorEl.value = '';
       if (ptsEl) ptsEl.value = '15';
-      if (stepsEl) stepsEl.value = '';
+      if (stepsEl) stepsEl.value = '';meters482();
       if (saveBtn) saveBtn.textContent = '➕ Сохранить задание';
     }
 
@@ -16301,7 +16360,8 @@ function playDawn472(splash){
       const buttons=['filmSave466','adminSaveCustomQuestBtn'].map(id=>document.getElementById(id));
       if(buttons.some(b=>b.disabled))return;
       result.textContent='';
-      const feedback=msg=>{if(filmOnly)result.textContent=msg;showToast(msg)};
+      const feedback=msg=>{result.textContent=msg;showToast(msg)};
+      meters482();
       const queue=rakety53.filmData();
       const scheduled=document.getElementById('publish47').value;
       if(scheduled&&(!shield46.info?.ops47||!(Date.parse(scheduled+'+05:00')>Date.now())))return feedback('Выбери дату в будущем или очисти время для публикации сразу.');
@@ -16326,15 +16386,15 @@ function playDawn472(splash){
         feedback('⚠️ Добавь хотя бы одно действие в список');
         return;
       }
-      if (isNaN(points) || points <= 0) {
-        feedback('⚠️ Укажи количество баллов больше 0');
-        return;
-      }
-
-
       const quests = loadCustomQuests().slice();
-      const editId = idEl ? String(idEl.value || '').trim() : '';
-
+      const editId = idEl ? idEl.value.trim() : '';
+      if(!editId&&quests.length>=100)return feedback('Можно сохранить не более 100 заданий.');
+      if(author.length>160)return feedback('В заголовке больше 160 символов.');
+      if(steps.length>30)return feedback('Слишком много действий. Максимум — 30.');
+      const long=stepsEl.value.split('\n').findIndex(x=>x.trim().length>500);
+      if(long!==-1)return feedback('Строка '+(long+1)+' превышает 500 символов. Сократи текст.');
+      if(!Number.isFinite(points)||points<0.01||points>100||Math.round(points*100)/100!==points)
+        return feedback('Укажи от 0,01 до 100 баллов, не более двух знаков после запятой.');
       if (editId) {
         const idx = quests.findIndex(q => q.id === editId);
         if(idx<0)return feedback('Задание не найдено. Обнови список заданий.');
@@ -16421,8 +16481,9 @@ function playDawn472(splash){
           try {
             if(!state.apiUrl||!isAdminUser())throw Error('Нет доступа');
             const week=getMondayWeekKey(),k='friday481:'+JSON.stringify([getCurrentTgActor().id,state.apiUrl,week,assigneeName,awardPts]);
-            const awardId=localStorage.getItem(k)||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-            localStorage.setItem(k,awardId);
+            const awardId=local482.getItem(k)||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+            local482.setItem(k,awardId);
+            if(local482.temporary){showToast('Начисление не отправлено. Для защиты от повтора нужен доступ к хранилищу.');return}
             if (state.apiUrl && isAdminUser()) {
               const receipt=await Promise.race([callAdminAction('sync_wheel_bonus', {
                 name: assigneeName,
@@ -16432,7 +16493,7 @@ function playDawn472(splash){
                 additive: true,awardId
               }),new Promise((_,fail)=>setTimeout(()=>fail(Error('timeout')),35000))]);
               if(!receipt?.ok)throw Error('Нет подтверждения');
-              localStorage.removeItem(k);ptsEl.value='';
+              local482.removeItem(k);ptsEl.value='';
             }
           } catch (e) {showToast('Начисление не подтверждено. Проверь журнал и повтори с той же суммой');return}
           finally{awarding481=false}
@@ -16454,16 +16515,16 @@ function playDawn472(splash){
       if (state.data && Object.prototype.hasOwnProperty.call(state.data, 'questReviewChat')) {
         return String(state.data.questReviewChat || '').trim();
       }
-      try { return String(localStorage.getItem(QUEST_REVIEW_CHAT_KEY) || '').trim(); } catch (e) { return ''; }
+      try { return String(local482.getItem(QUEST_REVIEW_CHAT_KEY) || '').trim(); } catch (e) { return ''; }
     }
 
     function saveQuestReviewChatRaw_(val) {
       const clean = String(val || '').trim();
       try {
         if (clean) {
-          localStorage.setItem(QUEST_REVIEW_CHAT_KEY, clean);
+          local482.setItem(QUEST_REVIEW_CHAT_KEY, clean);
         } else {
-          localStorage.removeItem(QUEST_REVIEW_CHAT_KEY);
+          local482.removeItem(QUEST_REVIEW_CHAT_KEY);
         }
       } catch (e) {}
       if (state.data) {
@@ -16657,7 +16718,7 @@ function playDawn472(splash){
     function loadQuestsSectionOrder() {
       const validIds = DEFAULT_QUESTS_BLOCKS.map(b => b.id);
       try {
-        const raw = recovery475.safe?null:localStorage.getItem(QUESTS_ORDER_KEY);
+        const raw = recovery475.safe?null:local482.getItem(QUESTS_ORDER_KEY);
         if (!raw) return normalizeProfileOrder435_([...validIds]);
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return normalizeProfileOrder435_([...validIds]);
@@ -16673,7 +16734,7 @@ function playDawn472(splash){
 
     function saveQuestsSectionOrder(orderIds) {
       try {
-        localStorage.setItem(QUESTS_ORDER_KEY, JSON.stringify(orderIds));
+        local482.setItem(QUESTS_ORDER_KEY, JSON.stringify(orderIds));
       } catch (e) {}
     }
 
@@ -16681,7 +16742,7 @@ function playDawn472(splash){
 
     function loadHiddenQuestsSections() {
       try {
-        const raw = localStorage.getItem(QUESTS_HIDDEN_KEY);
+        const raw = local482.getItem(QUESTS_HIDDEN_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed.map(String) : [];
@@ -16692,7 +16753,7 @@ function playDawn472(splash){
 
     function saveHiddenQuestsSections(hiddenIds) {
       try {
-        localStorage.setItem(QUESTS_HIDDEN_KEY, JSON.stringify(Array.from(new Set(hiddenIds))));
+        local482.setItem(QUESTS_HIDDEN_KEY, JSON.stringify(Array.from(new Set(hiddenIds))));
       } catch (e) {}
     }
 
@@ -16764,7 +16825,7 @@ function playDawn472(splash){
       discoverProfileSectionBlocks_();
       const validIds = DEFAULT_PROFILE_BLOCKS.map(b => b.id);
       try {
-        const raw = recovery475.safe?null:localStorage.getItem(PROFILE_ORDER_KEY);
+        const raw = recovery475.safe?null:local482.getItem(PROFILE_ORDER_KEY);
         if (!raw) return normalizeProfileOrder435_([...validIds]);
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return normalizeProfileOrder435_([...validIds]);
@@ -16780,13 +16841,13 @@ function playDawn472(splash){
 
     function saveProfileSectionOrder(orderIds) {
       try {
-        localStorage.setItem(PROFILE_ORDER_KEY, JSON.stringify(orderIds));
+        local482.setItem(PROFILE_ORDER_KEY, JSON.stringify(orderIds));
       } catch (e) {}
     }
 
     function loadHiddenProfileSections() {
       try {
-        const raw = localStorage.getItem(PROFILE_HIDDEN_KEY);
+        const raw = local482.getItem(PROFILE_HIDDEN_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed.map(String) : [];
@@ -16797,7 +16858,7 @@ function playDawn472(splash){
 
     function saveHiddenProfileSections(hiddenIds) {
       try {
-        localStorage.setItem(PROFILE_HIDDEN_KEY, JSON.stringify(Array.from(new Set(hiddenIds))));
+        local482.setItem(PROFILE_HIDDEN_KEY, JSON.stringify(Array.from(new Set(hiddenIds))));
       } catch (e) {}
     }
 
@@ -16962,7 +17023,7 @@ function playDawn472(splash){
 
     function loadCustomTextsMap() {
       try {
-        const raw = localStorage.getItem(CUSTOM_TEXTS_KEY);
+        const raw = local482.getItem(CUSTOM_TEXTS_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed === 'object') ? parsed : {};
@@ -16973,13 +17034,13 @@ function playDawn472(splash){
 
     function saveCustomTextsMap(map) {
       try {
-        localStorage.setItem(CUSTOM_TEXTS_KEY, JSON.stringify(map || {}));
+        local482.setItem(CUSTOM_TEXTS_KEY, JSON.stringify(map || {}));
       } catch (e) {}
     }
 
     function loadTextChangesHistory() {
       try {
-        const raw = localStorage.getItem(CUSTOM_TEXTS_HISTORY_KEY);
+        const raw = local482.getItem(CUSTOM_TEXTS_HISTORY_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
@@ -16990,7 +17051,7 @@ function playDawn472(splash){
 
     function saveTextChangesHistory(list) {
       try {
-        localStorage.setItem(CUSTOM_TEXTS_HISTORY_KEY, JSON.stringify((list || []).slice(0, 30)));
+        local482.setItem(CUSTOM_TEXTS_HISTORY_KEY, JSON.stringify((list || []).slice(0, 30)));
       } catch (e) {}
     }
 
@@ -17456,7 +17517,7 @@ function playDawn472(splash){
 
     function loadSessionExpandedAdminSections() {
       try {
-        const raw = sessionStorage.getItem(ADMIN_SESSION_OPEN_KEY);
+        const raw = session482.getItem(ADMIN_SESSION_OPEN_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed.map(String) : [];
@@ -17467,7 +17528,7 @@ function playDawn472(splash){
 
     function saveSessionExpandedAdminSections(ids) {
       try {
-        sessionStorage.setItem(ADMIN_SESSION_OPEN_KEY, JSON.stringify(Array.from(new Set(ids))));
+        session482.setItem(ADMIN_SESSION_OPEN_KEY, JSON.stringify(Array.from(new Set(ids))));
       } catch (e) {}
     }
 
@@ -17499,7 +17560,7 @@ function playDawn472(splash){
 
     function loadSessionExpandedQuestSections() {
       try {
-        const raw = sessionStorage.getItem(QUESTS_SESSION_OPEN_KEY);
+        const raw = session482.getItem(QUESTS_SESSION_OPEN_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed.map(String) : [];
@@ -17510,7 +17571,7 @@ function playDawn472(splash){
 
     function saveSessionExpandedQuestSections(ids) {
       try {
-        sessionStorage.setItem(QUESTS_SESSION_OPEN_KEY, JSON.stringify(Array.from(new Set(ids))));
+        session482.setItem(QUESTS_SESSION_OPEN_KEY, JSON.stringify(Array.from(new Set(ids))));
       } catch (e) {}
     }
 
@@ -17518,7 +17579,7 @@ function playDawn472(splash){
     let globalQuestSectionsExpanded_ = [...DEFAULT_QUESTS_EXPANDED_FALLBACK];
 
     function applyQuestSectionsState() {
-      const hasSessionOverride = (() => { try { return sessionStorage.getItem(QUESTS_SESSION_OPEN_KEY) !== null; } catch(e) { return false; } })();
+      const hasSessionOverride = (() => { try { return session482.getItem(QUESTS_SESSION_OPEN_KEY) !== null; } catch(e) { return false; } })();
       const expanded = new Set(hasSessionOverride ? loadSessionExpandedQuestSections() : globalQuestSectionsExpanded_);
       const cards = document.querySelectorAll('#screen-quests .quest-sec-card[data-quest-sec]');
       cards.forEach(card => {
@@ -17576,7 +17637,7 @@ function playDawn472(splash){
         globalQuestSectionsExpanded_ = nextList;
         renderAdminQuestSectionsDefaultState_();
         // Глобальные настройки не перезаписывают индивидуальное состояние открытой сессии.
-        const hasSessionOverride = (() => { try { return sessionStorage.getItem(QUESTS_SESSION_OPEN_KEY) !== null; } catch(e) { return false; } })();
+        const hasSessionOverride = (() => { try { return session482.getItem(QUESTS_SESSION_OPEN_KEY) !== null; } catch(e) { return false; } })();
         if (!hasSessionOverride) applyQuestSectionsState();
         showToast('Настройка отображения сохранена для всех участников');
       } catch (e) { showToast(e.message || 'Не удалось сохранить настройку'); }
@@ -17701,7 +17762,7 @@ function playDawn472(splash){
         daysOffPerMonth: ''
       };
       try {
-        const raw = localStorage.getItem(RANK_CALC_STATE_KEY);
+        const raw = local482.getItem(RANK_CALC_STATE_KEY);
         if (!raw) return defaults;
         const p = JSON.parse(raw);
         if (!p || typeof p !== 'object') return defaults;
@@ -17734,7 +17795,7 @@ function playDawn472(splash){
 
     function saveRankCalcState(obj) {
       try {
-        localStorage.setItem(RANK_CALC_STATE_KEY, JSON.stringify(obj));
+        local482.setItem(RANK_CALC_STATE_KEY, JSON.stringify(obj));
       } catch (e) {}
     }
 
@@ -17744,7 +17805,7 @@ function playDawn472(splash){
       const expanded = !card.classList.contains('is-expanded');
       card.classList.toggle('is-expanded', expanded);
       try {
-        sessionStorage.setItem(RANK_CALC_EXPANDED_KEY, expanded ? '1' : '0');
+        session482.setItem(RANK_CALC_EXPANDED_KEY, expanded ? '1' : '0');
       } catch (e) {}
     }
 
@@ -17867,7 +17928,7 @@ function playDawn472(splash){
 
       sectionEl.style.display = 'block';
       try {
-        if (sessionStorage.getItem(RANK_CALC_EXPANDED_KEY) === '1') {
+        if (session482.getItem(RANK_CALC_EXPANDED_KEY) === '1') {
           sectionEl.classList.add('is-expanded');
         }
       } catch (e) {}
@@ -18536,8 +18597,8 @@ window.guide47=(()=>{
 const $=id=>document.getElementById(id),s=window.speechSynthesis,d=$('tour47'),status=$('voiceStatus54');
 let epoch=0,timer,watch,idx=0,started=false,muted=false,back,steps=[],pending=false;
 const key=k=>'rocket47_'+getCurrentTgActor().id+'_'+k;
-function read(k){try{return localStorage.getItem(key(k))}catch{}}
-function save(k,v){try{localStorage.setItem(key(k),v)}catch{}}
+function read(k){try{return local482.getItem(key(k))}catch{}}
+function save(k,v){try{local482.setItem(key(k),v)}catch{}}
 function stop(){
  epoch++;clearTimeout(timer);clearTimeout(watch);cut();s?.cancel();
  $('mentorOrb').classList.remove('speaking47');
@@ -18910,14 +18971,14 @@ return {route,apply,blocked,fill,date,get preview(){return preview},open(){if(!i
 shield46.init();
 picker466.value=scheduleColor466();
 </script><script>
-</script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js?v=481"></script><dialog class="pop53" id="chart53"><div class="row53"><b>График действий</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div>
+</script><style>.langs49{display:flex;align-items:center;gap:4px;padding:8px;font-size:13px;font-weight:650}.langs49 span{margin-right:auto}.langs49 button{font:700 12px system-ui;background:#82889918;color:inherit;padding:9px;border:1px solid #82889955;border-radius:10px;cursor:pointer}.langs49 button[aria-pressed=true]{color:white;background:#096855;border-color:#096855}</style><script src="languages49.js?v=482"></script><dialog class="pop53" id="chart53"><div class="row53"><b>График действий</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div>
 <select id="metric53" aria-label="Действие" onchange="rakety53.chart()"></select>
 <div class="row53"><button id="week53" onclick="rakety53.change(7)">За неделю</button><button id="month53" onclick="rakety53.change(30)">За месяц</button></div>
 <div class="row53"><button onclick="rakety53.move(1)" aria-label="Раньше">‹</button><span id="dates53"></span><button id="next53" onclick="rakety53.move(-1)" aria-label="Позже">›</button></div>
 <canvas id="plot53" width="1080" height="860"></canvas>
 <details><summary>По дням</summary><div id="days53"></div></details>
 <button class="primary-btn" onclick="rakety53.share()">Поделиться</button></dialog>
-<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js?v=466"></script><script src="admin56.js"></script><script src="library57.js?v=466"></script><script src="pilot45.js?v=1"></script><style>
+<dialog class="pop53" id="posterView53"><div class="row53"><b>Афиша</b><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></div><div id="posterNote53"></div><img id="large53" alt="Афиша созвона" hidden></dialog><script src="gym54.js?v=482"></script><script src="admin56.js"></script><script src="library57.js?v=466"></script><script src="pilot45.js?v=1"></script><style>
 #open480,#ready480{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:48px;margin:10px 0;border-radius:15px;border:1px solid #8da3c766;background:linear-gradient(90deg,#081020 12%,#06172e66),url('orbit480.webp') center 53%/cover;color:#fff;font:700 15px system-ui;cursor:pointer}
 #ready480[hidden],#story480 [hidden]{display:none!important}
 #open480:before{content:'';border:1.6px solid currentColor;width:18px;height:18px;transform:rotate(-25deg) scaleX(1.35);border-radius:50%;box-shadow:inset 4px 1px 0 #f6db94}
