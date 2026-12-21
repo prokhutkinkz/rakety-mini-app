@@ -110,7 +110,7 @@ window.gym54=(()=>{
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!SR&&help47){$('voiceStatus54').textContent='Используй микрофон клавиатуры для диктовки.';$('coachAsk').focus();return}if(!SR)return localRecord(token);
    const r=new SR();recognition=r;
-   r.lang='ru-RU';r.interimResults=false;
+   r.lang=({en:'en-US',kk:'kk-KZ'})[document.documentElement.lang]||'ru-RU';r.interimResults=false;
    r.onstart=()=>{if(token===session)$('mic54').textContent='Завершить';};
    r.onresult=e=>{
      if(token!==session)return;
@@ -212,10 +212,10 @@ window.gym54=(()=>{
  [11,'Денежная альтернатива автомобильному бонусу?','$250','$500','$100','$300'],
  [14,'Какой ранг впервые требует баллы DT?','Titanium','Gold','Platinum','Jade'],
  [14,'Максимальный вклад одной ветки ET для Silver по таблице?','66%','50%','75%','100%'],
- [14,'Какое условие личных баллов действует с Silver?','12 или 9 от минимум трёх платящих участников','Достаточно 3','Только 18','Только 6'],
+ [14,'Какое условие личных баллов действует с Silver?','12 или 9 баллов как минимум от трёх платящих участников','Достаточно 3','Только 18','Только 6'],
  [15,'Сколько квалификационных баллов даёт Elite?','6','1','2','12'],
  [15,'Что необходимо для Active?','Действующий годовой взнос','Два новых партнёра','Один созвон','Только ранг Gold'],
- [15,'Что требуется для Qualified помимо Active?','От 3 личных баллов','От 6 баллов DT','От 18 баллов ET','Только личная бронь'],
+ [15,'Что требуется для Qualified помимо Active?','Не менее 3 личных баллов','Не менее 6 баллов DT','Не менее 18 баллов ET','Только личная бронь'],
  [15,'Сколько дней даётся на восстановление квалификации?','30','7','14','90'],
  [15,'Сколько раз разрешено переместить уже размещённого LA в установленный срок?','1','2','3','Без ограничений'],
  [15,'Срок перемещения после размещения LA?','72 часа','24 часа','7 дней','30 дней'],
@@ -242,14 +242,14 @@ window.gym54=(()=>{
  }
  function start(){
    let previous=[];
-   try{previous=JSON.parse(localStorage.getItem('exam54')||'[]');}catch{}
+   try{const saved=JSON.parse((typeof local482==='undefined'?localStorage:local482).getItem('exam54')||'[]');if(Array.isArray(saved))previous=saved.filter(x=>typeof x==='string');}catch{}
    test=[];
    for(const g of ['ET','DT','Срок','Практика','Условия']){
-     const pool=bank.filter(x=>x.group===g&&!previous.includes(x.text));
-     test.push(...shuffle(pool).slice(0,g==='Условия'?7:2));
+     const all=bank.filter(x=>x.group===g),pool=all.filter(x=>!previous.includes(x.text));
+     test.push(...shuffle(pool).concat(shuffle(all.filter(x=>previous.includes(x.text)))).slice(0,g==='Условия'?7:2));
    }
    test=shuffle(test);pos=score=0;
-   try{localStorage.setItem('exam54',JSON.stringify(test.map(x=>x.text)));}catch{}
+   try{(typeof local482==='undefined'?localStorage:local482).setItem('exam54',JSON.stringify(test.map(x=>x.text)));}catch{}
    $('exam54').showModal();showQuestion();
  }
  function showQuestion(){
@@ -586,8 +586,8 @@ window.gym54=(()=>{
    cases.forEach(([title],i)=>action(title,()=>practice(i,0)));
  }
  function answers(options,done){
-   const buttons=shuffle(options).map(v=>action(v,()=>{
-     buttons.forEach(b=>{b.disabled=true;if(b.textContent===options[0])b.className='good54';else if(b.textContent===v)b.className='bad54'});
+   const ordered=shuffle(options),buttons=ordered.map(v=>action(v,()=>{
+     buttons.forEach((b,j)=>{b.disabled=true;if(ordered[j]===options[0])b.className='good54';else if(ordered[j]===v)b.className='bad54'});
      const note=add('p','');note.setAttribute('role','status');
      const ok=v===options[0];
      note.textContent=ok?'Верно. ':'Лучший ответ — «'+options[0]+'». ';
