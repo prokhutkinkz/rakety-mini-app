@@ -24,7 +24,7 @@ window.library57=(()=>{
  #manager57 select{box-sizing:border-box}
  #manager57 fieldset{margin:0;padding:0;min-width:0;border:none}
  #manager57 .footer57{position:sticky;top:8px;background:var(--paper,#fff);border-radius:14px;padding:5px;z-index:1}
- #edit57{box-sizing:border-box} #edit57 input{box-sizing:border-box}
+ #edit57{box-sizing:border-box} #edit57 input,#edit57 select{box-sizing:border-box;min-width:0;width:100%;max-width:100%}
  `;
  document.head.append(styles);
  function node(parent,tag,text='',cls=''){
@@ -530,12 +530,22 @@ window.library57=(()=>{
    function field(label,initial,max){
      const l=node(editor,'label',label),f=node(l,'input');f.value=initial;f.maxLength=max;return f;
    }
+   const section=video?node(node(editor,'label','Раздел библиотеки'),'select'):null;
+   if(section){
+     draft.tabs.forEach((tab,i)=>{
+       if(tab.type==='video')section.add(new Option(tab.name,String(i)));
+     });
+     section.value=String(index);
+   }
    const name=field('Название',value,video?180:60);
    const address=video?field('Ссылка на YouTube',video.id?url(video.id):'',2048):null;
-   const group=video?node(node(editor,'label','Список'),'select'):null;
+   const group=video?node(node(editor,'label','Список внутри раздела'),'select'):null;
    if(group){
      for(const [id,title] of [['','Основной'],['languages','Презентации на разных языках'],['course','Маркетинг MWR Life']])group.add(new Option(title,id));
      group.value=video.group||'';
+     section.onchange=()=>{
+       group.value=Number(section.value)===index?video.group||'':'';
+     };
    }
    const error=node(editor,'p');error.setAttribute('role','alert');
    const row=node(editor,'div','','pair54');
@@ -544,7 +554,7 @@ window.library57=(()=>{
      const title=name.value.trim(),id=address&&parse(address.value);
      if(!title)return error.textContent='Укажи название';
      if(address&&!id)return error.textContent='Вставь ссылку на отдельное видео YouTube';
-     const problem=onSave(title,id,group?.value);
+     const problem=onSave(title,id,group?.value,section?.value);
      if(problem)return error.textContent=problem;
      editor.close();changed();
    },'main54');
@@ -641,9 +651,17 @@ window.library57=(()=>{
    }else if(t.type==='video'){
      const list=t.videos;
      function movie(v){
-       edit(v?'Изменить видео':'Добавить видео',v?.title||'',(title,id,group)=>{
-         if(list.some(x=>x!==v&&x.id===id))return 'Этот ролик уже есть в теме';
-         if(v)Object.assign(v,{title,id,group});else list.push({title,id,group});
+       edit(v?'Изменить видео':'Добавить видео',v?.title||'',(title,id,group,section)=>{
+         const target=arr[Number(section)];
+         if(target?.type!=='video')return 'Выбери раздел для видео';
+         if(target.videos.some(x=>x!==v&&x.id===id))return 'Этот ролик уже есть в выбранном разделе';
+         if(v&&target===t){
+           Object.assign(v,{title,id,group});
+         }else{
+           if(v)list.splice(list.indexOf(v),1);
+           target.videos.push({title,id,group});
+         }
+         index=Number(section);
        },v||{});
      }
      button(box,'＋ Добавить видео',()=>movie(),'main54');
