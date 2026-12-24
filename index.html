@@ -4495,7 +4495,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
                 <label for="profileSelect">Партнёр</label>
                 <span id="profileRoleBadgeSlot"></span>
               </div>
-              <select id="profileSelect" onchange="renderProfile()"></select>
+              <select id="profileSelect" onchange="renderProfile()"></select><div id="partnerPresence487" data-online="false" role="status"><span class="presence-dot487" aria-hidden="true"></span><span>Статус уточняется…</span></div>
               <div id="profileSelfPhotoSlot"></div>
               <div id="profilePartnerDmSlot"></div>
             </div>
@@ -4689,7 +4689,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
  <div id="info54" role="status"></div><div id="results54"></div><div id="view54"></div>
  <details open><summary>Материалы команды</summary><button onclick="gym54.refresh()">Обновить</button><div id="files54"></div></details>
 </dialog>
-<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.6</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
+<div id="screen-admin" class="screen"><div class="ac-hero"><small>РАКЕТЫ · V48.7</small><h2>Центр управления</h2><p>Настройки команды, интерфейса и приложения</p></div><details id="attention487" hidden class="card" open><summary><span>Требует внимания</span><span id="attentionSummary487" class="attention-count487">…</span></summary><div id="attentionNote487" class="admin-note">Загрузка проверок…</div><div id="attentionList487"></div><div class="attention-footer487"><small id="attentionTime487"></small><button type="button" class="secondary-btn" id="refreshAttention487">Обновить</button></div></details><input class="ac-search" id="acSearch" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><button hidden id="manage482" type="button" class="secondary-btn">Капсулы времени</button><button hidden type="button" class="primary-btn" id="opsStart47" onclick="ops47.open()">Управление · календарь и история</button><div class="ac-grid" id="acGrid"></div><div class="ac-empty" id="acEmpty" hidden>Нет доступных разделов по запросу.</div>
 <div class="card admin-card" id="control40" data-admin-sec="control40"><div class="card-title admin-card-header" onclick="toggleAdminSection('control40')">🚀 Rocket Control Center · ИИ-наставник <span class="admin-collapse-toggle">▼</span></div><div class="admin-card-body"><p>Нажми «Загрузить настройки», открой нужный раздел и нажми «Опубликовать», чтобы применить изменения для команды.</p><button class="secondary-btn" onclick="loadControl40_()">Загрузить настройки</button><button class="secondary-btn" onclick="pickControl40_()">Выбрать элемент на экране</button><div id="control40fields"></div><button class="secondary-btn" onclick="previewControl40_()">Предпросмотр</button><button class="primary-btn" onclick="publishControl40_()">Опубликовать</button><button class="secondary-btn" onclick="restoreControl40_()">Отменить публикацию</button><button class="secondary-btn" onclick="resetControl40_()">Сбросить черновик</button><div id="control40status" class="admin-note"></div></div></div>
     <div class="card admin-card" id="adminTechnicalCard" data-admin-sec="admin-sec-technical">
       <div class="card-title admin-card-header" onclick="toggleAdminSection('admin-sec-technical')">
@@ -4697,7 +4697,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
         <span class="admin-collapse-toggle" aria-hidden="true">▼</span>
       </div>
       <div class="admin-card-body tech-layout">
-<div class="tech-version">Версия клиента: v48.6 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
+<div class="tech-version">Версия клиента: v48.7 RAKETY AURA</div><section class="tech-group" id="control48" hidden><div class="tech-actions"><button type="button" class="secondary-btn" onclick="monitor48()">Хранилище и журнал начислений</button></div><div id="monitor48"></div></section><section class="tech-group"><h3>Rocket Intelligence</h3><p class="tech-desc">Локальная диагностика, без изменения баллов и отчётов.</p><div class="tech-actions"><button type="button" class="secondary-btn" onclick="nextReport37_()">Анализ скорости</button><button type="button" class="secondary-btn" onclick="nextExport37_()">Экспорт замеров</button><button type="button" class="secondary-btn" onclick="nextReceipt37_()">Проверить статус отчёта</button></div><div class="admin-note" id="nextResult37"></div></section>
 <section class="tech-group"><h3>Восстановление приложения</h3>
 <p class="tech-desc">Последние 10 событий на этом устройстве. Время в UTC.</p>
 <div class="tech-actions"><button type="button" class="secondary-btn" onclick="recovery475.check()">Проверить запуск</button><button type="button" class="secondary-btn" id="restart475" onclick="recovery475.restart()">Резервный запуск</button><button type="button" class="secondary-btn" onclick="recovery475.restore()">Вернуть настройки</button></div>
@@ -6850,6 +6850,7 @@ window.service471=(()=>{
     initAdminBotMessageForm_();
     if(document.getElementById('adminNotificationsCard').classList.contains('is-expanded'))window.releases56?.load();
       }
+      window.presence487?.enter(tab);
       if (tab === 'rating' && ratingDirtyV24_) recovery475.run('Рейтинг',()=>renderRating());
       if (tab === 'profile') recovery475.run('Кабинет',()=>renderMotivation38_());
       if (tab === 'report' && state.data) recovery475.run('Наставник',()=>dailyCoach.refresh());
@@ -8873,6 +8874,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
         stopDevProfileSound_();
       }
 
+      window.presence487?.render();
       renderProfileAvatarUi(p);
       renderProfileSelfPhotoUi(p);
       renderProfileRoleBadge(p);
@@ -11195,8 +11197,8 @@ function playDawn472(splash){
     window.addEventListener('online',()=>{retryDelayV23_=2000;scheduleRetryV23_();});
     window.addEventListener('offline',()=>{document.getElementById('syncStatus').textContent='Нет связи';});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lastSuccessfulDataSync_)scheduleRetryV23_();});
-    const CLIENT_RELEASE_VERSION = 48.6;
-    const CLIENT_BUILD479 = '48.6';
+    const CLIENT_RELEASE_VERSION = 48.7;
+    const CLIENT_BUILD479 = '48.7';
     async function checkVersionV23_(){
       if(Date.now()-versionCheckV23_<600000)return;
       versionCheckV23_=Date.now();
@@ -13040,6 +13042,7 @@ function playDawn472(splash){
       const actor = getCurrentTgActor();
       const json = await turboFetch29_(Object.assign({}, extraPayload || {}, {action, initData: tg && tg.initData ? tg.initData : '', adminTgId: actor.id, adminTgUsername: actor.username}), /^admin_get_/.test(action));
       if (!json.ok) throw new Error(json.error || 'Ошибка выполнения');
+      if(!action.startsWith('admin_get_'))window.presence487?.refreshAttention(true);
       return json;
     }
 
@@ -19005,7 +19008,7 @@ function show(title){
 for(const k of Object.keys(pages))btn(tabs,k,()=>show(k));
 d.onclose=()=>{serial++;busy=false;body.replaceChildren()};
 setInterval(()=>{if(d.open&&(!shield46.unlocked||!isOwnerAdminUser()))d.close();apply()},1200);
-return {route,apply,blocked,fill,date,get preview(){return preview},open(){if(!isOwnerAdminUser()||!shield46.unlocked)return;d.showModal();show('Календарь')}};
+return {route,apply,blocked,fill,date,get preview(){return preview},open(page='Календарь'){if(!isOwnerAdminUser()||!shield46.unlocked)return;d.showModal();show(Object.hasOwn(pages,page)?page:'Календарь')}};
 })();
 
 shield46.init();
@@ -19611,5 +19614,177 @@ launch.onclick=open;x.onclick=close;
  $('manage').onclick=()=>{if(isOwnerAdminUser()){d.showModal();list()}};
  exit.onclick=()=>{if(!busy)d.close()};d.oncancel=e=>{if(busy)e.preventDefault()};d.onclose=reset;
 })();
+</script><style>
+#partnerPresence487{display:flex;align-items:center;gap:7px;min-width:0;margin:6px 0 2px;color:var(--text);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.presence-dot487{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#939aa4}
+#partnerPresence487[data-online=true] .presence-dot487{background:#20c975;box-shadow:0 0 8px #20c97580}
+#attention487[hidden]{display:none!important}
+#attention487{box-sizing:border-box;width:100%;margin-bottom:14px;min-width:0;background:var(--bg-card);color:var(--text)}
+#attention487 summary{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:800;gap:8px;cursor:pointer;list-style:none;padding:2px 0 5px}
+#attention487 summary::-webkit-details-marker{display:none}
+#attention487 summary:after{content:'⌄';font-size:20px;line-height:1}
+#attention487[open] summary:after{transform:rotate(180deg)}
+#attention487 summary>span:first-child{flex:1}
+#attention487 .attention-count487{flex-shrink:0;border-radius:20px;background:#88888826;padding:4px 9px;font-size:12px;font-weight:800;min-width:1em;text-align:center}
+#attention487[data-alert=true] .attention-count487{background:#b91c1c;color:white}
+#attention487 .attention-row487{width:100%;box-sizing:border-box;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;border:1px solid var(--aura-edge,#8888);color:inherit;text-align:left;background:#88888812;padding:11px 10px;border-radius:12px;margin:6px 0;white-space:normal;overflow-wrap:anywhere;font:inherit;cursor:pointer}
+#attention487 .attention-row487 b,#attention487 .attention-row487 small{display:block;line-height:1.4}
+#attention487 .attention-row487 small{font-size:12px;opacity:.8;margin-top:3px}
+#attention487 .attention-footer487{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+#attention487 .attention-footer487 button{width:auto;max-width:100%;min-height:36px;margin:0;padding:7px 12px;font-size:12px}
+#attention487 .attention-footer487 small{font-size:11px;opacity:.8}
+</style><script>
+(function(){
+  'use strict';
+  const by=id=>document.getElementById(id);
+  const el=by('partnerPresence487');
+  const root=by('attention487');
+  const list=by('attentionList487');
+  const summary=by('attentionSummary487');
+  const note=by('attentionNote487');
+  let statuses=null,clockOffset=0,presenceBusy=false,lastPulse=0,lastRoster=0;
+  let attentionBusy=false,lastAttention=0,attentionScope='',attentionGeneration=0;
+  const activeTab=tab=>by('screen-'+tab)?.classList.contains('active');
+  const foreground=()=>!document.hidden&&tg?.isActive!==false&&!service471.paused;
+  const ready=()=>!!state.data&&!!tg?.initData&&!!(shield46.info?.member||shield46.info?.owner)&&!shield46.info?.paused&&!shield46.info?.frozen;
+  const lang=()=>document.documentElement.lang==='en'?'en':/^k/.test(document.documentElement.lang)?'kk':'ru';
+  function formatStatus(status,now,offset,language){
+    const t=(ru,en,kk)=>({ru,en,kk})[language]||ru;
+    if(!status)return {online:false,text:t('Статус уточняется…','Checking status…','Күйі тексерілуде…')};
+    if(status.activeAt>0&&now-status.activeAt>=0&&now-status.activeAt<120000)
+      return {online:true,text:t('Онлайн','Online','Желіде')};
+    if(!status.lastAt)return {online:false,text:t('Ещё не заходил в приложение','Has not opened the app yet','Қолданбаға әлі кірмеген')};
+    const local=ms=>new Date(ms+offset*3600000);
+    const date=local(status.lastAt),today=local(now);
+    const day=value=>value.toISOString().slice(0,10);
+    const time=new Intl.DateTimeFormat(language,{timeZone:'UTC',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
+    const yesterday=local(now-86400000);
+    const prefix=t('Был в сети ','Last seen ','Соңғы рет желіде ');
+    const at=t(' в ',' at ',' сағат ');
+    if(day(date)===day(today))return {online:false,text:prefix+t('сегодня','today','бүгін')+at+time};
+    if(day(date)===day(yesterday))return {online:false,text:prefix+t('вчера','yesterday','кеше')+at+time};
+    const label=new Intl.DateTimeFormat(language,{timeZone:'UTC',day:'numeric',month:'long',...(date.getUTCFullYear()!==today.getUTCFullYear()?{year:'numeric'}:{})}).format(date);
+    return {online:false,text:prefix+label+at+time};
+  }
+  function renderPresence(){
+    const name=by('profileSelect')?.value;
+    if(!el)return;
+    const value=formatStatus(statuses?.get(name),Date.now()+clockOffset,Number(userTzOffset_)||0,lang());
+    el.dataset.online=String(value.online);
+    el.querySelector('span:last-child').textContent=value.text;
+  }
+  async function pulse(forceRoster=false){
+    if(!foreground()||!ready()||presenceBusy)return;
+    const now=Date.now(),roster=activeTab('profile');
+    if(now-lastPulse<60000&&!(roster&&(forceRoster||now-lastRoster>=60000)))return;
+    if(window.ops47?.preview&&!roster)return;
+    presenceBusy=true;
+    lastPulse=now;
+    if(roster)lastRoster=now;
+    try{
+      const answer=await turboFetch29_({action:'get_presence487',initData:tg.initData,foreground:!window.ops47?.preview,roster,background:true},true);
+      if(!answer?.ok)return;
+      if(roster&&Array.isArray(answer.statuses)){
+        statuses=new Map(answer.statuses.map(item=>[item.name,item]));
+        clockOffset=Number(answer.now)-Date.now();
+        renderPresence();
+      }
+    }catch(e){/* Retain the last confirmed activity and let the green status expire. */}
+    finally{presenceBusy=false;}
+  }
+  function adminScope(){
+    if(!ready()||!foreground()||!activeTab('admin')||!shield46.unlocked||!isAdminUser()||window.ops47?.preview)return '';
+    return JSON.stringify([isOwnerAdminUser(),getEffectiveAdminPermissions().sort()]);
+  }
+  function clearAttention(){
+    lastAttention=0;
+    attentionGeneration++;
+    list.replaceChildren();
+    summary.textContent='…';
+    note.textContent='Загрузка проверок…';
+  }
+  function openSection(section){
+    if(!adminScope())return;
+    if(section==='links'){
+      window.ops47?.open('Ссылки');
+      return;
+    }
+    const card=[...by('screen-admin').querySelectorAll('.admin-card[data-admin-sec]')].find(x=>x.dataset.adminSec===section);
+    if(!card||card.style.display==='none')return;
+    by('screen-admin').querySelector('[data-group="all"]')?.click();
+    if(by('acSearch'))by('acSearch').value='';
+    shield46.draw();
+    if(!card.classList.contains('is-expanded'))toggleAdminSection(section);
+    card.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  function renderAttention(answer){
+    list.replaceChildren();
+    const items=answer.items||[];
+    summary.textContent=String(items.reduce((sum,item)=>sum+item.count,0));
+    root.dataset.alert=String(items.length>0);
+    note.textContent=items.length?'Нажми на строку, чтобы открыть нужный раздел.':'В проверенных разделах всё в порядке.';
+    for(const item of items){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='attention-row487';
+      const text=document.createElement('span');
+      const title=document.createElement('b');title.textContent=item.title;
+      const detail=document.createElement('small');detail.textContent=item.detail;
+      text.append(title,detail);
+      const count=document.createElement('span');count.className='attention-count487';count.textContent=String(item.count);
+      const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+      button.append(text,count,arrow);
+      button.onclick=()=>openSection(item.section);
+      list.append(button);
+    }
+    const timestamp=new Date(answer.checkedAt+Number(userTzOffset_||0)*3600000);
+    by('attentionTime487').textContent='Проверено '+timestamp.toISOString().slice(11,16);
+  }
+  async function refreshAttention(force=false){
+    const scope=adminScope();
+    if(scope!==attentionScope){
+      attentionScope=scope;
+      clearAttention();
+    }
+    root.hidden=!scope;
+    if(!scope||attentionBusy||(!force&&Date.now()-lastAttention<60000))return;
+    attentionBusy=true;
+    lastAttention=Date.now();
+    const generation=attentionGeneration;
+    by('refreshAttention487').disabled=true;
+    try{
+      const answer=await callAdminAction('admin_get_attention487',{});
+      if(!answer?.ok||!Array.isArray(answer.items))throw Error('Проверки недоступны');
+      if(generation===attentionGeneration&&scope===adminScope())renderAttention(answer);
+    }catch(e){
+      if(generation===attentionGeneration&&scope===adminScope()){
+        summary.textContent='!';
+        note.textContent='Не удалось обновить проверки. Попробуй ещё раз.';
+      }
+    }finally{
+      attentionBusy=false;by('refreshAttention487').disabled=false;
+    }
+  }
+  function tick(){
+    renderPresence();
+    if(!foreground())return;
+    pulse();
+    refreshAttention();
+  }
+  const enter=tab=>{
+    if(tab==='profile'){renderPresence();pulse(true);}
+    if(tab==='admin')refreshAttention(true);
+    else refreshAttention();
+  };
+  window.presence487={render:renderPresence,enter,refreshAttention,formatStatus};
+  by('refreshAttention487').onclick=()=>refreshAttention(true);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){lastPulse=0;lastAttention=0;tick();}
+  });
+  try{tg?.onEvent?.('activated',()=>{lastPulse=0;lastAttention=0;tick();});}catch(e){}
+  setInterval(tick,5000);
+  tick();
+})();
+
 </script></body>
 </html>
