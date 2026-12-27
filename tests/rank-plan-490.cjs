@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),fs=require('fs'),s=fs.readFileSync('index.html','utf8');
+const rankData=s.slice(s.indexOf('const mwrRanks='),s.indexOf('let mwr42Owner'));
+const metrics=s.slice(s.indexOf('function mwr42Metrics('),s.indexOf('function mwr42Calc('));
+const start=s.indexOf('function rankPlanNeed490_(');
+assert(start>=0,'dual-team requirements must be included in the daily plan');
+const fn=s.slice(start,s.indexOf('function computeRankPlanDetails(',start));
+const run=new Function(rankData+metrics+fn+';return rankPlanNeed490_')();
+const p={name:'Platinum'},t={name:'Titanium'},silver={name:'Silver'},gold={name:'Gold'};
+assert(run(p,t,null).error,'Tracker data required for dual-team projections');
+const rows=Array.from({length:30},(_,i)=>({source:'personal',side:'left',branch:'b'+i,qty:1,package:'elite'}));
+let r=run(p,t,rows);
+assert.equal(r.leftNeeded,0);assert.equal(r.rightNeeded,30);assert.equal(r.additionalPeopleNeeded,30);
+rows.forEach((x,i)=>x.side=i<15?'left':'right');r=run(p,t,rows);
+assert.equal(r.leftNeeded,15);assert.equal(r.rightNeeded,15);assert.equal(r.additionalPeopleNeeded,30);
+assert.equal(run(silver,gold,null).additionalPeopleNeeded,9);
+assert.equal(run(t,t,[...rows,{source:'mentor',side:'left',qty:15},{source:'mentor',side:'right',qty:15}]).additionalPeopleNeeded,0);
+console.log('PASS 490 rank plan scenarios');
