@@ -15,3 +15,10 @@ assert.equal(r.leftNeeded,15);assert.equal(r.rightNeeded,15);assert.equal(r.addi
 assert.equal(run(silver,gold,null).additionalPeopleNeeded,9);
 assert.equal(run(t,t,[...rows,{source:'mentor',side:'left',qty:15},{source:'mentor',side:'right',qty:15}]).additionalPeopleNeeded,0);
 console.log('PASS 490 rank plan scenarios');
+const seasonStart=s.indexOf('function seasonMonthReady490_('),seasonEnd=s.indexOf('function syncMonthlySeasonLifecycle(',seasonStart);
+assert(seasonStart>=0);
+const ready=new Function('const getCurrentSeasonMonthKey=()=> "2027-01";'+s.slice(seasonStart,seasonEnd)+';return seasonMonthReady490_')();
+assert.equal(ready({seasonMonth490:'2027-01',seasonReset490:'2026-12'}),'');
+assert.equal(ready({seasonMonth490:'2027-01',seasonReset490:'2027-01'}),'2027-01');
+assert.equal(ready({}),'2027-01');
+console.log('PASS 490 client waits for server rollover');

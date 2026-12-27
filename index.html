@@ -4989,7 +4989,7 @@ html[data-rocket-theme] #wheelSpinBtn.boost-mode {
       </details>
 
         <div class="admin-note">
-        Добавляй боссов (по умолчанию <strong>1000</strong> баллов), обновляй их показатели и убирай побеждённых или лишних боссов.
+        Добавляй боссов (по умолчанию <strong>1000</strong> баллов), обновляй их показатели и убирай побеждённых или лишних боссов. Сохранение месячного босса действует сразу, не назначает его на будущий месяц.
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
         <div>
@@ -9754,7 +9754,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
           row.innerHTML=portrait(x)+'<div><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.description)+'</small></div>';
           const edit=document.createElement('button');edit.type='button';edit.className='secondary-btn';edit.textContent='Изменить';edit.onclick=()=>begin(x);
           const month=document.createElement('button');
-          month.type='button';month.className='secondary-btn';month.textContent='Выбрать на месяц';
+          month.type='button';month.className='secondary-btn';month.textContent='Выбрать текущего босса';
           month.onclick=()=>{
             if(busy||dirty){showToast('Сначала заверши редактирование карточки');return}
             document.getElementById('adminBossTypeSelect').value='month';
@@ -9762,7 +9762,7 @@ async function mwr42Save(){const k=mwr41Key_();if(!k||k!==mwr42Owner)return;mwr4
             const field=document.getElementById('adminBossNameInput');
             field.value=x.name;
             field.scrollIntoView({block:'center'});
-            showToast('Проверь HP и нажми «Обновить босса» или «Добавить босса»');
+            showToast('Проверь HP. Сохранение заменит текущего босса, не планирует будущий месяц.');
           };
           row.lastChild.append(edit,month);$('Cards').append(row);
           $('Pick').add(new Option(x.name,x.id));
@@ -14726,9 +14726,15 @@ function playDawn472(splash){
       } catch (e) {}
     }
 
+    function seasonMonthReady490_(json) {
+      if (!json.seasonMonth490) return getCurrentSeasonMonthKey(); // older compatible backend
+      return json.seasonReset490 === json.seasonMonth490 ? json.seasonMonth490 : '';
+    }
+
     function syncMonthlySeasonLifecycle(json) {
       if (!json || !Array.isArray(json.participants)) return;
-      const currentMonthKey = getCurrentSeasonMonthKey();
+      const currentMonthKey = seasonMonthReady490_(json);
+      if (!currentMonthKey) return; // never advance from client clock while server reset is unresolved
       const prevMonthKey = local482.getItem(SEASON_LAST_MONTH_KEY);
 
       if (prevMonthKey && prevMonthKey !== currentMonthKey) {
@@ -14745,7 +14751,7 @@ function playDawn472(splash){
         const mHp = Number(monthBoss.hp) || 1000;
         const cutoff = /^[0-9]{4}-(0[1-9]|1[012])$/.test(prevMonthKey) ? new Date(Date.UTC(+prevMonthKey.slice(0,4),+prevMonthKey.slice(5),0)).toISOString().slice(0,10) : '';
         const monthDamage = getBossInflictedDamage_({...monthBoss,defeatedAt:monthBoss.defeatedAt||cutoff}, 'month', prevTeamPts);
-        if (mHp > 0 && monthDamage < mHp) {
+        if (mHp > 0 && monthDamage < mHp && (!json.seasonMonth490 || (prevSnap && Array.isArray(prevSnap.entries)))) {
           queueBossFailedNotice_({
             key: `month_failed_${prevMonthKey}`,
             title: '🗓️ Месячный этап завершён!',
@@ -14756,12 +14762,13 @@ function playDawn472(splash){
           });
         }
 
-        archiveCurrentSeasonSnapshot(prevMonthKey, json.participants);
+        // After a confirmed server reset, current participants no longer describe the previous month.
+        if (!json.seasonMonth490) archiveCurrentSeasonSnapshot(prevMonthKey, json.participants);
         const nextMonthBoss = {
           id: `month-${currentMonthKey}`,
           name: String((json && json.bossName) || 'Босс месяца').trim() || 'Босс месяца',
-          hp: mHp || 1000,
-          baseTeamPoints: Number(json.teamTotalPoints || 0),
+          hp: Number(json.bossHp || json.goalPoints) || mHp || 1000,
+          baseTeamPoints: json.seasonMonth490 ? 0 : Number(json.teamTotalPoints || 0),
           createdAt: currentMonthKey+'-01',
           createdAtMs: Date.parse(currentMonthKey+'-01T00:00:00+05:00')
         };
