@@ -15,3 +15,4 @@ jobs:
           node-version: '22'
       - run: node tests/rank-plan-490.cjs
       - run: node tests/new-year-493.cjs
+      - run: node tests/boss-494.cjs
